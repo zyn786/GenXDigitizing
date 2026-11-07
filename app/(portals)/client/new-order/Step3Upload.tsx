@@ -163,6 +163,15 @@ export function Step3Upload({
       {/* Drop zone */}
       <div
         onClick={() => inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label="Upload artwork files"
         onDragOver={(e) => {
           e.preventDefault();
           setDragOver(true);
@@ -271,6 +280,7 @@ export function Step3Upload({
                   onClick={() => removeFile(i)}
                   className="flex-shrink-0 cursor-pointer rounded-lg border-none bg-transparent p-1 transition-colors hover:bg-red-50"
                   style={{ color: "#BE185D" }}
+                  aria-label={`Remove ${f.name}`}
                   title="Remove"
                 >
                   <X size={14} />
@@ -295,12 +305,14 @@ export function Step3Upload({
         <div className="mb-3 grid grid-cols-2 gap-3">
           <div>
             <label
+              htmlFor="order-width"
               className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider sm:text-[11px]"
               style={{ color: txt3 }}
             >
               Width (in)
             </label>
             <input
+              id="order-width"
               type="number"
               step="0.1"
               value={w}
@@ -311,12 +323,14 @@ export function Step3Upload({
           </div>
           <div>
             <label
+              htmlFor="order-height"
               className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider sm:text-[11px]"
               style={{ color: txt3 }}
             >
               Height (in)
             </label>
             <input
+              id="order-height"
               type="number"
               step="0.1"
               value={h}
@@ -328,12 +342,14 @@ export function Step3Upload({
         </div>
         <div className="mb-3">
           <label
+            htmlFor="order-placement"
             className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider sm:text-[11px]"
             style={{ color: txt3 }}
           >
             Placement / Notes
           </label>
           <textarea
+            id="order-placement"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
@@ -365,12 +381,14 @@ export function Step3Upload({
             <div className="mb-3 grid grid-cols-3 gap-3">
               <div>
                 <label
+                  htmlFor="order-stitch-count"
                   className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
                   style={{ color: txt3 }}
                 >
                   Stitch Count
                 </label>
                 <input
+                  id="order-stitch-count"
                   type="number"
                   value={stitchCount}
                   onChange={(e) => setStitchCount(e.target.value)}
@@ -380,12 +398,14 @@ export function Step3Upload({
               </div>
               <div>
                 <label
+                  htmlFor="order-colors"
                   className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
                   style={{ color: txt3 }}
                 >
                   Colors
                 </label>
                 <input
+                  id="order-colors"
                   type="number"
                   value={col}
                   onChange={(e) => setCol(e.target.value)}
@@ -395,12 +415,14 @@ export function Step3Upload({
               </div>
               <div>
                 <label
+                  htmlFor="order-quantity"
                   className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
                   style={{ color: txt3 }}
                 >
                   Quantity
                 </label>
                 <input
+                  id="order-quantity"
                   type="number"
                   min="1"
                   value={quantity}
@@ -412,12 +434,14 @@ export function Step3Upload({
             </div>
             <div>
               <label
+                htmlFor="order-instructions"
                 className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
                 style={{ color: txt3 }}
               >
                 Special Instructions
               </label>
               <textarea
+                id="order-instructions"
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
                 rows={2}

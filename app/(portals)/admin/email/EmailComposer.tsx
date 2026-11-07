@@ -468,7 +468,10 @@ function PdfFrame({
   );
 }
 
-/** PDF attachment card: first page inline, click to enlarge, download button. */
+/**
+ * PDF attachment card: first page rendered like a sheet of paper, with a PDF
+ * badge, hover affordance and a download action in the footer.
+ */
 function PdfThumb({
   href,
   filename,
@@ -484,44 +487,83 @@ function PdfThumb({
     <div
       style={{
         display: "block",
-        width: 190,
+        width: 196,
         border: "1px solid " + cBord2,
-        borderRadius: 10,
+        borderRadius: 12,
         overflow: "hidden",
         background: "var(--surface)",
+        boxShadow: "0 1px 3px rgba(15,23,42,0.08)",
       }}
     >
-      <div style={{ position: "relative", height: 246, background: "#0b1220" }}>
-        <PdfFrame src={withParam(href, "inline=1")} filename={filename} height="100%" />
+      <button
+        type="button"
+        onClick={onOpen}
+        disabled={!onOpen}
+        title={onOpen ? "Preview " + filename : filename}
+        style={{
+          position: "relative",
+          display: "block",
+          width: "100%",
+          height: 268,
+          padding: 8,
+          border: "none",
+          background: "linear-gradient(160deg,#e2e8f0,#cbd5e1)",
+          cursor: onOpen ? "zoom-in" : "default",
+        }}
+      >
+        <span
+          style={{
+            display: "block",
+            height: "100%",
+            overflow: "hidden",
+            borderRadius: 5,
+            background: "#fff",
+            boxShadow: "0 2px 8px rgba(15,23,42,0.18)",
+          }}
+        >
+          <PdfFrame src={withParam(href, "inline=1")} filename={filename} height="100%" />
+        </span>
+        <span
+          style={{
+            position: "absolute",
+            top: 13,
+            left: 13,
+            padding: "2px 6px",
+            borderRadius: 4,
+            background: "#DC2626",
+            color: "#fff",
+            fontSize: 9,
+            fontWeight: 800,
+            letterSpacing: "0.04em",
+            boxShadow: "0 1px 3px rgba(0,0,0,0.25)",
+          }}
+        >
+          PDF
+        </span>
         {onOpen ? (
-          <button
-            type="button"
-            onClick={onOpen}
+          <span
             style={{
               position: "absolute",
-              top: 6,
-              right: 6,
-              padding: "3px 7px",
-              borderRadius: 6,
-              border: "none",
-              background: "rgba(15,23,42,0.75)",
+              bottom: 14,
+              right: 14,
+              padding: "3px 8px",
+              borderRadius: 999,
+              background: "rgba(15,23,42,0.72)",
               color: "#fff",
-              fontSize: 10,
+              fontSize: 9,
               fontWeight: 700,
-              cursor: "zoom-in",
-              fontFamily: "Inter, sans-serif",
             }}
           >
-            Preview
-          </button>
+            Open
+          </span>
         ) : null}
-      </div>
+      </button>
       <span
         style={{
           display: "flex",
           alignItems: "center",
           gap: 6,
-          padding: "6px 9px",
+          padding: "7px 10px",
           fontSize: 11,
           fontWeight: 600,
           color: cTxt2,
@@ -597,10 +639,10 @@ function PreviewModal({
         style={{
           display: "flex",
           flexDirection: "column",
-          width: item.kind === "pdf" ? "min(920px, 94vw)" : "auto",
-          maxWidth: "94vw",
+          width: item.kind === "pdf" ? "min(980px, 96vw)" : "auto",
+          maxWidth: "96vw",
           maxHeight: "92vh",
-          borderRadius: 12,
+          borderRadius: 14,
           overflow: "hidden",
           background: "var(--surface)",
           border: "1px solid " + cBord2,
@@ -612,12 +654,25 @@ function PreviewModal({
             display: "flex",
             alignItems: "center",
             gap: 10,
-            padding: "10px 14px",
+            padding: "12px 16px",
             borderBottom: "1px solid " + cBord,
           }}
         >
           {item.kind === "pdf" ? (
-            <FileText size={14} style={{ color: cTxt2, flexShrink: 0 }} />
+            <span
+              style={{
+                padding: "2px 6px",
+                borderRadius: 4,
+                background: "#DC2626",
+                color: "#fff",
+                fontSize: 9,
+                fontWeight: 800,
+                letterSpacing: "0.04em",
+                flexShrink: 0,
+              }}
+            >
+              PDF
+            </span>
           ) : (
             <Paperclip size={14} style={{ color: cTxt2, flexShrink: 0 }} />
           )}
@@ -684,7 +739,8 @@ function PreviewModal({
             alignItems: "center",
             justifyContent: "center",
             overflow: "auto",
-            background: "#0b1220",
+            background: item.kind === "pdf" ? "#e2e8f0" : "#0b1220",
+            padding: item.kind === "pdf" ? 16 : 0,
           }}
         >
           {item.kind === "image" ? (
@@ -694,12 +750,22 @@ function PreviewModal({
               style={{ display: "block", maxWidth: "100%", maxHeight: "78vh" }}
             />
           ) : (
-            <PdfFrame
-              src={withParam(item.href, "inline=1")}
-              filename={item.filename}
-              height="78vh"
-              toolbar
-            />
+            <div
+              style={{
+                width: "100%",
+                overflow: "hidden",
+                borderRadius: 6,
+                background: "#fff",
+                boxShadow: "0 6px 24px rgba(15,23,42,0.22)",
+              }}
+            >
+              <PdfFrame
+                src={withParam(item.href, "inline=1")}
+                filename={item.filename}
+                height="74vh"
+                toolbar
+              />
+            </div>
           )}
         </div>
       </div>

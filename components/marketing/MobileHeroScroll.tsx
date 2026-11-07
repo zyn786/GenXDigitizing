@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { Upload, Star } from "lucide-react";
+import { ChevronDown, Upload, Star } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SITE_CLAIMS, SITE_INFO } from "@/lib/site-config";
 
@@ -37,6 +37,12 @@ const SERVICE_CARDS = [
   { emoji: "🧢", title: "3D Puff Caps", label: "Raised Stitch Finish" },
   { emoji: "🧥", title: "Jacket Back", label: "Stitch Finish" },
   { emoji: "👕", title: "Left Chest", label: "Small Logo Digitizing" },
+  { emoji: "🎽", title: "Sleeve Logo", label: "Left / Right Arm" },
+  { emoji: "🎀", title: "Appliqué", label: "Tackle Twill" },
+  { emoji: "🏅", title: "Chenille", label: "Varsity Lettering" },
+  { emoji: "🛡️", title: "Emblems", label: "Merrowed Edge" },
+  { emoji: "🧣", title: "Beanies", label: "Stretch-Friendly" },
+  { emoji: "👜", title: "Tote Bags", label: "Canvas / Denim" },
 ];
 
 /* ── Simple version (reduced motion) ───────────── */
@@ -108,13 +114,8 @@ function SimpleHero() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: 0.25, ease: "easeInOut" }}
-                  className="block bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
-                  style={
-                    {
-                      backgroundSize: "200% auto",
-                      animation: "gradient-shimmer 3s ease-in-out infinite",
-                    } as React.CSSProperties
-                  }
+                  className="block animate-gradient-shimmer bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
+                  style={{ backgroundSize: "200% auto" }}
                 >
                   {ROTATING_WORDS[wordIndex]}
                 </motion.span>
@@ -137,7 +138,7 @@ function SimpleHero() {
               </Button>
             </Link>
             <a
-              href="https://wa.me/18302102135"
+              href={`https://wa.me/${SITE_INFO.whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1"
@@ -180,6 +181,9 @@ export function MobileHeroScroll() {
 
   // Bottom edge blend
   const bottomFadeAlpha = useTransform(p, [0.05, 0.35], [0, 1]);
+
+  // Scroll cue fades out almost immediately
+  const cueOpacity = useTransform(p, [0, 0.05], [1, 0]);
 
   // Rotating words
   const [wordIndex, setWordIndex] = useState(0);
@@ -242,9 +246,9 @@ export function MobileHeroScroll() {
         />
 
         {/* Content — always visible, no fade */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[500px] flex-col items-center px-4 pt-8 text-center">
+        <div className="relative z-10 mx-auto flex w-full max-w-[500px] flex-col items-center px-4 pt-5 text-center">
           {/* Service cards */}
-          <div className="-mx-4 mb-2 w-screen overflow-hidden pt-8">
+          <div className="-mx-4 mb-3 w-screen overflow-hidden pt-2 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
             <div className="flex w-max animate-marquee gap-2 pl-4">
               {[...SERVICE_CARDS, ...SERVICE_CARDS].map((card, i) => (
                 <div
@@ -264,8 +268,10 @@ export function MobileHeroScroll() {
           </div>
 
           {/* Trust bar */}
-          <div className="mb-3 mt-2 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white">
-            <span className="font-bold">{SITE_CLAIMS.price.value}</span>
+          <div className="mb-3 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white">
+            <span className="bg-gradient-to-r from-[#FBBF24] to-[#F59E0B] bg-clip-text text-[13px] font-extrabold text-transparent">
+              {SITE_CLAIMS.price.value}
+            </span>
             <span>Standard Designs</span>
             <span className="text-white/25">|</span>
             <span className="text-white/85">
@@ -298,13 +304,8 @@ export function MobileHeroScroll() {
                     isLowEnd ? { opacity: 0, y: -12 } : { opacity: 0, y: -16, filter: "blur(3px)" }
                   }
                   transition={{ duration: isLowEnd ? 0.2 : 0.35, ease: "easeInOut" }}
-                  className="block bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
-                  style={
-                    {
-                      backgroundSize: "200% auto",
-                      animation: "gradient-shimmer 3s ease-in-out infinite",
-                    } as React.CSSProperties
-                  }
+                  className="block animate-gradient-shimmer bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
+                  style={{ backgroundSize: "200% auto" }}
                 >
                   {ROTATING_WORDS[wordIndex]}
                 </motion.span>
@@ -312,50 +313,35 @@ export function MobileHeroScroll() {
             </span>
           </h1>
 
-          {/* CTA buttons — Upload Design leads.
-              This pair used to be "Sign Up / Login" + "WhatsApp", which made
-              the account wall the first thing a phone visitor met and left
-              WhatsApp as the only action that led anywhere useful. (The
-              reduced-motion variant of this same hero, further down the file,
-              already linked to /upload — the fallback out-converted the
-              default.) Register stays in the header. */}
-          <div className="mb-3 flex w-full flex-col gap-2">
-            <Link href="/upload" className="w-full">
-              <Button
-                variant="grad"
-                size="md"
-                className="!h-[46px] w-full !rounded-2xl !text-sm !font-bold"
-                rightIcon={<Upload size={15} />}
-              >
-                Upload Design — Free
-              </Button>
-            </Link>
-            <a
-              href={`https://wa.me/${SITE_INFO.whatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full"
-            >
-              <Button
-                variant="grad"
-                size="md"
-                className="!h-[42px] w-full !rounded-2xl !border !border-white/20 !bg-white/10 !text-sm !font-semibold !text-white hover:!bg-white/20"
-                rightIcon={
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347" />
-                  </svg>
-                }
-              >
-                WhatsApp Us
-              </Button>
-            </a>
+          {/* Service cards — reversed direction, below heading */}
+          <div className="-mx-4 w-screen overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+            <div className="flex w-max animate-marquee-rev gap-2 pl-4">
+              {[...SERVICE_CARDS, ...SERVICE_CARDS].map((card, i) => (
+                <div
+                  key={`rev-${card.title}-${i}`}
+                  className="flex flex-shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/15 px-2.5 py-1.5"
+                >
+                  <span className="flex-shrink-0 text-base">{card.emoji}</span>
+                  <div className="min-w-0">
+                    <div className="whitespace-nowrap text-[10px] font-semibold text-white">
+                      {card.title}
+                    </div>
+                    <div className="whitespace-nowrap text-[8px] text-white/40">{card.label}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-
-          {/* Reassurance */}
-          <p className="text-[11px] text-white/50">
-            ✓ Artwork optional · ✓ No payment required · ✓ Pay only after preview approval
-          </p>
         </div>
+
+        {/* Scroll cue — pinned to hero bottom */}
+        <motion.div
+          className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col items-center gap-0.5 text-white/40"
+          style={{ opacity: cueOpacity }}
+        >
+          <span className="text-[10px] uppercase tracking-[0.2em]">Scroll</span>
+          <ChevronDown size={14} className="animate-bounce" />
+        </motion.div>
       </div>
     </div>
   );

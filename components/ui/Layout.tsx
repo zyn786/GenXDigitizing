@@ -282,7 +282,16 @@ function ListCard({ id, expanded, onToggle, accentColor, header, children }: Lis
       <div
         className="cursor-pointer select-none px-4 py-3.5 sm:px-5 sm:py-4"
         style={{ WebkitTapHighlightColor: "transparent" }}
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
         onClick={() => onToggle(id)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onToggle(id);
+          }
+        }}
       >
         {header}
       </div>

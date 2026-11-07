@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/portals/Sidebar";
-import { PortalClientWrapper, PortalProviders } from "@/components/portals/PortalClientWrapper";
+import { PortalProviders } from "@/components/portals/PortalClientWrapper";
 import {
   Skeleton,
   SkeletonPageHeader,
@@ -90,14 +90,9 @@ export async function PortalLayout({ children, requiredRole }: PortalLayoutProps
   let badgeCounts: Record<string, number> = {};
   let subscriptionStatus: string | null = null;
   if (profile.role === "admin") {
-    const [
-      { count: pendingOrders },
-      { count: unreadMessages },
-      { count: pendingReviews },
-      { count: unreadNotifications },
-      { count: unreviewedEdits },
-      { count: unreadThreads },
-    ] = await Promise.all([
+    // One failed badge query must not error every admin page: allSettled +
+    // null fallback keeps the layout alive while the badge shows 0.
+    const settled = await Promise.allSettled([
       supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "submitted"),
       supabase
         .from("messages")
@@ -126,6 +121,16 @@ export async function PortalLayout({ children, requiredRole }: PortalLayoutProps
         .select("*", { count: "exact", head: true })
         .gt("unread_count", 0),
     ]);
+    const pick = (i: number) =>
+      settled[i].status === "fulfilled"
+        ? (settled[i] as PromiseFulfilledResult<{ count: number | null }>).value.count
+        : null;
+    const pendingOrders = pick(0);
+    const unreadMessages = pick(1);
+    const pendingReviews = pick(2);
+    const unreadNotifications = pick(3);
+    const unreviewedEdits = pick(4);
+    const unreadThreads = pick(5);
     badgeCounts = {
       orders: (pendingOrders ?? 0) + (unreviewedEdits ?? 0),
       messages: unreadMessages ?? 0,

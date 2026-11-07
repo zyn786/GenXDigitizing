@@ -224,6 +224,7 @@ function MobileSidebarDrawer({ user }: { user: AuthUser }) {
               </div>
               <button
                 onClick={handleClose}
+                aria-label="Close menu"
                 className="rounded-lg p-2 hover:bg-[var(--elevated)]"
                 style={{ color: "var(--txt2)" }}
               >
@@ -341,6 +342,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
         {/* Back to Homepage */}
         <Link
           href="/"
+          aria-label="Back to homepage"
           className="flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--border2)] bg-[var(--elevated)] px-3 py-2 no-underline transition-colors hover:border-[var(--border3)] hover:bg-[var(--elevated2)]"
           style={{ color: "var(--txt2)" }}
         >
@@ -351,6 +353,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
         {/* Logout */}
         <button
           onClick={handleSignOut}
+          aria-label="Logout"
           className="flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--border2)] bg-[var(--elevated)] px-3 py-2 transition-colors hover:border-[var(--border3)] hover:bg-[var(--elevated2)]"
           style={{ color: "var(--txt2)" }}
         >
@@ -365,6 +368,8 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
               setShowNotifs((v) => !v);
               requestNotificationPermission(user?.id);
             }}
+            aria-label="Notifications"
+            aria-expanded={showNotifs}
             className={cn(
               "relative rounded-[8px] p-2 transition-colors",
               "text-[var(--txt2)] hover:bg-[var(--border)] hover:text-[var(--txt)]",
@@ -413,6 +418,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                     )}
                     <button
                       onClick={() => setShowNotifs(false)}
+                      aria-label="Close notifications"
                       className="text-[var(--txt3)] transition-colors hover:text-[var(--txt)]"
                     >
                       <X size={14} />

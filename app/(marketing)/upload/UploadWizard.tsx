@@ -774,8 +774,8 @@ export function UploadWizard() {
             dragOver
               ? "scale-[1.02] border-[#2563EB] bg-[#2563EB]/5 shadow-[0_0_48px_rgba(37,99,235,0.12)]"
               : files.length > 0
-                ? "bg-[#16A34A]/3 border-[#16A34A]/30"
-                : "hover:bg-[#2563EB]/2 border-[#2563EB]/25 hover:border-[#2563EB]/50"
+                ? "bg-[#16A34A]/[0.03] border-[#16A34A]/30"
+                : "hover:bg-[#2563EB]/[0.02] border-[#2563EB]/25 hover:border-[#2563EB]/50"
           }`}
         >
           <motion.div
@@ -1139,7 +1139,7 @@ export function UploadWizard() {
                 onClick={() => setSpeed(s.id)}
                 className={`relative flex w-full items-center gap-3 rounded-2xl border-2 p-3.5 text-left transition-all sm:gap-4 sm:p-4 ${
                   speed === s.id
-                    ? "bg-[#2563EB]/3 border-[#2563EB] shadow-[0_0_0_3px_rgba(37,99,235,0.15)]"
+                    ? "bg-[#2563EB]/[0.03] border-[#2563EB] shadow-[0_0_0_3px_rgba(37,99,235,0.15)]"
                     : "border-[var(--border2)] hover:border-[var(--border3)] hover:bg-[var(--surface)]"
                 }`}
               >
@@ -1225,7 +1225,7 @@ export function UploadWizard() {
 
         {/* B2B banner */}
         {isB2B && (
-          <div className="from-[#7C3AED]/8 to-[#2563EB]/8 rounded-2xl border border-[#7C3AED]/20 bg-gradient-to-r p-3 sm:p-4">
+          <div className="from-[#7C3AED]/[0.08] to-[#2563EB]/[0.08] rounded-2xl border border-[#7C3AED]/20 bg-gradient-to-r p-3 sm:p-4">
             <div className="mb-1.5 flex items-center gap-2">
               <Building2 size={14} className="text-[#7C3AED]" />
               <span className="font-syne text-[13px] font-bold text-[#7C3AED] sm:text-[14px]">
@@ -1505,7 +1505,7 @@ export function UploadWizard() {
       </div>
 
       {/* ═══ STICKY NAV (mobile) ══════════════ */}
-      <div className="bg-[var(--bg)]/95 fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] px-4 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md sm:hidden">
+      <div className="bg-[rgb(var(--bg-rgb)/0.95)] fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] px-4 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 sm:hidden">
         <div className="mx-auto max-w-[600px]">
           {NavButtons()}
           {step === 4 && (

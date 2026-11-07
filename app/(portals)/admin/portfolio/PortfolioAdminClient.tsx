@@ -189,42 +189,52 @@ export function PortfolioAdminClient() {
   const [selectedPreview, setSelectedPreview] = useState<Portfolio | null>(null);
 
   const fetchData = useCallback(async () => {
-    const [pRes, cRes] = await Promise.all([
-      fetch("/api/admin/portfolio"),
-      fetch("/api/admin/categories"),
-    ]);
-    if (pRes.ok) {
-      setPortfolios(await pRes.json());
-    } else {
-      const err = await pRes.json().catch(() => ({}));
-      if (err.error?.includes("does not exist") || pRes.status === 500) setSetupNeeded(true);
+    try {
+      const [pRes, cRes] = await Promise.all([
+        fetch("/api/admin/portfolio"),
+        fetch("/api/admin/categories"),
+      ]);
+      if (pRes.ok) {
+        setPortfolios(await pRes.json());
+      } else {
+        const err = await pRes.json().catch(() => ({}));
+        if (err.error?.includes("does not exist") || pRes.status === 500) setSetupNeeded(true);
+      }
+      if (cRes.ok) {
+        setCategories(await cRes.json());
+      } else {
+        const err = await cRes.json().catch(() => ({}));
+        if (err.error?.includes("does not exist") || cRes.status === 500) setSetupNeeded(true);
+      }
+    } catch {
+      toast.error("Failed to load portfolio data. Check your connection and try again.");
+    } finally {
+      setLoading(false);
     }
-    if (cRes.ok) {
-      setCategories(await cRes.json());
-    } else {
-      const err = await cRes.json().catch(() => ({}));
-      if (err.error?.includes("does not exist") || cRes.status === 500) setSetupNeeded(true);
-    }
-    setLoading(false);
   }, []);
 
   const handleSetup = async () => {
     setSettingUp(true);
-    const res = await fetch("/api/admin/setup-portfolio", { method: "POST" });
-    const data = await res.json();
-    if (data.needsSetup) {
-      toast.error(
-        "Tables don't exist yet. Run migration SQL in Supabase SQL Editor:\n" + data.migrationFile
-      );
-    } else if (res.ok) {
-      toast.success("Portfolio tables ready!");
-      setSetupNeeded(false);
-      setLoading(true);
-      await fetchData();
-    } else {
-      toast.error(data.error || "Setup failed");
+    try {
+      const res = await fetch("/api/admin/setup-portfolio", { method: "POST" });
+      const data = await res.json();
+      if (data.needsSetup) {
+        toast.error(
+          "Tables don't exist yet. Run migration SQL in Supabase SQL Editor:\n" + data.migrationFile
+        );
+      } else if (res.ok) {
+        toast.success("Portfolio tables ready!");
+        setSetupNeeded(false);
+        setLoading(true);
+        await fetchData();
+      } else {
+        toast.error(data.error || "Setup failed");
+      }
+    } catch {
+      toast.error("Setup request failed. Check your connection and try again.");
+    } finally {
+      setSettingUp(false);
     }
-    setSettingUp(false);
   };
 
   useEffect(() => {

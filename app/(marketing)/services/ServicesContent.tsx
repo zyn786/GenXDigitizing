@@ -346,9 +346,7 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
               <div className="space-y-8 sm:space-y-10 md:space-y-12">
                 {/* ── Service Detail Row ──────────────────────── */}
                 <div
-                  className={`grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16 ${
-                    isReversed ? "lg:direction-rtl" : ""
-                  }`}
+                  className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16"
                 >
                   {/* Content side */}
                   <div
@@ -412,14 +410,13 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
                         <Button
                           variant="grad"
                           size="md"
-                          className="lg:size-lg"
                           rightIcon={<ArrowRight size={15} />}
                         >
                           View Pricing
                         </Button>
                       </Link>
                       <Link href="/contact">
-                        <Button variant="ghost" size="md" className="lg:size-lg">
+                        <Button variant="ghost" size="md">
                           Get Pricing Details
                         </Button>
                       </Link>
@@ -546,7 +543,7 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
       </section>
 
       {/* ── FINAL CTA ──────────────────────────────────────── */}
-      <section className="sm:py-18 py-16 md:py-20">
+      <section className="py-16 md:py-20">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
           <div className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-white/90 p-8 text-center shadow-[0_0_60px_rgba(37,99,235,0.1)] sm:rounded-[36px] sm:p-12 md:p-16">
             <GradientOrb
@@ -568,14 +565,13 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
                   <Button
                     variant="grad"
                     size="md"
-                    className="lg:size-lg"
                     rightIcon={<ArrowRight size={15} />}
                   >
                     View Pricing
                   </Button>
                 </Link>
                 <Link href="/contact">
-                  <Button variant="ghost" size="md" className="lg:size-lg">
+                  <Button variant="ghost" size="md">
                     Contact Us
                   </Button>
                 </Link>

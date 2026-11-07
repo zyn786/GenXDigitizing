@@ -51,6 +51,9 @@ function ConversationItem({ conv }: { conv: Conversation }) {
     <motion.div
       whileHover={{ scale: 1.005 }}
       whileTap={{ scale: 0.995 }}
+      role="button"
+      tabIndex={0}
+      aria-label={conv.clientName || "Conversation"}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onClick={() => {
@@ -62,9 +65,15 @@ function ConversationItem({ conv }: { conv: Conversation }) {
           setMobileView("chat");
         }
       }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).click();
+        }
+      }}
       className={`group relative flex w-full min-w-0 cursor-pointer items-start gap-3 border-b border-[var(--border)] px-3 py-3 text-left transition-colors ${
         isActive
-          ? "to-[#8B5CF6]/05 border-l-[3px] border-l-[#7C3AED] from-[#8B5CF6]/10"
+          ? "border-l-[3px] border-l-[#7C3AED]"
           : "border-l-[3px] border-l-transparent hover:bg-[var(--elevated)]"
       }`}
     >

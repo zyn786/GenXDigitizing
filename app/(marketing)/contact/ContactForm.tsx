@@ -280,7 +280,7 @@ export function ContactForm() {
             type="submit"
             variant="grad"
             size="md"
-            className="sm:size-lg w-full"
+            className="w-full"
             loading={sending}
           >
             <span className="sm:hidden">Send Request — Reply in 1 Hour</span>

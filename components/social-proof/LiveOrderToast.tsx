@@ -90,6 +90,7 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
           e.stopPropagation();
           onDismiss();
         }}
+        aria-label="Dismiss notification"
         className="absolute right-2.5 top-2.5 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent transition-all hover:opacity-70"
         style={{ color: "var(--txt3)" }}
       >

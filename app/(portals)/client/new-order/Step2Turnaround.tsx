@@ -37,6 +37,16 @@ export function Step2Turnaround({ turn, setTurn, isBig, setStep }: any) {
           <div
             key={t.id}
             onClick={() => setTurn(t.id)}
+            role="button"
+            tabIndex={0}
+            aria-pressed={s}
+            aria-label={`${t.label} turnaround`}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setTurn(t.id);
+              }
+            }}
             className="mb-2 cursor-pointer rounded-xl p-3.5 transition-all active:scale-[0.98] sm:p-4"
             style={{
               background: s ? c.bg : "var(--elevated)",

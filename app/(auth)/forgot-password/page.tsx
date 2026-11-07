@@ -1,6 +1,5 @@
 // @ts-nocheck
 "use client";
-export const dynamic = "force-dynamic";
 import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -42,7 +41,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="animate-fade-in">
+    <div className="animate-fade-in-up">
       {/* Logo */}
       <div className="mb-8 flex items-center justify-center gap-3">
         <div

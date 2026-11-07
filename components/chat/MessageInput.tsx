@@ -179,6 +179,7 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
                 </span>
                 <button
                   onClick={() => removeFile(i)}
+                  aria-label={`Remove ${file.name}`}
                   className="flex h-4 w-4 cursor-pointer items-center justify-center rounded border-none bg-transparent text-[#4B5563] hover:bg-[var(--border3)] hover:text-[#1F2937]"
                 >
                   <X size={10} />
@@ -324,7 +325,7 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="bg-[var(--elevated)]/80 overflow-hidden border-b border-[var(--border)]"
+            className="bg-[rgb(var(--elevated-rgb)/0.8)] overflow-hidden border-b border-[var(--border)]"
           >
             <div className="flex items-center gap-2 px-3 py-2.5 sm:px-4">
               <div className="h-8 w-1 flex-shrink-0 rounded-full bg-[#7C3AED]" />
@@ -469,6 +470,7 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
         {/* Send button */}
         <button
           onClick={handleSend}
+          aria-label="Send message"
           disabled={(!text.trim() && files.length === 0) || isUploading}
           className="flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded-xl border-none bg-[#7C3AED] text-white shadow-[0_1px_4px_rgba(109,40,217,0.25)] transition-all hover:bg-[#5B21B6] hover:shadow-[0_2px_8px_rgba(109,40,217,0.3)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:shadow-none"
         >

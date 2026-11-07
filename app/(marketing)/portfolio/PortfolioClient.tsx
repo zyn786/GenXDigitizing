@@ -290,7 +290,7 @@ function BeforeAfterCard({ item, onClick }: { item: PortfolioItem; onClick: () =
             {item.category?.name} — {item.outputFormat}
           </p>
         </div>
-        <span className="bg-[#16A34A]/8 inline-flex flex-shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-[#16A34A]">
+        <span className="bg-[#16A34A]/[0.08] inline-flex flex-shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-[#16A34A]">
           <Check size={10} />
           View Details
         </span>
@@ -438,7 +438,7 @@ function SewoutSection({
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
         <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--elevated)] p-5 sm:rounded-3xl sm:p-8 md:p-10">
           <GradientOrb color="#16A34A" size={280} className="-left-16 -top-24 opacity-10" />
-          <GradientOrb color="#2563EB" size={200} className="opacity-8 -bottom-20 right-[5%]" />
+          <GradientOrb color="#2563EB" size={200} className="opacity-[0.08] -bottom-20 right-[5%]" />
 
           <div className="relative z-10">
             {/* Header */}
@@ -567,9 +567,9 @@ export function PortfolioClient() {
         <GradientOrb
           color="#2563EB"
           size={400}
-          className="opacity-18 left-1/2 top-[-120px] -translate-x-1/2"
+          className="opacity-[0.18] left-1/2 top-[-120px] -translate-x-1/2"
         />
-        <GradientOrb color="#F97316" size={220} className="opacity-8 right-[3%] top-[15%]" />
+        <GradientOrb color="#F97316" size={220} className="opacity-[0.08] right-[3%] top-[15%]" />
 
         <motion.span
           initial={{ opacity: 0, y: 8 }}
@@ -804,7 +804,7 @@ export function PortfolioClient() {
         <section className="py-8 sm:py-10">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
             <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-white/90 p-6 text-center sm:rounded-3xl sm:p-10">
-              <GradientOrb color="#2563EB" size={200} className="opacity-12 -top-16 left-1/3" />
+              <GradientOrb color="#2563EB" size={200} className="opacity-[0.12] -top-16 left-1/3" />
 
               <div className="relative z-10 mx-auto max-w-xl">
                 <Sparkles size={20} className="mx-auto mb-3 text-[#2563EB]" />

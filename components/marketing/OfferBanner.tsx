@@ -67,16 +67,15 @@ export function OfferBanner({
     }
   }
 
-  if (dismissed || !currentOffer) return null;
-
   return (
     <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, height: 0 }}
-        animate={{ opacity: 1, height: "auto" }}
-        exit={{ opacity: 0, height: 0 }}
-        className="mb-4 overflow-hidden sm:mb-5"
-      >
+      {dismissed || !currentOffer ? null : (
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          className="mb-4 overflow-hidden sm:mb-5"
+        >
         <div
           className={`flex items-center gap-3 rounded-xl px-4 py-3 sm:py-3.5 ${
             currentOffer.type === "bulk"
@@ -131,7 +130,8 @@ export function OfferBanner({
             <X size={13} />
           </button>
         </div>
-      </motion.div>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 }

@@ -415,12 +415,12 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
             </p>
             <div className="flex flex-nowrap items-center justify-center gap-2 sm:gap-4">
               <Link href="/register">
-                <Button variant="grad" size="md" className="sm:size-lg">
+                <Button variant="grad" size="md">
                   Create Free Account →
                 </Button>
               </Link>
               <Link href="/contact">
-                <Button variant="ghost" size="md" className="sm:size-lg">
+                <Button variant="ghost" size="md">
                   Ask a Question
                 </Button>
               </Link>

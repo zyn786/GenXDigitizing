@@ -625,13 +625,8 @@ function HeroSection({ stats }: { stats?: LiveStats }) {
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 exit={{ opacity: 0, y: -16, filter: "blur(3px)" }}
                 transition={{ duration: 0.35, ease: "easeInOut" }}
-                className="block whitespace-nowrap bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
-                style={
-                  {
-                    backgroundSize: "200% auto",
-                    animation: "gradient-shimmer 3s ease-in-out infinite",
-                  } as React.CSSProperties
-                }
+                className="block animate-gradient-shimmer whitespace-nowrap bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
+                style={{ backgroundSize: "200% auto" }}
               >
                 {ROTATING_WORDS[wordIndex]}
               </motion.span>
@@ -1512,7 +1507,7 @@ function FAQSection({ faqs }: { faqs: { q: string; a: string }[] }) {
               >
                 <button
                   onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                  className="hover:bg-[var(--elevated)]/50 flex w-full items-center justify-between gap-3 px-5 py-4 text-left text-sm font-semibold text-[var(--txt)] transition-colors"
+                  className="hover:bg-[rgb(var(--elevated-rgb)/0.5)] flex w-full items-center justify-between gap-3 px-5 py-4 text-left text-sm font-semibold text-[var(--txt)] transition-colors"
                   aria-expanded={openIndex === i}
                 >
                   <span>{f.q}</span>
@@ -1552,7 +1547,7 @@ function FinalCTASection() {
             <GradientOrb
               color="#F97316"
               size={250}
-              className="opacity-6 -bottom-[20%] -left-[10%]"
+              className="opacity-[0.06] -bottom-[20%] -left-[10%]"
             />
 
             <div className="relative z-10">

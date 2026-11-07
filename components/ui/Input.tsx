@@ -8,10 +8,14 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   onRightIconClick?: () => void;
+  rightIconLabel?: string;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, error, hint, id, leftIcon, rightIcon, onRightIconClick, ...props }, ref) => {
+  (
+    { className, label, error, hint, id, leftIcon, rightIcon, onRightIconClick, rightIconLabel, ...props },
+    ref
+  ) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, "-");
     const hasIcon = leftIcon || rightIcon;
     return (
@@ -47,6 +51,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               <button
                 type="button"
                 onClick={onRightIconClick}
+                aria-label={rightIconLabel || "Toggle"}
                 className="absolute right-3 cursor-pointer border-none bg-transparent p-0 text-[var(--txt3)] hover:text-[var(--txt)]"
               >
                 {rightIcon}

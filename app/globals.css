@@ -18,6 +18,12 @@ html {
   --elevated: #e5e7eb;
   --elevated2: #d1d5db;
 
+  /* RGB channels — for Tailwind opacity modifiers (bg-[rgb(var(--bg-rgb)/0.95)]) */
+  --bg-rgb: 250 250 249;
+  --surface-rgb: 247 248 255;
+  --elevated-rgb: 229 231 235;
+  --elevated2-rgb: 209 213 219;
+
   /* Text — Near-black / darker grey */
   --txt: #050816;
   --txt2: #374151;
@@ -142,8 +148,10 @@ textarea,
     }
   }
 
-  /* Infinite marquee slider */
-  @keyframes marquee {
+  /* Infinite marquee slider — keyframes/utilities live in tailwind.config.ts.
+     These classes only add the hover-pause behaviour and the one keyframe
+     Tailwind does not own (marqueeThird, for tripled lists). */
+  @keyframes marqueeThird {
     0% {
       transform: translateX(0);
     }
@@ -151,17 +159,32 @@ textarea,
       transform: translateX(-33.333%);
     }
   }
-  .animate-marquee {
-    animation: marquee 40s linear infinite;
+  .animate-marquee-third {
+    animation: marqueeThird 45s linear infinite;
   }
-  .animate-marquee-slow {
-    animation: marquee 45s linear infinite;
-  }
+  .animate-marquee-third:hover,
+  .animate-marquee:hover,
+  .animate-marquee-rev:hover,
   .animate-marquee-slow:hover {
     animation-play-state: paused;
   }
-  .animate-marquee:hover {
-    animation-play-state: paused;
+
+  /* Gradient text shimmer — referenced by inline style in hero components.
+     Tailwind never emits these keyframes because no animate-gradient-shimmer
+     utility is used, so they must live here. */
+  @keyframes gradient-shimmer {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-gradient-shimmer {
+      animation: none;
+    }
   }
 
   @keyframes bounceUp {
@@ -171,6 +194,17 @@ textarea,
     }
     50% {
       transform: translateY(-6px);
+    }
+  }
+
+  /* Skeleton pulse — used by components/ui/Skeleton.tsx inline style */
+  @keyframes skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
     }
   }
 

@@ -17,6 +17,7 @@ import {
   ChevronDown,
   Settings,
   MessageSquare,
+  X,
 } from "lucide-react";
 import {
   formatDate,
@@ -209,7 +210,8 @@ function SpecRow({ label, value, mono }: any) {
 function FileCard({ file, icon, onPreview, onDownload }: any) {
   const isArtwork = file.file_type === "artwork";
   const url = file.signed_url || file.file_url;
-  const kind = isArtwork ? previewKind(file.file_name) : null;
+  // Output bundles include a JPG/PDF preview alongside the stitch files.
+  const kind = previewKind(file.file_name);
   return (
     <div
       className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3"
@@ -1365,46 +1367,90 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
       {/* Preview overlay — stays on the page, never opens a new tab */}
       {previewFile && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center p-4"
-          style={{ background: "rgba(0,0,0,0.85)" }}
+          className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6"
+          style={{ background: "rgba(2,6,23,0.82)" }}
           onClick={() => setPreviewFile(null)}
         >
-          <div className="absolute left-4 top-4 z-10 flex gap-2">
-            <button
-              onClick={() => saveFile(previewFile.url, previewFile.name)}
-              className="flex h-10 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white"
-              style={{ background: "rgba(255,255,255,0.16)", border: "none", cursor: "pointer" }}
-            >
-              <Download size={13} /> Download
-            </button>
-          </div>
-          <button
-            onClick={() => setPreviewFile(null)}
-            className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full text-xl text-white"
-            style={{ background: "rgba(255,255,255,0.1)", border: "none", cursor: "pointer" }}
+          <div
+            className="flex max-h-[92vh] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border"
+            style={{ background: "var(--surface)", borderColor: "var(--border2)" }}
+            onClick={(e) => e.stopPropagation()}
           >
-            ×
-          </button>
-          {previewFile.kind === "pdf" ? (
             <div
-              className="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-xl"
-              style={{ background: "#fff" }}
-              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-3 border-b px-4 py-3"
+              style={{ borderColor: "var(--border)" }}
             >
-              <PdfPreviewFrame
-                url={previewFile.url}
+              {previewFile.kind === "pdf" && (
+                <span
+                  className="rounded px-1.5 py-0.5 text-[9px] font-extrabold text-white"
+                  style={{ background: "#DC2626", letterSpacing: "0.04em" }}
+                >
+                  PDF
+                </span>
+              )}
+              <span
+                className="min-w-0 flex-1 truncate text-xs font-bold"
+                style={{ color: txt }}
                 title={previewFile.name}
-                style={{ width: "100%", height: "85vh" }}
-              />
+              >
+                {previewFile.name}
+              </span>
+              <button
+                onClick={() => saveFile(previewFile.url, previewFile.name)}
+                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-semibold"
+                style={{
+                  background: "var(--elevated)",
+                  borderColor: "var(--border2)",
+                  color: txt2,
+                  cursor: "pointer",
+                }}
+              >
+                <Download size={12} /> Download
+              </button>
+              <button
+                onClick={() => setPreviewFile(null)}
+                aria-label="Close preview"
+                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg"
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: txt2,
+                  cursor: "pointer",
+                }}
+              >
+                <X size={16} />
+              </button>
             </div>
-          ) : (
-            <img
-              src={previewFile.url}
-              alt={previewFile.name}
-              className="max-h-[90vh] max-w-full rounded-xl object-contain"
-              onClick={(e) => e.stopPropagation()}
-            />
-          )}
+            <div
+              className="flex items-center justify-center overflow-auto"
+              style={{
+                background: previewFile.kind === "pdf" ? "#e2e8f0" : "#0b1220",
+                padding: previewFile.kind === "pdf" ? 16 : 0,
+              }}
+            >
+              {previewFile.kind === "pdf" ? (
+                <div
+                  className="w-full overflow-hidden rounded-md"
+                  style={{
+                    background: "#fff",
+                    boxShadow: "0 6px 24px rgba(15,23,42,0.22)",
+                  }}
+                >
+                  <PdfPreviewFrame
+                    url={previewFile.url}
+                    title={previewFile.name}
+                    style={{ width: "100%", height: "74vh" }}
+                  />
+                </div>
+              ) : (
+                <img
+                  src={previewFile.url}
+                  alt={previewFile.name}
+                  className="max-h-[78vh] max-w-full object-contain"
+                />
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>

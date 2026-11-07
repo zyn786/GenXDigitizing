@@ -673,7 +673,7 @@ export function PortfolioModal({ item, onClose }: Props) {
               <div className="mt-7 space-y-2.5 border-t border-[var(--border)] pt-5">
                 <Link
                   href={buildUploadHref(item)}
-                  className="group hidden min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-3 text-center text-xs font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 sm:flex sm:text-sm"
+                  className="group hidden min-h-[3rem] w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-3 text-center text-xs font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 sm:flex sm:text-sm"
                 >
                   <Sparkles size={16} />
                   Make something like this
@@ -687,7 +687,7 @@ export function PortfolioModal({ item, onClose }: Props) {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="hidden min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border2)] bg-[var(--surface)] px-4 py-2.5 text-xs font-medium text-[var(--txt2)] transition hover:border-[var(--border3)] hover:text-[var(--txt)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:flex"
+                  className="hidden min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border2)] bg-[var(--surface)] px-4 py-2.5 text-xs font-medium text-[var(--txt2)] transition hover:border-[var(--border3)] hover:text-[var(--txt)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:flex"
                 >
                   {shareState === "copied" ? (
                     <Check size={15} className="text-emerald-600" />
@@ -731,7 +731,7 @@ export function PortfolioModal({ item, onClose }: Props) {
               care that framer-motion's transform on the dialog would otherwise
               break `position: fixed`. */}
           <div
-            className="bg-[var(--bg)]/95 sticky bottom-0 z-30 border-t border-[var(--border)] px-3 py-3 backdrop-blur-sm sm:hidden"
+            className="bg-[rgb(var(--bg-rgb)/0.95)] sticky bottom-0 z-30 border-t border-[var(--border)] px-3 py-3 sm:hidden"
             style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
           >
             {/* The clipboard can refuse; show the link rather than a dead end. */}
@@ -744,7 +744,7 @@ export function PortfolioModal({ item, onClose }: Props) {
             <div className="flex items-center gap-2">
               <Link
                 href={buildUploadHref(item)}
-                className="group flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-3 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="group flex min-h-[3rem] flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-3 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               >
                 <Sparkles size={16} />
                 Make something like this

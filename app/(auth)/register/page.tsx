@@ -1,5 +1,4 @@
 "use client";
-export const dynamic = "force-dynamic";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -212,7 +211,7 @@ export default function RegisterPage() {
   ];
 
   return (
-    <div className="animate-fade-in">
+    <div className="animate-fade-in-up">
       {/* Logo */}
       <div className="mb-6 flex flex-col items-center gap-3">
         <Image
@@ -527,7 +526,7 @@ export default function RegisterPage() {
                 </div>
 
                 {/* Guarantee badge — Step 3 */}
-                <div className="from-[#16A34A]/8 to-[#2563EB]/8 mb-5 rounded-xl border border-[#16A34A]/15 bg-gradient-to-r p-3.5">
+                <div className="from-[#16A34A]/[0.08] to-[#2563EB]/[0.08] mb-5 rounded-xl border border-[#16A34A]/15 bg-gradient-to-r p-3.5">
                   <div className="mb-1.5 flex items-center gap-2">
                     <Shield size={14} className="text-[#16A34A]" />
                     <span className="text-[11px] font-semibold text-[#16A34A]">
@@ -556,11 +555,11 @@ export default function RegisterPage() {
                     className="cursor-pointer text-xs leading-snug text-[var(--txt2)]"
                   >
                     I agree to the{" "}
-                    <Link href="/terms" className="text-[#2563EB] hover:underline">
+                    <Link href="/terms-and-conditions" className="text-[#2563EB] hover:underline">
                       Terms of Service
                     </Link>{" "}
                     and{" "}
-                    <Link href="/privacy" className="text-[#2563EB] hover:underline">
+                    <Link href="/privacy-policy" className="text-[#2563EB] hover:underline">
                       Privacy Policy
                     </Link>
                   </label>

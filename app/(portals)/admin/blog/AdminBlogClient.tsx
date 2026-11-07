@@ -165,12 +165,17 @@ export default function AdminBlogPage() {
 
   // ── Image upload handlers ──────────────────────────────────────
   async function uploadFile(file: File): Promise<string | null> {
-    const fd = new FormData();
-    fd.append("files", file);
-    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    if (!res.ok) throw new Error("Upload failed");
-    const results = await res.json();
-    return results[0]?.url || null;
+    try {
+      const fd = new FormData();
+      fd.append("files", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      if (!res.ok) throw new Error("Upload failed");
+      const results = await res.json();
+      return results[0]?.url || null;
+    } catch {
+      toast.error("Upload failed. Check your connection and try again.");
+      return null;
+    }
   }
 
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -1115,7 +1120,7 @@ export default function AdminBlogPage() {
                                 }
                                 className={`flex cursor-pointer items-center gap-1.5 rounded-lg border bg-transparent px-3 py-2 text-[11px] font-semibold transition-all ${
                                   (s.layout || "text-only") === tpl.value
-                                    ? "bg-[#2563EB]/8 border-[#2563EB] text-[#2563EB]"
+                                    ? "bg-[#2563EB]/[0.08] border-[#2563EB] text-[#2563EB]"
                                     : "border-[var(--border)] text-[var(--txt3)] hover:border-[var(--border3)] hover:text-[var(--txt)]"
                                 }`}
                               >

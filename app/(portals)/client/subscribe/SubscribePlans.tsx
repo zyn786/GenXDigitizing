@@ -860,7 +860,7 @@ export function SubscribePlans() {
                   id={`plan-card-${plan.id}`}
                   className={`relative flex flex-col rounded-2xl border-2 p-5 transition-all sm:p-6 ${
                     plan.popular
-                      ? "bg-[#2563EB]/3 border-[#2563EB] shadow-[0_4px_20px_rgba(37,99,235,0.1)]"
+                      ? "bg-[#2563EB]/[0.03] border-[#2563EB] shadow-[0_4px_20px_rgba(37,99,235,0.1)]"
                       : "border-[var(--border2)] bg-[var(--surface)]"
                   } ${preselectedPlan === plan.id ? "ring-2 ring-[#F59E0B] ring-offset-2" : ""}`}
                 >

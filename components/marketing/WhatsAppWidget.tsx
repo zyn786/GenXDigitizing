@@ -39,6 +39,7 @@ export function WhatsAppWidget() {
               </div>
               <button
                 onClick={() => setOpen(false)}
+                aria-label="Close chat panel"
                 className="rounded-lg p-1 text-white transition-colors hover:bg-white/10"
               >
                 <X size={16} />

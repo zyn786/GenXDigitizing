@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { SITE_INFO, SITE_CLAIMS } from "@/lib/site-config";
 import { createClient } from "@/lib/supabase/client";
 import {
-  ChevronRight,
   ChevronDown,
   Star,
   Shield,
@@ -195,6 +194,8 @@ function AuthButtons() {
             setShowNotifs(!showNotifs);
             if (!showNotifs) fetchNotifs();
           }}
+          aria-label="Notifications"
+          aria-expanded={showNotifs}
           className="relative cursor-pointer rounded-[8px] border-none bg-transparent p-2 text-[var(--txt2)] transition-colors hover:bg-[var(--border)] hover:text-[var(--txt)]"
         >
           <Bell size={16} />
@@ -305,7 +306,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
 
         {/* Desktop links */}
         <div className="hidden items-center gap-0 lg:flex">
-          {LINKS.filter((l) => !l.mobileOnly).map((l) => {
+          {LINKS.map((l) => {
             const isActive =
               l.href === "/home"
                 ? pathname === "/" || pathname === "/home" || pathname.startsWith("/home/")
@@ -318,7 +319,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                   "relative rounded-xl px-2 py-2.5 text-[12px] font-semibold no-underline transition-all duration-200 xl:px-3 xl:text-[13px]",
                   isActive
                     ? "text-[var(--txt)]"
-                    : "hover:bg-[var(--elevated)]/60 text-[var(--txt2)] hover:text-[var(--txt)]"
+                    : "hover:bg-[rgb(var(--elevated-rgb)/0.6)] text-[var(--txt2)] hover:text-[var(--txt)]"
                 )}
               >
                 {l.label}
@@ -540,7 +541,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                                 "flex w-full cursor-pointer items-center gap-3 rounded-xl border-none bg-transparent px-3 py-3 text-sm font-semibold transition-all duration-150",
                                 isActive
                                   ? "bg-[#2563EB]/15 text-[var(--txt)]"
-                                  : "hover:bg-[var(--elevated)]/50 text-[var(--txt2)] hover:text-[var(--txt)]"
+                                  : "hover:bg-[rgb(var(--elevated-rgb)/0.5)] text-[var(--txt2)] hover:text-[var(--txt)]"
                               )}
                             >
                               <span className="text-[var(--txt3)]">{NAV_ICONS[l.href]}</span>
@@ -570,7 +571,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                                     <Link
                                       href={sub.href}
                                       onClick={() => setOpen(false)}
-                                      className="hover:bg-[var(--elevated)]/60 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-[var(--txt3)] no-underline transition-all hover:text-[var(--txt)]"
+                                      className="hover:bg-[rgb(var(--elevated-rgb)/0.6)] flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-[var(--txt3)] no-underline transition-all hover:text-[var(--txt)]"
                                     >
                                       <span className="h-1 w-1 flex-shrink-0 rounded-full bg-[var(--border3)]" />
                                       {sub.label}
@@ -588,7 +589,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                               "flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-semibold no-underline transition-all duration-150",
                               isActive
                                 ? "bg-[#2563EB]/15 text-[var(--txt)]"
-                                : "hover:bg-[var(--elevated)]/50 text-[var(--txt2)] hover:text-[var(--txt)]"
+                                : "hover:bg-[rgb(var(--elevated-rgb)/0.5)] text-[var(--txt2)] hover:text-[var(--txt)]"
                             )}
                           >
                             <span className="text-[var(--txt3)]">{NAV_ICONS[l.href]}</span>
@@ -613,7 +614,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                   <Link
                     href="/login"
                     onClick={() => setOpen(false)}
-                    className="hover:bg-[var(--elevated)]/50 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--txt2)] no-underline transition-all duration-150 hover:text-[var(--txt)]"
+                    className="hover:bg-[rgb(var(--elevated-rgb)/0.5)] flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--txt2)] no-underline transition-all duration-150 hover:text-[var(--txt)]"
                   >
                     <LogIn size={16} className="text-[var(--txt3)]" />
                     Sign In

@@ -210,7 +210,7 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
                 transition={{ duration: 0.4, delay: i * 0.1 }}
                 className={`relative flex flex-col rounded-2xl border-2 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-6 ${
                   plan.popular
-                    ? "to-[#7C3AED]/3 border-[#2563EB] bg-gradient-to-b from-[#2563EB]/5 shadow-[0_8px_32px_rgba(37,99,235,0.15)]"
+                    ? "to-[#7C3AED]/[0.03] border-[#2563EB] bg-gradient-to-b from-[#2563EB]/5 shadow-[0_8px_32px_rgba(37,99,235,0.15)]"
                     : "border-[var(--border2)] bg-[var(--surface)] hover:border-[#2563EB]/30"
                 }`}
               >
@@ -356,7 +356,7 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
           <h2 className="mb-2 font-syne text-[22px] font-bold text-white sm:text-[26px]">
             Enterprise Plan
           </h2>
-          <p className="mx-auto mb-5 max-w-[480px] text-[13px] text-gray-400 sm:text-sm">
+          <p className="mx-auto mb-5 max-w-[480px] text-[13px] text-white/70 sm:text-sm">
             Need 100+ designs per month? Get a custom quote with exclusive pricing, dedicated
             project management, and flexible turnaround times tailored to your production volume.
           </p>
@@ -364,7 +364,7 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
             href={`https://wa.me/${SITE_INFO.whatsapp}?text=Hi! I'd like a custom Enterprise plan quote for 100+ designs/month`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-[14px] font-bold text-[#050816] no-underline transition-all hover:bg-gray-100 active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-[14px] font-bold text-[#050816] no-underline transition-all hover:bg-white/90 active:scale-[0.98]"
           >
             Contact Sales <ArrowRight size={15} />
           </a>

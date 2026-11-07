@@ -476,7 +476,7 @@ export function InboxClient({ currentUserId }: { currentUserId: string }) {
                       onClick={() => openThread(t.id)}
                       aria-current={active ? "true" : undefined}
                       className={`w-full px-4 py-3 text-left transition ${
-                        active ? "bg-[var(--elevated)]" : "hover:bg-[var(--elevated)]/60"
+                        active ? "bg-[var(--elevated)]" : "hover:bg-[rgb(var(--elevated-rgb)/0.6)]"
                       }`}
                     >
                       <div className="mb-1 flex items-center gap-2">
@@ -677,7 +677,7 @@ export function InboxClient({ currentUserId }: { currentUserId: string }) {
                   something the customer was told. It is stored in its own
                   table for the same reason. */}
               {capabilities.notes ? (
-                <div className="bg-[var(--elevated)]/40 border-t border-[var(--border)] px-4 py-3">
+                <div className="bg-[rgb(var(--elevated-rgb)/0.4)] border-t border-[var(--border)] px-4 py-3">
                   <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--txt2)]">
                     <StickyNote size={12} />
                     Internal notes

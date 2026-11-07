@@ -148,7 +148,7 @@ export function ChatWindow() {
                 ].map((item) => (
                   <div
                     key={item}
-                    className="bg-[var(--elevated)]/50 rounded-lg px-2.5 py-1.5 text-[11px] text-[var(--txt2)]"
+                    className="bg-[rgb(var(--elevated-rgb)/0.5)] rounded-lg px-2.5 py-1.5 text-[11px] text-[var(--txt2)]"
                   >
                     {item}
                   </div>
@@ -177,6 +177,7 @@ export function ChatWindow() {
         {currentUserRole !== "client" && (
           <button
             onClick={() => setMobileView("sidebar")}
+            aria-label="Back to conversation list"
             className="flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-xl border-none bg-transparent text-[var(--txt2)] transition-all hover:bg-[var(--elevated)] hover:text-[var(--txt)] active:scale-95 md:hidden"
           >
             <ArrowLeft size={18} />
@@ -243,7 +244,7 @@ export function ChatWindow() {
 
       {/* ── Order info bar — admin/crm/designer only ──────── */}
       {order && currentUserRole !== "client" && (
-        <div className="bg-[var(--elevated)]/30 flex min-w-0 flex-shrink-0 flex-wrap items-center gap-2 overflow-hidden border-b border-[var(--border)] px-3 py-1.5 text-[10px] sm:gap-4 sm:px-4 sm:text-[11px]">
+        <div className="bg-[rgb(var(--elevated-rgb)/0.3)] flex min-w-0 flex-shrink-0 flex-wrap items-center gap-2 overflow-hidden border-b border-[var(--border)] px-3 py-1.5 text-[10px] sm:gap-4 sm:px-4 sm:text-[11px]">
           <span className="truncate font-medium text-[var(--txt2)]">{order.service}</span>
           {order.designName && (
             <span className="max-w-[120px] truncate text-[var(--txt2)]">{order.designName}</span>
@@ -257,7 +258,7 @@ export function ChatWindow() {
 
       {/* ── Messages area ─────────────────────────────────── */}
       <div
-        className="bg-[var(--elevated)]/20 min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-2 sm:px-4 sm:py-3"
+        className="bg-[rgb(var(--elevated-rgb)/0.2)] min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-2 sm:px-4 sm:py-3"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
         <AnimatePresence>

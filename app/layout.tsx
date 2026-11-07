@@ -10,20 +10,20 @@ import "./globals.css";
 
 const syne = Syne({
   subsets: ["latin"],
-  weight: ["700"],
+  weight: ["400", "600", "700"],
   variable: "--font-syne",
   display: "swap",
 });
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-inter",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "genxdigitizing — Premium Embroidery Digitizing from $7",
+  title: `genxdigitizing — Premium Embroidery Digitizing from ${SITE_CLAIMS.price.value}`,
   // Built from the claim constants. This sentence and its openGraph twin both
   // said "12hr turnaround" for a day after the site moved to the published
   // range — they are the global description, so they appear in search results

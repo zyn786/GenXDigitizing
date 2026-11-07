@@ -88,13 +88,17 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
   useEffect(() => {
     (async () => {
       if (!user.client_id) return;
-      const { data: sub } = await createClient()
-        .from("client_subscriptions")
-        .select("*")
-        .eq("client_id", user.client_id)
-        .in("status", ["active", "pending", "cancellation_requested"])
-        .maybeSingle();
-      setSubscription(sub);
+      try {
+        const { data: sub } = await createClient()
+          .from("client_subscriptions")
+          .select("*")
+          .eq("client_id", user.client_id)
+          .in("status", ["active", "pending", "cancellation_requested"])
+          .maybeSingle();
+        setSubscription(sub);
+      } catch (e) {
+        console.error("Failed to load subscription:", e);
+      }
     })();
   }, []);
 
@@ -106,19 +110,24 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
       return;
     }
     setUploading(true);
-    const fd = new FormData();
-    fd.append("userId", user.id);
-    fd.append("file", file);
-    const res = await fetch("/api/client/avatar", { method: "POST", body: fd });
-    setUploading(false);
-    if (res.ok) {
-      const data = await res.json();
-      setAvatarUrl(data.url);
-      toast.success("Profile photo updated!");
-    } else {
-      toast.error("Upload failed");
+    try {
+      const fd = new FormData();
+      fd.append("userId", user.id);
+      fd.append("file", file);
+      const res = await fetch("/api/client/avatar", { method: "POST", body: fd });
+      if (res.ok) {
+        const data = await res.json();
+        setAvatarUrl(data.url);
+        toast.success("Profile photo updated!");
+      } else {
+        toast.error("Upload failed");
+      }
+    } catch {
+      toast.error("Upload failed. Check your connection and try again.");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
     }
-    e.target.value = "";
   }
 
   const initials = (user.full_name || "?")

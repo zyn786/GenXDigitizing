@@ -70,18 +70,20 @@ function StarRating({ value, onChange }: any) {
   const LABELS = ["", "Poor", "Fair", "Good", "Great", "Excellent!"];
   return (
     <div className="flex items-center gap-2">
-      <div className="flex gap-1">
+      <div className="flex gap-1" role="radiogroup" aria-label="Rate your order">
         {[1, 2, 3, 4, 5].map((i) => (
-          <span
+          <button
             key={i}
+            type="button"
             onClick={() => onChange(i)}
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover(0)}
-            className="cursor-pointer select-none text-[26px] transition-all sm:text-[28px]"
+            aria-label={`${i} star${i > 1 ? "s" : ""} — ${LABELS[i]}`}
+            className="cursor-pointer select-none border-none bg-transparent p-0 text-[26px] leading-none transition-all sm:text-[28px]"
             style={{ color: (hover || value) >= i ? "#F59E0B" : "#D1D5DB" }}
           >
             ★
-          </span>
+          </button>
         ))}
       </div>
       {(hover || value) > 0 && (
@@ -213,6 +215,8 @@ export function MyOrdersClient({ orders, userId }: any) {
       }).catch(() => {});
       toast.success("Review submitted! ⭐");
       startTx(() => router.refresh());
+    } catch {
+      toast.error("Failed to submit review. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -346,6 +350,15 @@ export function MyOrdersClient({ orders, userId }: any) {
             <div
               key={o.id}
               onClick={() => router.push(`/client/my-orders/${o.id}`)}
+              role="button"
+              tabIndex={0}
+              aria-label={`Open order ${o.order_number}`}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  router.push(`/client/my-orders/${o.id}`);
+                }
+              }}
               className="mb-2.5 cursor-pointer rounded-2xl border p-3.5 transition-all active:scale-[0.99] sm:p-5"
               style={{ background: "var(--surface)", borderColor: "var(--border)" }}
             >
@@ -483,6 +496,7 @@ export function MyOrdersClient({ orders, userId }: any) {
                         onChange={(e) => setReviewText(e.target.value)}
                         rows={2}
                         placeholder="Describe what changes you need…"
+                        aria-label="Revision request"
                         className="box-border w-full resize-none rounded-xl border p-2.5 text-xs outline-none"
                         style={{
                           background: "var(--elevated)",
@@ -538,13 +552,14 @@ export function MyOrdersClient({ orders, userId }: any) {
               {/* Pay button */}
               {invoice?.status === "pending" && invoice.payoneer_checkout_url && (
                 <div className="mt-3" onClick={(e) => e.stopPropagation()}>
-                  <a href={invoice.payoneer_checkout_url} target="_blank" rel="noreferrer">
-                    <button
-                      className="cursor-pointer rounded-xl border-none px-5 py-2.5 text-sm font-semibold text-white"
-                      style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})` }}
-                    >
-                      Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
-                    </button>
+                  <a
+                    href={invoice.payoneer_checkout_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex cursor-pointer items-center rounded-xl px-5 py-2.5 text-sm font-semibold text-white no-underline"
+                    style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})` }}
+                  >
+                    Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
                   </a>
                 </div>
               )}
@@ -567,6 +582,7 @@ export function MyOrdersClient({ orders, userId }: any) {
                     onChange={(e) => setReviewText(e.target.value)}
                     rows={3}
                     placeholder="Stitch quality, turnaround, communication…"
+                    aria-label="Review text"
                     className="mb-3 box-border w-full resize-none rounded-xl border p-3 text-[13px] outline-none sm:text-sm"
                     style={{
                       background: "var(--elevated)",

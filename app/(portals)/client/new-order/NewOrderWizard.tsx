@@ -184,20 +184,24 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
   // Load subscription
   useEffect(() => {
     (async () => {
-      if (!clientId) return;
-      const { data: sub } = await supabase
-        .from("client_subscriptions")
-        .select("*")
-        .eq("client_id", clientId)
-        .eq("status", "active")
-        .maybeSingle();
-      setSubscription(sub);
-      const { data: c } = await supabase
-        .from("clients")
-        .select("credit_balance")
-        .eq("id", clientId)
-        .single();
-      setCreditBalance(c?.credit_balance || 0);
+      try {
+        if (!clientId) return;
+        const { data: sub } = await supabase
+          .from("client_subscriptions")
+          .select("*")
+          .eq("client_id", clientId)
+          .eq("status", "active")
+          .maybeSingle();
+        setSubscription(sub);
+        const { data: c } = await supabase
+          .from("clients")
+          .select("credit_balance")
+          .eq("id", clientId)
+          .single();
+        setCreditBalance(c?.credit_balance || 0);
+      } catch {
+        // Non-fatal: subscription state just stays unset.
+      }
     })();
   }, []);
 
@@ -426,6 +430,7 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
         {step > 1 && (
           <button
             onClick={() => setStep(step - 1)}
+            aria-label="Back"
             className="flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border active:scale-95"
             style={{ background: "var(--elevated)", borderColor: "var(--border2)", color: txt2 }}
           >

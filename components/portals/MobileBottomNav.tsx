@@ -108,6 +108,7 @@ function MenuDrawer({
           </div>
           <button
             onClick={handleClose}
+            aria-label="Close menu"
             className="rounded-lg p-2 hover:bg-[var(--elevated)]"
             style={{ color: "var(--txt2)" }}
           >
@@ -235,7 +236,7 @@ function MobileBottomNavInner({
                   {menuOpen && (
                     <motion.div
                       layoutId="bottomNavActive"
-                      className="bg-[#6D28D9]/8 absolute inset-1 rounded-2xl"
+                      className="bg-[#6D28D9]/[0.08] absolute inset-1 rounded-2xl"
                       transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     />
                   )}
@@ -263,7 +264,7 @@ function MobileBottomNavInner({
                 {isActive && (
                   <motion.div
                     layoutId="bottomNavActive"
-                    className="bg-[#6D28D9]/8 absolute inset-1 rounded-2xl"
+                    className="bg-[#6D28D9]/[0.08] absolute inset-1 rounded-2xl"
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}

@@ -193,6 +193,7 @@ const FilePreview = memo(function FilePreview({ att }: { att: Attachment }) {
               e.stopPropagation();
               downloadFile();
             }}
+            aria-label="Download attachment"
             className={`absolute bottom-2 right-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-none bg-black/50 text-white transition-opacity ${longPress ? "opacity-100" : "opacity-0 group-hover/img:opacity-100"}`}
           >
             <Download size={14} />
@@ -262,6 +263,7 @@ function VoiceNotePlayer({ duration, played }: { duration: number; played: boole
     <div className="flex min-w-[160px] items-center gap-2.5">
       <button
         onClick={togglePlay}
+        aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
         className="flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-[#7C3AED] text-white transition-colors hover:bg-[#7C3AED]"
       >
         {isPlaying ? <Pause size={13} /> : <Play size={13} className="ml-0.5" />}

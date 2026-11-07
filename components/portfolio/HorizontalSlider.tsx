@@ -102,6 +102,7 @@ export function HorizontalSlider({
         initial={false}
         animate={{ opacity: showLeftArrow ? 1 : 0, x: showLeftArrow ? 0 : -10 }}
         onClick={() => scroll("left")}
+        aria-label="Scroll left"
         className="pointer-events-none absolute left-0 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl border border-[var(--border2)] bg-white/90 text-[var(--txt2)] shadow-lg transition-all hover:border-[var(--border3)] hover:text-[var(--txt)]"
         style={{ pointerEvents: showLeftArrow ? "auto" : "none" }}
       >
@@ -113,6 +114,7 @@ export function HorizontalSlider({
         initial={false}
         animate={{ opacity: showRightArrow ? 1 : 0, x: showRightArrow ? 0 : 10 }}
         onClick={() => scroll("right")}
+        aria-label="Scroll right"
         className="pointer-events-none absolute right-0 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl border border-[var(--border2)] bg-white/90 text-[var(--txt2)] shadow-lg transition-all hover:border-[var(--border3)] hover:text-[var(--txt)]"
         style={{ pointerEvents: showRightArrow ? "auto" : "none" }}
       >

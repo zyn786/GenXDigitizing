@@ -28,6 +28,15 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      aria-label={`View ${item.title}`}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className="group relative w-full animate-fade-in-up cursor-pointer select-none overflow-hidden rounded-2xl transition-all duration-500"
       style={{
         background: "var(--surface)",
@@ -59,7 +68,7 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
               loading="lazy"
               onError={() => setImgError(true)}
               className="object-cover transition-all duration-700"
-              sizes="(max-width: 768px) 50vw, 33vw"
+              sizes="(max-width: 640px) 82vw, 33vw"
               style={{
                 transform: isHovered ? "scale(1.06)" : "scale(1)",
                 filter: isHovered ? "brightness(1.05)" : "brightness(1)",
@@ -95,7 +104,7 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
         </h3>
 
         {item.description ? (
-          <p className="line-clamp-2 text-[11px] leading-relaxed text-[var(--txt2)] opacity-80 sm:text-xs">
+          <p className="line-clamp-2 min-h-[36px] text-[11px] leading-relaxed text-[var(--txt2)] opacity-80 sm:min-h-[39px] sm:text-xs">
             {item.description}
           </p>
         ) : null}

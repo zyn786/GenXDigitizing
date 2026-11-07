@@ -8,6 +8,10 @@ import { AnimatedSection } from "@/components/shared/AnimatedSection";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
 
+/** Stable fallback so a missing post.date never renders a different
+    server/client value (hydration mismatch). */
+const FALLBACK_DATE = "2025-01-01";
+
 function renderInline(text: string) {
   const parts = text.split(/(\*\*\*.*?\*\*\*|\*\*.*?\*\*|\*.*?\*)/);
   return parts.map((part, i) => {
@@ -230,7 +234,7 @@ export default function BlogContent({
         </p>
         <div className="mb-6 flex items-center justify-center gap-4 text-xs text-[var(--txt3)]">
           <span className="flex items-center gap-1">
-            <Calendar size={12} /> {post.date || new Date().toISOString().split("T")[0]}
+            <Calendar size={12} /> {post.date || FALLBACK_DATE}
           </span>
           <span className="flex items-center gap-1">
             <Clock size={12} /> {post.readTime || "6 min read"}

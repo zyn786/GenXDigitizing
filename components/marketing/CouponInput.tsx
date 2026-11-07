@@ -61,6 +61,7 @@ export function CouponInput({
             </div>
             <button
               onClick={onRemove}
+              aria-label="Remove coupon"
               className="flex-shrink-0 rounded-lg p-1.5 text-[var(--txt3)] transition-colors hover:bg-red-50 hover:text-red-500"
             >
               <X size={14} />

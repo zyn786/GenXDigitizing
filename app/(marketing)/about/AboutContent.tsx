@@ -287,8 +287,8 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
           size={500}
           className="left-1/2 top-[-150px] -translate-x-1/2 opacity-20"
         />
-        <GradientOrb color="#7C3AED" size={300} className="opacity-8 right-[5%] top-[20%]" />
-        <GradientOrb color="#F97316" size={250} className="opacity-6 bottom-[10%] left-[5%]" />
+        <GradientOrb color="#7C3AED" size={300} className="opacity-[0.08] right-[5%] top-[20%]" />
+        <GradientOrb color="#F97316" size={250} className="opacity-[0.06] bottom-[10%] left-[5%]" />
 
         <motion.span
           initial={{ opacity: 0, y: 8 }}
@@ -408,7 +408,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           MISSION
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-18 py-10 sm:py-14">
+      <section className="md:py-16 py-10 sm:py-14">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-white/90 p-8 text-center sm:p-12 md:p-16">
@@ -442,7 +442,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           STATISTICS — Full-width counter section
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-18 py-10 sm:py-14">
+      <section className="md:py-16 py-10 sm:py-14">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">
@@ -488,7 +488,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           WHY CLIENTS CHOOSE US
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-18 py-10 sm:py-14">
+      <section className="md:py-16 py-10 sm:py-14">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">
@@ -540,7 +540,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           MEET THE TEAM
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-18 py-10 sm:py-14">
+      <section className="md:py-16 py-10 sm:py-14">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">
@@ -594,7 +594,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           COMPANY VALUES
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-18 py-10 sm:py-14">
+      <section className="md:py-16 py-10 sm:py-14">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">
@@ -635,7 +635,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           PROCESS TIMELINE
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-18 py-10 sm:py-14">
+      <section className="md:py-16 py-10 sm:py-14">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">

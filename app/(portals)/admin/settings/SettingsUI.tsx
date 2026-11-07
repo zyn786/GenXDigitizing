@@ -222,8 +222,8 @@ export function AdminSettingsUI({
     name: "genxdigitizing",
     email: "support@genxdigitizing.com",
     whatsapp: "",
-    timezone: "Asia/Karachi (UTC+5)",
-    country: "Pakistan",
+    timezone: "America/New_York (UTC-5)",
+    country: "US",
   });
   const [payoneer, setPayoneer] = useState({
     client_id: "",
@@ -233,8 +233,8 @@ export function AdminSettingsUI({
   });
   const [resend, setResend] = useState({
     api_key: "",
-    from_email: "orders@genxdigitizing.com",
-    from_name: "genxdigitizing",
+    from_email: "order@genxdigitizing.com",
+    from_name: "GenX Digitizing",
     reply_to: "support@genxdigitizing.com",
   });
   const [sla, setSla] = useState({ standard_h: 24, rush_h: 6, urgent_h: 3, big_design_h: 12 });

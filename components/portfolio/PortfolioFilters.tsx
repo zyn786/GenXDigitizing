@@ -24,7 +24,7 @@ export function PortfolioFilters({ active, onChange, counts, categories }: Portf
   return (
     // Flex-wrap, not a fixed grid: the homepage now renders every category
     // that has work, and a hardcoded 3-column grid stranded the fourth.
-    <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-2 sm:gap-3">
+    <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-1.5 sm:gap-3">
       {categories.map((cat) => {
         const isActive = current === cat.slug;
         const count = counts[cat.slug] ?? 0;
@@ -35,7 +35,7 @@ export function PortfolioFilters({ active, onChange, counts, categories }: Portf
             onClick={() => onChange(cat.slug)}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className={`relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all duration-200 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm ${
+            className={`relative inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[10px] font-semibold transition-all duration-200 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm ${
               isActive
                 ? "text-white shadow-lg"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--txt2)] hover:border-[var(--border3)] hover:text-[var(--txt)]"
@@ -50,11 +50,11 @@ export function PortfolioFilters({ active, onChange, counts, categories }: Portf
                 : {}
             }
           >
-            <span className="flex-shrink-0 text-sm leading-none sm:text-base">{cat.emoji}</span>
+            <span className="flex-shrink-0 text-[11px] leading-none sm:text-base">{cat.emoji}</span>
             <span className="whitespace-nowrap">{cat.name}</span>
             {count > 0 && (
               <span
-                className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                className={`inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-[9px] font-bold ${
                   isActive ? "bg-white/25 text-white" : "bg-[var(--elevated)] text-[var(--txt3)]"
                 }`}
               >

@@ -87,6 +87,7 @@ export function EmailCapture() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="your@email.com"
+                      aria-label="Email address"
                       className="w-full rounded-xl border border-white/20 bg-white/10 py-3 pl-9 pr-4 text-sm text-white outline-none transition-all placeholder:text-white/40 focus:border-white/40 focus:ring-2 focus:ring-white/10"
                     />
                   </div>

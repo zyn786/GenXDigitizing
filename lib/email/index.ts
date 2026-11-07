@@ -9,6 +9,7 @@ import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/server";
 import { bareAddress, composeFrom, composeReplyTo } from "@/lib/email/address";
 import { logEmailFailure } from "@/lib/email/log";
+import { SITE_INFO } from "@/lib/site-config";
 
 function getResend() {
   return new Resend(process.env.RESEND_API_KEY ?? "placeholder");
@@ -943,7 +944,7 @@ export async function emailRequestReceived(params: {
   viaUpload?: boolean;
 }) {
   const firstName = (params.name || "").trim().split(/\s+/)[0] || "there";
-  const whatsapp = "https://wa.me/18302102135";
+  const whatsapp = `https://wa.me/${SITE_INFO.whatsapp}`;
 
   const html = baseLayout(
     `
@@ -1019,7 +1020,7 @@ export async function emailFollowUp(params: {
   reference?: string | null;
 }) {
   const firstName = (params.name || "").trim().split(/\s+/)[0] || "there";
-  const whatsapp = "https://wa.me/18302102135";
+  const whatsapp = `https://wa.me/${SITE_INFO.whatsapp}`;
 
   const opening =
     params.sequence <= 1

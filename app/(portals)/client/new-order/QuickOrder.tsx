@@ -391,6 +391,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
             value={designName}
             onChange={(e) => setDesignName(e.target.value)}
             placeholder="Design name (auto-filled from file)"
+            aria-label="Design name"
             className={inputCls + " mb-1.5"}
             style={inputStyle}
           />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Upload } from "lucide-react";
 import { SITE_CLAIMS, SITE_INFO } from "@/lib/site-config";
@@ -25,10 +26,25 @@ import { SITE_CLAIMS, SITE_INFO } from "@/lib/site-config";
  * pushed Upload Design down to a secondary colour in the first place.
  */
 export function MobileCtaBar({ hidden = false }: { hidden?: boolean }) {
+  // Hidden at the top of the page so the hero gets the full viewport;
+  // slides in once the user scrolls past the first half-screen, and
+  // slides back out when they return to the top.
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.5);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   if (hidden) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#0F3460] shadow-[0_-2px_12px_rgba(15,52,96,0.25)] sm:hidden">
+    <div
+      className={`fixed inset-x-0 bottom-0 z-40 bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#0F3460] shadow-[0_-2px_12px_rgba(15,52,96,0.25)] transition-all duration-300 sm:hidden ${
+        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"
+      }`}
+    >
       <div className="flex items-center gap-2 px-3 pt-2.5">
         <a
           href={`https://wa.me/${SITE_INFO.whatsapp}`}

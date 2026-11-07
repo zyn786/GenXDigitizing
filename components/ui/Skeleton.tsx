@@ -304,13 +304,6 @@ export function PortalSkeleton({
 
       {/* Mobile bottom nav */}
       <SkeletonMobileNav />
-
-      <style>{`
-        @keyframes skeleton-pulse {
-          0%, 100% { opacity: 1; }
-          50%      { opacity: 0.35; }
-        }
-      `}</style>
     </div>
   );
 }

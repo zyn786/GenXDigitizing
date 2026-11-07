@@ -70,7 +70,14 @@ const config: Config = {
       fontFamily: {
         syne: ["var(--font-syne)", "'Syne'", "sans-serif"],
         inter: ["var(--font-inter)", "sans-serif"],
-        mono: ["var(--font-mono)", "monospace"],
+        mono: [
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Consolas",
+          "Liberation Mono",
+          "monospace",
+        ],
       },
 
       // ── Typography Scale ──────────────────────────────────
@@ -145,6 +152,7 @@ const config: Config = {
       animation: {
         marquee: "marquee 35s linear infinite",
         "marquee-rev": "marqueeReverse 35s linear infinite",
+        "marquee-slow": "marquee 45s linear infinite",
         float: "float 8s ease-in-out infinite",
         "fade-in-up": "fade-in-up 0.4s ease-out both",
         "pulse-success": "pulse-success 0.6s ease-out",

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useNotificationContext } from "@/hooks/NotificationProvider";
 import { formatRelative } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import { Bell, CheckCheck, Loader2, RefreshCw, Star } from "lucide-react";
 import type { NotifType } from "@/types";
 
@@ -107,8 +108,13 @@ export function NotificationsPage({
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await refetch();
-    setTimeout(() => setRefreshing(false), 600);
+    try {
+      await refetch();
+    } catch {
+      toast.error("Refresh failed. Check your connection and try again.");
+    } finally {
+      setTimeout(() => setRefreshing(false), 600);
+    }
   };
 
   const roleGradient = ROLE_GRADIENTS[userRole || ""] ?? ROLE_GRADIENTS.admin;
@@ -301,6 +307,9 @@ export function NotificationsPage({
             return (
               <div
                 key={n.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${n.title || "Notification"}${isUnread ? " (unread)" : ""}`}
                 className="group cursor-pointer rounded-2xl border px-4 py-3.5 transition-all active:scale-[0.98] sm:px-5 sm:py-4"
                 style={{
                   background: isUnread ? c.bgSoft : "var(--surface)",
@@ -312,6 +321,12 @@ export function NotificationsPage({
                   markRead(n.id);
                   if (n.action_url) {
                     window.location.href = n.action_url;
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    (e.currentTarget as HTMLElement).click();
                   }
                 }}
               >

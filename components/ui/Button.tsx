@@ -12,7 +12,6 @@ const buttonVariants = cva(
     "cursor-pointer outline-none select-none",
     "disabled:opacity-50 disabled:cursor-not-allowed",
     "active:scale-[0.97]",
-    "border-none",
     "focus-visible:ring-2 focus-visible:ring-[#2563EB]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]",
   ].join(" "),
   {

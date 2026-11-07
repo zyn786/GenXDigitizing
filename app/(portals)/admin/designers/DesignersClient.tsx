@@ -275,7 +275,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
           >
             <div className="mb-4 flex items-center gap-3">
               <div
-                className="w-13 h-13 flex flex-shrink-0 items-center justify-center rounded-full text-lg font-bold text-white"
+                className="w-12 h-12 flex flex-shrink-0 items-center justify-center rounded-full text-lg font-bold text-white"
                 style={{
                   background: `linear-gradient(135deg,${CARD_COLORS[2].bg},${CARD_COLORS[5].bg})`,
                   width: 52,

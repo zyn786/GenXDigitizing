@@ -157,7 +157,7 @@ export function PortfolioPreview() {
                   />
                   {/* Cards */}
                   <div
-                    className="scrollbar-none flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pl-5 pr-5"
+                    className="scrollbar-none flex snap-x snap-mandatory gap-4 overflow-x-auto pl-4 pr-4"
                     style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
                   >
                     {filtered.map((item, idx) => (
@@ -181,20 +181,20 @@ export function PortfolioPreview() {
                 <div className="relative hidden overflow-hidden py-6 sm:block">
                   {/* Ambient glow */}
                   <div
-                    className="opacity-8 pointer-events-none absolute left-1/4 top-1/2 h-[200px] w-[400px] -translate-y-1/2 rounded-full blur-[120px]"
+                    className="pointer-events-none absolute left-1/4 top-1/2 h-[200px] w-[400px] -translate-y-1/2 rounded-full opacity-[0.08] blur-[120px]"
                     style={{
                       background: `radial-gradient(circle, ${filtered[0]?.accent || "#2563EB"} 0%, transparent 70%)`,
                     }}
                   />
                   <div
-                    className="opacity-6 pointer-events-none absolute right-1/4 top-1/2 h-[200px] w-[400px] -translate-y-1/2 rounded-full blur-[120px]"
+                    className="pointer-events-none absolute right-1/4 top-1/2 h-[200px] w-[400px] -translate-y-1/2 rounded-full opacity-[0.06] blur-[120px]"
                     style={{ background: `radial-gradient(circle, #7C3AED 0%, transparent 70%)` }}
                   />
                   {/* Marquee. The list is tripled for a seamless loop, so it
                       is capped first — with "All Work" selected this is the sum
                       of every category, and an uncapped 32 would mount ~96
                       cards. A no-op at today's portfolio size. */}
-                  <div className="animate-marquee-slow flex w-max gap-5 px-8">
+                  <div className="animate-marquee-third flex w-max gap-5 px-8">
                     {filtered.length > 0
                       ? [...marqueeItems, ...marqueeItems, ...marqueeItems].map((item, idx) => (
                           <div
@@ -219,8 +219,13 @@ export function PortfolioPreview() {
 
         {/* CTA — contained */}
         <div className="mx-auto mt-8 flex max-w-[1400px] justify-center px-4 sm:mt-12 sm:px-6 md:px-12">
-          <Link href="/portfolio">
-            <Button variant="grad" size="lg" rightIcon={<ArrowRight size={15} />}>
+          <Link href="/portfolio" className="w-full sm:w-auto">
+            <Button
+              variant="grad"
+              size="lg"
+              className="w-full sm:w-auto"
+              rightIcon={<ArrowRight size={15} />}
+            >
               View Full Portfolio
             </Button>
           </Link>

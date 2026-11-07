@@ -7,16 +7,10 @@ import {
   ArrowRight,
   Upload,
   Check,
-  Star,
   Clock,
   Shield,
   Zap,
-  Layers,
   Download,
-  Eye,
-  Palette,
-  Ruler,
-  ImageOff,
 } from "lucide-react";
 import { AnimatedSection } from "@/components/shared/AnimatedSection";
 import { GradientOrb } from "@/components/shared/GradientOrb";
@@ -79,7 +73,7 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
           <GradientOrb
             color={data.color}
             size={340}
-            className="opacity-12 left-1/2 top-[-120px] -translate-x-1/2"
+            className="opacity-[0.12] left-1/2 top-[-120px] -translate-x-1/2"
           />
           <span
             className="mb-4 inline-flex rounded-full px-3.5 py-1 text-xs font-semibold uppercase tracking-wider"
