@@ -1,9 +1,13 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiRole, ADMIN_OR_CRM } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 // GET /api/crm/lead-orders?email=client@email.com
 export async function GET(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_OR_CRM);
+  if (denied) return denied;
+
   try {
     const email = req.nextUrl.searchParams.get("email");
     if (!email) return NextResponse.json({ error: "Email required" }, { status: 400 });

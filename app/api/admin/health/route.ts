@@ -17,10 +17,14 @@ export const dynamic = "force-dynamic";
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { runInvariantChecks, summarise } from "@/lib/invariants";
 
 export async function GET(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   try {
     const raw = req.nextUrl.searchParams.get("window");
     const windowHours = Math.min(Math.max(Number(raw) || 24, 1), 24 * 30);

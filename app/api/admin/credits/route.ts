@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 /**
@@ -7,6 +8,9 @@ import { createAdminClient } from "@/lib/supabase/server";
  * Get credit history for a client (admin only — protected by middleware)
  */
 export async function GET(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   const clientId = req.nextUrl.searchParams.get("clientId");
   if (!clientId) return NextResponse.json({ error: "clientId required" }, { status: 400 });
 
@@ -38,6 +42,9 @@ export async function GET(req: NextRequest) {
  * Body: { clientId, amount, reason }
  */
 export async function POST(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   try {
     const { clientId, amount, reason } = await req.json();
     if (!clientId || amount == null)

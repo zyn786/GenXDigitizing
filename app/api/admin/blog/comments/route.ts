@@ -1,9 +1,13 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 // GET — list all comments (with post title)
 export async function GET(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   const supabase = createAdminClient();
   const { searchParams } = new URL(req.url);
   const postId = searchParams.get("post_id");
@@ -22,6 +26,9 @@ export async function GET(req: NextRequest) {
 
 // PUT — approve / unapprove
 export async function PUT(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   const supabase = createAdminClient();
   const body = await req.json();
 
@@ -38,6 +45,9 @@ export async function PUT(req: NextRequest) {
 
 // DELETE — remove comment
 export async function DELETE(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   const supabase = createAdminClient();
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");

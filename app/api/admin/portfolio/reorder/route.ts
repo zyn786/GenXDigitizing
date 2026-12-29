@@ -1,9 +1,13 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
 import { reorderPortfolios } from "@/lib/supabase/portfolio-queries";
 
 // POST /api/admin/portfolio/reorder
 export async function POST(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   try {
     const { orderedIds } = await req.json();
     if (!Array.isArray(orderedIds)) {

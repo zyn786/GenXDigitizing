@@ -7,6 +7,7 @@
  *    or { kind: "approved", email, planLabel, price, designs, link?, features?, invoiceNumber? }
  */
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
 import {
   emailPaymentLinkSent,
   emailSubscriptionApproved,
@@ -14,6 +15,9 @@ import {
 } from "@/lib/email/subscription";
 
 export async function POST(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { kind } = body;

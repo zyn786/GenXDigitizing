@@ -1,9 +1,13 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 // GET — list all posts (including unpublished for admin)
 export async function GET(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   const supabase = createAdminClient();
   const { searchParams } = new URL(req.url);
   const publishedOnly = searchParams.get("published") === "true";
@@ -21,6 +25,9 @@ export async function GET(req: NextRequest) {
 
 // POST — create new post
 export async function POST(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   const supabase = createAdminClient();
   const body = await req.json();
 
@@ -50,6 +57,9 @@ export async function POST(req: NextRequest) {
 
 // PUT — update existing post
 export async function PUT(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   const supabase = createAdminClient();
   const body = await req.json();
 
@@ -81,6 +91,9 @@ export async function PUT(req: NextRequest) {
 
 // DELETE — remove post
 export async function DELETE(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   const supabase = createAdminClient();
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");

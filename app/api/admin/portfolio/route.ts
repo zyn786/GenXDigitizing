@@ -1,9 +1,13 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
 import { getAdminPortfolios, createPortfolio } from "@/lib/supabase/portfolio-queries";
 
 // GET /api/admin/portfolio — list all (admin)
 export async function GET() {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   try {
     const items = await getAdminPortfolios();
     return NextResponse.json(items);
@@ -17,6 +21,9 @@ export async function GET() {
 
 // POST /api/admin/portfolio — create
 export async function POST(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const item = await createPortfolio(

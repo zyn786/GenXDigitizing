@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { NextResponse } from "next/server";
+import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const SEED_POSTS = [
@@ -337,6 +338,9 @@ const SEED_POSTS = [
 ];
 
 export async function POST() {
+  const denied = await requireApiRole(ADMIN_ONLY);
+  if (denied) return denied;
+
   const supabase = createAdminClient();
   let imported = 0;
   const skipped: string[] = [];

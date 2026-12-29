@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
+import { requireApiRole, ADMIN_OR_CRM } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { notifyUsers } from "@/lib/notify-server";
 import { isMissingColumn } from "@/lib/db-errors";
@@ -10,6 +11,9 @@ import { buildStageChangeEvent, recordLeadEvent } from "@/lib/lead-events";
 
 // POST /api/crm/convert-to-order
 export async function POST(req: NextRequest) {
+  const denied = await requireApiRole(ADMIN_OR_CRM);
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const {
