@@ -5,15 +5,21 @@ they are set per environment with `aws amplifygen3 var`.
 
 ## 0. Prerequisites
 
-- AWS CLI v2 (latest) with `aws amplifygen3`. Profile used here: `genx`, region `us-east-1`.
-- The account must allow `amplifygen3:*` (and `scheduler:*` for the cron jobs, step 5).
-  As of 2026-12-29 account 269149006088 is blocked by Organizations SCP
-  `p-7gvoopjo` (explicit deny on amplify, amplifygen3, lambda, scheduler, events).
-  Check with:
+- AWS CLI v2 (latest) with `aws amplifygen3`. Profile used here: `genx`.
+- **Region: `ap-southeast-2` (Sydney).** Account 269149006088 sits in an AWS
+  Organization whose SCP `p-7gvoopjo` denies Amplify, Lambda, EventBridge and
+  Scheduler in other regions (us-east-1, us-west-2, eu-west-1 tested). Pass
+  `--region ap-southeast-2` on every command. Check with:
 
   ```bash
-  aws amplifygen3 app list --profile genx --region us-east-1
+  aws amplifygen3 app list --profile genx --region ap-southeast-2
   ```
+
+- App `genxdigitizing` already exists there (created from the console 2026-12-29),
+  connected to github.com/zyn786/GenXDigitizing: production tracks `main`, preview
+  every other branch, so a push deploys. URLs:
+  preview `https://preview-lnbx--genxdigitizing.amplify.app`,
+  production `https://genxdigitizing.amplify.app`.
 
 - Next.js must be >= 15.5.15 (adapter requirement). Currently 15.5.31.
 - Optional local check of the exact build Amplify runs:
@@ -25,8 +31,8 @@ they are set per environment with `aws amplifygen3 var`.
 ## 1. Create the app
 
 ```bash
-aws amplifygen3 app get --app genxdigitizing --profile genx --region us-east-1   # must NOT exist yet
-aws amplifygen3 create --name genxdigitizing --profile genx --region us-east-1   # keeps existing amplify.jsonc
+aws amplifygen3 app get --app genxdigitizing --profile genx --region ap-southeast-2   # must NOT exist yet
+aws amplifygen3 create --name genxdigitizing --profile genx --region ap-southeast-2   # keeps existing amplify.jsonc
 ```
 
 ## 2. Environment variables (preview first)
@@ -56,12 +62,19 @@ printf %s "$VALUE" | aws amplifygen3 var set SUPABASE_SERVICE_ROLE_KEY --secret 
 
 Limit: all names + values of one environment together <= 4 KB.
 
+Warnings:
+- `var upload` and the console store values as **plain text** unless marked secret
+  (`var upload FILE --secrets KEY1,KEY2`). Plain values are readable by anyone who can
+  open the console, and `var list` prints them in full.
+- Don't upload `VERCEL_OIDC_TOKEN` or any other `VERCEL_*`/`TURBO_*` variable: Vercel-only.
+- `.env.vercel-pull` is useless as a source: Vercel masks every value as `[SENSITIVE]`.
+
 `NEXT_PUBLIC_*` values are inlined at build time, so redeploy after changing them.
 
 ## 3. Deploy to preview
 
 ```bash
-aws amplifygen3 deploy --profile genx --region us-east-1      # defaults to the preview environment
+aws amplifygen3 deploy --profile genx --region ap-southeast-2      # defaults to the preview environment
 ```
 
 Take the URL from the command output. Then smoke-test: login for each role, place an order,
