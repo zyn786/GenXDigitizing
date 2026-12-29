@@ -27,7 +27,8 @@ const REPLY = composeReplyTo();
 
 function send(options: { to: string; subject: string; html: string }) {
   return getResend()
-    .emails.send({ from: FROM, reply_to: REPLY, ...options })
+    // resend SDK reads camelCase `replyTo`; `reply_to` is silently dropped.
+    .emails.send({ from: FROM, replyTo: REPLY, ...options })
     .then(async (result) => {
       // Resend reports API-level rejections in the resolved value rather than by
       // throwing — check it, or a rejected send gets logged as a success.

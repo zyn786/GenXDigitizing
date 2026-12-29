@@ -179,7 +179,7 @@ export async function POST(request: NextRequest) {
       to: recipients,
       subject: subject,
       html: html,
-      reply_to: REPLY,
+      replyTo: REPLY, // resend SDK reads camelCase; `reply_to` is silently dropped
       headers: customHeaders,
     };
 

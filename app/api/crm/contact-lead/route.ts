@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
         from: FROM,
         to: [to],
         subject,
-        reply_to: REPLY,
+        replyTo: REPLY, // resend SDK reads camelCase; `reply_to` is silently dropped
         html: `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/></head>

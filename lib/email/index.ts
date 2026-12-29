@@ -84,7 +84,8 @@ async function sendEmail(params: SendParams, retries: number = 2) {
         subject: params.subject,
         html: params.html,
         text: text,
-        reply_to: params.reply_to ?? REPLY,
+        // resend SDK reads camelCase `replyTo`; `reply_to` is silently dropped.
+        replyTo: params.reply_to ?? REPLY,
         bcc: params.bcc ? (Array.isArray(params.bcc) ? params.bcc : [params.bcc]) : undefined,
         attachments: params.attachments?.map(function (a) {
           return {
