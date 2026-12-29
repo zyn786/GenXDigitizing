@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Syne, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import Script from "next/script";
 import { LiveOrderProvider } from "@/components/social-proof/LiveOrderProvider";
@@ -8,16 +8,21 @@ import { Analytics } from "@vercel/analytics/next";
 import { SITE_CLAIMS, TURNAROUND_RANGE_LABEL } from "@/lib/site-config";
 import "./globals.css";
 
-const syne = Syne({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+// Self-hosted (SIL OFL) latin variable fonts, the same files Google Fonts serves.
+// next/font/google downloads them at build time and intermittently crashes
+// ("Cannot read properties of null (reading '1')") when Google returns a font
+// URL without a file extension; that failed Amplify builds. Local files make
+// the build independent of fonts.googleapis.com.
+const syne = localFont({
+  src: "./fonts/syne-latin-variable.woff2",
+  weight: "400 800",
   variable: "--font-syne",
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const inter = localFont({
+  src: "./fonts/inter-latin-variable.woff2",
+  weight: "400 800",
   variable: "--font-inter",
   display: "swap",
 });
