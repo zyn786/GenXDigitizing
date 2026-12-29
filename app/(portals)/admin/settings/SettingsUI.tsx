@@ -405,23 +405,6 @@ export function AdminSettingsUI({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header */}
-      <div className="mb-5 sm:mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Settings
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          Platform configuration
-        </p>
-      </div>
 
       {/* Tabs — scroll pills on mobile, sidebar on desktop */}
       <div className="scrollbar-none mb-4 flex flex-nowrap gap-1.5 overflow-x-auto lg:hidden">

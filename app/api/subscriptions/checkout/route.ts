@@ -33,17 +33,25 @@ export async function POST(req: NextRequest) {
     // Check for resubscribe cooldown (prevent subscription hopping for free credits)
     // Also blocks re-subscribe while a cancellation request is pending review
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 3600000).toISOString();
-    const { data: recentCancelled } = await admin
+    // Read a list, not maybeSingle(): with two matching rows (say a plan change
+    // and a cancellation in the same month) maybeSingle() errors, returns no
+    // data, and the cooldown was silently skipped.
+    const { data: recentRows, error: cooldownErr } = await admin
       .from("client_subscriptions")
       .select("id, plan, status, updated_at")
       .eq("client_id", clientId)
       .in("status", ["cancelled", "cancellation_requested"])
       .eq("plan", plan)
       .gte("updated_at", thirtyDaysAgo)
-      .maybeSingle();
+      .order("updated_at", { ascending: false })
+      .limit(10);
+    if (cooldownErr) {
+      console.error("[subscriptions/checkout] cooldown check:", cooldownErr.message);
+      return NextResponse.json({ error: "Could not check your plan history. Please try again." }, { status: 500 });
+    }
 
-    if (recentCancelled) {
-      const isPendingReview = recentCancelled.status === "cancellation_requested";
+    if (recentRows && recentRows.length > 0) {
+      const isPendingReview = recentRows.some((r) => r.status === "cancellation_requested");
       return NextResponse.json(
         {
           error: isPendingReview
@@ -56,12 +64,14 @@ export async function POST(req: NextRequest) {
 
     // Check for downgrade (fewer designs than current plan)
     let downgradeWarning: string | null = null;
-    const { data: currentSub } = await admin
+    const { data: activeRows } = await admin
       .from("client_subscriptions")
       .select("plan, designs_total, designs_used")
       .eq("client_id", clientId)
       .in("status", ["active"])
-      .maybeSingle();
+      .order("created_at", { ascending: false })
+      .limit(1);
+    const currentSub = activeRows?.[0] ?? null;
     if (currentSub && config.designs < currentSub.designs_total) {
       downgradeWarning = `Downgrading from ${currentSub.plan.toUpperCase()} (${currentSub.designs_total} designs) to ${config.label} (${config.designs} designs). You will lose ${Math.max(0, currentSub.designs_total - currentSub.designs_used)} unused credits.`;
     }

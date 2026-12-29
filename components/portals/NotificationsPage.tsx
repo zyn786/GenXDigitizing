@@ -2,13 +2,13 @@
 
 import { Glyph } from "@/components/ui/Glyph";
 import { useState } from "react";
-import Image from "next/image";
 import { useNotificationContext } from "@/hooks/NotificationProvider";
 import { formatRelative } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Bell, CheckCheck, Loader2, RefreshCw, Star } from "lucide-react";
 import type { NotifType } from "@/types";
+import { notificationHref } from "@/lib/navigation";
 
 const txt = "var(--txt)";
 const txt2 = "var(--txt2)";
@@ -76,23 +76,7 @@ const NOTIF_META: Record<NotifType, { icon: string; label: string; ci: number }>
 
 const TYPE_KEYS = Object.keys(NOTIF_META) as NotifType[];
 
-const ROLE_GRADIENTS: Record<string, string> = {
-  admin: "#3B82F6",
-  client: "#0EA5E9",
-  crm: "#2563EB",
-  designer: "#10B981",
-};
-
-const ROLE_COLORS: Record<string, string> = {
-  admin: "#3B82F6",
-  client: "#0EA5E9",
-  crm: "#2563EB",
-  designer: "#10B981",
-};
-
 export function NotificationsPage({
-  userName,
-  userAvatar,
   userRole,
 }: {
   userName?: string;
@@ -118,8 +102,6 @@ export function NotificationsPage({
     }
   };
 
-  const roleGradient = ROLE_GRADIENTS[userRole || ""] ?? ROLE_GRADIENTS.admin;
-  const roleColor = ROLE_COLORS[userRole || ""] ?? ROLE_COLORS.admin;
 
   if (loading) {
     return (
@@ -134,74 +116,11 @@ export function NotificationsPage({
       className="flex-1 overflow-y-auto px-3 py-4 sm:px-4 sm:py-5 md:px-6"
       style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}
     >
-      {/* ── Profile strip ── */}
-      {userName && (
-        <div
-          className="mb-5 rounded-xl px-4 py-3"
-          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-        >
-          <div className="flex items-center gap-3">
-            <div
-              className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full font-bold text-white"
-              style={{ background: roleGradient }}
-            >
-              {userAvatar ? (
-                <Image
-                  src={userAvatar}
-                  alt={userName}
-                  fill
-                  sizes="36px"
-                  className="rounded-full object-cover"
-                />
-              ) : (
-                userName?.charAt(0)?.toUpperCase() || "U"
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <span className="font-syne text-[14px] font-bold" style={{ color: txt }}>
-                {userName}
-              </span>
-              {userRole && (
-                <span
-                  className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize"
-                  style={{
-                    background: `rgba(${userRole === "designer" ? "16,185,129" : userRole === "admin" ? "59,130,246" : userRole === "crm" ? "99,102,241" : "14,165,233"}, 0.10)`,
-                    color: roleColor,
-                    border: `1px solid ${roleColor}40`,
-                  }}
-                >
-                  {userRole}
-                </span>
-              )}
-            </div>
-            {unreadCount > 0 && (
-              <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white"
-                style={{ background: "#DC2626", boxShadow: "0 0 12px rgba(220,38,38,0.30)" }}
-              >
-                {unreadCount} new
-              </span>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ── Title ── */}
+      {/* ── Unread count + actions ── */}
       <div className="mb-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2
-            className="font-syne text-xl font-bold leading-tight sm:text-2xl"
-            style={{
-              background: "#2563EB",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
-          >
-            Notifications
-          </h2>
           <p
-            className="mt-0.5 text-[12px] font-medium"
+            className="text-[13px] font-medium"
             style={{ color: unreadCount > 0 ? "#1D4ED8" : txt3 }}
           >
             {unreadCount > 0
@@ -320,9 +239,8 @@ export function NotificationsPage({
                 }}
                 onClick={() => {
                   markRead(n.id);
-                  if (n.action_url) {
-                    window.location.href = n.action_url;
-                  }
+                  const href = notificationHref(n.action_url, userRole);
+                  if (href) window.location.href = href;
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -362,7 +280,7 @@ export function NotificationsPage({
                     >
                       {n.body}
                     </p>
-                    {n.action_url && (
+                    {notificationHref(n.action_url, userRole) && (
                       <span
                         className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold sm:text-xs"
                         style={{ color: c.text }}

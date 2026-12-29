@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 // GET — fetch approved comments for a blog post
 export async function GET(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ slug: str
 export async function POST(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
   // Rate limit: 3 comments per IP per 15 minutes
-  const ip = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown";
+  const ip = clientIp(req.headers);
   if (!checkRateLimit("blog-comments", ip, 3)) {
     return NextResponse.json(
       { error: "Too many comments. Please try again later." },
@@ -54,11 +54,32 @@ export async function POST(req: NextRequest, props: { params: Promise<{ slug: st
 
   if (!post) return NextResponse.json({ error: "Post not found" }, { status: 404 });
 
-  const body = await req.json();
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
   const { author_name, content, author_email } = body || {};
 
-  if (!author_name?.trim() || !content?.trim()) {
+  if (
+    typeof author_name !== "string" ||
+    typeof content !== "string" ||
+    !author_name.trim() ||
+    !content.trim()
+  ) {
     return NextResponse.json({ error: "Name and content are required" }, { status: 400 });
+  }
+  // Size limits: the insert used to accept any length (megabytes per comment).
+  if (
+    author_name.trim().length > 80 ||
+    content.trim().length > 2000 ||
+    (author_email != null && (typeof author_email !== "string" || author_email.length > 254))
+  ) {
+    return NextResponse.json(
+      { error: "Name up to 80 characters, comment up to 2000, email up to 254." },
+      { status: 400 }
+    );
   }
 
   const { data, error } = await supabase

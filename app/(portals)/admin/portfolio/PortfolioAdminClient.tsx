@@ -22,7 +22,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
-import { SUB_CATEGORIES } from "@/components/portfolio/data";
+import { SUB_CATEGORIES, brandAccent } from "@/components/portfolio/data";
 import { PortfolioModal } from "@/components/portfolio/PortfolioModal";
 import Image from "next/image";
 
@@ -512,23 +512,6 @@ export function PortfolioAdminClient() {
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header with gradient */}
-      <div className="mb-5 sm:mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Portfolio
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          Manage showcase projects — drag to reorder
-        </p>
-      </div>
 
       {/* Toolbar */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -604,7 +587,7 @@ export function PortfolioAdminClient() {
                 className="mt-0.5 flex flex-wrap items-center gap-2 text-xs"
                 style={{ color: txt2 }}
               >
-                <span style={{ color: p.category.color }}>
+                <span style={{ color: brandAccent(p.category.color) }}>
                   {p.category.emoji} {p.category.name}
                 </span>
                 <span>·</span>

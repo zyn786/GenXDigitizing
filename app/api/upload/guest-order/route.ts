@@ -12,10 +12,26 @@ import { recordLeadEvent } from "@/lib/lead-events";
 import { emailRequestReceived } from "@/lib/email";
 import { notifyOwnerOnWhatsApp } from "@/lib/whatsapp/send";
 import { nextFollowUpAt } from "@/lib/follow-up";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
-    const fd = await req.formData();
+    // Public and unauthenticated. Each request stores up to 5 x 25 MB, creates
+    // a CRM lead, alerts staff and emails the typed-in address, and there was
+    // no limit at all. 5 per address per hour covers a real customer resending.
+    if (!checkRateLimit("guest-order", clientIp(req.headers), 5, 60 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Too many uploads from this connection. Please try again later or email us." },
+        { status: 429 }
+      );
+    }
+
+    let fd: FormData;
+    try {
+      fd = await req.formData();
+    } catch {
+      return NextResponse.json({ error: "Invalid upload" }, { status: 400 });
+    }
     const designName = fd.get("design_name") as string;
     const width = fd.get("width") as string;
     const height = fd.get("height") as string;
@@ -43,6 +59,17 @@ export async function POST(req: NextRequest) {
 
     if (!designName || !placement || !name || !email || files.length === 0) {
       return NextResponse.json({ error: "Required fields missing" }, { status: 400 });
+    }
+    // The address gets an automatic email, so it must at least look like one.
+    if (
+      typeof email !== "string" ||
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      String(name).length > 120 ||
+      String(designName).length > 200 ||
+      (notes && String(notes).length > 5000)
+    ) {
+      return NextResponse.json({ error: "Please check your name, email and notes." }, { status: 400 });
     }
 
     const admin = createAdminClient();

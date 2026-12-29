@@ -16,7 +16,7 @@ import {
   TrendingUp,
   AlertCircle,
 } from "lucide-react";
-import { formatDate, formatCurrency, TURNAROUND_OPTIONS } from "@/lib/utils";
+import { formatDate, formatCurrency, TURNAROUND_OPTIONS, clientName } from "@/lib/utils";
 
 const CARD_COLORS = [
   {
@@ -97,7 +97,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
       !q ||
       i.invoice_number?.toLowerCase().includes(q) ||
       i.orders?.order_number?.toLowerCase().includes(q) ||
-      i.clients?.company_name?.toLowerCase().includes(q);
+      clientName(i.clients).toLowerCase().includes(q);
     const mf = filter === "all" || i.status === filter;
     return mq && mf;
   });
@@ -174,23 +174,6 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header with gradient */}
-      <div className="mb-5 sm:mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Invoices
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          ${totalPaid.toFixed(0)} collected · ${totalPending.toFixed(0)} pending
-        </p>
-      </div>
 
       {/* Stat cards */}
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
@@ -224,8 +207,8 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
           return (
             <div
               key={s.label}
-              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
-              style={{ background: c.bgSoft, border: `1px solid ${c.border}` }}
+              className="rounded-xl p-3 sm:p-3.5"
+              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
             >
               <div className="mb-2 flex items-center gap-2">
                 <div
@@ -241,7 +224,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: c.text }}>
+              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
                 {s.val}
               </div>
             </div>
@@ -337,7 +320,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                   </div>
                   <div className="mb-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px]">
                     <span className="font-medium" style={{ color: txt }}>
-                      {inv.clients?.company_name ?? "—"}
+                      {clientName(inv.clients)}
                     </span>
                     <span
                       className="text-right font-mono font-semibold"
@@ -506,7 +489,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                         </span>
                       </td>
                       <td className="p-3 text-sm font-medium" style={{ color: txt }}>
-                        {inv.clients?.company_name ?? "—"}
+                        {clientName(inv.clients)}
                       </td>
                       <td className="p-3 text-xs" style={{ color: txt2 }}>
                         {inv.orders?.service_tiers?.label ||

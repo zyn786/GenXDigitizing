@@ -36,6 +36,7 @@ import { useNotificationContext } from "@/hooks/NotificationProvider";
 import { requestNotificationPermission } from "@/lib/notify";
 import { formatRelative } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { notificationHref } from "@/lib/navigation";
 import type { AuthUser, NotifType } from "@/types";
 
 const NOTIF_ICONS: Record<NotifType, string> = {
@@ -133,6 +134,7 @@ function MobileSidebarDrawer({ user }: { user: AuthUser }) {
       {
         title: "Workspace",
         items: [
+          { href: "/crm", label: "Dashboard", icon: <LayoutDashboard size={17} /> },
           { href: "/crm/leads", label: "Pipeline", icon: <TrendingUp size={17} /> },
           { href: "/crm/contacts", label: "Contacts", icon: <Users size={17} /> },
           { href: "/crm/messages", label: "Messages", icon: <MessageSquare size={17} /> },
@@ -445,9 +447,8 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                           }}
                           onClick={() => {
                             markRead(n.id);
-                            if (n.action_url) {
-                              window.location.href = n.action_url;
-                            }
+                            const href = notificationHref(n.action_url, user?.role);
+                            if (href) window.location.href = href;
                           }}
                         >
                           <div className="flex items-start gap-2.5">

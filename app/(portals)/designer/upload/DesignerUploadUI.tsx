@@ -412,21 +412,8 @@ export function DesignerUploadUI({
         </div>
       </div>
 
-      {/* ── Title ── */}
-      <h2
-        className="mb-1 font-syne text-xl font-bold leading-tight sm:text-2xl"
-        style={{
-          background: "#2563EB",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
-        }}
-      >
-        Upload Files
-      </h2>
       <p className="mb-5 text-[12px] font-medium" style={{ color: txt3 }}>
-        Submit completed digitizing files for QA review · {counts.inProgress} in progress ·{" "}
-        {counts.revision} need revision
+        {counts.inProgress} in progress · {counts.revision} need revision
       </p>
 
       {/* ── Quick stats ── */}

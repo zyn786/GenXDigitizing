@@ -122,11 +122,13 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
       ci: 2,
     },
     {
-      label: "Active Clients",
+      // stats.active_clients is the total client count (admin-queries.ts),
+      // not clients with an open order — label it as what it is.
+      label: "Clients",
       value: stats.active_clients.toString(),
       delta: null,
       up: true,
-      sub: "with active orders",
+      sub: "registered",
       icon: <Users size={18} />,
       ci: 3,
     },
@@ -314,7 +316,7 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
           </h3>
           {breakdown.length === 0 ? (
             <p className="pt-5 text-center text-sm" style={{ color: "var(--txt3)" }}>
-              No orders yet
+              No orders in the last 30 days
             </p>
           ) : (
             breakdown.map((s, i) => {

@@ -4,6 +4,10 @@ import { getAdminUser } from "@/lib/supabase/get-user";
 import { Topbar } from "@/components/portals/Topbar";
 import { AdminReportsUI } from "./ReportsUI";
 import { buildFunnelReport } from "@/lib/analytics";
+import {
+  getDesignerRevisionRates,
+  getDesignerTurnaroundHours,
+} from "@/lib/supabase/admin-queries";
 
 export const dynamic = "force-dynamic";
 
@@ -34,10 +38,15 @@ export default async function AdminReportsPage() {
       .limit(8),
     supabase
       .from("clients")
-      .select("id, company_name, ltv, tier, users(email)")
+      .select("id, company_name, ltv, tier, users(full_name, email)")
       .order("ltv", { ascending: false })
       .limit(8),
     supabase.from("service_tiers").select("id, label, category").order("sort_order"),
+  ]);
+
+  const [turnaround, revisionRates] = await Promise.all([
+    getDesignerTurnaroundHours(supabase),
+    getDesignerRevisionRates(supabase),
   ]);
 
   // Monthly revenue
@@ -112,7 +121,11 @@ export default async function AdminReportsPage() {
         monthly={monthly}
         breakdown={breakdown}
         funnel={funnel}
-        designers={designers ?? []}
+        designers={(designers ?? []).map((d) => ({
+          ...d,
+          avg_turnaround_h: turnaround[d.id] ?? d.avg_turnaround_h,
+          revision_rate: revisionRates[d.id] ?? d.revision_rate,
+        }))}
         topClients={topClients ?? []}
         totalRevenue={totalRevenue}
         totalOrders={totalOrders}

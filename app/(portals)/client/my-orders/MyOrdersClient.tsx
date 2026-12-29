@@ -1,11 +1,12 @@
 // @ts-nocheck
 "use client";
-import { useState, useTransition, useEffect } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { Download, RefreshCw, Star, ChevronRight, CheckCircle, Clock, Package } from "lucide-react";
+import { Download, RefreshCw, Star, Package, Plus } from "lucide-react";
+import { ORDER_STEPS, orderProgress } from "@/lib/order-progress";
 import {
   formatDate,
   formatCurrency,
@@ -95,46 +96,26 @@ function StarRating({ value, onChange }: any) {
   );
 }
 
+/**
+ * Four customer-facing steps (shared with the dashboard). The old timeline
+ * listed only five raw statuses, so orders in revision or approved showed
+ * no progress at all.
+ */
 function StatusTimeline({ status }: any) {
-  const steps = ["submitted", "assigned", "in_progress", "review", "delivered"];
-  const labels = ["Submitted", "Assigned", "Working", "QA", "Delivered"];
-  const idx = steps.indexOf(status);
-  if (!steps.includes(status)) return null;
+  const p = orderProgress(status);
+  if (p.step < 0) return null;
+  const tint = status === "revision" ? "#7C3AED" : p.step === 3 ? "#16A34A" : "#2563EB";
   return (
-    <div className="scrollbar-none mt-3 flex items-start overflow-x-auto">
-      {steps.map((s, i) => (
-        <div key={s} className="flex min-w-0 flex-1 items-center">
-          <div className="flex min-w-[48px] flex-col items-center sm:min-w-[56px]">
-            <div
-              className="flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white sm:h-[18px] sm:w-[18px]"
-              style={{
-                background:
-                  i <= idx
-                    ? clr[4].icon
-                    : "var(--border2)",
-              }}
-            >
-              {i < idx ? (
-                <CheckCircle size={10} />
-              ) : i === idx ? (
-                <Clock size={10} />
-              ) : (
-                <span>○</span>
-              )}
-            </div>
-            <span
-              className="mt-1 whitespace-nowrap text-center text-[9px]"
-              style={{ color: i <= idx ? txt2 : "var(--txt3)" }}
-            >
-              {labels[i]}
-            </span>
+    <div className="mt-3 grid grid-cols-4 gap-1" aria-label={`Progress: ${p.label}`}>
+      {ORDER_STEPS.map((s, i) => (
+        <div key={s} className="min-w-0">
+          <div className="h-1 rounded-full" style={{ background: i <= p.step ? tint : "var(--border)" }} />
+          <div
+            className="mt-1 truncate text-[10.5px]"
+            style={{ color: i === p.step ? tint : txt3, fontWeight: i === p.step ? 600 : 400 }}
+          >
+            {i === p.step ? p.label : s}
           </div>
-          {i < steps.length - 1 && (
-            <div
-              className="mt-[-14px] h-0.5 flex-1"
-              style={{ background: i < idx ? clr[4].icon : "var(--border)" }}
-            />
-          )}
         </div>
       ))}
     </div>
@@ -151,14 +132,10 @@ export function MyOrdersClient({ orders, userId }: any) {
   const [reviewText, setReviewText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submittingRev, setSubmittingRev] = useState(false);
-  const [reviewed, setReviewed] = useState<any>(new Set());
-  // Re-add localStorage persistence for reviews
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("reviewedOrders");
-      if (saved) setReviewed(new Set(JSON.parse(saved)));
-    } catch {}
-  }, []);
+  // Reviews sent in this visit, so the button hides before the refresh lands.
+  // The server (orders.reviews) is the real record; this used to be copied
+  // into localStorage, where it went stale and leaked between accounts.
+  const [reviewed, setReviewed] = useState<Set<string>>(new Set());
 
   const filtered = orders.filter((o: any) => {
     if (filter === "all") return true;
@@ -191,14 +168,7 @@ export function MyOrdersClient({ orders, userId }: any) {
         toast.error("Failed: " + error.message);
         return;
       }
-      setReviewed((s: any) => {
-        const n = new Set(s);
-        n.add(orderId);
-        try {
-          localStorage.setItem("reviewedOrders", JSON.stringify([...n]));
-        } catch {}
-        return n;
-      });
+      setReviewed((s) => new Set(s).add(orderId));
       setReviewing(null);
       setStars(0);
       setReviewText("");
@@ -280,19 +250,9 @@ export function MyOrdersClient({ orders, userId }: any) {
     <div className="portal-content" style={{ background: "var(--bg)" }}>
       {/* Header */}
       <div className="mb-4 sm:mb-5">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          My Orders
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          {orders.length} orders · {activeCount} active · Reviews earn free priority
+        <p className="text-[12px] sm:text-xs" style={{ color: txt3 }}>
+          {orders.length} order{orders.length === 1 ? "" : "s"} · {activeCount} active · Reviews
+          earn free priority
         </p>
       </div>
 
@@ -331,11 +291,22 @@ export function MyOrdersClient({ orders, userId }: any) {
             <Package size={22} style={{ color: clr[0].icon }} />
           </div>
           <p className="mb-1 font-syne text-base font-bold" style={{ color: txt }}>
-            No orders here
+            {orders.length === 0 ? "No orders yet" : `No ${filter} orders`}
           </p>
           <p className="text-sm" style={{ color: txt3 }}>
-            Orders will appear once placed
+            {orders.length === 0
+              ? "Upload your artwork and we'll turn it into a stitch-ready file."
+              : "Try another tab to see the rest of your orders."}
           </p>
+          {orders.length === 0 && (
+            <Link
+              href="/client/new-order"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[13px] font-semibold text-white no-underline hover:bg-[#1D4ED8]"
+              style={{ background: "#2563EB" }}
+            >
+              <Plus size={14} /> Place your first order
+            </Link>
+          )}
         </div>
       ) : (
         filtered.map((o: any) => {
@@ -442,7 +413,11 @@ export function MyOrdersClient({ orders, userId }: any) {
                       {invoice.status === "paid" ? "Paid" : "Pending"}
                     </span>
                   )}
-                  {reviewed.has(o.id) && <span className="text-[10px]">⭐</span>}
+                  {hasReview && (
+                    <span className="text-[11px] font-medium" style={{ color: "#D97706" }}>
+                      ★ Reviewed
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -533,34 +508,50 @@ export function MyOrdersClient({ orders, userId }: any) {
                       </div>
                     </div>
                   )}
-                  {canReview && !isReviewing && (
-                    <button
-                      onClick={() => setReviewing(o.id)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-semibold transition-all active:scale-95"
-                      style={{
-                        background: clr[3].bgSoft,
-                        color: clr[3].text,
-                        borderColor: clr[3].border,
-                      }}
-                    >
-                      <Star size={12} /> Leave Review
-                    </button>
-                  )}
                 </div>
               )}
 
               {/* Pay button */}
-              {invoice?.status === "pending" && invoice.payoneer_checkout_url && (
+              {invoice?.status === "pending" && (
+                <div
+                  className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {invoice.payoneer_checkout_url && (
+                    <a
+                      href={invoice.payoneer_checkout_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex cursor-pointer items-center rounded-xl px-5 py-2.5 text-sm font-semibold text-white no-underline"
+                      style={{ background: `${clr[4].bg}` }}
+                    >
+                      Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
+                    </a>
+                  )}
+                  {o.status === "delivered" && (
+                    <span className="text-[12px]" style={{ color: txt3 }}>
+                      {invoice.payoneer_checkout_url
+                        ? "Your files unlock as soon as payment clears."
+                        : "Your files unlock once this invoice is paid. We'll send the payment link shortly."}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Review: open to every delivered order, paid or not (as on the order page). */}
+              {canReview && !isReviewing && (
                 <div className="mt-3" onClick={(e) => e.stopPropagation()}>
-                  <a
-                    href={invoice.payoneer_checkout_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex cursor-pointer items-center rounded-xl px-5 py-2.5 text-sm font-semibold text-white no-underline"
-                    style={{ background: `${clr[4].bg}` }}
+                  <button
+                    onClick={() => setReviewing(o.id)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-[12px] font-semibold transition-all active:scale-95"
+                    style={{
+                      background: clr[3].bgSoft,
+                      color: clr[3].text,
+                      borderColor: clr[3].border,
+                    }}
                   >
-                    Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
-                  </a>
+                    <Star size={13} /> Leave a review
+                  </button>
                 </div>
               )}
 

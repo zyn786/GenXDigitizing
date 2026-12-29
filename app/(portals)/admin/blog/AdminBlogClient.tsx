@@ -2,6 +2,7 @@
 "use client";
 
 import { Glyph } from "@/components/ui/Glyph";
+import { brandAccent } from "@/components/portfolio/data";
 import { useState, useEffect, useMemo } from "react";
 import {
   Plus,
@@ -463,23 +464,6 @@ export default function AdminBlogPage() {
   // ── Render ─────────────────────────────────────────────────────
   return (
     <div className="mx-auto max-w-[1300px] p-4 sm:p-6 md:p-8">
-      {/* Header */}
-      <div className="mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Blog Management
-        </h2>
-        <p className="mt-1 text-xs sm:text-[13px]" style={{ color: "var(--txt3)" }}>
-          Create, edit, and manage blog content
-        </p>
-      </div>
 
       {/* Stat cards */}
       <div className="mb-5 grid grid-cols-4 gap-2 sm:gap-3">
@@ -492,20 +476,7 @@ export default function AdminBlogPage() {
           <div
             key={s.label}
             className="rounded-xl border p-3.5 sm:p-4"
-            style={{
-              background: [
-                "rgba(37,99,235,0.06)",
-                "rgba(16,185,129,0.06)",
-                "rgba(249,115,22,0.06)",
-                "rgba(59,130,246,0.06)",
-              ][s.ci],
-              borderColor: [
-                "rgba(37,99,235,0.2)",
-                "rgba(16,185,129,0.2)",
-                "rgba(249,115,22,0.2)",
-                "rgba(59,130,246,0.2)",
-              ][s.ci],
-            }}
+            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
           >
             <div
               className="mb-1 flex items-center gap-2"
@@ -695,10 +666,17 @@ export default function AdminBlogPage() {
                     style={{
                       background: post.heroImage
                         ? `url(${post.heroImage}) center/cover`
-                        : `linear-gradient(135deg, ${post.accentColor}22, ${post.accentColor}44)`,
+                        : `linear-gradient(135deg, ${brandAccent(post.accentColor)}14, ${brandAccent(post.accentColor)}30)`,
                     }}
                   >
-                    {!post.heroImage && <span className="text-4xl"><Glyph e={post.emoji || "📝"} /></span>}
+                    {!post.heroImage && (
+                      <span
+                        className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/85 text-3xl shadow-sm"
+                        style={{ color: brandAccent(post.accentColor) }}
+                      >
+                        <Glyph e={post.emoji || "📝"} />
+                      </span>
+                    )}
                     {/* Status badge */}
                     <span
                       className="absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-medium"

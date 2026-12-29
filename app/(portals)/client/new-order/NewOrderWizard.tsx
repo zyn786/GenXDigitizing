@@ -186,13 +186,16 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
     (async () => {
       try {
         if (!clientId) return;
-        const { data: sub } = await supabase
+        // Same query shape the order API uses (newest active), so the wizard
+        // and the server agree on which plan pays for the order.
+        const { data: subs } = await supabase
           .from("client_subscriptions")
           .select("*")
           .eq("client_id", clientId)
           .eq("status", "active")
-          .maybeSingle();
-        setSubscription(sub);
+          .order("created_at", { ascending: false })
+          .limit(1);
+        setSubscription(subs?.[0] ?? null);
         const { data: c } = await supabase
           .from("clients")
           .select("credit_balance")
@@ -409,23 +412,6 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
   const steps = ["Service & Tier", "Turnaround", "Artwork", "Confirm"];
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      <div className="mb-4 sm:mb-5">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          New Order
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          Starts from $5 · All turnaround speeds free
-        </p>
-      </div>
-
       <div className="mb-5 flex items-center gap-2">
         {step > 1 && (
           <button

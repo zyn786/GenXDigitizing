@@ -2,6 +2,7 @@
 export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
+import { findCreditPack } from "@/lib/credit-packs";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { generateInvoicePDF } from "@/lib/pdf/invoice";
@@ -101,7 +102,22 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
           const creditMatch = notes.match(/Extra credits:\s*(\d+)\s*design credits/i);
           if (creditMatch) {
             const creditCount = parseInt(creditMatch[1], 10);
-            updates.credit_balance = (clientRow.credit_balance ?? 0) + creditCount;
+            // The note was written from request data before credit packs were
+            // priced server-side. Grant only a real pack that was paid in full.
+            const pack = findCreditPack(creditCount);
+            if (pack && Number(invoice.amount) >= pack.price) {
+              updates.credit_balance = (clientRow.credit_balance ?? 0) + creditCount;
+            } else {
+              console.error(
+                "[invoice-status] credits NOT granted: invoice",
+                invoiceId,
+                "says",
+                creditCount,
+                "credits for",
+                invoice.amount,
+                "which matches no credit pack"
+              );
+            }
           }
 
           await supabase.from("clients").update(updates).eq("id", invoice.client_id);

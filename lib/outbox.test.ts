@@ -137,12 +137,12 @@ describe("buildInAppNotification", () => {
   };
 
   it("builds the row the dashboard reads", () => {
-    expect(buildInAppNotification({ ...ok, actionUrl: "/crm/inbox" })).toEqual({
+    expect(buildInAppNotification({ ...ok, actionUrl: "/crm/leads" })).toEqual({
       user_id: "u1",
       type: "message",
       title: "New lead",
       body: "Ayesha asked about caps",
-      action_url: "/crm/inbox",
+      action_url: "/crm/leads",
     });
   });
 

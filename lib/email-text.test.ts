@@ -65,6 +65,26 @@ describe("bodyTextOf", () => {
   it("returns empty for a missing message", () => {
     expect(bodyTextOf(null)).toBe("");
   });
+
+  it("uses the excerpt while the full body has not been fetched", () => {
+    expect(
+      bodyTextOf({ direction: "in", body_deferred: true, search_text: "excerpt only" })
+    ).toBe("excerpt only");
+    expect(bodyTextOf({ direction: "out", body_deferred: true, search_text: "sent excerpt" })).toBe(
+      "sent excerpt"
+    );
+  });
+
+  it("uses the full body once it is loaded", () => {
+    expect(
+      bodyTextOf({
+        direction: "in",
+        body_deferred: false,
+        search_text: "excerpt",
+        body_text: "full text",
+      })
+    ).toBe("full text");
+  });
 });
 
 describe("buildQuote", () => {

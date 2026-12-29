@@ -71,6 +71,8 @@ export function toHtmlBody(text: string | null | undefined): string {
 /** Plain-text body of a message, inbound or outbound. */
 export function bodyTextOf(m: any): string {
   if (!m) return "";
+  // The email page ships a plain-text excerpt until the full body is fetched.
+  if (m.body_deferred) return m.search_text || "";
   return m.direction === "out" ? m.body || "" : m.body_text || stripTags(m.body_html) || "";
 }
 

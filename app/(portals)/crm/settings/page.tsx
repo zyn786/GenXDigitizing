@@ -1,9 +1,14 @@
 // @ts-nocheck
 export const dynamic = "force-dynamic";
 
+import Link from "next/link";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { Topbar } from "@/components/portals/Topbar";
 import { createClient } from "@/lib/supabase/server";
+import { CRMProfileForm } from "./CRMProfileForm";
+
+const card = "mb-3.5 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-[22px] py-5";
+const heading = "mb-4 font-syne text-sm font-bold text-[var(--txt)]";
 
 export default async function CRMSettingsPage() {
   const user = await getAdminUser();
@@ -19,165 +24,29 @@ export default async function CRMSettingsPage() {
     <>
       <Topbar title="Settings" subtitle="CRM account & preferences" user={user} />
       <div className="portal-content">
-        <div style={{ maxWidth: 560 }}>
-          <div
-            style={{
-              background: "var(--surface)",
-              border: "1px solid var(--border)",
-              borderRadius: 14,
-              padding: "20px 22px",
-              marginBottom: 14,
-            }}
-          >
-            <h3
-              style={{
-                fontFamily: "Syne,sans-serif",
-                fontWeight: 700,
-                fontSize: 14,
-                marginBottom: 16,
-              }}
-            >
-              My Profile
-            </h3>
-            {[
-              ["Full Name", profile?.full_name ?? ""],
-              ["Email", profile?.email ?? ""],
-            ].map(([label, val]) => (
-              <div key={label} style={{ marginBottom: 12 }}>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: 11,
-                    color: "var(--txt3)",
-                    textTransform: "uppercase",
-                    letterSpacing: 0.4,
-                    marginBottom: 5,
-                  }}
-                >
-                  {label}
-                </label>
-                <input
-                  defaultValue={val}
-                  style={{
-                    width: "100%",
-                    background: "var(--elevated)",
-                    border: "1px solid var(--border2)",
-                    borderRadius: 9,
-                    padding: "9px 13px",
-                    color: "var(--txt)",
-                    fontSize: 13,
-                    outline: "none",
-                    fontFamily: "Inter,sans-serif",
-                    boxSizing: "border-box",
-                  }}
-                />
-              </div>
-            ))}
-            <div style={{ marginBottom: 12 }}>
-              <label
-                style={{
-                  display: "block",
-                  fontSize: 11,
-                  color: "var(--txt3)",
-                  textTransform: "uppercase",
-                  letterSpacing: 0.4,
-                  marginBottom: 5,
-                }}
-              >
-                Role
-              </label>
-              <div
-                style={{
-                  padding: "9px 13px",
-                  background: "var(--elevated)",
-                  border: "1px solid var(--border)",
-                  borderRadius: 9,
-                  fontSize: 13,
-                  color: "var(--txt2)",
-                }}
-              >
-                CRM Agent
-              </div>
-            </div>
-            <button
-              style={{
-                padding: "9px 18px",
-                borderRadius: 9,
-                background: "#2563EB",
-                color: "#fff",
-                border: "none",
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Save Changes
-            </button>
-          </div>
+        <div className="max-w-[560px]">
+          <section className={card}>
+            <h3 className={heading}>My profile</h3>
+            <CRMProfileForm
+              userId={user.id}
+              initialName={profile?.full_name ?? ""}
+              email={profile?.email ?? user.email ?? ""}
+              roleLabel={profile?.role === "admin" ? "Admin" : "CRM Agent"}
+            />
+          </section>
 
-          <div
-            style={{
-              background: "var(--surface)",
-              border: "1px solid var(--border)",
-              borderRadius: 14,
-              padding: "20px 22px",
-            }}
-          >
-            <h3
-              style={{
-                fontFamily: "Syne,sans-serif",
-                fontWeight: 700,
-                fontSize: 14,
-                marginBottom: 14,
-              }}
-            >
-              Notifications
-            </h3>
-            {[
-              ["New lead assigned", true],
-              ["Client message received", true],
-              ["Order status updates", false],
-              ["Review submitted", true],
-            ].map(([label, defaultOn]) => (
-              <div
-                key={label as string}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "10px 0",
-                  borderBottom: "1px solid var(--border)",
-                }}
-              >
-                <span style={{ fontSize: 13, color: "var(--txt2)" }}>{label as string}</span>
-                <div
-                  style={{
-                    width: 36,
-                    height: 20,
-                    borderRadius: 10,
-                    background: defaultOn
-                      ? "#2563EB"
-                      : "var(--border2)",
-                    cursor: "pointer",
-                    position: "relative",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 14,
-                      height: 14,
-                      borderRadius: "50%",
-                      background: "#fff",
-                      position: "absolute",
-                      top: 3,
-                      left: defaultOn ? 18 : 4,
-                      transition: "left .15s",
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+          {/* The old toggles here were static and saved nothing; there is no
+              preference storage, so say what actually happens instead. */}
+          <section className={card}>
+            <h3 className={heading}>Notifications</h3>
+            <p className="text-[13px] leading-relaxed text-[var(--txt2)]">
+              Your notifications appear in the bell menu at the top of every page and on the{" "}
+              <Link href="/crm/notifications" className="font-medium text-[#2563EB] hover:underline">
+                Notifications
+              </Link>{" "}
+              page.
+            </p>
+          </section>
         </div>
       </div>
     </>

@@ -6,6 +6,7 @@ import { getClientInvoices } from "@/lib/supabase/client-queries";
 import { Topbar } from "@/components/portals/Topbar";
 import { ClientInvoicesUI } from "./InvoicesUI";
 import { redirect } from "next/navigation";
+import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 
 export default async function InvoicesPage(props) {
   const searchParams = await props.searchParams;
@@ -28,6 +29,12 @@ export default async function InvoicesPage(props) {
         invoices={invoices}
         paymentStatus={paymentStatus ?? null}
         demoInvoiceId={checkoutDemo === "demo" ? invoiceIdParam : null}
+      />
+      {/* Payoneer's webhook marks an invoice paid; show it without a reload. */}
+      <RealtimeRefresher
+        configs={[
+          { table: "invoices", filter: `client_id=eq.${user.client_id}`, events: ["INSERT", "UPDATE"] },
+        ]}
       />
     </>
   );

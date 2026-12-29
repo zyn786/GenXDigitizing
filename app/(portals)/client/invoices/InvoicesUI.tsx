@@ -21,6 +21,31 @@ const txt = "var(--txt)",
   txt2 = "var(--txt2)",
   txt3 = "var(--txt3)";
 
+const STATUS_TEXT = { pending: "Unpaid", paid: "Paid", failed: "Failed", refunded: "Refunded", cancelled: "Cancelled" };
+function statusText(status) {
+  return STATUS_TEXT[status] ?? (status ? status.charAt(0).toUpperCase() + status.slice(1) : "—");
+}
+
+/** Order number + service, or what a plan/credit invoice is for (read from its notes). */
+function describe(inv) {
+  const n = (inv.notes || "").toLowerCase();
+  if (inv.orders?.order_number) {
+    return { ref: inv.orders.order_number, service: inv.orders.service_tiers?.label || "—" };
+  }
+  if (n.includes("subscription")) {
+    const plan = (inv.notes || "").split("—")[0]?.replace(/Subscription:/i, "").trim();
+    return { ref: "Subscription", service: plan || "Plan" };
+  }
+  if (n.includes("extra credits")) {
+    const m = (inv.notes || "").match(/Extra credits:\s*(\d+)\s*design/i);
+    return { ref: "Credits", service: m ? `+${m[1]} credits` : "Credits" };
+  }
+  return { ref: "—", service: "—" };
+}
+
+const payLinkClass =
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-semibold text-white no-underline hover:opacity-90";
+
 function getStatusStyle(status) {
   if (status === "paid")
     return { bg: "rgba(16,185,129,0.08)", color: "#047857", border: "rgba(16,185,129,0.25)" };
@@ -31,7 +56,11 @@ function getStatusStyle(status) {
   return { bg: "rgba(148,163,184,0.12)", color: "var(--txt2)", border: "rgba(148,163,184,0.25)" };
 }
 
-export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
+export function ClientInvoicesUI({ invoices: allInvoices, paymentStatus, demoInvoiceId }) {
+  // Unpaid first (they need action), then newest first as loaded.
+  const invoices = [...allInvoices].sort(
+    (a, b) => Number(b.status === "pending") - Number(a.status === "pending")
+  );
   const router = useRouter();
   const [, startTx] = useTransition();
   const [loading, setLoading] = useState(null);
@@ -62,7 +91,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
       if (inv?.payoneer_checkout_url) {
         window.open(inv.payoneer_checkout_url, "_blank");
       } else {
-        toast.error("Payment link not ready yet. Admin will provide it shortly.");
+        toast.error("Your payment link isn't ready yet. We'll email it to you shortly.");
       }
     } catch {
       toast.error("Network error");
@@ -122,24 +151,6 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      <div className="mb-4 sm:mb-5">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Invoices
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          {invoices.length} invoices · {formatCurrency(totalPaid, "USD", true)} paid ·{" "}
-          {formatCurrency(totalPending, "USD", true)} pending
-        </p>
-      </div>
-
       {banner === "success" && (
         <div
           className="mb-4 flex items-center justify-between gap-3 rounded-xl border p-3 sm:p-4"
@@ -148,11 +159,13 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
           <div className="flex items-center gap-2.5">
             <CheckCircle size={18} style={{ color: green.icon }} />
             <div>
+              {/* The redirect only says checkout finished; Payoneer's webhook
+                  marks the invoice paid, and this page refreshes when it does. */}
               <div className="text-[13px] font-semibold" style={{ color: green.text }}>
-                Payment confirmed!
+                Thanks, your payment is on its way
               </div>
-              <div className="mt-0.5 text-[11px]" style={{ color: txt2 }}>
-                Your order is active — team notified.
+              <div className="mt-0.5 text-[12px]" style={{ color: txt2 }}>
+                The invoice switches to Paid as soon as Payoneer confirms it, usually within a minute.
               </div>
             </div>
           </div>
@@ -199,7 +212,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
             c: green,
           },
           {
-            label: "Pending",
+            label: "Unpaid",
             val: formatCurrency(totalPending),
             icon: <Clock size={16} />,
             c: orange,
@@ -220,7 +233,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
                   <Glyph e={s.icon} />
                 </div>
                 <div
-                  className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
+                  className="text-[11px] font-semibold uppercase tracking-wider"
                   style={{ color: txt2 }}
                 >
                   {s.label}
@@ -260,7 +273,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
             No invoices yet
           </p>
           <p className="text-sm" style={{ color: txt3 }}>
-            Invoices are created when you place an order
+            An invoice appears here when your design is ready for delivery.
           </p>
         </div>
       ) : (
@@ -268,6 +281,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
           <div className="flex flex-col gap-2 sm:hidden">
             {invoices.map(function (inv) {
               var s = getStatusStyle(inv.status);
+              var d = describe(inv);
               return (
                 <div
                   key={inv.id}
@@ -279,36 +293,21 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
                       {inv.invoice_number}
                     </span>
                     <span
-                      className="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold"
+                      className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
                       style={{ background: s.bg, color: s.color, borderColor: s.border }}
                     >
-                      {inv.status}
+                      {statusText(inv.status)}
                     </span>
                   </div>
                   <div className="mb-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[12px]">
                     <span className="font-medium" style={{ color: txt }}>
-                      {inv.orders?.service_tiers?.label ||
-                        (() => {
-                          const n = inv.notes || "";
-                          if (n.toLowerCase().includes("subscription"))
-                            return n.split("—")[0]?.replace("Subscription:", "").trim() || "Plan";
-                          if (n.toLowerCase().includes("extra credits")) {
-                            const m = n.match(/Extra credits:\s*(\d+)\s*design/i);
-                            return m ? `+${m[1]} Credits` : "Credits";
-                          }
-                          return "—";
-                        })()}
+                      {d.service}
                     </span>
                     <span className="text-right font-syne font-bold" style={{ color: green.text }}>
                       {formatCurrency(inv.amount)}
                     </span>
                     <span className="font-mono text-[11px]" style={{ color: purple.text }}>
-                      {inv.orders?.order_number ||
-                        ((inv.notes || "").toLowerCase().includes("subscription")
-                          ? "Subscription"
-                          : (inv.notes || "").toLowerCase().includes("extra credits")
-                            ? "Credits"
-                            : "—")}
+                      {d.ref}
                     </span>
                     <span className="text-right" style={{ color: txt3 }}>
                       {formatDate(inv.created_at)}
@@ -321,17 +320,10 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
                           href={inv.payoneer_checkout_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex-1"
+                          className={`${payLinkClass} flex-1`}
+                          style={{ background: purple.icon }}
                         >
-                          <button
-                            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none px-3 py-2 text-[12px] font-semibold text-white"
-                            style={{
-                              background:
-                                purple.icon,
-                            }}
-                          >
-                            <ExternalLink size={12} /> Pay Now
-                          </button>
+                          <ExternalLink size={12} /> Pay now
                         </a>
                       ) : (
                         <button
@@ -392,6 +384,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
               <tbody>
                 {invoices.map(function (inv) {
                   var s = getStatusStyle(inv.status);
+                  var d = describe(inv);
                   var isLoading = loading === inv.id;
                   return (
                     <tr
@@ -415,35 +408,20 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
                         className="p-3 font-mono text-[11px] font-bold"
                         style={{ color: purple.text }}
                       >
-                        {inv.orders?.order_number ||
-                          ((inv.notes || "").toLowerCase().includes("subscription")
-                            ? "Subscription"
-                            : (inv.notes || "").toLowerCase().includes("extra credits")
-                              ? "Credits"
-                              : "—")}
+                        {d.ref}
                       </td>
                       <td className="p-3 text-xs" style={{ color: txt2 }}>
-                        {inv.orders?.service_tiers?.label ||
-                          (() => {
-                            const n = inv.notes || "";
-                            if (n.toLowerCase().includes("subscription"))
-                              return n.split("—")[0]?.replace("Subscription:", "").trim() || "Plan";
-                            if (n.toLowerCase().includes("extra credits")) {
-                              const m = n.match(/Extra credits:\s*(\d+)\s*design/i);
-                              return m ? `+${m[1]} Credits` : "Credits";
-                            }
-                            return "—";
-                          })()}
+                        {d.service}
                       </td>
                       <td className="p-3 font-syne text-sm font-bold" style={{ color: green.text }}>
                         {formatCurrency(inv.amount)}
                       </td>
                       <td className="p-3">
                         <span
-                          className="rounded-full border px-2.5 py-1 text-[10px] font-semibold"
+                          className="rounded-full border px-2.5 py-1 text-[11px] font-semibold"
                           style={{ background: s.bg, color: s.color, borderColor: s.border }}
                         >
-                          {inv.status}
+                          {statusText(inv.status)}
                         </span>
                       </td>
                       <td className="p-3 text-[11px]" style={{ color: txt3 }}>
@@ -453,16 +431,14 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
                         <div className="flex gap-1.5">
                           {inv.status === "pending" &&
                             (inv.payoneer_checkout_url ? (
-                              <a href={inv.payoneer_checkout_url} target="_blank" rel="noreferrer">
-                                <button
-                                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-none px-2.5 py-1.5 text-[11px] font-semibold text-white"
-                                  style={{
-                                    background:
-                                      purple.icon,
-                                  }}
-                                >
-                                  <ExternalLink size={11} /> Pay Now
-                                </button>
+                              <a
+                                href={inv.payoneer_checkout_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className={payLinkClass}
+                                style={{ background: purple.icon }}
+                              >
+                                <ExternalLink size={11} /> Pay now
                               </a>
                             ) : (
                               <button

@@ -24,6 +24,7 @@ import {
   STATUS_CLASS,
   STATUS_LABEL,
   TURNAROUND_OPTIONS,
+  clientName,
 } from "@/lib/utils";
 
 const STATUSES = [
@@ -196,7 +197,7 @@ export function AdminOrdersClient({
     const mq =
       !search ||
       o.order_number?.toLowerCase().includes(search.toLowerCase()) ||
-      o.clients?.company_name?.toLowerCase().includes(search.toLowerCase());
+      clientName(o.clients).toLowerCase().includes(search.toLowerCase());
     const mf = filter === "all" || o.status === filter;
     return mq && mf;
   });
@@ -283,7 +284,10 @@ export function AdminOrdersClient({
   const totalRevenue = orders
     .filter((o) => o.status !== "cancelled")
     .reduce((s, o) => s + Number(o.price || 0), 0);
-  const pendingPay = orders.filter((o) => o.invoices?.status === "pending").length;
+  const pendingPay = orders.filter((o) => {
+    const inv = Array.isArray(o.invoices) ? o.invoices[0] : o.invoices;
+    return inv?.status === "pending";
+  }).length;
   const pendingReview = orders.filter((o) => o.status === "submitted").length;
 
   const stats = [
@@ -302,23 +306,6 @@ export function AdminOrdersClient({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header with gradient */}
-      <div className="mb-5 sm:mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Order Management
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: "var(--txt3)" }}>
-          {orders.length} total · {activeOrders} active · {delivered} delivered
-        </p>
-      </div>
 
       {/* Stat cards — 3-col mobile, 6-col desktop */}
       <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
@@ -327,8 +314,8 @@ export function AdminOrdersClient({
           return (
             <div
               key={s.label}
-              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
-              style={{ background: clr.bgSoft, border: `1px solid ${clr.border}` }}
+              className="rounded-xl p-3 sm:p-3.5"
+              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
             >
               <div className="mb-2 flex items-center gap-2">
                 <div
@@ -344,7 +331,7 @@ export function AdminOrdersClient({
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: clr.text }}>
+              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
                 {s.val}
               </div>
             </div>
@@ -486,7 +473,7 @@ export function AdminOrdersClient({
                     {/* Info grid */}
                     <div className="mb-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px]">
                       <span className="font-medium" style={{ color: "var(--txt)" }}>
-                        {o.clients?.company_name ?? "—"}
+                        {clientName(o.clients)}
                       </span>
                       <span className="text-right" style={{ color: "var(--txt2)" }}>
                         {o.service_tiers?.label ?? "—"}
@@ -616,7 +603,7 @@ export function AdminOrdersClient({
                         </div>
                       </td>
                       <td className="p-3 text-sm font-medium" style={{ color: "var(--txt)" }}>
-                        {o.clients?.company_name ?? "—"}
+                        {clientName(o.clients)}
                       </td>
                       <td className="p-3">
                         <div className="text-sm" style={{ color: "var(--txt2)" }}>

@@ -1,0 +1,204 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  GenX Digitizing - replaces the Vercel crons in vercel.json. EventBridge
+  Scheduler invokes one small Lambda, which calls the app's /api/cron/* routes
+  with "Authorization: Bearer <CRON_SECRET>". Deploy against PRODUCTION only:
+  the routes send real email and change live data.
+
+# Deploy (ap-southeast-2 is the only Region the account allows):
+#   aws cloudformation deploy --profile genx --region ap-southeast-2 \
+#     --stack-name genx-cron-schedules \
+#     --template-file infra/cron-schedules.yaml \
+#     --capabilities CAPABILITY_IAM \
+#     --parameter-overrides BaseUrl=https://<production-domain> \
+#       CronSecret=<same value as CRON_SECRET in the Amplify production env> \
+#       ScheduleState=DISABLED
+# Then invoke the Lambda once by hand to check, and redeploy with
+# ScheduleState=ENABLED.
+
+Parameters:
+  BaseUrl:
+    Type: String
+    Description: Production origin, no trailing slash (https://example.com)
+    AllowedPattern: "^https://[^/\\s]+$"
+    ConstraintDescription: must be an https:// origin with no path or trailing slash
+  CronSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+    Description: Same value as CRON_SECRET in the Amplify production environment
+  ScheduleState:
+    Type: String
+    AllowedValues: [ENABLED, DISABLED]
+    Default: DISABLED
+    Description: Leave DISABLED until a manual test run succeeds
+
+Resources:
+  CronCallerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/genx-cron-caller
+      RetentionInDays: 30
+
+  CronCallerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: write-own-logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub "${CronCallerLogs.Arn}:*"
+
+  CronCaller:
+    Type: AWS::Lambda::Function
+    DependsOn: CronCallerLogs
+    Properties:
+      FunctionName: genx-cron-caller
+      Description: Calls GenX /api/cron/* routes on a schedule
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Timeout: 60
+      MemorySize: 128
+      Role: !GetAtt CronCallerRole.Arn
+      Environment:
+        Variables:
+          BASE_URL: !Ref BaseUrl
+          CRON_SECRET: !Ref CronSecret
+      Code:
+        ZipFile: |
+          // Only these paths may be called, whatever the schedule's input says.
+          const ALLOWED = new Set([
+            "/api/cron/outbox",
+            "/api/cron/sla-check",
+            "/api/cron/follow-ups",
+            "/api/cron/subscription-renewal",
+          ]);
+          exports.handler = async (event) => {
+            const path = event && event.path;
+            if (!ALLOWED.has(path)) throw new Error("path not allowed: " + path);
+            const started = Date.now();
+            const res = await fetch(process.env.BASE_URL + path, {
+              method: "GET",
+              headers: { Authorization: "Bearer " + process.env.CRON_SECRET },
+              signal: AbortSignal.timeout(55000),
+            });
+            const body = (await res.text()).slice(0, 300);
+            console.log(JSON.stringify({ path, status: res.status, ms: Date.now() - started, body }));
+            // Throwing marks the invocation failed, so it shows in Lambda's Errors metric.
+            if (!res.ok) throw new Error(path + " returned " + res.status);
+            return { path, status: res.status };
+          };
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: scheduler.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: invoke-cron-caller
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt CronCaller.Arn
+
+  # Same timings as vercel.json, in UTC like Vercel. No retries: a job that
+  # failed runs again at its next slot, and the routes are written for that.
+  OutboxSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: genx-cron-outbox
+      Description: Send queued alerts - every 5 minutes
+      ScheduleExpression: cron(0/5 * * * ? *)
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow: { Mode: "OFF" }
+      State: !Ref ScheduleState
+      Target:
+        Arn: !GetAtt CronCaller.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"path":"/api/cron/outbox"}'
+        RetryPolicy: { MaximumRetryAttempts: 0 }
+
+  SlaCheckSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: genx-cron-sla-check
+      Description: Flag orders near their turnaround deadline - every 30 minutes
+      ScheduleExpression: cron(0/30 * * * ? *)
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow: { Mode: "OFF" }
+      State: !Ref ScheduleState
+      Target:
+        Arn: !GetAtt CronCaller.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"path":"/api/cron/sla-check"}'
+        RetryPolicy: { MaximumRetryAttempts: 0 }
+
+  FollowUpsSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: genx-cron-follow-ups
+      Description: Lead follow-ups, sends only if FOLLOW_UPS_ENABLED=true - hourly at 20 past
+      ScheduleExpression: cron(20 * * * ? *)
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow: { Mode: "OFF" }
+      State: !Ref ScheduleState
+      Target:
+        Arn: !GetAtt CronCaller.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"path":"/api/cron/follow-ups"}'
+        RetryPolicy: { MaximumRetryAttempts: 0 }
+
+  SubscriptionRenewalSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: genx-cron-subscription-renewal
+      Description: Subscription renewals - daily at 04:05 UTC
+      ScheduleExpression: cron(5 4 * * ? *)
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow: { Mode: "OFF" }
+      State: !Ref ScheduleState
+      Target:
+        Arn: !GetAtt CronCaller.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"path":"/api/cron/subscription-renewal"}'
+        RetryPolicy: { MaximumRetryAttempts: 0 }
+
+  CronCallerErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: genx-cron-caller-errors
+      AlarmDescription: A scheduled /api/cron/* call failed or returned non-2xx
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref CronCaller
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+  CronCallerName:
+    Description: Invoke this by hand to test one route
+    Value: !Ref CronCaller

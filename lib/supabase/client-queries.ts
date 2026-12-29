@@ -4,6 +4,7 @@
  * All functions use the standard server client (RLS enforced).
  */
 import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { getDesignerTurnaroundHours } from "@/lib/supabase/admin-queries";
 import {
   extractS3Key,
   isS3Key,
@@ -13,6 +14,18 @@ import {
 } from "@/lib/storage";
 
 // ── Shared helper ────────────────────────────────────────────
+
+/**
+ * The order's invoice embed is an object only while invoices.order_id is
+ * UNIQUE. Migration 015 drops that constraint (subscription invoices), and
+ * PostgREST then returns an array, so `invoices.status` was undefined and
+ * paid customers had their delivered files hidden. Accept both shapes; the
+ * order counts as paid when its first invoice is, matching the client UI.
+ */
+export function isOrderPaid(invoices: any): boolean {
+  const first = Array.isArray(invoices) ? invoices[0] : invoices;
+  return first?.status === "paid";
+}
 
 async function signFileUrl(f: any): Promise<any> {
   if (!f?.file_url) return { ...f, signed_url: f?.file_url };
@@ -87,8 +100,7 @@ export async function getClientOrders(clientId: string) {
 
   // Payment gating: hide output files if invoice unpaid
   for (const order of signed) {
-    const invoice = (order as any).invoices;
-    if (invoice?.status !== "paid") {
+    if (!isOrderPaid((order as any).invoices)) {
       order.order_files = (order.order_files ?? []).filter((f: any) => f.file_type !== "output");
     }
   }
@@ -130,8 +142,7 @@ export async function getClientOrderById(orderId: string, clientId: string) {
   }
 
   // Payment gating: hide output files if invoice unpaid
-  const invoice = (order as any).invoices;
-  if (invoice?.status !== "paid") {
+  if (!isOrderPaid((order as any).invoices)) {
     order.order_files = ((order.order_files ?? []) as any[]).filter(
       (f: any) => f.file_type !== "output"
     );
@@ -144,25 +155,79 @@ export async function getClientOrderById(orderId: string, clientId: string) {
   return { ...order, order_files: signedFiles };
 }
 
-export async function getClientStats(clientId: string) {
-  const supabase = createClient();
-  const [{ count: total }, { count: active }, { count: delivered }, { data: spent }] =
-    await Promise.all([
-      supabase.from("orders").select("*", { count: "exact", head: true }).eq("client_id", clientId),
-      supabase
-        .from("orders")
-        .select("*", { count: "exact", head: true })
-        .eq("client_id", clientId)
-        .in("status", ["submitted", "assigned", "in_progress", "review", "approved"]),
-      supabase
-        .from("orders")
-        .select("*", { count: "exact", head: true })
-        .eq("client_id", clientId)
-        .eq("status", "delivered"),
-      supabase.from("invoices").select("amount").eq("client_id", clientId).eq("status", "paid"),
-    ]);
-  const totalSpent = (spent ?? []).reduce((s: number, i: any) => s + Number(i.amount), 0);
-  return { total: total ?? 0, active: active ?? 0, delivered: delivered ?? 0, totalSpent };
+/** Order statuses where work is still under way (a revision is work too). */
+export const ACTIVE_ORDER_STATUSES = [
+  "submitted",
+  "assigned",
+  "in_progress",
+  "review",
+  "approved",
+  "revision",
+];
+
+/**
+ * Everything the client dashboard shows, in one round of parallel queries.
+ *
+ * Uses the service-role client scoped to `clientId` (which the caller takes
+ * from the signed-in session), like getClientOrders: under RLS a client
+ * cannot read their own unpublished reviews, so "awaiting review" would
+ * count orders they had already reviewed.
+ */
+export async function getClientDashboard(clientId: string) {
+  const db = createAdminClient();
+  const [statusRows, recent, unreviewed, unpaid, paid, sub, client] = await Promise.all([
+    db.from("orders").select("status").eq("client_id", clientId),
+    db
+      .from("orders")
+      .select(
+        "id, order_number, design_name, status, price, turnaround, sla_deadline, created_at, delivered_at, service_tiers ( label, category )"
+      )
+      .eq("client_id", clientId)
+      .order("created_at", { ascending: false })
+      .limit(6),
+    db.from("orders").select("id, reviews ( id )").eq("client_id", clientId).eq("status", "delivered"),
+    db
+      .from("invoices")
+      .select("id, invoice_number, amount, payoneer_checkout_url, orders ( order_number )")
+      .eq("client_id", clientId)
+      .eq("status", "pending")
+      .order("created_at", { ascending: true }),
+    db.from("invoices").select("amount").eq("client_id", clientId).eq("status", "paid"),
+    db
+      .from("client_subscriptions")
+      .select(
+        "plan, status, designs_total, designs_used, designs_rolled_over, current_period_end"
+      )
+      .eq("client_id", clientId)
+      .in("status", ["active", "pending", "cancellation_requested"])
+      .order("created_at", { ascending: false })
+      .limit(1),
+    db.from("clients").select("credit_balance").eq("id", clientId).maybeSingle(),
+  ]);
+
+  for (const r of [statusRows, recent, unreviewed, unpaid, paid, sub, client]) {
+    if (r.error) console.error("[getClientDashboard]", r.error.message);
+  }
+
+  const statuses = (statusRows.data ?? []).map((o: any) => o.status);
+  const awaitingReview = (unreviewed.data ?? []).filter((o: any) => {
+    const r = o.reviews;
+    return !r || (Array.isArray(r) && r.length === 0);
+  }).length;
+
+  return {
+    stats: {
+      total: statuses.length,
+      active: statuses.filter((s: string) => ACTIVE_ORDER_STATUSES.includes(s)).length,
+      delivered: statuses.filter((s: string) => s === "delivered").length,
+      totalSpent: (paid.data ?? []).reduce((s: number, i: any) => s + Number(i.amount), 0),
+    },
+    recentOrders: recent.data ?? [],
+    awaitingReview,
+    unpaidInvoices: unpaid.data ?? [],
+    subscription: sub.data?.[0] ?? null,
+    extraCredits: Number(client.data?.credit_balance ?? 0),
+  };
 }
 
 export async function getServiceTiers() {
@@ -219,7 +284,12 @@ export async function getDesignerProfile(userId: string) {
     )
     .eq("user_id", userId)
     .maybeSingle();
-  return data;
+  if (!data) return data;
+
+  // designers.avg_turnaround_h is set to 0 at creation and never updated, so
+  // derive it from this designer's delivered orders (readable under RLS).
+  const turnaround = await getDesignerTurnaroundHours(supabase);
+  return { ...data, avg_turnaround_h: turnaround[data.id] ?? data.avg_turnaround_h };
 }
 
 export async function getDesignerActiveTasks(designerId: string) {

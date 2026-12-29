@@ -28,6 +28,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { PLAN_CONFIG, getPlanPrice } from "@/lib/plans";
+import { CREDIT_PACKS } from "@/lib/credit-packs";
 import { CANCELLATION_REASONS, type CancellationReason } from "@/types";
 
 interface PlanUI {
@@ -73,6 +74,9 @@ const PLANS: PlanUI[] = [
     savings: "Maximum Output",
   },
 ];
+
+/** Subscription statuses that still count as the customer's current plan. */
+const LIVE_SUB_STATUSES = ["active", "pending", "cancellation_requested"];
 
 export function SubscribePlans() {
   const router = useRouter();
@@ -134,12 +138,17 @@ export function SubscribePlans() {
         credit_balance: client?.credit_balance ?? 0,
       });
       if (client?.id) {
-        const { data: sub } = await supabase
+        // Newest live row. maybeSingle() errors (and returned null) when two
+        // rows match, e.g. a plan awaiting cancellation plus a new pending
+        // one, which showed "Choose Your Plan" to a paying subscriber.
+        const { data: subs } = await supabase
           .from("client_subscriptions")
           .select("*")
           .eq("client_id", client.id)
-          .in("status", ["active", "pending", "cancellation_requested"])
-          .maybeSingle();
+          .in("status", LIVE_SUB_STATUSES)
+          .order("created_at", { ascending: false })
+          .limit(1);
+        const sub = subs?.[0] ?? null;
         setCurrentSub(sub);
         // Subscription history (all past + current)
         const { data: history } = await supabase
@@ -187,8 +196,10 @@ export function SubscribePlans() {
         },
         (payload) => {
           setCurrentSub((prev) => {
-            if (prev && prev.id === payload.new.id) return { ...prev, ...payload.new };
-            return prev;
+            if (!prev || prev.id !== payload.new.id) return prev;
+            // A plan that was cancelled or expired is no longer current.
+            if (!LIVE_SUB_STATUSES.includes(payload.new.status)) return null;
+            return { ...prev, ...payload.new };
           });
         }
       )
@@ -1005,11 +1016,7 @@ export function SubscribePlans() {
               One-time packs — no subscription needed, credits never expire
             </p>
             <div className="mx-auto grid max-w-[600px] grid-cols-1 gap-3 sm:grid-cols-3">
-              {[
-                { count: 5, price: 25, icon: "⚡", label: "Starter Pack" },
-                { count: 10, price: 45, icon: "🔥", label: "Value Pack", popular: true },
-                { count: 25, price: 99, icon: "💎", label: "Pro Pack", bestValue: true },
-              ].map((pkg) => (
+              {CREDIT_PACKS.map((pkg) => (
                 <button
                   key={pkg.count}
                   onClick={async () => {

@@ -1,6 +1,10 @@
 // @ts-nocheck
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
+import {
+  getDesignerRevisionRates,
+  getDesignerTurnaroundHours,
+} from "@/lib/supabase/admin-queries";
 import { Topbar } from "@/components/portals/Topbar";
 import { AdminDesignersClient } from "./DesignersClient";
 
@@ -34,8 +38,15 @@ export default async function AdminDesignersPage() {
     }
   }
 
+  const [turnaround, revisionRates] = await Promise.all([
+    getDesignerTurnaroundHours(supabase),
+    getDesignerRevisionRates(supabase),
+  ]);
+
   const enriched = ((designers ?? []) as any[]).map((d) => ({
     ...d,
+    avg_turnaround_h: turnaround[d.id] ?? d.avg_turnaround_h,
+    revision_rate: revisionRates[d.id] ?? d.revision_rate,
     active_orders: activeMap[d.id] ?? 0,
   }));
 

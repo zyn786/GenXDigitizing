@@ -26,23 +26,12 @@ export default async function MyReviewsPage() {
 
   return (
     <>
-      <Topbar title="My Reviews" subtitle={`${list.length} reviews submitted`} user={user} />
+      <Topbar title="My Reviews" subtitle={`${list.length} review${list.length === 1 ? "" : "s"} submitted`} user={user} />
       <div className="portal-content" style={{ background: "var(--bg)" }}>
         {/* Header */}
         <div className="mb-4 sm:mb-5">
-          <h2
-            className="font-syne text-xl font-bold sm:text-2xl"
-            style={{
-              background: "#2563EB",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
-          >
-            My Reviews
-          </h2>
-          <p className="mt-1 text-[12px] sm:text-xs" style={{ color: "var(--txt3)" }}>
-            {list.length} reviews · {avgRating} ⭐ avg rating
+          <p className="text-[12px] sm:text-xs" style={{ color: "var(--txt3)" }}>
+            {avgRating} ⭐ avg rating
           </p>
         </div>
 

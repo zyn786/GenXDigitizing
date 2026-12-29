@@ -194,6 +194,29 @@ export function formatStitchCount(count: number): string {
   return count.toLocaleString("en-US");
 }
 
+/**
+ * Display name for a client row. Clients who arrive through the upload wizard
+ * or a magic link get `company_name: ""` (app/auth/callback/route.ts), so
+ * `company_name ?? "—"` rendered blank: "" is not nullish. Falls back to the
+ * user's name, then their email.
+ */
+export function clientName(
+  c:
+    | {
+        company_name?: string | null;
+        users?: { full_name?: string | null; email?: string | null } | null;
+      }
+    | null
+    | undefined
+): string {
+  return (
+    c?.company_name?.trim() ||
+    c?.users?.full_name?.trim() ||
+    c?.users?.email?.trim() ||
+    "—"
+  );
+}
+
 export function getInitials(name: string): string {
   return name
     .trim()

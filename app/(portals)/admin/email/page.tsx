@@ -6,6 +6,7 @@ import { getAdminUser } from "@/lib/supabase/get-user";
 import { createAdminClient } from "@/lib/supabase/server";
 import { Topbar } from "@/components/portals/Topbar";
 import { isMissingColumn } from "@/lib/db-errors";
+import { stripTags, looksLikeHtml } from "@/lib/email-text";
 import { EmailComposer } from "./EmailComposer";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 
@@ -21,6 +22,27 @@ const INBOX_COLUMNS_LEGACY =
   "id, from_email, to_email, cc_emails, subject, body_html, body_text, received_at, attachments_meta, resend_id";
 
 const THREAD_COLUMNS = "thread_id, last_at, first_at, message_count, unread_count";
+
+/**
+ * Bodies are not inlined into the page any more: every visit used to ship the
+ * full HTML of 50 sent mails plus every message of up to 100 conversations
+ * (~2 MB). Each message now carries a plain-text excerpt — enough for the list
+ * preview and the search box — and the panel fetches the full body from
+ * /api/admin/email/bodies when a message is opened.
+ */
+const SEARCH_TEXT_CAP = 2000;
+
+function deferInbound(m: any) {
+  const { body_html, body_text, ...rest } = m;
+  const text = (body_text || stripTags(body_html) || "").slice(0, SEARCH_TEXT_CAP);
+  return { ...rest, search_text: text, body_deferred: true };
+}
+
+function deferOutbound(m: any) {
+  const { body, ...rest } = m;
+  const text = (looksLikeHtml(body) ? stripTags(body) : body || "").slice(0, SEARCH_TEXT_CAP);
+  return { ...rest, search_text: text, body_deferred: true };
+}
 
 /**
  * Reads use the service-role client: `email_thread_summary` is deliberately
@@ -210,11 +232,11 @@ async function getEmailHistory(sentPage: number, inboxPage: number, repliesPage:
   }
 
   return {
-    sent: sentRes.data ?? [],
+    sent: (sentRes.data ?? []).map(deferOutbound),
     received: [],
     threads,
     replies,
-    messages,
+    messages: messages.map((m) => (m.direction === "in" ? deferInbound(m) : deferOutbound(m))),
     addresses,
     sentTotal: sentRes.count ?? 0,
     receivedTotal: threadTotal,

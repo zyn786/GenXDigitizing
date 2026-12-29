@@ -1930,24 +1930,6 @@ export function CRMLeadsUI({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header with gradient */}
-      <div className="mb-5 sm:mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Leads
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          {leads.length} leads in pipeline ·{" "}
-          {leads.filter((l) => !["won", "lost"].includes(l.stage)).length} active
-        </p>
-      </div>
 
       {/* Stat row + Add button */}
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -1972,7 +1954,7 @@ export function CRMLeadsUI({
               <div
                 key={s.label}
                 className="flex flex-shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5"
-                style={{ background: c.bgSoft, border: `1px solid ${c.border}` }}
+                style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <span style={{ color: c.icon }}><Glyph e={s.icon} /></span>
                 <div>
@@ -1982,7 +1964,7 @@ export function CRMLeadsUI({
                   >
                     {s.label}
                   </div>
-                  <div className="font-syne text-base font-bold" style={{ color: c.text }}>
+                  <div className="font-syne text-base font-bold" style={{ color: "var(--txt)" }}>
                     {s.val}
                   </div>
                 </div>

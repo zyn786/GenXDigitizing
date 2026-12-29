@@ -5,6 +5,7 @@
  * Called from Server Components — no "use client".
  */
 import { createClient } from "@/lib/supabase/server";
+import { computeRevisionRates } from "@/lib/designer-stats";
 import {
   extractS3Key,
   isS3Key,
@@ -143,4 +144,59 @@ export async function getAdminOrderById(id: string) {
   const signedFiles = await Promise.all(files.map((f: any) => signFileUrl(f)));
 
   return { data: { ...order, order_files: signedFiles }, error: null };
+}
+/**
+ * Average hours from assignment to delivery per designer, computed from the
+ * orders themselves. designers.avg_turnaround_h is written once (0, when the
+ * designer is created) and never updated, so every designer showed "0.0h".
+ * Falls back to completed_at / created_at for orders missing a timestamp.
+ */
+export async function getDesignerTurnaroundHours(
+  supabase: ReturnType<typeof createClient>
+): Promise<Record<string, number>> {
+  const { data } = await supabase
+    .from("orders")
+    .select("designer_id, assigned_at, created_at, completed_at, delivered_at")
+    .eq("status", "delivered")
+    .not("designer_id", "is", null);
+
+  const sums: Record<string, { h: number; n: number }> = {};
+  for (const o of data ?? []) {
+    const end = o.delivered_at ?? o.completed_at;
+    const start = o.assigned_at ?? o.created_at;
+    if (!end || !start) continue;
+    const h = (new Date(end).getTime() - new Date(start).getTime()) / 3_600_000;
+    if (!Number.isFinite(h) || h < 0) continue;
+    const s = (sums[o.designer_id] ??= { h: 0, n: 0 });
+    s.h += h;
+    s.n += 1;
+  }
+  const out: Record<string, number> = {};
+  for (const [id, s] of Object.entries(sums)) out[id] = Math.round((s.h / s.n) * 10) / 10;
+  return out;
+}
+
+/**
+ * Live revision rate (%) per designer id, from orders + audit_logs.
+ * audit_logs is admin-read only under RLS, so call this from admin pages.
+ * Returns {} on any read error so callers fall back to the stored column.
+ */
+export async function getDesignerRevisionRates(
+  supabase: ReturnType<typeof createClient>
+): Promise<Record<string, number>> {
+  const db = supabase as any;
+  const [orders, requested, staffSent] = await Promise.all([
+    db.from("orders").select("id, designer_id, status").not("designer_id", "is", null),
+    db.from("audit_logs").select("entity_id").eq("entity", "orders").eq("action", "revision_requested"),
+    db.from("audit_logs").select("entity_id").eq("entity", "orders").like("action", "order_status:%→revision"),
+  ]);
+  const failed = orders.error ?? requested.error ?? staffSent.error;
+  if (failed) {
+    console.error("[getDesignerRevisionRates]", failed.message);
+    return {};
+  }
+  const revisedIds = [...(requested.data ?? []), ...(staffSent.data ?? [])]
+    .map((r: { entity_id: string | null }) => r.entity_id)
+    .filter(Boolean) as string[];
+  return computeRevisionRates(orders.data ?? [], revisedIds);
 }

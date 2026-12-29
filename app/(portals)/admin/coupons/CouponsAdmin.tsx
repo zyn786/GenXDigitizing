@@ -314,6 +314,11 @@ export function CouponsAdmin({ coupons: initialCoupons, redemptions, clients }) 
                       {c.discount_value}
                       {c.discount_type === "percentage" ? "%" : "$"} off
                     </span>
+                    {c.status !== "active" && (
+                      <span className="rounded bg-[#DC2626]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#DC2626]">
+                        {c.status === "disabled" ? "Disabled" : c.status}
+                      </span>
+                    )}
                     {c.is_first_order_only && (
                       <span className="rounded bg-[#F97316]/10 px-1 py-0.5 text-[9px] font-bold text-[#F97316]">
                         1st only

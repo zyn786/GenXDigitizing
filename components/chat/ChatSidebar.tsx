@@ -200,7 +200,9 @@ function formatTime(date: Date): string {
 }
 
 export function ChatSidebar() {
-  const { filteredConversations, statusFilter, setStatusFilter, currentUserRole } = useChat();
+  const { conversations, filteredConversations, statusFilter, setStatusFilter, searchQuery, currentUserRole } =
+    useChat();
+  const isFiltered = !!searchQuery || statusFilter !== "all";
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--border)] bg-[var(--surface)]">
@@ -220,7 +222,7 @@ export function ChatSidebar() {
         <UnifiedSearch />
 
         {/* Status filter */}
-        <div className="scrollbar-none flex flex-nowrap gap-1 overflow-x-auto pb-0.5">
+        <div className="flex flex-wrap gap-1 pb-0.5">
           {STATUS_OPTIONS.map((opt) => (
             <button
               key={opt.value}
@@ -242,8 +244,16 @@ export function ChatSidebar() {
         {filteredConversations.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
             <MessageSquare size={24} className="mb-3 text-[#4B5563]" />
-            <p className="text-[13px] font-medium text-[#374151]">No conversations found</p>
-            <p className="mt-1 text-[11px] text-[#4B5563]">Try a different search or filter</p>
+            <p className="text-[13px] font-medium text-[#374151]">
+              {isFiltered ? "No conversations found" : "No conversations yet"}
+            </p>
+            <p className="mt-1 text-[11px] text-[#4B5563]">
+              {isFiltered
+                ? "Try a different search or filter"
+                : conversations.length === 0
+                  ? "Search a client by email above to start one"
+                  : ""}
+            </p>
           </div>
         ) : (
           (() => {

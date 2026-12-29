@@ -1254,6 +1254,137 @@ export function EmailComposer({
   );
   var fileRef = useRef(null);
 
+  /* ── Full bodies, fetched when a message is opened ──────────────────────
+     The page ships a plain-text excerpt per message (`search_text`, flagged
+     `body_deferred`) instead of every body inline. Fetched bodies are cached
+     here, outside state, so a re-seed from props (realtime refresh) re-applies
+     them instead of fetching again. */
+  var bodyCache = useRef<{ in: Record<string, any>; out: Record<string, any> }>({ in: {}, out: {} });
+  var bodyPending = useRef<Record<string, boolean>>({});
+
+  function applyBodies() {
+    var cache = bodyCache.current;
+    function merge(m: any, key: "in" | "out") {
+      var b = m && m.body_deferred ? cache[key][m.id] : null;
+      return b ? { ...m, ...b, body_deferred: false } : m;
+    }
+    setMessages(function (prev: any[]) {
+      var changed = false;
+      var next = prev.map(function (m: any) {
+        var n = merge(m, m.direction === "in" ? "in" : "out");
+        if (n !== m) changed = true;
+        return n;
+      });
+      return changed ? next : prev;
+    });
+    setSentList(function (prev: any[]) {
+      var changed = false;
+      var next = prev.map(function (e: any) {
+        var n = merge(e, "out");
+        if (n !== e) changed = true;
+        return n;
+      });
+      return changed ? next : prev;
+    });
+  }
+
+  function loadBodies(inIds: string[], outIds: string[]) {
+    var cache = bodyCache.current;
+    var pending = bodyPending.current;
+    if (
+      inIds.some(function (id) {
+        return cache.in[id];
+      }) ||
+      outIds.some(function (id) {
+        return cache.out[id];
+      })
+    ) {
+      applyBodies();
+    }
+    var needIn = inIds.filter(function (id) {
+      return !cache.in[id] && !pending["in:" + id];
+    });
+    var needOut = outIds.filter(function (id) {
+      return !cache.out[id] && !pending["out:" + id];
+    });
+    if (!needIn.length && !needOut.length) return;
+    needIn.forEach(function (id) {
+      pending["in:" + id] = true;
+    });
+    needOut.forEach(function (id) {
+      pending["out:" + id] = true;
+    });
+
+    fetch("/api/admin/email/bodies", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ in: needIn, out: needOut }),
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (data: any) {
+        Object.assign(cache.in, data.in || {});
+        Object.assign(cache.out, data.out || {});
+        applyBodies();
+      })
+      .catch(function () {
+        toast.error("Couldn't load the message. Reopen it to try again.");
+      })
+      .finally(function () {
+        needIn.forEach(function (id) {
+          delete pending["in:" + id];
+        });
+        needOut.forEach(function (id) {
+          delete pending["out:" + id];
+        });
+      });
+  }
+
+  // Open conversation: fetch every message in it (the reply quotes the last
+  // inbound one, so it must be loaded before sending).
+  useEffect(
+    function () {
+      if (!openThreadId) return;
+      var deferred = messages.filter(function (m: any) {
+        return m.body_deferred && (m.thread_id || "solo-" + m.id) === openThreadId;
+      });
+      if (!deferred.length) return;
+      loadBodies(
+        deferred
+          .filter(function (m: any) {
+            return m.direction === "in";
+          })
+          .map(function (m: any) {
+            return m.id;
+          }),
+        deferred
+          .filter(function (m: any) {
+            return m.direction !== "in";
+          })
+          .map(function (m: any) {
+            return m.id;
+          })
+      );
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [openThreadId, messages]
+  );
+
+  // Open sent mail.
+  useEffect(
+    function () {
+      if (!openSentId) return;
+      var e = sentList.find(function (x: any) {
+        return x.id === openSentId;
+      });
+      if (e && e.body_deferred) loadBodies([], [e.id]);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [openSentId, sentList]
+  );
+
   /* ── derived: which conversations exist, and their display fields ── */
   var threadsById: Record<string, AnyMessage[]> = {};
   messages.forEach(function (m) {
@@ -1365,7 +1496,7 @@ export function EmailComposer({
     return (
       (e.subject || "").toLowerCase().indexOf(q) !== -1 ||
       (e.to_email || "").toLowerCase().indexOf(q) !== -1 ||
-      (e.body || "").toLowerCase().indexOf(q) !== -1
+      (e.body_deferred ? e.search_text || "" : e.body || "").toLowerCase().indexOf(q) !== -1
     );
   });
 
@@ -1610,6 +1741,11 @@ export function EmailComposer({
     }
     if (!replyText.trim()) {
       toast.error("Write a message first");
+      return;
+    }
+    // The reply quotes this message; never send it quoting only the excerpt.
+    if (target.body_deferred) {
+      toast.error("Still loading the original message — one moment");
       return;
     }
 
@@ -2991,7 +3127,7 @@ export function EmailComposer({
                             whiteSpace: "nowrap",
                           }}
                         >
-                          {trunc(stripTags(email.body) || "", 70)}
+                          {trunc((email.body_deferred ? email.search_text : stripTags(email.body)) || "", 70)}
                         </div>
                       </div>
                     );
@@ -3263,7 +3399,11 @@ function ThreadDetail({
                     className="email-body"
                     style={{ fontSize: 14, color: cTxt, lineHeight: 1.75 }}
                   >
-                    {isOut ? (
+                    {m.body_deferred ? (
+                      <p style={{ color: cTxt3, fontSize: 13, display: "flex", alignItems: "center", gap: 6 }}>
+                        <Loader2 size={13} className="animate-spin" /> Loading message…
+                      </p>
+                    ) : isOut ? (
                       looksLikeHtml(m.body) ? (
                         <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(m.body) }} />
                       ) : (
@@ -3612,7 +3752,11 @@ function SentDetail({ email, onBack }: { email: any; onBack: () => void }) {
           <AttachmentChips message={{ ...email, direction: "out" }} />
         </div>
         <div className="email-body" style={{ fontSize: 14, color: cTxt, lineHeight: 1.75 }}>
-          {looksLikeHtml(email.body) ? (
+          {email.body_deferred ? (
+            <p style={{ fontSize: 13, opacity: 0.6, display: "flex", alignItems: "center", gap: 6 }}>
+              <Loader2 size={13} className="animate-spin" /> Loading message…
+            </p>
+          ) : looksLikeHtml(email.body) ? (
             <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(email.body) }} />
           ) : (
             <div style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{email.body}</div>

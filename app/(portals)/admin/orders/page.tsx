@@ -13,7 +13,7 @@ const TERMINAL_STATUSES = ["delivered", "cancelled", "refunded"];
 const ORDER_COLUMNS = `
   id, order_number, design_name, status, turnaround, price, stitch_count,
   output_format, sla_deadline, created_at,
-  clients ( id, company_name, tier ),
+  clients ( id, company_name, tier, users ( full_name, email ) ),
   designers ( id, users ( full_name ) ),
   service_tiers ( label, category, size_desc ),
   invoices ( id, invoice_number, status, amount, payoneer_checkout_url, pdf_url )

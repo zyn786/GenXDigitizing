@@ -320,18 +320,6 @@ export function DesignerTasksClient({
         </div>
       </div>
 
-      {/* ── Title ── */}
-      <h2
-        className="mb-1 font-syne text-xl font-bold leading-tight sm:text-2xl"
-        style={{
-          background: "#2563EB",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
-        }}
-      >
-        My Tasks
-      </h2>
       <p className="mb-5 text-[12px] font-medium" style={{ color: txt3 }}>
         {tasks.length} active · {counts.urgent} urgent · {counts.rush} rush · {stats.completed}{" "}
         completed

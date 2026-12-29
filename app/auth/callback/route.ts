@@ -61,7 +61,9 @@ export async function GET(request: NextRequest) {
 
   if (!profile) {
     isNewUser = true;
-    const role = (user.user_metadata?.role as string) ?? "client";
+    // Never user_metadata: the person signing up writes it, so it could say
+    // "admin". app_metadata is set only with the service key.
+    const role = (user.app_metadata?.role as string) ?? "client";
 
     await supabase
       .from("users")
@@ -89,7 +91,7 @@ export async function GET(request: NextRequest) {
 
   // Send welcome email for new clients
   if (isNewUser || !profile) {
-    const role = (user.user_metadata?.role ?? "client") as string;
+    const role = (user.app_metadata?.role ?? "client") as string;
     if (role === "client" && user.email) {
       emailWelcome({
         to: user.email,
@@ -105,7 +107,7 @@ export async function GET(request: NextRequest) {
   // the concatenation destroyed every existing note). Stage changes belong to
   // a human action or a paid order — never to a page view.
 
-  const role = profile?.role ?? user.user_metadata?.role ?? "client";
+  const role = profile?.role ?? user.app_metadata?.role ?? "client";
 
   if (next === "/reset-password") return NextResponse.redirect(`${origin}/reset-password`);
   if (redirect) return NextResponse.redirect(`${origin}${redirect}`);

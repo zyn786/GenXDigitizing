@@ -41,7 +41,6 @@ export const NAV_SECTIONS: Record<UserRole, NavSection[]> = {
         // admits crm and admin, which is who migration 057 lets read these
         // tables. Same destination from both sidebars so there is one inbox,
         // not two.
-        { label: "Inbox", href: "/crm/inbox", iconName: "Inbox", badgeKey: "inbox" },
         { label: "Reports", href: "/admin/reports", iconName: "BarChart3" },
       ],
     },
@@ -93,8 +92,8 @@ export const NAV_SECTIONS: Record<UserRole, NavSection[]> = {
     {
       title: "Workspace",
       items: [
+        { label: "Dashboard", href: "/crm", iconName: "LayoutDashboard" },
         { label: "Pipeline", href: "/crm/leads", iconName: "TrendingUp" },
-        { label: "Inbox", href: "/crm/inbox", iconName: "Inbox", badgeKey: "inbox" },
         { label: "Contacts", href: "/crm/contacts", iconName: "Users" },
         { label: "Messages", href: "/crm/messages", iconName: "MessageSquare" },
       ],
@@ -217,4 +216,30 @@ export const PORTAL_LABELS: Record<UserRole, string> = {
 export function isActiveRoute(pathname: string, href: string, role: string): boolean {
   if (href === `/${role}`) return pathname === href;
   return pathname.startsWith(href);
+}
+
+/**
+ * Notifications sent to all staff (admin + crm) mostly link to /admin/*, which
+ * middleware bounces a CRM user straight back to /crm. Map those links to the
+ * CRM page that shows the same thing, or to null when CRM has no equivalent
+ * (the notification is still readable; it just is not a dead link).
+ */
+const CRM_EQUIVALENT: [prefix: string, target: string][] = [
+  ["/admin/leads", "/crm/leads"],
+  ["/admin/clients", "/crm/contacts"],
+  ["/admin/reviews", "/crm/reviews"],
+  ["/admin/messages", "/crm/messages"],
+  ["/admin/notifications", "/crm/notifications"],
+];
+
+export function notificationHref(url: string | null | undefined, role: string | undefined): string | null {
+  if (!url) return null;
+  if (role !== "crm" || !url.startsWith("/")) return url;
+  if (url.startsWith("/crm")) return url;
+  for (const [prefix, target] of CRM_EQUIVALENT) {
+    if (url === prefix || url.startsWith(prefix + "/") || url.startsWith(prefix + "?")) return target;
+  }
+  // Other portals' pages (/admin/orders, /client/..., /designer/...) are not
+  // reachable for crm; anything else (/, marketing pages) is fine as is.
+  return /^\/(admin|client|designer)(\/|$|\?)/.test(url) ? null : url;
 }

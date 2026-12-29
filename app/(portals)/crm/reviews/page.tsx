@@ -6,6 +6,8 @@ import { getCRMReviews } from "@/lib/supabase/crm-queries";
 import { Topbar } from "@/components/portals/Topbar";
 import { CRMReviewsUI } from "./ReviewsUI";
 
+export const metadata = { title: "Reviews" };
+
 export default async function CRMReviewsPage() {
   const [user, reviews] = await Promise.all([getAdminUser(), getCRMReviews()]);
 
@@ -15,8 +17,12 @@ export default async function CRMReviewsPage() {
 
   return (
     <>
-      <Topbar title="Reviews" subtitle={`${reviews.length} reviews · ${avg}★ avg`} user={user} />
-      <CRMReviewsUI reviews={reviews} />
+      <Topbar
+        title="Reviews"
+        subtitle={`${reviews.length} review${reviews.length === 1 ? "" : "s"} · ${avg}★ avg`}
+        user={user}
+      />
+      <CRMReviewsUI reviews={reviews} canModerate={user?.role === "admin"} />
     </>
   );
 }

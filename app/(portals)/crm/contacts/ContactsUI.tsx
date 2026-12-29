@@ -9,19 +9,19 @@ import { createClient } from "@/lib/supabase/client";
 import { Search, X, Mail, Phone, Globe, TrendingUp, ChevronRight } from "lucide-react";
 import { formatDate, formatCurrency, getInitials } from "@/lib/utils";
 
-const TIERS = ["all", "standard", "premium", "vip"];
+const TIERS = ["all", "new", "active", "vip"];
 const TIER_COLOR: Record<string, { bg: string; color: string; border: string }> = {
-  standard: {
+  new: {
     bg: "rgba(148,163,184,0.12)",
     color: "var(--txt2)",
     border: "rgba(148,163,184,0.25)",
   },
-  premium: { bg: "rgba(6,182,212,0.12)", color: "#22D3EE", border: "rgba(6,182,212,0.25)" },
+  active: { bg: "rgba(22,163,74,0.10)", color: "#16A34A", border: "rgba(22,163,74,0.25)" },
   vip: { bg: "rgba(252,211,77,0.12)", color: "#FCD34D", border: "rgba(252,211,77,0.25)" },
 };
 
 function TierBadge({ tier }: { tier: string }) {
-  const s = TIER_COLOR[tier] ?? TIER_COLOR.standard;
+  const s = TIER_COLOR[tier] ?? TIER_COLOR.new;
   return (
     <span
       style={{
@@ -44,7 +44,7 @@ function ContactDetail({ contact, onClose }: { contact: any; onClose: () => void
   const router = useRouter();
   const [, startTx] = useTransition();
   const [saving, setSaving] = useState(false);
-  const [tier, setTier] = useState(contact.tier ?? "standard");
+  const [tier, setTier] = useState(contact.tier ?? "new");
   const user = contact.users;
 
   async function upgradeTier() {
@@ -251,7 +251,7 @@ function ContactDetail({ contact, onClose }: { contact: any; onClose: () => void
               Tier
             </label>
             <div style={{ display: "flex", gap: 6 }}>
-              {["standard", "premium", "vip"].map((t) => {
+              {["new", "active", "vip"].map((t) => {
                 const s = TIER_COLOR[t];
                 return (
                   <button
@@ -340,7 +340,9 @@ function ContactDetail({ contact, onClose }: { contact: any; onClose: () => void
           {/* Meta */}
           <div style={{ fontSize: 11, color: "var(--txt3)", lineHeight: 1.8 }}>
             <div>Joined: {formatDate(contact.joined_at)}</div>
-            {user?.last_sign_in && <div>Last seen: {formatDate(user.last_sign_in)}</div>}
+            {contact.last_order?.[0]?.created_at && (
+              <div>Last order: {formatDate(contact.last_order[0].created_at)}</div>
+            )}
             {contact.credit_balance > 0 && (
               <div>Credit balance: {formatCurrency(contact.credit_balance)}</div>
             )}
@@ -428,7 +430,7 @@ export function CRMContactsUI({ contacts }: { contacts: any[] }) {
                 boxShadow: tierFilter === t ? "inset 0 0 0 1px rgba(59,130,246,0.3)" : "none",
               }}
             >
-              {t.charAt(0).toUpperCase() + t.slice(1)}
+              {t === "vip" ? "VIP" : t.charAt(0).toUpperCase() + t.slice(1)}
             </button>
           ))}
         </div>
@@ -450,7 +452,7 @@ export function CRMContactsUI({ contacts }: { contacts: any[] }) {
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>
-              {["Client", "Company", "Country", "Tier", "LTV", "Orders", "Last Active", ""].map(
+              {["Client", "Company", "Country", "Tier", "LTV", "Orders", "Last order", ""].map(
                 (h) => (
                   <th
                     key={h}
@@ -551,10 +553,12 @@ export function CRMContactsUI({ contacts }: { contacts: any[] }) {
                   >
                     {formatCurrency(c.ltv ?? 0)}
                   </td>
-                  <td style={{ padding: "10px 14px", fontSize: 12, color: "var(--txt2)" }}>—</td>
+                  <td style={{ padding: "10px 14px", fontSize: 12, color: "var(--txt2)" }}>
+                    {c.orders?.[0]?.count ?? 0}
+                  </td>
                   <td style={{ padding: "10px 14px", fontSize: 11, color: "var(--txt3)" }}>
-                    {c.users?.last_sign_in
-                      ? formatDate(c.users.last_sign_in, { month: "short", day: "numeric" })
+                    {c.last_order?.[0]?.created_at
+                      ? formatDate(c.last_order[0].created_at, { month: "short", day: "numeric", year: "numeric" })
                       : "—"}
                   </td>
                   <td style={{ padding: "10px 14px" }}>

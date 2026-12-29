@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { createServerClient } from "@supabase/ssr";
-import { cookies, type UnsafeUnwrappedCookies } from "next/headers";
+import { cookies } from "next/headers";
 import type { Database } from "@/types/supabase";
 
 function getEnv(): { url: string; anonKey: string; serviceKey: string } {
@@ -39,17 +39,26 @@ function getEnv(): { url: string; anonKey: string; serviceKey: string } {
  */
 export function createClient() {
   const { url, anonKey } = getEnv();
-  const cookieStore = (cookies() as unknown as UnsafeUnwrappedCookies);
+  // Next 15 made cookies() async. Reading it synchronously (the old
+  // UnsafeUnwrappedCookies cast) logged "cookies() should be awaited" on every
+  // request, and Next 16 removes the sync path. @supabase/ssr accepts async
+  // cookie methods, so the store is awaited inside them and createClient()
+  // stays synchronous for its ~100 callers. cookies() is called here, during
+  // the request, and only its promise is kept.
+  const cookieStore = cookies();
 
   return createServerClient<Database>(url, anonKey, {
     cookies: {
-      getAll() {
-        return cookieStore.getAll();
+      async getAll() {
+        return (await cookieStore).getAll();
       },
-      setAll(cookiesToSet) {
+      async setAll(cookiesToSet) {
         try {
-          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
-        } catch {}
+          const store = await cookieStore;
+          cookiesToSet.forEach(({ name, value, options }) => store.set(name, value, options));
+        } catch {
+          // Server Components cannot set cookies; middleware refreshes the session.
+        }
       },
     },
   });

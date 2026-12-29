@@ -73,6 +73,11 @@ const nextConfig = {
   // session cookie. A permanent /home -> / redirect closes that into a loop
   // (ERR_TOO_MANY_REDIRECTS) whenever a stale `sb-*` cookie is present.
   // Canonical URL is declared by metadata in app/(marketing)/home/page.tsx.
+
+  // The unified Inbox was removed; old notifications still link to it.
+  async redirects() {
+    return [{ source: "/crm/inbox", destination: "/crm/leads", permanent: false }];
+  },
 };
 
 export default nextConfig;

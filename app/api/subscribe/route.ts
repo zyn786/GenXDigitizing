@@ -1,21 +1,32 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
     // Rate limit: 5 subscriptions per IP per 15 minutes
-    const ip = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown";
-    if (!checkRateLimit("subscribe", ip, 5)) {
+    if (!checkRateLimit("subscribe", clientIp(req.headers), 5)) {
       return NextResponse.json(
         { error: "Too many requests. Please try again later." },
         { status: 429 }
       );
     }
 
-    const { email, source } = await req.json();
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Valid email required" }, { status: 400 });
+    }
+    const email = body?.email;
+    const source = typeof body?.source === "string" ? body.source.slice(0, 40) : undefined;
 
-    if (!email || !email.includes("@")) {
+    // A non-string email used to throw (500); any length was stored.
+    if (
+      typeof email !== "string" ||
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ) {
       return NextResponse.json({ error: "Valid email required" }, { status: 400 });
     }
 

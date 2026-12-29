@@ -57,7 +57,12 @@ export async function POST(req: NextRequest) {
     // and a missing one produced `NaN`, which was then written to `clients.ltv`
     // and used to recompute the client's tier. A partial payment still marked
     // the invoice fully paid.
-    const { data: invoiceRow, error: readErr } = await supabase
+    // A list, not maybeSingle(): invoices.order_id lost its UNIQUE constraint
+    // in 015, and with two invoices on one order maybeSingle() errored, this
+    // returned 500, Payoneer retried forever and the payment never landed.
+    // The unpaid invoice is the one being paid; if none is left, a paid one
+    // makes this a redelivery.
+    const { data: invoiceRows, error: readErr } = await supabase
       .from("invoices")
       .select(
         `
@@ -68,7 +73,12 @@ export async function POST(req: NextRequest) {
       `
       )
       .eq("order_id", order_id)
-      .maybeSingle();
+      .order("created_at", { ascending: true });
+    const invoiceRow =
+      invoiceRows?.find((r) => r.status === "pending") ??
+      invoiceRows?.find((r) => r.status === "paid") ??
+      invoiceRows?.[0] ??
+      null;
 
     if (readErr || !invoiceRow) {
       console.error("[payoneer-webhook] Invoice lookup failed:", readErr);
@@ -161,6 +171,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // What the customer and admins are told comes from our invoice too, not
+    // from the payload (which can be a string, missing, or a partial amount).
+    const paidAmount = Number.isFinite(paid) ? paid : Number(amount);
+    const paidCurrency = invoice.currency || currency || "USD";
+
     // Notify client
     const order = invoice.orders as any;
     const clientUser = order?.clients?.users;
@@ -180,7 +195,7 @@ export async function POST(req: NextRequest) {
           user_id: clientRow.user_id,
           type: "payment",
           title: "Payment confirmed",
-          body: `Payment of $${amount} ${currency} received for order ${order?.order_number}.`,
+          body: `Payment of $${paidAmount} ${paidCurrency} received for order ${order?.order_number}.`,
           action_url: "/client/invoices",
         });
       }
@@ -205,8 +220,8 @@ export async function POST(req: NextRequest) {
           serviceSize: order?.service_tiers?.size_desc ?? "",
           turnaround: order?.turnaround ?? "standard",
           outputFormat: order?.output_format ?? "",
-          amount: amount,
-          currency: currency,
+          amount: paidAmount,
+          currency: paidCurrency,
           companyName: "genxdigitizing",
           companyEmail: "support@genxdigitizing.com",
           companyWebsite: "genxdigitizing.com",
@@ -246,8 +261,8 @@ export async function POST(req: NextRequest) {
         clientName,
         orderNumber: order?.order_number ?? order_id,
         invoiceNumber: invoice.invoice_number,
-        amount,
-        currency,
+        amount: paidAmount,
+        currency: paidCurrency,
         payoneerRef: payment_id,
         pdfUrl: pdfUrl ?? undefined,
         pdfAttachment: pdfBuffer
@@ -272,7 +287,7 @@ export async function POST(req: NextRequest) {
           user_id: a.id,
           type: "payment",
           title: `Payment received — ${order?.order_number}`,
-          body: `$${amount} ${currency} via Payoneer. Order ready to assign.`,
+          body: `$${paidAmount} ${paidCurrency} via Payoneer. Order ready to assign.`,
           action_url: `/admin/orders`,
         }))
       );
@@ -282,7 +297,7 @@ export async function POST(req: NextRequest) {
         orderNumber: order?.order_number ?? order_id,
         clientName: order?.clients?.company_name ?? "Client",
         serviceName: order?.service_tier_id ?? "Order",
-        price: amount,
+        price: paidAmount,
         turnaround: order?.turnaround ?? "standard",
       }).catch(console.error);
     }
@@ -308,7 +323,9 @@ export async function POST(req: NextRequest) {
         "client_id, invoice_number, orders ( order_number, clients ( users ( id, full_name ) ) )"
       )
       .eq("order_id", order_id)
-      .single();
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
     if (refundInvoice) {
       const clientUser = (refundInvoice.orders as any)?.clients?.users;

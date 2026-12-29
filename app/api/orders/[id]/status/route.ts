@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { notifyUsers } from "@/lib/notify-server";
 import { getAdminUser } from "@/lib/supabase/get-user";
+import { initialInvoiceFields, needsPayment } from "@/lib/invoice-rules";
 import {
   emailOrderDelivered,
   emailDesignerTaskAssigned,
@@ -156,35 +157,46 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
       new_data: updates,
     });
 
+    // ── Invoice rows ───────────────────────────────────────────
+    // An order paid with plan credits (or a 100% discount) has price 0. It
+    // used to get a $0 *pending* invoice, and since output downloads require a
+    // paid invoice (006_payment_gating_rls.sql), the customer could not get
+    // their files until an admin marked "$0 due" as paid by hand. A $0 order
+    // now gets its invoice already settled; the row still has to exist for the
+    // download rule's join.
+    const nothingToPay = !needsPayment(order.price);
+    const newInvoiceRow = (clientId: string) => ({
+      order_id: orderId,
+      client_id: clientId,
+      currency: "USD",
+      ...initialInvoiceFields(order.price),
+    });
+    // Newest invoice for the order. maybeSingle() errored once an order had
+    // two (order_id is no longer UNIQUE), read as "none", and added another.
+    const findInvoice = async (cols: string) => {
+      const { data } = await supabase
+        .from("invoices")
+        .select(cols)
+        .eq("order_id", orderId)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      return data?.[0] ?? null;
+    };
+
     // ── Auto-generate invoice when order reaches QA Review ──────
     if (newStatus === "review") {
-      // Check if invoice already exists for this order
-      const { data: existingInvoice } = await supabase
-        .from("invoices")
-        .select("id")
-        .eq("order_id", orderId)
-        .maybeSingle();
+      const existingInvoice = await findInvoice("id");
 
       if (!existingInvoice) {
         const clientId = (order.clients as any)?.id;
-        const clientUserId = (order.clients as any)?.users?.id;
 
         if (clientId) {
-          await supabase.from("invoices").insert({
-            order_id: orderId,
-            client_id: clientId,
-            amount: Number(order.price),
-            currency: "USD",
-            status: "pending",
-            due_at: new Date(Date.now() + 86400000).toISOString(),
-          });
+          await supabase.from("invoices").insert(newInvoiceRow(clientId));
 
           // Notify admins: invoice ready for payment link
-          const { data: admins } = await supabase
-            .from("users")
-            .select("id")
-            .eq("role", "admin")
-            .eq("is_active", true);
+          const { data: admins } = nothingToPay
+            ? { data: [] }
+            : await supabase.from("users").select("id").eq("role", "admin").eq("is_active", true);
 
           if (admins?.length) {
             const { notifyRole } = await import("@/lib/notify-helpers");
@@ -273,36 +285,23 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
     if (newStatus === "delivered" && clientUser) {
       // Ensure invoice exists (defensive — may already exist from review stage)
       let invoiceForEmail: any = null;
-      const { data: existingInvoice } = await supabase
-        .from("invoices")
-        .select("id, status, payoneer_checkout_url")
-        .eq("order_id", orderId)
-        .maybeSingle();
+      const existingInvoice = await findInvoice("id, status, payoneer_checkout_url");
 
       if (!existingInvoice) {
         const clientId = (order.clients as any)?.id;
         if (clientId) {
           const { data: newInv } = await supabase
             .from("invoices")
-            .insert({
-              order_id: orderId,
-              client_id: clientId,
-              amount: Number(order.price),
-              currency: "USD",
-              status: "pending",
-              due_at: new Date(Date.now() + 86400000).toISOString(),
-            })
+            .insert(newInvoiceRow(clientId))
             .select("id, status, payoneer_checkout_url")
             .single();
 
           invoiceForEmail = newInv;
 
-          // Notify admins: payment link needed
-          const { data: admins } = await supabase
-            .from("users")
-            .select("id")
-            .eq("role", "admin")
-            .eq("is_active", true);
+          // Notify admins: payment link needed (not for a $0 order)
+          const { data: admins } = nothingToPay
+            ? { data: [] }
+            : await supabase.from("users").select("id").eq("role", "admin").eq("is_active", true);
 
           if (admins?.length) {
             const { notifyRole } = await import("@/lib/notify-helpers");
@@ -336,7 +335,9 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
           : `Order ready — ${order.order_number}`,
         body: isRevisionDelivery
           ? `Your requested changes are complete! Tap to download.`
-          : `Your ${serviceName} is ready! Tap to review and pay.`,
+          : invoiceForEmail?.status === "paid"
+            ? `Your ${serviceName} is ready! Tap to download.`
+            : `Your ${serviceName} is ready! Tap to review and pay.`,
         action_url: `/client/my-orders`,
       }).catch(console.error);
 

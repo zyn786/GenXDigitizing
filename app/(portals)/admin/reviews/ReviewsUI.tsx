@@ -115,23 +115,6 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header with gradient */}
-      <div className="mb-5 sm:mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Reviews
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          Client feedback on completed orders
-        </p>
-      </div>
 
       {/* Stat cards — 2-col mobile, 4-col desktop */}
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
@@ -140,8 +123,8 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
           return (
             <div
               key={s.label}
-              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
-              style={{ background: c.bgSoft, border: `1px solid ${c.border}` }}
+              className="rounded-xl p-3 sm:p-3.5"
+              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
             >
               <div className="mb-2 flex items-center gap-2">
                 <div
@@ -157,7 +140,7 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: c.text }}>
+              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
                 {s.val}
               </div>
             </div>

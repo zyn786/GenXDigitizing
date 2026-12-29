@@ -28,6 +28,7 @@ import { notifyUsers } from "@/lib/notify-server";
 import { emailOrderSubmitted } from "@/lib/email";
 import { notifyOwnerOnWhatsApp } from "@/lib/whatsapp/send";
 import { isMissingColumn } from "@/lib/db-errors";
+import { releaseCredits, reserveCredits } from "@/lib/credit-reservation";
 
 const MAX_QUANTITY = 50;
 const TURNAROUNDS = new Set(["standard", "rush", "urgent"]);
@@ -207,6 +208,36 @@ export async function POST(req: NextRequest) {
       discount = 0;
     }
 
+    // ── Reserve credits before the order exists ─────────────
+    // The checks above read the balance, then the old code spent it after the
+    // insert. Two orders placed at the same moment both saw "1 credit left" and
+    // both went through. consume_sub_credits (migration 067) spends plan
+    // credits only if enough remain, in one statement, so the second caller is
+    // refused. If 067 is not applied yet the old order-then-spend path below
+    // still runs.
+    let reserved = false;
+    if (use_credits && (planCredits > 0 || extraCredits > 0)) {
+      const reservation = await reserveCredits(db, {
+        subscriptionId,
+        clientId: client.id,
+        planCredits,
+        extraCredits,
+      });
+      if (reservation === "short") {
+        return NextResponse.json(
+          { error: "Your credits changed while ordering. Refresh and try again." },
+          { status: 409 }
+        );
+      }
+      if (reservation === "failed") {
+        return NextResponse.json(
+          { error: "Could not apply your credits just now. Please try again." },
+          { status: 503 }
+        );
+      }
+      reserved = reservation === "reserved";
+    }
+
     // ── Create ──────────────────────────────────────────────
     const payload: Record<string, unknown> = {
       client_id: client.id,
@@ -267,6 +298,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (insertErr || !order) {
+      // No order, so give back what was reserved for it.
+      if (reserved) {
+        await releaseCredits(db, { subscriptionId, clientId: client.id, planCredits, extraCredits });
+      }
       // A unique-violation here means a concurrent retry won the race.
       if (insertErr?.code === "23505" && idempotency_key) {
         const { data: won } = await db
@@ -289,7 +324,7 @@ export async function POST(req: NextRequest) {
     // order that was never created.
     let creditWarning: string | null = null;
 
-    if (use_credits && (planCredits > 0 || extraCredits > 0)) {
+    if (use_credits && !reserved && (planCredits > 0 || extraCredits > 0)) {
       try {
         if (planCredits > 0 && subscriptionId) {
           const { error } = await db.rpc("increment_sub_usage", {

@@ -32,6 +32,7 @@ import {
   slaStatusColor,
 } from "@/lib/utils";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
+import { ORDER_STEPS, orderProgress } from "@/lib/order-progress";
 
 const FMTS = [
   "DST",
@@ -132,38 +133,37 @@ function StarRating({ value, onChange }: any) {
   );
 }
 
+/**
+ * Same four customer steps as the dashboard and order list. The old version
+ * knew five raw statuses only, so revision and approved orders showed no
+ * timeline at all.
+ */
 function StatusTimeline({ status }: any) {
-  const steps = ["submitted", "assigned", "in_progress", "review", "delivered"];
-  const labels = ["Submitted", "Assigned", "Working", "QA", "Delivered"];
-  const idx = steps.indexOf(status);
-  if (idx === -1) return null;
+  const p = orderProgress(status);
+  if (p.step < 0) return null;
+  const tint = status === "revision" ? "#7C3AED" : p.step === 3 ? "#16A34A" : CLR.purple.icon;
   return (
     <div className="flex items-start">
-      {steps.map((s, i) => (
+      {ORDER_STEPS.map((s, i) => (
         <div key={s} className="flex flex-1 items-center">
           <div className="flex flex-1 flex-col items-center">
             <div
-              className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white sm:h-[18px] sm:w-[18px]"
-              style={{
-                background:
-                  i <= idx
-                    ? CLR.purple.icon
-                    : "var(--border2)",
-              }}
+              className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
+              style={{ background: i <= p.step ? tint : "var(--border2)" }}
             >
-              {i < idx ? "✓" : i === idx ? "●" : "○"}
+              {i < p.step || p.step === 3 ? "✓" : i === p.step ? "●" : ""}
             </div>
             <span
-              className="mt-1 whitespace-nowrap text-center text-[9px] sm:text-[10px]"
-              style={{ color: i <= idx ? txt2 : txt3, fontWeight: i === idx ? 600 : 400 }}
+              className="mt-1 whitespace-nowrap text-center text-[10.5px] sm:text-[11px]"
+              style={{ color: i === p.step ? tint : i < p.step ? txt2 : txt3, fontWeight: i === p.step ? 600 : 400 }}
             >
-              {labels[i]}
+              {i === p.step ? p.label : s}
             </span>
           </div>
-          {i < steps.length - 1 && (
+          {i < ORDER_STEPS.length - 1 && (
             <div
               className="mb-4 h-0.5 flex-1"
-              style={{ background: i < idx ? CLR.purple.icon : "var(--border)" }}
+              style={{ background: i < p.step ? tint : "var(--border)" }}
             />
           )}
         </div>
@@ -306,31 +306,13 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
   function downloadFile(url: string, name: string) {
     void saveFile(url, name);
   }
-  // Fetch review from DB + localStorage on mount
+  // The server loads the order with the service role, so order.reviews already
+  // includes an unpublished review. (The old localStorage copy went stale and
+  // leaked between accounts; the browser-side query could not see unpublished
+  // reviews under RLS.)
   useEffect(() => {
-    // Check server data first
-    if (order.reviews?.length > 0) {
-      setSubmittedReview(order.reviews[0]);
-      return;
-    }
-    // Check localStorage fallback
-    try {
-      var s = localStorage.getItem("review_" + order.id);
-      if (s) {
-        setSubmittedReview(JSON.parse(s));
-        return;
-      }
-    } catch {}
-    // Direct DB query as final fallback
-    supabase
-      .from("reviews")
-      .select("id,stars,text")
-      .eq("order_id", order.id)
-      .maybeSingle()
-      .then(function (r) {
-        if (r.data) setSubmittedReview(r.data);
-      });
-  }, []);
+    if (order.reviews?.length > 0) setSubmittedReview(order.reviews[0]);
+  }, [order.reviews]);
   const fileRef = useRef<any>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [editFmt, setEditFmt] = useState(order.output_format ?? "DST");
@@ -362,7 +344,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
   const artworkFiles = (order.order_files ?? []).filter((f: any) => f.file_type === "artwork");
   const outputFiles = (order.order_files ?? []).filter((f: any) => f.file_type === "output");
   const invoice = Array.isArray(order.invoices) ? order.invoices[0] : order.invoices;
-  const activeStatuses = ["submitted", "assigned", "in_progress", "review", "approved"];
+  const activeStatuses = ["submitted", "assigned", "in_progress", "review", "approved", "revision"];
   const slaH = hoursUntilDeadline(order.sla_deadline);
   const showOutputs = order.status === "delivered" && invoice?.status === "paid";
   const hasReview = submittedReview ?? order.reviews?.length > 0;
@@ -394,9 +376,6 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
       setReviewing(false);
       setStars(0);
       setReviewText("");
-      try {
-        localStorage.setItem("review_" + order.id, JSON.stringify(data));
-      } catch {}
       fetch("/api/review-notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -803,10 +782,11 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                       {formatDate(order.sla_deadline)}
                       {activeStatuses.includes(order.status) && slaH !== null && (
                         <span
-                          className={slaStatusColor(order.sla_deadline)}
+                          className={slaH < 0 ? "text-orange-600" : slaStatusColor(order.sla_deadline)}
                           style={{ fontSize: 10, fontWeight: 600 }}
                         >
-                          {slaH < 0 ? `${Math.abs(slaH)}h late` : slaH === 0 ? "<1h" : `${slaH}h`}
+                          {/* Same wording as the dashboard: never "late" to the customer. */}
+                          {slaH < 0 ? "finishing up" : slaH === 0 ? "<1h left" : `${slaH}h left`}
                         </span>
                       )}
                     </span>

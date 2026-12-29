@@ -60,6 +60,10 @@ export async function POST(req: NextRequest) {
         password,
         email_confirm: true,
         user_metadata: { full_name, role: "designer" },
+        // app_metadata is settable only with the service key. Since migration
+        // 068 the signup trigger takes the role from here, not user_metadata,
+        // which anyone signing up can fill in (including role: "admin").
+        app_metadata: { role: "designer" },
       }),
     });
 

@@ -9,10 +9,16 @@ export async function getCRMContacts() {
       `
       id, company_name, country, phone, tier, ltv, credit_balance,
       joined_at,
-      users ( id, full_name, email, is_active, last_sign_in )
+      users ( id, full_name, email, is_active ),
+      orders ( count ),
+      last_order:orders ( created_at )
     `
     )
-    .order("ltv", { ascending: false });
+    .order("ltv", { ascending: false })
+    // users.last_sign_in is never written, so "Last active" was always blank.
+    // The newest order date is what the sales team actually needs.
+    .order("created_at", { referencedTable: "last_order", ascending: false })
+    .limit(1, { referencedTable: "last_order" });
   return data ?? [];
 }
 
@@ -78,18 +84,3 @@ export async function getCRMReviews() {
   return data ?? [];
 }
 
-export async function getCRMMessages() {
-  const supabase = createClient();
-  const { data } = await supabase
-    .from("messages")
-    .select(
-      `
-      id, body, is_read, created_at,
-      sender:from_user   ( id, full_name, role ),
-      recipient:to_user  ( id, full_name, role )
-    `
-    )
-    .order("created_at", { ascending: false })
-    .limit(200);
-  return data ?? [];
-}

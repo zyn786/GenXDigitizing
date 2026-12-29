@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { findCreditPack } from "@/lib/credit-packs";
 
 /**
  * POST /api/subscriptions/extra-credits
@@ -15,10 +16,20 @@ export async function POST(req: NextRequest) {
     } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { clientId, credits, amount } = await req.json();
-    if (!clientId || !credits || !amount) {
-      return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     }
+    const { clientId } = body ?? {};
+    // Price comes from the pack list, never from the request (see lib/credit-packs).
+    const pack = findCreditPack(body?.credits);
+    if (!clientId || !pack) {
+      return NextResponse.json({ error: "Choose one of the credit packs" }, { status: 400 });
+    }
+    const credits = pack.count;
+    const amount = pack.price;
 
     // Verify client belongs to user
     const { data: client } = await supabase

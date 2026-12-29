@@ -7,7 +7,13 @@ import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/utils";
 
-export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
+export function CRMReviewsUI({
+  reviews: initial,
+  canModerate = false,
+}: {
+  reviews: any[];
+  canModerate?: boolean;
+}) {
   const router = useRouter();
   const supabase = createClient();
   const [, startTx] = useTransition();
@@ -21,12 +27,14 @@ export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
   }));
 
   async function toggle(id: string, current: boolean) {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("reviews")
       .update({ is_published: !current })
-      .eq("id", id);
-    if (error) {
-      toast.error("Failed");
+      .eq("id", id)
+      .select("id");
+    // RLS turns a forbidden update into "0 rows, no error"; treat that as a failure too.
+    if (error || !data?.length) {
+      toast.error(error ? "Could not update the review" : "Only admins can publish or hide reviews");
       return;
     }
     setReviews((r) => r.map((rev) => (rev.id === id ? { ...rev, is_published: !current } : rev)));
@@ -72,7 +80,7 @@ export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
             {"★".repeat(Math.round(avg))}
           </div>
           <div style={{ fontSize: 12, color: "var(--txt3)", marginTop: 4 }}>
-            {reviews.length} reviews
+            {reviews.length} review{reviews.length === 1 ? "" : "s"}
           </div>
         </div>
 
@@ -146,7 +154,13 @@ export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
       )}
 
       {/* Reviews list */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 12 }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))",
+          gap: 12,
+        }}
+      >
         {filtered.length === 0 ? (
           <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "48px 0", opacity: 0.5 }}>
             <p style={{ fontSize: 13, color: "var(--txt3)" }}>No reviews for this filter</p>
@@ -191,8 +205,9 @@ export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <div style={{ fontSize: 16, color: "#FCD34D" }}>
                     {"★".repeat(r.stars)}
-                    <span style={{ color: "#1e2230" }}>{"★".repeat(5 - r.stars)}</span>
+                    <span style={{ color: "var(--border)" }}>{"★".repeat(5 - r.stars)}</span>
                   </div>
+                  {canModerate && (
                   <button
                     onClick={() => toggle(r.id, r.is_published)}
                     style={{
@@ -208,6 +223,7 @@ export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
                   >
                     {r.is_published ? "Hide" : "Publish"}
                   </button>
+                  )}
                 </div>
               </div>
               {r.text ? (

@@ -21,7 +21,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { formatCurrency, formatDate, formatRelative, TIER_CLASS, getInitials } from "@/lib/utils";
+import { formatCurrency, formatDate, formatRelative, TIER_CLASS, getInitials, clientName } from "@/lib/utils";
 
 // Bright palette matching dashboard
 const CARD_COLORS = [
@@ -116,7 +116,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
   const filtered = clients.filter((c) => {
     const mq =
       !search ||
-      c.company_name?.toLowerCase().includes(search.toLowerCase()) ||
+      clientName(c).toLowerCase().includes(search.toLowerCase()) ||
       c.users?.email?.toLowerCase().includes(search.toLowerCase());
     const mt = tier === "all" || c.tier === tier;
     return mq && mt;
@@ -195,7 +195,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
             <ArrowLeft size={13} /> Back
           </button>
           <h2 className="font-syne text-base font-bold sm:text-lg" style={{ color: "var(--txt)" }}>
-            {detail.company_name}
+            {clientName(detail)}
           </h2>
           <span
             style={{
@@ -225,14 +225,14 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                   background: `${CARD_COLORS[4].bg}`,
                 }}
               >
-                {getInitials(detail.company_name)}
+                {getInitials(clientName(detail))}
               </div>
               <div>
                 <div
                   className="font-syne text-sm font-bold sm:text-base"
                   style={{ color: "var(--txt)" }}
                 >
-                  {detail.company_name}
+                  {clientName(detail)}
                 </div>
                 <div className="mt-0.5 text-xs" style={{ color: CARD_COLORS[3].text }}>
                   {u?.email}
@@ -348,23 +348,6 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
   // ── List view ────────────────────────────────────────────
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header with gradient */}
-      <div className="mb-5 sm:mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Client Management
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: "var(--txt3)" }}>
-          {clients.length} registered clients
-        </p>
-      </div>
 
       {/* Stat cards — 2-col mobile, 4-col desktop */}
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
@@ -383,8 +366,8 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
           return (
             <div
               key={s.label}
-              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
-              style={{ background: clr.bgSoft, border: `1px solid ${clr.border}` }}
+              className="rounded-xl p-3 sm:p-3.5"
+              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
             >
               <div className="mb-2 flex items-center gap-2">
                 <div
@@ -400,7 +383,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: clr.text }}>
+              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
                 {s.val}
               </div>
             </div>
@@ -517,11 +500,11 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                         background: `${CARD_COLORS[4].bg}`,
                       }}
                     >
-                      {getInitials(c.company_name)}
+                      {getInitials(clientName(c))}
                     </div>
                     <div>
                       <div className="text-sm font-semibold" style={{ color: "var(--txt)" }}>
-                        {c.company_name}
+                        {clientName(c)}
                       </div>
                       <div className="text-[11px]" style={{ color: CARD_COLORS[3].text }}>
                         {c.users?.email ?? "—"}
@@ -624,10 +607,10 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                             background: `${CARD_COLORS[4].bg}`,
                           }}
                         >
-                          {getInitials(c.company_name)}
+                          {getInitials(clientName(c))}
                         </div>
                         <span className="text-sm font-medium" style={{ color: "var(--txt)" }}>
-                          {c.company_name}
+                          {clientName(c)}
                         </span>
                       </div>
                     </td>

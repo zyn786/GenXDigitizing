@@ -14,7 +14,7 @@ import {
   Pie,
   Legend,
 } from "recharts";
-import { formatCurrency, getInitials } from "@/lib/utils";
+import { formatCurrency, getInitials, clientName } from "@/lib/utils";
 import { formatDuration, formatRate, type FunnelReport } from "@/lib/analytics";
 import { TrendingUp, DollarSign, Users, ShoppingCart } from "lucide-react";
 
@@ -124,23 +124,6 @@ export function AdminReportsUI({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header with gradient */}
-      <div className="mb-5 sm:mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "#2563EB",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Reports & Analytics
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          {new Date().getFullYear()} performance overview
-        </p>
-      </div>
 
       {/* Sales funnel — the lead-flow question, above the revenue charts
           because a lead that goes cold never becomes revenue. */}
@@ -216,8 +199,8 @@ export function AdminReportsUI({
           return (
             <div
               key={s.label}
-              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
-              style={{ background: c.bgSoft, border: `1px solid ${c.border}` }}
+              className="rounded-xl p-3 sm:p-3.5"
+              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
             >
               <div className="mb-2 flex items-center gap-2">
                 <div
@@ -233,7 +216,7 @@ export function AdminReportsUI({
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: c.text }}>
+              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
                 {s.val}
               </div>
             </div>
@@ -485,10 +468,10 @@ export function AdminReportsUI({
                               : "#2563EB",
                         }}
                       >
-                        {getInitials(c.company_name ?? "?")}
+                        {getInitials(clientName(c))}
                       </div>
                       <span className="text-xs font-medium" style={{ color: txt }}>
-                        {c.company_name}
+                        {clientName(c)}
                       </span>
                       {c.tier === "vip" && <span className="text-[10px]"><Glyph e="👑" /></span>}
                     </div>

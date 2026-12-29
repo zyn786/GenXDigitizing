@@ -165,22 +165,6 @@ export function DesignerSettingsUI({ user, profile }: any) {
         </div>
       </div>
 
-      {/* ── Title ── */}
-      <h2
-        className="mb-1 font-syne text-xl font-bold leading-tight sm:text-2xl"
-        style={{
-          background: "#2563EB",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
-        }}
-      >
-        Settings
-      </h2>
-      <p className="mb-5 text-[12px] font-medium" style={{ color: txt3 }}>
-        Profile & performance · manage your preferences
-      </p>
-
       {/* ── Stats row ── */}
       {profile && (
         <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
