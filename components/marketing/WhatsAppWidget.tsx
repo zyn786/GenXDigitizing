@@ -1,8 +1,8 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { X, MessageCircle } from "lucide-react";
 import { SITE_INFO } from "@/lib/site-config";
 
@@ -18,13 +18,10 @@ export function WhatsAppWidget() {
     <div
       className={`fixed bottom-8 right-4 z-[60] flex flex-col items-end gap-2 sm:bottom-6 sm:right-6 ${hideMobile ? "hidden sm:flex" : ""}`}
     >
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            className="w-[280px] overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-2xl sm:w-[320px]"
+      {open && (
+          <div
+            data-anim="fade-up"
+            className="w-[280px] overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-2xl sm:w-[320px]"
           >
             {/* Header */}
             <div className="flex items-center justify-between bg-[#25D366] p-4">
@@ -50,7 +47,7 @@ export function WhatsAppWidget() {
             <div className="p-4">
               <div className="mb-3 rounded-xl bg-[#F0F2F5] p-3">
                 <p className="text-[13px] leading-relaxed text-[var(--txt)]">
-                  👋 Get a free quote on WhatsApp!
+                  <Glyph e="👋" /> Get a free quote on WhatsApp!
                 </p>
                 <p className="mt-1 text-[12px] text-[var(--txt2)]">
                   Share your design — we reply with pricing in minutes.
@@ -69,9 +66,8 @@ export function WhatsAppWidget() {
                 Start Chat
               </a>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
 
       {/* Floating button */}
       <button
@@ -90,15 +86,14 @@ export function WhatsAppWidget() {
 
       {/* Reply time indicator when closed */}
       {!open && (
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
+        <div
+          data-anim="fade"
           className="pointer-events-none absolute bottom-0 right-14 rounded-xl border border-[var(--border)] bg-white px-3 py-2 shadow-lg sm:right-16"
         >
           <p className="whitespace-nowrap text-[11px] font-semibold text-[var(--txt)]">
-            💬 Get Free Quote
+            <Glyph e="💬" /> Get Free Quote
           </p>
-        </motion.div>
+        </div>
       )}
     </div>
   );

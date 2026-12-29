@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { Glyph } from "@/components/ui/Glyph";
+
 import type { PortfolioCategory } from "./data";
 
 interface PortfolioFiltersProps {
@@ -30,11 +31,9 @@ export function PortfolioFilters({ active, onChange, counts, categories }: Portf
         const count = counts[cat.slug] ?? 0;
 
         return (
-          <motion.button
+          <button
             key={cat.slug}
             onClick={() => onChange(cat.slug)}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
             className={`relative inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[10px] font-semibold transition-all duration-200 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm ${
               isActive
                 ? "text-white shadow-lg"
@@ -50,7 +49,7 @@ export function PortfolioFilters({ active, onChange, counts, categories }: Portf
                 : {}
             }
           >
-            <span className="flex-shrink-0 text-[11px] leading-none sm:text-base">{cat.emoji}</span>
+            <span className="flex-shrink-0 text-[11px] leading-none sm:text-base"><Glyph e={cat.emoji} /></span>
             <span className="whitespace-nowrap">{cat.name}</span>
             {count > 0 && (
               <span
@@ -61,7 +60,7 @@ export function PortfolioFilters({ active, onChange, counts, categories }: Portf
                 {count}
               </span>
             )}
-          </motion.button>
+          </button>
         );
       })}
     </div>

@@ -1,3 +1,4 @@
+import { Glyph } from "@/components/ui/Glyph";
 import type { Metadata } from "next";
 import { SITE_INFO } from "@/lib/site-config";
 import { BreadcrumbSchema } from "@/components/shared/StructuredData";
@@ -47,7 +48,7 @@ export default function ContactPage() {
 
               <h1 className="font-syne text-[clamp(32px,7vw,48px)] font-bold leading-[1.1]">
                 We&apos;d Love to{" "}
-                <span className="bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+                <span className="text-[#2563EB]">
                   Hear From You
                 </span>
               </h1>
@@ -62,7 +63,7 @@ export default function ContactPage() {
                 {CONTACT_INFO.map((item) => (
                   <div key={item.title} className="flex items-start gap-2.5 sm:gap-3">
                     <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[#2563EB]/20 bg-[#2563EB]/10 text-base sm:h-9 sm:w-9 sm:text-lg">
-                      {item.emoji}
+                      <Glyph e={item.emoji} />
                     </div>
                     <div>
                       <div className="text-xs font-semibold sm:text-sm">{item.title}</div>

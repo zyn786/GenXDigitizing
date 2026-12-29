@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import type { AttentionAlert, AttentionReport } from "@/lib/supabase/attention";
 
@@ -52,7 +53,7 @@ function CountTile({
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-xl border px-3.5 py-3 no-underline transition-all hover:-translate-y-0.5"
+      className="flex items-center gap-3 rounded-xl border px-3.5 py-3 no-underline transition-colors"
       style={{ background: c.soft, borderColor: c.border }}
     >
       <span className="font-syne text-[22px] font-bold leading-none" style={{ color: c.text }}>
@@ -67,6 +68,10 @@ function CountTile({
 
 export function AttentionPanel({ report }: { report: AttentionReport }) {
   const { counts, alerts, degraded } = report;
+  // A long list of "has not ordered in N days" pushed the totals off the first
+  // screen. Show the first few (they arrive most urgent first); the rest on ask.
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? alerts : alerts.slice(0, 5);
 
   const tiles = [
     counts.unansweredLeads > 0 && {
@@ -158,7 +163,7 @@ export function AttentionPanel({ report }: { report: AttentionReport }) {
           className="overflow-hidden rounded-xl border"
           style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
-          {alerts.slice(0, 12).map((a: AttentionAlert, i: number) => {
+          {visible.map((a: AttentionAlert, i: number) => {
             const c = LEVEL[a.level];
             return (
               <Link
@@ -188,13 +193,16 @@ export function AttentionPanel({ report }: { report: AttentionReport }) {
               </Link>
             );
           })}
-          {alerts.length > 12 && (
-            <div
-              className="px-3.5 py-2 text-[11.5px]"
-              style={{ borderTop: "1px solid var(--border)", color: "var(--txt3)" }}
+          {alerts.length > 5 && (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              aria-expanded={showAll}
+              className="block w-full px-3.5 py-2.5 text-left text-[12px] font-medium text-[#2563EB] transition-colors hover:bg-black/[0.02]"
+              style={{ borderTop: "1px solid var(--border)" }}
             >
-              +{alerts.length - 12} more
-            </div>
+              {showAll ? "Show fewer" : `Show all ${alerts.length}`}
+            </button>
           )}
         </div>
       )}

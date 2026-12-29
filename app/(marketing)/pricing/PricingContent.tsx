@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useMemo } from "react";
 import Link from "next/link";
 import { AnimatedSection } from "@/components/shared/AnimatedSection";
@@ -117,7 +118,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
 
         <h1 className="mb-4 font-syne text-[clamp(32px,7vw,64px)] font-bold leading-[1.05]">
           Simple,
-          <span className="block bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+          <span className="block text-[#2563EB]">
             No-Surprise Pricing
           </span>
         </h1>
@@ -147,7 +148,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
               key={s.label}
               className="flex items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4"
             >
-              <span className="flex-shrink-0 text-lg sm:text-xl">{s.emoji}</span>
+              <span className="flex-shrink-0 text-lg sm:text-xl"><Glyph e={s.emoji} /></span>
               <div className="min-w-0">
                 <p className="truncate text-[11px] font-semibold text-[var(--txt)] sm:text-xs">
                   {s.label}
@@ -176,7 +177,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
           return (
             <AnimatedSection key={cat} className="!py-0" direction="up">
               <div
-                className={`relative overflow-hidden rounded-2xl border bg-white/90 sm:rounded-[32px] ${theme.border} ${theme.glow} transition-transform duration-300 hover:-translate-y-1`}
+                className={`relative overflow-hidden rounded-xl border bg-white/90 sm:rounded-[32px] ${theme.border} ${theme.glow} transition-transform duration-300`}
               >
                 <div className={`h-1.5 w-full bg-gradient-to-r ${theme.gradient}`} />
 
@@ -184,9 +185,9 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
                   <div className={`absolute inset-0 bg-gradient-to-r ${theme.soft}`} />
                   <div className="relative flex items-center gap-3 sm:gap-4">
                     <div
-                      className={`h-12 w-12 rounded-2xl bg-gradient-to-br sm:h-16 sm:w-16 ${theme.gradient} flex flex-shrink-0 items-center justify-center text-2xl text-white shadow-2xl sm:text-3xl`}
+                      className={`h-12 w-12 rounded-xl bg-gradient-to-br sm:h-16 sm:w-16 ${theme.gradient} flex flex-shrink-0 items-center justify-center text-2xl text-white shadow-2xl sm:text-3xl`}
                     >
-                      {theme.emoji}
+                      <Glyph e={theme.emoji} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h2 className="mb-1 font-syne text-xl font-bold sm:text-3xl">{theme.name}</h2>
@@ -208,7 +209,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
                   {tiersList.map((tier, i) => (
                     <div
                       key={tier.id}
-                      className="relative overflow-hidden rounded-2xl border border-[var(--border2)] bg-[var(--bg)] shadow-sm"
+                      className="relative overflow-hidden rounded-xl border border-[var(--border2)] bg-[var(--bg)] shadow-sm"
                     >
                       {/* Colored left accent */}
                       <div
@@ -232,7 +233,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
                           </div>
                           <div className="mt-2 flex gap-1.5">
                             <span className="rounded-full border border-[#16A34A]/15 bg-[#16A34A]/10 px-2 py-0.5 text-[10px] font-medium text-[#16A34A]">
-                              ⚡ Rush FREE
+                              <Glyph e="⚡" /> Rush FREE
                             </span>
                           </div>
                         </div>
@@ -247,9 +248,9 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
                   ))}
                 </div>
                 {/* Mobile: badges + CTA */}
-                <div className="mx-4 mb-4 rounded-2xl border border-[var(--border)] bg-[var(--elevated)] p-4 sm:hidden">
+                <div className="mx-4 mb-4 rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-4 sm:hidden">
                   <div className="mb-3 flex flex-wrap gap-1.5">
-                    {["♾️ Free Revisions", "🔄 Format Conversion", "⚡ Rush Delivery"].map(
+                    {["Free Revisions", "Format Conversion", "Rush Delivery"].map(
                       (item) => (
                         <span
                           key={item}
@@ -291,10 +292,10 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
                       </div>
                       <div className="mt-auto flex flex-wrap gap-2">
                         <span className="rounded-full border border-[#16A34A]/15 bg-[#16A34A]/10 px-2.5 py-1 text-xs text-[#16A34A]">
-                          ⚡ Rush FREE
+                          <Glyph e="⚡" /> Rush FREE
                         </span>
                         <span className="rounded-full border border-[var(--border2)] bg-[var(--border)] px-2.5 py-1 text-xs text-[var(--txt2)]">
-                          🕐 {tier.est_hours}
+                          <Glyph e="🕐" /> {tier.est_hours}
                         </span>
                       </div>
                     </div>
@@ -302,7 +303,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
                 </div>
                 {/* Desktop: badges only */}
                 <div className="hidden flex-wrap items-center gap-2 border-t border-white/5 bg-black/[0.02] px-7 py-4 sm:flex">
-                  {["♾️ Free Revisions", "🔄 Format Conversion", "⚡ Rush Delivery"].map((item) => (
+                  {["Free Revisions", "Format Conversion", "Rush Delivery"].map((item) => (
                     <span
                       key={item}
                       className={`rounded-full border px-3 py-1 text-xs ${theme.badge}`}
@@ -335,7 +336,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
             {SITE_CLAIM_LIST.map((c) => (
               <div
                 key={c.label}
-                className="flex flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-center"
+                className="flex flex-col items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-center"
               >
                 <p className="mb-1 font-syne text-2xl font-bold text-[var(--txt)] sm:text-3xl">
                   {c.value}
@@ -348,10 +349,10 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
           {/* Trust badges row */}
           <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
             {[
-              "🧵 Hand-digitized by professionals",
-              "✅ Machine-tested before delivery",
-              "🔄 All embroidery formats supported",
-              "🌍 Worldwide — files delivered digitally",
+              "Hand-digitized by professionals",
+              "Machine-tested before delivery",
+              "All embroidery formats supported",
+              "Worldwide — files delivered digitally",
             ].map((b) => (
               <span
                 key={b}
@@ -368,7 +369,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
           <div className="mb-8 text-center sm:mb-10">
             <h2 className="mb-3 font-syne text-2xl font-bold sm:text-4xl">
               What's Always
-              <span className="block bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+              <span className="block text-[#2563EB]">
                 Included Free
               </span>
             </h2>
@@ -381,11 +382,11 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
             {FREE.map((item) => (
               <div
                 key={item.title}
-                className="relative overflow-hidden rounded-2xl border border-[#16A34A]/15 bg-[var(--surface)] p-4 text-center shadow-[0_0_30px_rgba(22,163,74,0.06)] transition-transform duration-300 hover:-translate-y-1 sm:rounded-3xl sm:p-6"
+                className="relative overflow-hidden rounded-xl border border-[#16A34A]/15 bg-[var(--surface)] p-4 text-center shadow-[0_0_30px_rgba(22,163,74,0.06)] transition-transform duration-300 sm:rounded-2xl sm:p-6"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-[#16A34A]/10 to-transparent" />
                 <div className="relative z-10">
-                  <div className="mb-2 text-2xl sm:mb-4 sm:text-4xl">{item.emoji}</div>
+                  <div className="mb-2 text-2xl sm:mb-4 sm:text-4xl"><Glyph e={item.emoji} /></div>
                   <h3 className="mb-1 font-syne text-sm font-bold text-[#16A34A] sm:mb-2 sm:text-lg">
                     {item.title}
                   </h3>
@@ -399,7 +400,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
         </div>
 
         {/* FINAL CTA */}
-        <div className="relative overflow-hidden rounded-2xl border border-[#2563EB]/20 bg-gradient-to-br from-[#2563EB]/15 via-white/40 to-[#F97316]/10 p-6 text-center shadow-[0_0_60px_rgba(37,99,235,0.12)] sm:rounded-[36px] sm:p-12">
+        <div className="relative overflow-hidden rounded-xl border border-[#2563EB]/20 bg-gradient-to-br from-[#2563EB]/15 via-white/40 to-[#F97316]/10 p-6 text-center shadow-[0_0_60px_rgba(37,99,235,0.12)] sm:rounded-[36px] sm:p-12">
           <GradientOrb
             color="#2563EB"
             size={200}
@@ -428,9 +429,9 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
 
             {/* Subscription upsell */}
             <div
-              className="mt-6 rounded-2xl p-5 text-center"
+              className="mt-6 rounded-xl p-5 text-center"
               style={{
-                background: "linear-gradient(135deg, rgba(37,99,235,0.06), rgba(124,58,237,0.04))",
+                background: "linear-gradient(135deg, rgba(37,99,235,0.06), rgba(37,99,235,0.04))",
                 border: "1px solid rgba(37,99,235,0.15)",
               }}
             >
@@ -438,7 +439,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
                 className="mb-2 text-[14px] font-bold sm:text-base"
                 style={{ color: "var(--txt)" }}
               >
-                📦 Ordering 10+ designs/month?
+                <Glyph e="📦" /> Ordering 10+ designs/month?
               </p>
               <div className="mb-2 flex items-center justify-center gap-2 text-[12px] sm:text-sm">
                 <span style={{ color: "var(--txt3)", textDecoration: "line-through" }}>
@@ -468,16 +469,16 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
             {/* Guarantees */}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--txt2)] sm:text-xs">
-                <span className="text-xs">🛡️</span> Revisions until it runs right
+                <span className="text-xs"><Glyph e="🛡️" /></span> Revisions until it runs right
               </span>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--txt2)] sm:text-xs">
-                <span className="text-xs">♾️</span> Free unlimited revisions
+                <span className="text-xs"><Glyph e="♾️" /></span> Free unlimited revisions
               </span>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--txt2)] sm:text-xs">
-                <span className="text-xs">💳</span> Pay only when satisfied
+                <span className="text-xs"><Glyph e="💳" /></span> Pay only when satisfied
               </span>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--txt2)] sm:text-xs">
-                <span className="text-xs">📞</span> 1-hour support response
+                <span className="text-xs"><Glyph e="📞" /></span> 1-hour support response
               </span>
             </div>
           </div>

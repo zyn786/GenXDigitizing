@@ -38,17 +38,17 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
@@ -120,7 +120,7 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -140,7 +140,7 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
           return (
             <div
               key={s.label}
-              className="rounded-2xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
+              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
               style={{ background: c.bgSoft, border: `1px solid ${c.border}` }}
             >
               <div className="mb-2 flex items-center gap-2">
@@ -211,7 +211,7 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
             return (
               <div
                 key={r.id}
-                className="rounded-2xl border p-4 sm:p-5"
+                className="rounded-xl border p-4 sm:p-5"
                 style={{
                   background: "var(--surface)",
                   borderColor: isPublished ? "var(--border)" : clr[5].border,
@@ -222,7 +222,7 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
                   <div className="flex items-center gap-2.5 sm:gap-3">
                     <div
                       className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full font-syne text-[12px] font-bold text-white sm:h-[38px] sm:w-[38px] sm:text-[13px]"
-                      style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[3].bg})` }}
+                      style={{ background: `${clr[4].bg}` }}
                     >
                       {initials}
                     </div>

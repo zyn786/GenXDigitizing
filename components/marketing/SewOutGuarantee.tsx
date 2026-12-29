@@ -40,8 +40,8 @@ export function SewOutGuarantee({
   return (
     <section className="py-8 sm:py-10">
       <div className="mx-auto max-w-[1000px] px-4 sm:px-6 md:px-12">
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-[#16A34A]/15 bg-gradient-to-r from-[#16A34A]/5 to-[#059669]/5 p-5 text-center sm:flex-row sm:p-6 sm:text-left">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[#16A34A]/15">
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-[#16A34A]/15 bg-[#16A34A]/5 p-5 text-center sm:flex-row sm:p-6 sm:text-left">
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-[#16A34A]/15">
             <Shield size={24} className="text-[#16A34A]" />
           </div>
           <div className="flex-1">

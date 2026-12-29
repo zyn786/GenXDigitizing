@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/Glyph";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -33,7 +34,7 @@ export function Footer() {
   return (
     <footer className="relative bg-[var(--surface)] pb-6 pt-10 sm:pt-14" role="contentinfo">
       {/* Top gradient accent line */}
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316]" />
+      <div className="absolute inset-x-0 top-0 h-[3px] bg-[#2563EB]" />
 
       <div className="mx-auto max-w-[1200px] px-5 sm:px-6">
         {/* ── RESPONSIVE GRID (single DOM, no duplicate text) ── */}
@@ -64,8 +65,8 @@ export function Footer() {
               ))}
             </div>
             <div className="flex items-center justify-center gap-3 text-[10px] text-[var(--txt3)] md:justify-start md:text-[11px]">
-              <span>🔒 SSL Encrypted</span>
-              <span>💳 Secure Payments</span>
+              <span><Glyph e="🔒" /> SSL Encrypted</span>
+              <span><Glyph e="💳" /> Secure Payments</span>
             </div>
           </div>
 

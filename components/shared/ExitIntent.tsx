@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { X, ArrowRight } from "lucide-react";
+import { X, ArrowRight, Clock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { getVisitorState, markVisited } from "@/lib/visitor";
 import { SITE_INFO } from "@/lib/site-config";
@@ -20,6 +20,8 @@ function getReturnVisitor(): string | null {
   return null;
 }
 
+const DISMISS_KEY = "gx_exit_dismissed";
+
 export function ExitIntent() {
   const [show, setShow] = useState(false);
   const [returnMsg, setReturnMsg] = useState<string | null>(null);
@@ -28,7 +30,28 @@ export function ExitIntent() {
 
   useEffect(() => {
     setReturnMsg(getReturnVisitor());
+    // Once dismissed, stay quiet for the rest of the visit instead of
+    // re-appearing on every page.
+    try {
+      if (sessionStorage.getItem(DISMISS_KEY)) setDismissed(true);
+    } catch {}
   }, []);
+
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      sessionStorage.setItem(DISMISS_KEY, "1");
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (!show || dismissed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismiss();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [show, dismissed]);
 
   useEffect(() => {
     if (fired.current || dismissed) return;
@@ -63,18 +86,26 @@ export function ExitIntent() {
       style={{ background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)" }}
       role="dialog"
       aria-modal="true"
+      aria-labelledby="exit-intent-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) dismiss();
+      }}
     >
-      <div className="relative w-full max-w-[440px] animate-fade-in-up rounded-2xl bg-white p-6 text-center shadow-2xl sm:p-8">
+      <div className="relative w-full max-w-[440px] animate-fade-in-up rounded-xl bg-white p-6 text-center shadow-2xl sm:p-8">
         <button
-          onClick={() => setDismissed(true)}
+          onClick={dismiss}
           aria-label="Close"
           className="absolute right-4 top-4 rounded-xl p-1.5 text-gray-400 hover:bg-gray-100"
         >
           <X size={16} />
         </button>
 
-        <div className="mb-4 text-4xl">⏱️</div>
-        <h3 className="mb-2 font-syne text-xl font-bold sm:text-2xl">Before you go…</h3>
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EFF3FF] text-[#2563EB]">
+          <Clock size={22} strokeWidth={1.75} />
+        </div>
+        <h3 id="exit-intent-title" className="mb-2 font-syne text-xl font-bold sm:text-2xl">
+          Before you go…
+        </h3>
         <p className="mx-auto mb-6 max-w-xs text-sm text-gray-500">
           Get a <strong className="text-gray-800">free digitizing quote</strong> in under 60
           seconds. No payment required.
@@ -103,7 +134,7 @@ export function ExitIntent() {
             Quick WhatsApp Quote
           </a>
           <button
-            onClick={() => setDismissed(true)}
+            onClick={dismiss}
             className="text-[12px] text-gray-400 underline hover:text-gray-600"
           >
             No thanks, I&apos;ll decide later

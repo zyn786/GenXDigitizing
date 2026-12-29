@@ -1,11 +1,12 @@
 // @ts-nocheck
+import { Glyph } from "@/components/ui/Glyph";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 
 const txt = "var(--txt)",
   txt2 = "var(--txt2)",
   txt3 = "var(--txt3)";
 const GREEN = { bgSoft: "rgba(16,185,129,0.08)", border: "rgba(16,185,129,0.25)", text: "#047857" };
-const PURPLE = { bg: "#8B5CF6", icon: "#7C3AED" };
+const PURPLE = { bg: "#3B82F6", icon: "#2563EB" };
 const TURNS = [
   { id: "standard", label: "Standard", time: "24h", icon: "🕐", desc: "Default for all orders" },
   { id: "rush", label: "Rush", time: "6h", icon: "⚡", desc: "Most designs eligible" },
@@ -14,13 +15,13 @@ const TURNS = [
 const TURN_COLORS = [
   { bg: "rgba(16,185,129,0.08)", border: "rgba(16,185,129,0.25)", text: "#047857" },
   { bg: "rgba(249,115,22,0.08)", border: "rgba(249,115,22,0.25)", text: "#C2410C" },
-  { bg: "rgba(139,92,246,0.08)", border: "rgba(139,92,246,0.25)", text: "#6D28D9" },
+  { bg: "rgba(59,130,246,0.08)", border: "rgba(59,130,246,0.25)", text: "#1D4ED8" },
 ];
 
 export function Step2Turnaround({ turn, setTurn, isBig, setStep }: any) {
   return (
     <div
-      className="rounded-2xl p-4 sm:p-5"
+      className="rounded-xl p-4 sm:p-5"
       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
     >
       <h3 className="mb-1 font-syne text-sm font-bold" style={{ color: txt }}>
@@ -60,7 +61,7 @@ export function Step2Turnaround({ turn, setTurn, isBig, setStep }: any) {
                   className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-xl"
                   style={{ background: s ? c.bg : "var(--elevated)" }}
                 >
-                  {t.icon}
+                  <Glyph e={t.icon} />
                 </div>
                 <div>
                   <div className="text-[14px] font-semibold" style={{ color: s ? c.text : txt }}>
@@ -95,7 +96,7 @@ export function Step2Turnaround({ turn, setTurn, isBig, setStep }: any) {
             borderColor: "rgba(249,115,22,0.25)",
           }}
         >
-          ⚠️ Big design — actual turnaround ~12 hours.
+          <Glyph e="⚠️" /> Big design — actual turnaround ~12 hours.
         </div>
       )}
       <div className="mt-4 flex gap-2">
@@ -109,7 +110,7 @@ export function Step2Turnaround({ turn, setTurn, isBig, setStep }: any) {
         <button
           onClick={() => setStep(3)}
           className="flex flex-[2] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none py-3 text-[14px] font-semibold text-white sm:text-[13px]"
-          style={{ background: "linear-gradient(135deg," + PURPLE.bg + "," + PURPLE.icon + ")" }}
+          style={{ background: PURPLE.bg }}
         >
           Continue <ArrowRight size={15} />
         </button>

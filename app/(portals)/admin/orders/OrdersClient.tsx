@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -68,24 +69,24 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
 
 const CLR = {
-  purple: "#5B21B6",
-  purpleBg: "rgba(91,33,182,0.08)",
+  purple: "#1D4ED8",
+  purpleBg: "rgba(29,78,216,0.08)",
   cyan: "#0E7490",
   cyanBg: "rgba(14,116,144,0.08)",
   amber: "#92400E",
@@ -111,57 +112,57 @@ const STATUS_META: Record<
   { color: string; bg: string; icon: React.ReactNode; ci: number }
 > = {
   submitted: {
-    color: "#6D28D9",
-    bg: "rgba(139,92,246,0.10)",
-    icon: <span className="text-xs">📥</span>,
+    color: "#1D4ED8",
+    bg: "rgba(59,130,246,0.10)",
+    icon: <span className="text-xs"><Glyph e="📥" /></span>,
     ci: 4,
   },
   assigned: {
     color: "#0E7490",
     bg: "rgba(6,182,212,0.10)",
-    icon: <span className="text-xs">👤</span>,
+    icon: <span className="text-xs"><Glyph e="👤" /></span>,
     ci: 3,
   },
   in_progress: {
     color: "#C2410C",
     bg: "rgba(249,115,22,0.10)",
-    icon: <span className="text-xs">🔧</span>,
+    icon: <span className="text-xs"><Glyph e="🔧" /></span>,
     ci: 2,
   },
   review: {
     color: "#BE185D",
-    bg: "rgba(236,72,153,0.10)",
-    icon: <span className="text-xs">🔍</span>,
+    bg: "rgba(249,115,22,0.10)",
+    icon: <span className="text-xs"><Glyph e="🔍" /></span>,
     ci: 5,
   },
   approved: {
     color: "#047857",
     bg: "rgba(16,185,129,0.10)",
-    icon: <span className="text-xs">✅</span>,
+    icon: <span className="text-xs"><Glyph e="✅" /></span>,
     ci: 1,
   },
   delivered: {
     color: "#1D4ED8",
     bg: "rgba(59,130,246,0.10)",
-    icon: <span className="text-xs">📦</span>,
+    icon: <span className="text-xs"><Glyph e="📦" /></span>,
     ci: 0,
   },
   revision: {
     color: "#B91C1C",
     bg: "rgba(220,38,38,0.10)",
-    icon: <span className="text-xs">🔄</span>,
+    icon: <span className="text-xs"><Glyph e="🔄" /></span>,
     ci: 5,
   },
   refunded: {
     color: "#4B5563",
     bg: "rgba(75,85,99,0.10)",
-    icon: <span className="text-xs">💸</span>,
+    icon: <span className="text-xs"><Glyph e="💸" /></span>,
     ci: 0,
   },
   cancelled: {
     color: "#374151",
     bg: "rgba(55,65,81,0.10)",
-    icon: <span className="text-xs">❌</span>,
+    icon: <span className="text-xs"><Glyph e="❌" /></span>,
     ci: 0,
   },
 };
@@ -306,7 +307,7 @@ export function AdminOrdersClient({
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -326,7 +327,7 @@ export function AdminOrdersClient({
           return (
             <div
               key={s.label}
-              className="rounded-2xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
+              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
               style={{ background: clr.bgSoft, border: `1px solid ${clr.border}` }}
             >
               <div className="mb-2 flex items-center gap-2">
@@ -334,7 +335,7 @@ export function AdminOrdersClient({
                   className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
                   style={{ background: clr.bgSoft, color: clr.icon }}
                 >
-                  {s.icon}
+                  <Glyph e={s.icon} />
                 </div>
                 <div
                   className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
@@ -398,7 +399,7 @@ export function AdminOrdersClient({
                   borderColor: active ? `${meta.color}40` : "var(--border2)",
                 }}
               >
-                {meta.icon} {STATUS_LABEL[s]}
+                <Glyph e={meta.icon} /> {STATUS_LABEL[s]}
               </button>
             );
           })}
@@ -432,7 +433,7 @@ export function AdminOrdersClient({
                 borderColor: active ? `${meta.color}40` : "var(--border2)",
               }}
             >
-              {meta.icon} {STATUS_LABEL[s]}
+              <Glyph e={meta.icon} /> {STATUS_LABEL[s]}
             </button>
           );
         })}
@@ -534,9 +535,9 @@ export function AdminOrdersClient({
                             border: `1px solid ${t.color}30`,
                           }}
                         >
-                          {t.icon} {t.label}
+                          <Glyph e={t.icon} /> {t.label}
                         </span>
-                        {unreviewedEdits[o.id] > 0 && <span className="text-xs">⚠️</span>}
+                        {unreviewedEdits[o.id] > 0 && <span className="text-xs"><Glyph e="⚠️" /></span>}
                       </div>
                       <ChevronRight size={14} style={{ color: "var(--txt3)" }} />
                     </div>
@@ -548,7 +549,7 @@ export function AdminOrdersClient({
 
           {/* Desktop: table */}
           <div
-            className="hidden overflow-hidden rounded-2xl sm:block"
+            className="hidden overflow-hidden rounded-xl sm:block"
             style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
           >
             <table className="w-full border-collapse">
@@ -609,7 +610,7 @@ export function AdminOrdersClient({
                             {o.order_number}
                           </span>
                         </Link>
-                        {unreviewedEdits[o.id] > 0 && <span className="ml-1.5 text-xs">⚠️</span>}
+                        {unreviewedEdits[o.id] > 0 && <span className="ml-1.5 text-xs"><Glyph e="⚠️" /></span>}
                         <div className="mt-0.5 text-[10px]" style={{ color: "var(--txt3)" }}>
                           {formatDate(o.created_at, { month: "short", day: "numeric" })}
                         </div>
@@ -644,7 +645,7 @@ export function AdminOrdersClient({
                             border: `1px solid ${t.color}30`,
                           }}
                         >
-                          {t.icon} {t.label}
+                          <Glyph e={t.icon} /> {t.label}
                         </span>
                       </td>
                       <td className="p-3" onClick={(e) => e.stopPropagation()}>
@@ -753,7 +754,7 @@ export function AdminOrdersClient({
                                     disabled={!!loading}
                                     className="flex-1 cursor-pointer rounded-lg border-none py-1.5 text-[10px] font-semibold text-white"
                                     style={{
-                                      background: `linear-gradient(135deg,${CARD_COLORS[4].bg},${CARD_COLORS[4].icon})`,
+                                      background: `${CARD_COLORS[4].bg}`,
                                     }}
                                   >
                                     Save

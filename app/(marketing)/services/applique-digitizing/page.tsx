@@ -25,7 +25,7 @@ const DATA: ServicePageData = {
   description:
     "Appliqué digitizing requires precise placement lines, secure tack-down stitches, and clean cover stitches. Our experienced digitizers create production-ready appliqué files that save fabric and reduce waste.",
   emoji: "🧩",
-  color: "#8B5CF6",
+  color: "#3B82F6",
   keywords: ["appliqué", "tack-down", "cover stitch", "placement line", "fabric appliqué"],
   startingPrice: 8,
   formats: "DST, PES, EMB, JEF, XXX, VIP",

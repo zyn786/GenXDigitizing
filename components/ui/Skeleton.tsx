@@ -62,7 +62,7 @@ export function SkeletonPageHeader({ className }: { className?: string }) {
 export function SkeletonCard({ className }: { className?: string }) {
   return (
     <div
-      className={cn("rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5", className)}
+      className={cn("rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5", className)}
     >
       <Skeleton className="mb-3 h-4 w-3/4" />
       <SkeletonText lines={2} />
@@ -78,20 +78,9 @@ export function SkeletonStatRow({ count = 4 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <Skeleton
           key={i}
-          className="h-[68px] rounded-2xl sm:h-[76px]"
+          className="h-[68px] rounded-xl sm:h-[76px]"
           style={{ opacity: 1 - i * 0.06 }}
         />
-      ))}
-    </div>
-  );
-}
-
-/** Responsive card grid — any count, adapts columns */
-export function SkeletonGrid({ count = 6, className }: { count?: number; className?: string }) {
-  return (
-    <div className={cn("grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3", className)}>
-      {Array.from({ length: count }).map((_, i) => (
-        <SkeletonCard key={i} />
       ))}
     </div>
   );
@@ -136,7 +125,7 @@ export function SkeletonTabs({ count = 4 }: { count?: number }) {
 
 export function SkeletonProfile() {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+    <div className="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
       <Skeleton className="h-9 w-9 flex-shrink-0 rounded-full" />
       <div className="flex-1">
         <Skeleton className="mb-1.5 h-3.5 w-28" />
@@ -155,7 +144,7 @@ export function SkeletonCardList({ count = 3 }: { count?: number }) {
   return (
     <div className="flex flex-col gap-2.5">
       {Array.from({ length: count }).map((_, i) => (
-        <Skeleton key={i} className="h-[120px] rounded-2xl" style={{ opacity: 1 - i * 0.08 }} />
+        <Skeleton key={i} className="h-[120px] rounded-xl" style={{ opacity: 1 - i * 0.08 }} />
       ))}
     </div>
   );
@@ -172,7 +161,7 @@ export function SkeletonContentBlock({
   className?: string;
   height?: number;
 }) {
-  return <Skeleton className={cn("w-full rounded-2xl", className)} style={{ height }} />;
+  return <Skeleton className={cn("w-full rounded-xl", className)} style={{ height }} />;
 }
 
 /* ═════════════════════════════════════════════
@@ -264,19 +253,6 @@ export function SkeletonMobileNav() {
 }
 
 /* ═════════════════════════════════════════════
-   Inline loader (small spinner + text)
-   ═════════════════════════════════════════════ */
-
-export function SkeletonInline({ text = "Loading…" }: { text?: string }) {
-  return (
-    <div className="flex items-center justify-center gap-2.5 py-8 sm:py-10">
-      <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent" />
-      <span className="text-sm text-[var(--txt3)]">{text}</span>
-    </div>
-  );
-}
-
-/* ═════════════════════════════════════════════
    Full Portal Page Skeleton
    ═════════════════════════════════════════════ */
 
@@ -305,22 +281,5 @@ export function PortalSkeleton({
       {/* Mobile bottom nav */}
       <SkeletonMobileNav />
     </div>
-  );
-}
-
-/* ═════════════════════════════════════════════
-   Dashboard-specific skeleton
-   ═════════════════════════════════════════════ */
-
-export function DashboardSkeleton() {
-  return (
-    <>
-      <SkeletonPageHeader />
-      <SkeletonStatRow count={4} />
-      <SkeletonContentBlock height={160} />
-      <div className="mt-5">
-        <SkeletonTable rows={5} />
-      </div>
-    </>
   );
 }

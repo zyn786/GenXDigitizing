@@ -1,7 +1,7 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   CheckCircle,
@@ -24,11 +24,11 @@ function ClientInfoBanner() {
   if (dismissed) return null;
 
   return (
-    <div className="from-[#2563EB]/6 to-[#7C3AED]/6 border-[#2563EB]/12 mx-3 mt-2 flex-shrink-0 rounded-2xl border bg-gradient-to-br p-3 sm:mx-4 sm:p-4">
+    <div className="from-[#2563EB]/6 to-[#2563EB]/6 border-[#2563EB]/12 mx-3 mt-2 flex-shrink-0 rounded-xl border bg-gradient-to-br p-3 sm:mx-4 sm:p-4">
       {/* Header */}
       <div className="mb-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#7C3AED]">
+          <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#2563EB]">
             <Info className="h-3.5 w-3.5 text-white" />
           </div>
           <span className="font-syne text-xs font-bold text-[var(--txt)] sm:text-sm">
@@ -58,7 +58,7 @@ function ClientInfoBanner() {
             key={item.label}
             className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white/50 px-2.5 py-2"
           >
-            <span className="flex-shrink-0 text-sm">{item.emoji}</span>
+            <span className="flex-shrink-0 text-sm"><Glyph e={item.emoji} /></span>
             <span className="text-[10px] font-medium leading-tight text-[var(--txt2)] sm:text-[11px]">
               {item.label}
             </span>
@@ -77,7 +77,7 @@ const STATUS_CONFIG: Record<OrderStatus, { icon: React.ReactNode; color: string;
   {
     pending: { icon: <Clock size={12} />, color: "#D97706", label: "Pending" },
     assigned: { icon: <FileText size={12} />, color: "#0891B2", label: "Assigned" },
-    in_progress: { icon: <RefreshCw size={12} />, color: "#7C3AED", label: "In Progress" },
+    in_progress: { icon: <RefreshCw size={12} />, color: "#2563EB", label: "In Progress" },
     review: { icon: <CheckCircle size={12} />, color: "#D97706", label: "Review" },
     revision: { icon: <RefreshCw size={12} />, color: "#DC2626", label: "Revision" },
     approved: { icon: <CheckCircle size={12} />, color: "#0E7490", label: "Approved" },
@@ -88,16 +88,15 @@ const STATUS_CONFIG: Record<OrderStatus, { icon: React.ReactNode; color: string;
 function TypingIndicator() {
   return (
     <div className="mb-2 flex items-center gap-2 px-4 py-2">
-      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED]/20 to-[#0E7490]/20">
-        <span className="text-[11px]">✏️</span>
+      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2563EB]/20">
+        <span className="text-[11px]"><Glyph e="✏️" /></span>
       </div>
       <div className="flex gap-1">
         {[0, 1, 2].map((i) => (
-          <motion.div
+          <div
             key={i}
-            className="h-1.5 w-1.5 rounded-full bg-[#7C3AED]"
-            animate={{ y: [0, -4, 0] }}
-            transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15 }}
+            className="typing-dot h-1.5 w-1.5 rounded-full bg-[#2563EB]"
+            style={{ animationDelay: `${i * 0.15}s` }}
           />
         ))}
       </div>
@@ -126,8 +125,8 @@ export function ChatWindow() {
     return (
       <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-[var(--bg)]">
         <div className="px-4 text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#7C3AED]/15 bg-gradient-to-br from-[#7C3AED]/10 to-[#0E7490]/10">
-            <span className="text-3xl">💬</span>
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-xl border border-[#2563EB]/15 bg-[#2563EB]/10">
+            <span className="text-3xl"><Glyph e="💬" /></span>
           </div>
           <h3 className="mb-2 font-syne text-[15px] font-bold text-[var(--txt)]">
             {currentUserRole === "client" ? "Support Chat" : "Messages"}
@@ -139,12 +138,12 @@ export function ChatWindow() {
               </p>
               <div className="grid grid-cols-2 gap-1.5 text-left">
                 {[
-                  "📋 Order status",
-                  "🔄 Revisions",
-                  "📐 Format changes",
-                  "📎 Attach files",
-                  "⚡ Rush orders",
-                  "💬 Questions",
+                  "Order status",
+                  "Revisions",
+                  "Format changes",
+                  "Attach files",
+                  "Rush orders",
+                  "Questions",
                 ].map((item) => (
                   <div
                     key={item}
@@ -197,7 +196,7 @@ export function ChatWindow() {
           ) : (
             <div
               className="flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold text-white"
-              style={{ background: "linear-gradient(135deg, #7C3AED, #0E7490)" }}
+              style={{ background: "#2563EB" }}
             >
               {activeConversation.clientName.charAt(0)}
             </div>
@@ -219,7 +218,7 @@ export function ChatWindow() {
           </div>
           <p className="truncate text-[11px] text-[var(--txt2)]">
             {activeConversation.isTyping ? (
-              <span className="animate-pulse font-medium text-[#7C3AED]">typing...</span>
+              <span className="animate-pulse font-medium text-[#2563EB]">typing...</span>
             ) : (
               activeConversation.companyName || activeConversation.clientEmail || ""
             )}
@@ -236,7 +235,7 @@ export function ChatWindow() {
               border: `1px solid ${statusCfg.color}30`,
             }}
           >
-            {statusCfg.icon}
+            <Glyph e={statusCfg.icon} />
             <span className="font-mono font-bold">{order.orderNumber}</span>
           </div>
         )}
@@ -261,11 +260,9 @@ export function ChatWindow() {
         className="bg-[rgb(var(--elevated-rgb)/0.2)] min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-2 sm:px-4 sm:py-3"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
-        <AnimatePresence>
           {activeConversation.messages.map((msg) => (
             <MessageBubble key={msg.id} message={msg} isOwn={msg.senderId === currentUserId} />
           ))}
-        </AnimatePresence>
         {activeConversation.isTyping && <TypingIndicator />}
         <div ref={messagesEndRef} />
       </div>

@@ -43,18 +43,6 @@ async function signFileUrl(f: any): Promise<any> {
   return { ...f, signed_url: signedUrl };
 }
 
-// ── Client queries ────────────────────────────────────────────
-
-export async function getClientProfile(userId: string) {
-  const supabase = createClient();
-  const { data } = await supabase
-    .from("clients")
-    .select("id, company_name, country, phone, tier, ltv, credit_balance, joined_at")
-    .eq("user_id", userId)
-    .single();
-  return data;
-}
-
 export async function getClientOrders(clientId: string) {
   const supabase = createAdminClient();
   const { data: orders, error } = await supabase

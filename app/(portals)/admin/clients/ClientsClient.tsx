@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -53,24 +54,24 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
 
 const CLR = {
-  purple: "#5B21B6",
-  purpleBg: "rgba(91,33,182,0.08)",
+  purple: "#1D4ED8",
+  purpleBg: "rgba(29,78,216,0.08)",
   cyan: "#0E7490",
   cyanBg: "rgba(14,116,144,0.08)",
   amber: "#92400E",
@@ -86,7 +87,7 @@ const CLR = {
   light: "#6B7280",
 };
 
-const TIER_LABEL: Record<string, string> = { vip: "👑 VIP", active: "✓ Active", new: "New" };
+const TIER_LABEL: Record<string, string> = { vip: "VIP", active: "✓ Active", new: "New" };
 const TIER_META: Record<string, { color: string; bg: string; icon: React.ReactNode; ci: number }> =
   {
     vip: { color: "#C2410C", bg: "rgba(249,115,22,0.08)", icon: <Crown size={14} />, ci: 2 },
@@ -207,21 +208,21 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
               border: `1px solid ${tmeta.color}40`,
             }}
           >
-            {tmeta.icon} {TIER_LABEL[detail.tier]}
+            <Glyph e={tmeta.icon} /> {TIER_LABEL[detail.tier]}
           </span>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:gap-3.5 lg:grid-cols-2">
           {/* Profile card */}
           <div
-            className="rounded-2xl p-4 sm:p-5"
+            className="rounded-xl p-4 sm:p-5"
             style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
           >
             <div className="mb-4 flex items-center gap-3">
               <div
                 className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-base font-bold text-white"
                 style={{
-                  background: `linear-gradient(135deg,${CARD_COLORS[4].bg},${CARD_COLORS[4].icon})`,
+                  background: `${CARD_COLORS[4].bg}`,
                 }}
               >
                 {getInitials(detail.company_name)}
@@ -253,7 +254,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                   style={{ borderBottom: "1px solid var(--border)" }}
                 >
                   <div className="flex items-center gap-1.5" style={{ color: "var(--txt2)" }}>
-                    {icon} {label}
+                    <Glyph e={icon} /> {label}
                   </div>
                   <span
                     className="font-medium"
@@ -292,7 +293,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
 
           {/* Orders */}
           <div
-            className="rounded-2xl p-4 sm:p-5"
+            className="rounded-xl p-4 sm:p-5"
             style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
           >
             <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
@@ -352,7 +353,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -382,7 +383,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
           return (
             <div
               key={s.label}
-              className="rounded-2xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
+              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
               style={{ background: clr.bgSoft, border: `1px solid ${clr.border}` }}
             >
               <div className="mb-2 flex items-center gap-2">
@@ -390,7 +391,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                   className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
                   style={{ background: clr.bgSoft, color: clr.icon }}
                 >
-                  {s.icon}
+                  <Glyph e={s.icon} />
                 </div>
                 <div
                   className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
@@ -450,7 +451,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                   borderColor: active ? `${meta.color}40` : "var(--border2)",
                 }}
               >
-                {t === "all" ? null : meta.icon}
+                <Glyph e={t === "all" ? null : meta.icon} />
                 {t === "all" ? "All Tiers" : TIER_LABEL[t]}
               </button>
             );
@@ -485,7 +486,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                 borderColor: active ? `${meta.color}40` : "var(--border2)",
               }}
             >
-              {meta.icon}
+              <Glyph e={meta.icon} />
               {TIER_LABEL[t]}
             </button>
           );
@@ -513,7 +514,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                     <div
                       className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white"
                       style={{
-                        background: `linear-gradient(135deg,${CARD_COLORS[4].bg},${CARD_COLORS[4].icon})`,
+                        background: `${CARD_COLORS[4].bg}`,
                       }}
                     >
                       {getInitials(c.company_name)}
@@ -562,7 +563,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
 
       {/* Desktop: table */}
       <div
-        className="hidden overflow-hidden rounded-2xl sm:block"
+        className="hidden overflow-hidden rounded-xl sm:block"
         style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <table className="w-full border-collapse">
@@ -620,7 +621,7 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                         <div
                           className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
                           style={{
-                            background: `linear-gradient(135deg,${CARD_COLORS[4].bg},${CARD_COLORS[4].icon})`,
+                            background: `${CARD_COLORS[4].bg}`,
                           }}
                         >
                           {getInitials(c.company_name)}

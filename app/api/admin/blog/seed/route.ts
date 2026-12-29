@@ -187,7 +187,7 @@ const SEED_POSTS = [
       "embroidery machine formats",
     ],
     emoji: "📁",
-    accent_color: "#7C3AED",
+    accent_color: "#2563EB",
     hero_image: null,
     published: true,
     content: {

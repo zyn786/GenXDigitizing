@@ -1,3 +1,4 @@
+import { Glyph } from "@/components/ui/Glyph";
 import { Mail, Phone } from "lucide-react";
 import { SITE_INFO } from "@/lib/site-config";
 
@@ -5,7 +6,7 @@ export function TopBar() {
   const showPhone = SITE_INFO.phone !== null;
 
   return (
-    <div className="fixed inset-x-0 top-0 z-[110] h-9 bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#0F3460] shadow-[0_1px_8px_rgba(37,99,235,0.2)]">
+    <div className="fixed inset-x-0 top-0 z-[110] h-9 bg-[#2563EB] shadow-[0_1px_8px_rgba(37,99,235,0.2)]">
       <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between px-4 sm:px-6 md:px-10 lg:px-12">
         <a
           href={`mailto:${SITE_INFO.email}`}
@@ -16,7 +17,7 @@ export function TopBar() {
         </a>
 
         <span className="hidden whitespace-nowrap px-3 text-[11px] font-semibold tracking-wide text-white sm:block md:text-xs">
-          🎉 Free first file — No credit card needed
+          <Glyph e="🎉" /> Free first file — No credit card needed
         </span>
 
         {showPhone ? (

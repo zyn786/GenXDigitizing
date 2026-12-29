@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -306,7 +307,7 @@ export function SubscriptionsAdmin({
           body: JSON.stringify({
             userId: clientUser.user_id,
             type: "payment",
-            title: "💳 Payment link ready — " + sub?.plan?.toUpperCase() + " Plan",
+            title: "Payment link ready — " + sub?.plan?.toUpperCase() + " Plan",
             body: `Your ${sub?.designs_total} designs/month plan (${price}/mo) is approved! Pay here to activate: ${universalLink}`,
             action_url: universalLink,
           }),
@@ -378,7 +379,7 @@ export function SubscriptionsAdmin({
           body: JSON.stringify({
             userId: clientUser.user_id,
             type: "system",
-            title: "Subscription activated! 🎉",
+            title: "Subscription activated!",
             body,
             action_url: "/client/new-order",
           }),
@@ -769,7 +770,7 @@ export function SubscriptionsAdmin({
                         </p>
                         {!universalLink && (
                           <p className="mt-1 text-[10px]" style={{ color: "#DC2626" }}>
-                            ⚠ Set universal payment link above first
+                            <Glyph e="⚠" /> Set universal payment link above first
                           </p>
                         )}
                       </div>
@@ -799,7 +800,7 @@ export function SubscriptionsAdmin({
                             className="rounded px-2 py-1 text-[10px]"
                             style={{ color: "#DC2626", background: "rgba(220,38,38,0.06)" }}
                           >
-                            ⚠ Set payment link
+                            <Glyph e="⚠" /> Set payment link
                           </span>
                         )}
                         <button
@@ -972,7 +973,7 @@ export function SubscriptionsAdmin({
                       <div className="flex items-center gap-2">
                         <span
                           className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
-                          style={{ background: "#7C3AED", color: "#fff" }}
+                          style={{ background: "#2563EB", color: "#fff" }}
                         >
                           {sub.plan}
                         </span>

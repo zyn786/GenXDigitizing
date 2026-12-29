@@ -180,8 +180,3 @@ export async function resolveThreadId(
   // ── 3. New thread ──
   return normalizeMessageId(msg.messageId) || newThreadId();
 }
-
-/** Chronological sort helper — threads read oldest → newest, like Gmail. */
-export function byTimeAsc(a: any, b: any): number {
-  return new Date(a.at).getTime() - new Date(b.at).getTime();
-}

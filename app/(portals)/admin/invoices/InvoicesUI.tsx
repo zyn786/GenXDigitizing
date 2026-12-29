@@ -48,17 +48,17 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
@@ -179,7 +179,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -224,7 +224,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
           return (
             <div
               key={s.label}
-              className="rounded-2xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
+              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
               style={{ background: c.bgSoft, border: `1px solid ${c.border}` }}
             >
               <div className="mb-2 flex items-center gap-2">
@@ -436,7 +436,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
 
           {/* Desktop table */}
           <div
-            className="hidden overflow-hidden rounded-2xl sm:block"
+            className="hidden overflow-hidden rounded-xl sm:block"
             style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
           >
             <table className="w-full border-collapse">

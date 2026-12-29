@@ -209,7 +209,7 @@ export default function BlogContent({
           {showBack && (
             <Link
               href="/blog"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--elevated)] px-3.5 py-2 text-xs font-medium text-[var(--txt2)] no-underline transition-all duration-200 hover:-translate-y-px hover:border-[var(--border3)] hover:text-[var(--txt)]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--elevated)] px-3.5 py-2 text-xs font-medium text-[var(--txt2)] no-underline transition-all duration-200 hover:border-[var(--border3)] hover:text-[var(--txt)]"
             >
               <ArrowLeft size={13} />
               All Posts
@@ -241,7 +241,7 @@ export default function BlogContent({
           </span>
         </div>
         {post.hero.image && (
-          <div className="relative mx-auto aspect-[16/9] max-w-[760px] overflow-hidden rounded-2xl border border-[var(--border)]">
+          <div className="relative mx-auto aspect-[16/9] max-w-[760px] overflow-hidden rounded-xl border border-[var(--border)]">
             <Image
               fill
               src={post.hero.image}
@@ -277,7 +277,7 @@ export default function BlogContent({
                   {/* Layout: image-top (single full-width image) */}
                   {(section.layout === "image-top" || (!section.layout && section.image)) &&
                     section.image && (
-                      <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-2xl border border-[var(--border)]">
+                      <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-xl border border-[var(--border)]">
                         <Image
                           fill
                           src={section.image}
@@ -444,7 +444,7 @@ export default function BlogContent({
 
             {/* Internal Links */}
             {post.internalLinks.length > 0 && (
-              <div className="mt-12 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <div className="mt-12 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
                 <h3 className="mb-3 font-syne text-sm font-bold text-[var(--txt)]">
                   Continue Reading
                 </h3>
@@ -466,7 +466,7 @@ export default function BlogContent({
             {children}
 
             {/* CTA */}
-            <div className="mt-12 rounded-2xl border border-[var(--border)] bg-white/90 p-6 text-center sm:p-8">
+            <div className="mt-12 rounded-xl border border-[var(--border)] bg-white/90 p-6 text-center sm:p-8">
               <h3 className="mb-2 font-syne text-lg font-bold sm:text-xl">Ready to Get Started?</h3>
               <p className="mx-auto mb-5 max-w-md text-sm leading-relaxed text-[var(--txt2)]">
                 {post.cta.text}

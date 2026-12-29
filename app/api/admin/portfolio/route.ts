@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
         output_format: body.format || "DST",
         turnaround: body.turnaround || "Standard",
         design_size: body.size || "",
-        accent: body.accent || "#A855F7",
+        accent: body.accent || "#3B82F6",
         featured: body.featured || false,
         visible: body.visible ?? true,
         tags: body.tags || [],

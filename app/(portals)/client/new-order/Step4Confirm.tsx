@@ -65,7 +65,7 @@ export function Step4Confirm({
 
   return (
     <div
-      className="rounded-2xl p-4 sm:p-5"
+      className="rounded-xl p-4 sm:p-5"
       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
     >
       <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: txt }}>
@@ -120,10 +120,10 @@ export function Step4Confirm({
       {isUploading && (
         <div
           className="mb-4 rounded-xl border p-3"
-          style={{ background: "rgba(124,58,237,0.04)", borderColor: "rgba(124,58,237,0.2)" }}
+          style={{ background: "rgba(37,99,235,0.04)", borderColor: "rgba(37,99,235,0.2)" }}
         >
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-[12px] font-semibold" style={{ color: "#7C3AED" }}>
+            <span className="text-[12px] font-semibold" style={{ color: "#2563EB" }}>
               Uploading artwork… {uploadProgress}%
             </span>
             <button
@@ -142,7 +142,7 @@ export function Step4Confirm({
               className="h-full rounded-full transition-all duration-300"
               style={{
                 width: `${uploadProgress}%`,
-                background: "linear-gradient(90deg, #7C3AED, #D946EF)",
+                background: "#2563EB",
               }}
             />
           </div>
@@ -187,7 +187,7 @@ export function Step4Confirm({
           style={{
             background: busy
               ? "var(--border2)"
-              : "linear-gradient(135deg," + GREEN.bg + "," + GREEN.icon + ")",
+              : GREEN.bg,
             cursor: busy ? "not-allowed" : "pointer",
           }}
         >

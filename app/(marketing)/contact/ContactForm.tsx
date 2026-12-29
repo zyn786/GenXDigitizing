@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
 import { Upload, X, FileText } from "lucide-react";
@@ -116,8 +117,8 @@ export function ContactForm() {
 
   if (done) {
     return (
-      <div className="rounded-2xl border border-[#16A34A]/20 bg-[var(--surface)] p-6 text-center shadow-[0_20px_60px_rgba(22,163,74,0.12)] sm:p-10">
-        <div className="mb-3 text-4xl sm:mb-4 sm:text-[54px]">✅</div>
+      <div className="rounded-xl border border-[#16A34A]/20 bg-[var(--surface)] p-6 text-center shadow-[0_20px_60px_rgba(22,163,74,0.12)] sm:p-10">
+        <div className="mb-3 text-4xl sm:mb-4 sm:text-[54px]"><Glyph e="✅" /></div>
 
         <h3 className="mb-2 font-syne text-lg font-bold text-[#16A34A] sm:text-[22px]">
           Request Sent
@@ -157,7 +158,7 @@ export function ContactForm() {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[var(--border2)] bg-[var(--surface)] p-4 sm:p-7 md:p-8">
+    <div className="relative overflow-hidden rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-4 sm:p-7 md:p-8">
       <div className="pointer-events-none absolute -right-20 -top-20 h-[220px] w-[220px] rounded-full bg-[#2563EB]/20 blur-3xl" />
 
       <div className="mb-4 sm:mb-5">
@@ -169,13 +170,13 @@ export function ContactForm() {
 
         <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-3 sm:gap-2">
           <span className="rounded-full border border-[#16A34A]/20 bg-[#16A34A]/10 px-2 py-1 text-[10px] text-[#16A34A] sm:text-[11px]">
-            ⚡ Fast Reply
+            <Glyph e="⚡" /> Fast Reply
           </span>
           <span className="rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-2 py-1 text-[10px] text-[#2563EB] sm:text-[11px]">
-            🧵 Expert Team
+            <Glyph e="🧵" /> Expert Team
           </span>
           <span className="rounded-full border border-[#F97316]/20 bg-[#F97316]/10 px-2 py-1 text-[10px] text-[#F97316] sm:text-[11px]">
-            🔒 Secure
+            <Glyph e="🔒" /> Secure
           </span>
         </div>
       </div>

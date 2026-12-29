@@ -195,6 +195,3 @@ export function formatRate(stat: RateStat): string {
   if (stat.pct === null) return stat.note ?? "—";
   return `${stat.pct}% (${stat.numerator}/${stat.denominator})`;
 }
-
-/** The stages the report counts, exported so the UI and the query agree. */
-export const TRACKED_STAGES: LeadStage[] = [...LEAD_STAGES];

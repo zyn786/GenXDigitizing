@@ -22,7 +22,7 @@ const GREEN = {
   icon: "#059669",
   text: "#047857",
 };
-const PURPLE = { bg: "#8B5CF6", icon: "#7C3AED", text: "#6D28D9" };
+const PURPLE = { bg: "#3B82F6", icon: "#2563EB", text: "#1D4ED8" };
 const inp = {
   width: "100%",
   background: "var(--elevated)",
@@ -134,7 +134,7 @@ export function Step3Upload({
 
   return (
     <div
-      className="rounded-2xl p-3.5 sm:p-5"
+      className="rounded-xl p-3.5 sm:p-5"
       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
     >
       <h3 className="mb-1 font-syne text-[15px] font-bold sm:text-sm" style={{ color: txt }}>
@@ -472,7 +472,7 @@ export function Step3Upload({
           className="flex flex-[2] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none py-3 text-[14px] font-semibold text-white sm:text-[13px]"
           style={{
             background: canGo
-              ? "linear-gradient(135deg," + PURPLE.bg + "," + PURPLE.icon + ")"
+              ? PURPLE.bg
               : "var(--border2)",
             cursor: canGo ? "pointer" : "not-allowed",
           }}

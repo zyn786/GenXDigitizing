@@ -1,9 +1,9 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
 import { readUploadPrefill } from "@/lib/portfolio-to-order";
 // Note: removed AnimatePresence — it was causing input focus loss on re-render
 import { toast } from "sonner";
@@ -546,14 +546,12 @@ export function UploadWizard() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4 py-12">
         <div className="w-full max-w-[440px] text-center">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 200, damping: 16 }}
-            className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl border-2 border-[#16A34A]/20 bg-gradient-to-br from-[#16A34A]/15 to-[#16A34A]/5 shadow-[0_8px_32px_rgba(22,163,74,0.12)] sm:mb-6 sm:h-20 sm:w-20"
+          <div
+            data-anim="pop"
+            className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#16A34A]/20 bg-[#16A34A]/15 shadow-[0_8px_32px_rgba(22,163,74,0.12)] sm:mb-6 sm:h-20 sm:w-20"
           >
             <Check size={28} className="text-[#16A34A] sm:h-[34px] sm:w-[34px]" />
-          </motion.div>
+          </div>
           <h2 className="mb-2 font-syne text-[24px] font-bold text-[var(--txt)] sm:mb-3 sm:text-[30px]">
             Request Sent!
           </h2>
@@ -581,7 +579,7 @@ export function UploadWizard() {
             </p>
           )}
 
-          <div className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left sm:mb-6 sm:p-5">
+          <div className="mb-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left sm:mb-6 sm:p-5">
             <h3 className="mb-3 font-syne text-[12px] font-bold text-[var(--txt)] sm:mb-4 sm:text-[13px]">
               What happens next
             </h3>
@@ -595,7 +593,7 @@ export function UploadWizard() {
                 key={i}
                 className="flex items-center gap-3 border-b border-[var(--border)] py-2 last:border-0 sm:py-2.5"
               >
-                <span className="text-base sm:text-lg">{icon}</span>
+                <span className="text-base sm:text-lg"><Glyph e={icon} /></span>
                 <span className="flex-1 text-[12px] text-[var(--txt)] sm:text-[13px]">{text}</span>
                 <span className="text-[10px] text-[var(--txt3)] sm:text-[11px]">{time}</span>
               </div>
@@ -636,7 +634,7 @@ export function UploadWizard() {
             href={whatsAppLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="mb-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-3 text-[13px] font-bold text-white no-underline shadow-[0_4px_14px_rgba(37,211,102,0.25)] transition-all active:scale-[0.98] sm:py-3.5 sm:text-[14px]"
+            className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3 text-[13px] font-bold text-white no-underline shadow-[0_4px_14px_rgba(37,211,102,0.25)] transition-all active:scale-[0.98] sm:py-3.5 sm:text-[14px]"
           >
             <WhatsAppIcon className="h-[16px] w-[16px] fill-current sm:h-[18px] sm:w-[18px]" /> Chat
             on WhatsApp
@@ -644,7 +642,7 @@ export function UploadWizard() {
 
           <Link
             href="/register"
-            className="mb-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border2)] bg-[var(--surface)] py-2.5 text-[12px] font-semibold text-[var(--txt2)] no-underline transition-all active:scale-[0.98] sm:text-[13px]"
+            className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border2)] bg-[var(--surface)] py-2.5 text-[12px] font-semibold text-[var(--txt2)] no-underline transition-all active:scale-[0.98] sm:text-[13px]"
           >
             Create an account
           </Link>
@@ -663,10 +661,8 @@ export function UploadWizard() {
           </div>
 
           {showPostSubmit && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-center sm:p-5"
+            <div
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-center sm:p-5" data-anim="fade-up"
             >
               <p className="mb-3 font-syne text-[14px] font-bold text-[var(--txt)] sm:text-[15px]">
                 Need another design digitized?
@@ -686,7 +682,7 @@ export function UploadWizard() {
                   <WhatsAppIcon className="h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" /> Chat
                 </a>
               </div>
-            </motion.div>
+            </div>
           )}
         </div>
       </div>
@@ -707,7 +703,7 @@ export function UploadWizard() {
             <div key={s.num} className="flex items-center">
               <div className="flex flex-col items-center gap-1">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-2xl transition-all duration-300 sm:h-11 sm:w-11 ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-300 sm:h-11 sm:w-11 ${
                     isDone
                       ? "bg-[#16A34A] text-white shadow-[0_4px_12px_rgba(22,163,74,0.25)]"
                       : isActive
@@ -770,7 +766,7 @@ export function UploadWizard() {
             handleFiles(e.dataTransfer.files);
           }}
           onClick={() => fileRef.current?.click()}
-          className={`relative cursor-pointer rounded-2xl border-2 border-dashed bg-[var(--surface)] px-4 py-8 text-center transition-all duration-300 sm:p-10 ${
+          className={`relative cursor-pointer rounded-xl border-2 border-dashed bg-[var(--surface)] px-4 py-8 text-center transition-all duration-300 sm:p-10 ${
             dragOver
               ? "scale-[1.02] border-[#2563EB] bg-[#2563EB]/5 shadow-[0_0_48px_rgba(37,99,235,0.12)]"
               : files.length > 0
@@ -778,18 +774,15 @@ export function UploadWizard() {
                 : "hover:bg-[#2563EB]/[0.02] border-[#2563EB]/25 hover:border-[#2563EB]/50"
           }`}
         >
-          <motion.div
-            animate={{ scale: dragOver ? 1.12 : 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          >
+          <div className={`transition-transform duration-200 ${dragOver ? "scale-110" : ""}`}>
             {files.length > 0 ? (
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#16A34A]/10 sm:h-14 sm:w-14">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#16A34A]/10 sm:h-14 sm:w-14">
                 <Check size={26} className="text-[#16A34A]" />
               </div>
             ) : (
               <Upload size={30} className="mx-auto mb-3 text-[#2563EB] sm:h-[34px] sm:w-[34px]" />
             )}
-          </motion.div>
+          </div>
           <p className="mb-1 text-[15px] font-semibold text-[var(--txt)] sm:text-[16px]">
             {files.length > 0
               ? `${files.length} file${files.length > 1 ? "s" : ""} ready`
@@ -923,13 +916,13 @@ export function UploadWizard() {
                   setGarment(g.id);
                   setPlacement("");
                 }}
-                className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2.5 transition-all sm:rounded-2xl sm:p-4 ${
+                className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2.5 transition-all sm:rounded-xl sm:p-4 ${
                   garment === g.id
                     ? "border-[#2563EB] bg-[#2563EB]/5 shadow-[0_0_0_3px_rgba(37,99,235,0.12)]"
                     : "border-[var(--border2)] hover:border-[var(--border3)] hover:bg-[var(--surface)]"
                 }`}
               >
-                <span className="text-xl sm:text-3xl">{g.emoji}</span>
+                <span className="text-xl sm:text-3xl"><Glyph e={g.emoji} /></span>
                 <span
                   className={`text-center text-[10px] font-semibold leading-tight sm:text-[12px] ${garment === g.id ? "text-[#2563EB]" : "text-[var(--txt)]"}`}
                 >
@@ -957,7 +950,7 @@ export function UploadWizard() {
                     : "border-[var(--border2)] hover:border-[var(--border3)]"
                 }`}
               >
-                <span className="text-lg sm:text-xl">{f.icon}</span>
+                <span className="text-lg sm:text-xl"><Glyph e={f.icon} /></span>
                 <span
                   className={`text-[10px] font-semibold sm:text-[11px] ${fabric === f.id ? "text-[#2563EB]" : "text-[var(--txt)]"}`}
                 >
@@ -1009,7 +1002,7 @@ export function UploadWizard() {
           <div className="flex items-center gap-2 rounded-xl border border-[#16A34A]/15 bg-[#16A34A]/5 p-3">
             <Check size={14} className="flex-shrink-0 text-[#16A34A]" />
             <p className="text-[12px] font-semibold text-[#16A34A] sm:text-[13px]">
-              {GARMENTS.find((g) => g.id === garment)?.emoji}{" "}
+              <Glyph e={GARMENTS.find((g) => g.id === garment)?.emoji} />{" "}
               {GARMENTS.find((g) => g.id === garment)?.label} → {PLACEMENT_LABELS[placement]?.label}
               {fabric && ` on ${FABRICS.find((f) => f.id === fabric)?.label}`}
             </p>
@@ -1137,7 +1130,7 @@ export function UploadWizard() {
                 key={s.id}
                 type="button"
                 onClick={() => setSpeed(s.id)}
-                className={`relative flex w-full items-center gap-3 rounded-2xl border-2 p-3.5 text-left transition-all sm:gap-4 sm:p-4 ${
+                className={`relative flex w-full items-center gap-3 rounded-xl border-2 p-3.5 text-left transition-all sm:gap-4 sm:p-4 ${
                   speed === s.id
                     ? "bg-[#2563EB]/[0.03] border-[#2563EB] shadow-[0_0_0_3px_rgba(37,99,235,0.15)]"
                     : "border-[var(--border2)] hover:border-[var(--border3)] hover:bg-[var(--surface)]"
@@ -1148,7 +1141,7 @@ export function UploadWizard() {
                     {s.badge}
                   </span>
                 )}
-                <span className="text-xl sm:text-2xl">{s.icon}</span>
+                <span className="text-xl sm:text-2xl"><Glyph e={s.icon} /></span>
                 <div className="flex-1">
                   <div className="font-syne text-[14px] font-bold text-[var(--txt)] sm:text-[15px]">
                     {s.label}
@@ -1225,10 +1218,10 @@ export function UploadWizard() {
 
         {/* B2B banner */}
         {isB2B && (
-          <div className="from-[#7C3AED]/[0.08] to-[#2563EB]/[0.08] rounded-2xl border border-[#7C3AED]/20 bg-gradient-to-r p-3 sm:p-4">
+          <div className="from-[#2563EB]/[0.08] to-[#2563EB]/[0.08] rounded-xl border border-[#2563EB]/20 bg-gradient-to-r p-3 sm:p-4">
             <div className="mb-1.5 flex items-center gap-2">
-              <Building2 size={14} className="text-[#7C3AED]" />
-              <span className="font-syne text-[13px] font-bold text-[#7C3AED] sm:text-[14px]">
+              <Building2 size={14} className="text-[#2563EB]" />
+              <span className="font-syne text-[13px] font-bold text-[#2563EB] sm:text-[14px]">
                 Business Account
               </span>
             </div>
@@ -1236,7 +1229,7 @@ export function UploadWizard() {
               {["Volume pricing", "Account manager", "Priority queue", "Monthly billing"].map(
                 (t) => (
                   <span key={t} className="flex items-center gap-1">
-                    <Check size={9} className="text-[#7C3AED]" />
+                    <Check size={9} className="text-[#2563EB]" />
                     {t}
                   </span>
                 )
@@ -1307,7 +1300,7 @@ export function UploadWizard() {
           <button
             onClick={() => gotoStep(step - 1)}
             type="button"
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border2)] bg-[var(--surface)] py-3 text-[13px] font-semibold text-[var(--txt)] transition-all active:scale-[0.98] sm:py-3.5 sm:text-[14px]"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border2)] bg-[var(--surface)] py-3 text-[13px] font-semibold text-[var(--txt)] transition-all active:scale-[0.98] sm:py-3.5 sm:text-[14px]"
           >
             <ArrowLeft size={15} /> Back
           </button>
@@ -1316,7 +1309,7 @@ export function UploadWizard() {
           <button
             onClick={() => gotoStep(step + 1)}
             type="button"
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] py-3 text-[13px] font-bold text-white shadow-[0_4px_16px_rgba(37,99,235,0.3)] transition-all active:scale-[0.98] sm:py-3.5 sm:text-[14px]"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] py-3 text-[13px] font-bold text-white shadow-[0_4px_16px_rgba(37,99,235,0.3)] transition-all active:scale-[0.98] sm:py-3.5 sm:text-[14px]"
           >
             Continue <ArrowRight size={15} />
           </button>
@@ -1325,12 +1318,12 @@ export function UploadWizard() {
             {submitting && submitProgress > 0 && (
               <div
                 className="mb-3 rounded-xl border p-3"
-                style={{ background: "rgba(124,58,237,0.04)", borderColor: "rgba(124,58,237,0.2)" }}
+                style={{ background: "rgba(37,99,235,0.04)", borderColor: "rgba(37,99,235,0.2)" }}
               >
                 <div className="mb-1.5 flex items-center justify-between">
                   <span
                     className="flex items-center gap-1.5 text-[12px] font-semibold"
-                    style={{ color: "#7C3AED" }}
+                    style={{ color: "#2563EB" }}
                   >
                     <Loader2 size={12} className="animate-spin" /> Uploading… {submitProgress}%
                   </span>
@@ -1350,7 +1343,7 @@ export function UploadWizard() {
                     className="h-full rounded-full transition-all duration-300"
                     style={{
                       width: `${submitProgress}%`,
-                      background: "linear-gradient(90deg, #7C3AED, #D946EF)",
+                      background: "#2563EB",
                     }}
                   />
                 </div>
@@ -1370,7 +1363,7 @@ export function UploadWizard() {
                 <button
                   onClick={handleSubmit}
                   className="cursor-pointer rounded-lg border-none px-3 py-1.5 text-[11px] font-semibold text-white"
-                  style={{ background: "linear-gradient(135deg, #7C3AED, #D946EF)" }}
+                  style={{ background: "#2563EB" }}
                 >
                   Retry
                 </button>
@@ -1380,7 +1373,7 @@ export function UploadWizard() {
               onClick={handleSubmit}
               disabled={submitting}
               type="button"
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] py-3 text-[13px] font-bold text-white shadow-[0_4px_16px_rgba(37,99,235,0.3)] transition-all hover:shadow-[0_6px_20px_rgba(37,99,235,0.35)] active:scale-[0.98] disabled:opacity-50 sm:py-3.5 sm:text-[14px]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] py-3 text-[13px] font-bold text-white shadow-[0_4px_16px_rgba(37,99,235,0.3)] transition-all hover:shadow-[0_6px_20px_rgba(37,99,235,0.35)] active:scale-[0.98] disabled:opacity-50 sm:py-3.5 sm:text-[14px]"
             >
               {submitting ? (
                 <>
@@ -1424,7 +1417,7 @@ export function UploadWizard() {
           <h1
             className="mb-1 text-center font-syne text-[22px] font-bold leading-[1.15] tracking-tight sm:text-[30px] lg:text-[36px]"
             style={{
-              background: "linear-gradient(135deg, #2563EB, #7C3AED, #D946EF)",
+              background: "#2563EB",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -1438,7 +1431,7 @@ export function UploadWizard() {
 
           <div className="mb-6 text-center sm:mb-8">
             <p className="mb-0.5 text-[13px] font-semibold text-[#2563EB] sm:text-[14px]">
-              🎁 New clients get <strong>one FREE sample digitizing</strong>
+              <Glyph e="🎁" /> New clients get <strong>one FREE sample digitizing</strong>
             </p>
             <p className="text-[11px] text-[var(--txt3)] sm:text-[12px]">
               No credit card — just upload and we'll prove our quality

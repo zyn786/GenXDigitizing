@@ -6,7 +6,7 @@ import { Loader2, ArrowRight } from "lucide-react";
 import { PortfolioCard } from "./PortfolioCard";
 import { PortfolioModal } from "./PortfolioModal";
 import { PortfolioFilters } from "./PortfolioFilters";
-import { fetchPortfolio, DEFAULT_CATEGORIES, PORTFOLIO_SLUGS } from "./data";
+import { brandAccent, fetchPortfolio, DEFAULT_CATEGORIES, PORTFOLIO_SLUGS } from "./data";
 import { AnimatedSection } from "@/components/shared/AnimatedSection";
 
 import { Button } from "@/components/ui/Button";
@@ -101,7 +101,7 @@ export function PortfolioPreview() {
           {/* Title */}
           <h2 className="mb-2 font-syne text-[clamp(32px,5vw,56px)] font-bold leading-[1.08] text-[var(--txt)] sm:mb-3">
             See Our Best{" "}
-            <span className="bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+            <span className="text-[#2563EB]">
               Work
             </span>
           </h2>
@@ -152,7 +152,7 @@ export function PortfolioPreview() {
                   <div
                     className="pointer-events-none absolute left-1/2 top-1/2 h-[250px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.07] blur-[100px]"
                     style={{
-                      background: `radial-gradient(circle, ${filtered[0]?.accent || "#2563EB"} 0%, transparent 70%)`,
+                      background: `radial-gradient(circle, ${brandAccent(filtered[0]?.accent)} 0%, transparent 70%)`,
                     }}
                   />
                   {/* Cards */}
@@ -183,12 +183,12 @@ export function PortfolioPreview() {
                   <div
                     className="pointer-events-none absolute left-1/4 top-1/2 h-[200px] w-[400px] -translate-y-1/2 rounded-full opacity-[0.08] blur-[120px]"
                     style={{
-                      background: `radial-gradient(circle, ${filtered[0]?.accent || "#2563EB"} 0%, transparent 70%)`,
+                      background: `radial-gradient(circle, ${brandAccent(filtered[0]?.accent)} 0%, transparent 70%)`,
                     }}
                   />
                   <div
                     className="pointer-events-none absolute right-1/4 top-1/2 h-[200px] w-[400px] -translate-y-1/2 rounded-full opacity-[0.06] blur-[120px]"
-                    style={{ background: `radial-gradient(circle, #7C3AED 0%, transparent 70%)` }}
+                    style={{ background: `radial-gradient(circle, #2563EB 0%, transparent 70%)` }}
                   />
                   {/* Marquee. The list is tripled for a seamless loop, so it
                       is capped first — with "All Work" selected this is the sum

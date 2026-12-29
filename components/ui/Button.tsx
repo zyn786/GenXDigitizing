@@ -7,22 +7,22 @@ import { Loader2 } from "lucide-react";
 
 const buttonVariants = cva(
   [
-    "inline-flex items-center justify-center gap-2 rounded-xl",
-    "text-sm font-medium transition-all duration-200",
+    "inline-flex items-center justify-center gap-2 rounded-lg",
+    "text-sm font-medium transition-colors duration-150",
     "cursor-pointer outline-none select-none",
     "disabled:opacity-50 disabled:cursor-not-allowed",
-    "active:scale-[0.97]",
+    "active:translate-y-px",
     "focus-visible:ring-2 focus-visible:ring-[#2563EB]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]",
   ].join(" "),
   {
     variants: {
       variant: {
-        grad: "text-white font-semibold shadow-sm bg-[#2563EB] hover:bg-[#1D4ED8] hover:-translate-y-px hover:shadow-md",
-        cyan: "text-white font-semibold shadow-sm bg-[#06B6D4] hover:bg-[#0891B2] hover:-translate-y-px hover:shadow-md",
+        grad: "text-white font-semibold shadow-sm bg-[#2563EB] hover:bg-[#1D4ED8]",
+        cyan: "text-white font-semibold shadow-sm bg-[#06B6D4] hover:bg-[#0891B2]",
         ghost:
           "text-[var(--txt)] bg-transparent border border-[var(--border2)] hover:bg-[var(--elevated)] hover:border-[var(--border3)]",
         danger:
-          "text-white font-semibold shadow-sm bg-[#DC2626] hover:bg-[#B91C1C] hover:-translate-y-px hover:shadow-md",
+          "text-white font-semibold shadow-sm bg-[#DC2626] hover:bg-[#B91C1C]",
         outline:
           "text-[#2563EB] bg-transparent border border-[#2563EB]/40 hover:bg-[#EFF3FF] hover:border-[#2563EB]/60",
         ghost2:
@@ -31,9 +31,9 @@ const buttonVariants = cva(
       size: {
         xs: "text-xs px-2.5 py-1 rounded-lg gap-1.5",
         sm: "text-xs px-3 py-2 rounded-lg",
-        md: "text-sm px-4 py-2.5 rounded-xl",
-        lg: "text-base px-6 py-3 rounded-xl",
-        xl: "text-base px-8 py-4 rounded-2xl",
+        md: "text-sm px-4 py-2.5 rounded-lg",
+        lg: "text-base px-6 py-3 rounded-lg",
+        xl: "text-base px-8 py-4 rounded-xl",
         icon: "w-9 h-9 rounded-lg p-0",
       },
     },

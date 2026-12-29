@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -407,10 +408,10 @@ export function SubscribePlans() {
               <div className="mb-6 space-y-4">
                 {/* Status Card */}
                 <div
-                  className="rounded-2xl border p-4 sm:p-5"
+                  className="rounded-xl border p-4 sm:p-5"
                   style={{
                     background:
-                      "linear-gradient(135deg, rgba(245,158,11,0.06), rgba(139,92,246,0.04))",
+                      "linear-gradient(135deg, rgba(245,158,11,0.06), rgba(59,130,246,0.04))",
                     borderColor: "rgba(245,158,11,0.25)",
                   }}
                 >
@@ -466,10 +467,10 @@ export function SubscribePlans() {
                           width: `${Math.min(pct, 100)}%`,
                           background:
                             pct > 80
-                              ? "linear-gradient(90deg, #F97316, #DC2626)"
+                              ? "#F97316"
                               : pct > 50
-                                ? "linear-gradient(90deg, #F59E0B, #F97316)"
-                                : "linear-gradient(90deg, #2563EB, #7C3AED)",
+                                ? "#F59E0B"
+                                : "#2563EB",
                         }}
                       />
                     </div>
@@ -496,7 +497,7 @@ export function SubscribePlans() {
                               label === "Extra Credits"
                                 ? "#F59E0B"
                                 : label === "Plan Designs"
-                                  ? "#7C3AED"
+                                  ? "#2563EB"
                                   : "#2563EB",
                           }}
                           className="mx-auto mb-1"
@@ -553,7 +554,7 @@ export function SubscribePlans() {
                 {/* Billing History */}
                 {invoices.length > 0 && (
                   <div
-                    className="rounded-2xl border p-4 sm:p-5"
+                    className="rounded-xl border p-4 sm:p-5"
                     style={{ background: "var(--surface)", borderColor: "var(--border)" }}
                   >
                     <h4
@@ -575,7 +576,7 @@ export function SubscribePlans() {
                             : "Order";
                         const typeIcon = isSubscription ? "📦" : isExtraCredits ? "⚡" : "🧾";
                         const typeColor = isSubscription
-                          ? "#7C3AED"
+                          ? "#2563EB"
                           : isExtraCredits
                             ? "#F59E0B"
                             : "#2563EB";
@@ -586,7 +587,7 @@ export function SubscribePlans() {
                             style={{ borderBottom: "1px solid var(--border)" }}
                           >
                             <div className="flex min-w-0 items-center gap-2.5">
-                              <span className="text-xs">{typeIcon}</span>
+                              <span className="text-xs"><Glyph e={typeIcon} /></span>
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <p
@@ -612,7 +613,7 @@ export function SubscribePlans() {
                                     </span>
                                   )}
                                   {isSubscription && (
-                                    <span style={{ color: "#7C3AED" }}>
+                                    <span style={{ color: "#2563EB" }}>
                                       {" "}
                                       ·{" "}
                                       {notes.split("—")[0]?.replace("Subscription:", "").trim() ||
@@ -665,7 +666,7 @@ export function SubscribePlans() {
           })()}
         {currentSub && currentSub.status === "pending" && (
           <div
-            className="mb-6 rounded-2xl border p-4 sm:p-5"
+            className="mb-6 rounded-xl border p-4 sm:p-5"
             style={{ background: "rgba(245,158,11,0.04)", borderColor: "rgba(245,158,11,0.3)" }}
           >
             <div className="mb-3 flex items-center gap-3">
@@ -726,7 +727,7 @@ export function SubscribePlans() {
                             className="flex-1 rounded-lg py-1.5 text-center text-[10px] font-semibold"
                             style={{ background: bg, color: clr }}
                           >
-                            {step.icon} {step.label}
+                            <Glyph e={step.icon} /> {step.label}
                           </div>
                           {i < steps.length - 1 && (
                             <span style={{ color: "var(--border2)" }}>→</span>
@@ -749,7 +750,7 @@ export function SubscribePlans() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-[12px] font-bold text-white no-underline transition-all active:scale-[0.98]"
-                        style={{ background: "linear-gradient(135deg, #2563EB, #7C3AED)" }}
+                        style={{ background: "#2563EB" }}
                       >
                         <CreditCard size={14} /> Pay Now — {getPlanPrice(currentSub.plan)}
                       </a>
@@ -763,7 +764,7 @@ export function SubscribePlans() {
 
         {currentSub && currentSub.status === "cancellation_requested" && (
           <div
-            className="mb-6 rounded-2xl border p-4 sm:p-5"
+            className="mb-6 rounded-xl border p-4 sm:p-5"
             style={{ background: "rgba(245,158,11,0.04)", borderColor: "rgba(245,158,11,0.3)" }}
           >
             <div className="mb-3 flex items-center gap-3">
@@ -858,7 +859,7 @@ export function SubscribePlans() {
                 <div
                   key={plan.id}
                   id={`plan-card-${plan.id}`}
-                  className={`relative flex flex-col rounded-2xl border-2 p-5 transition-all sm:p-6 ${
+                  className={`relative flex flex-col rounded-xl border-2 p-5 transition-all sm:p-6 ${
                     plan.popular
                       ? "bg-[#2563EB]/[0.03] border-[#2563EB] shadow-[0_4px_20px_rgba(37,99,235,0.1)]"
                       : "border-[var(--border2)] bg-[var(--surface)]"
@@ -881,7 +882,7 @@ export function SubscribePlans() {
                   )}
 
                   <div className="mb-4 text-center">
-                    <span className="text-2xl sm:text-3xl">{plan.emoji}</span>
+                    <span className="text-2xl sm:text-3xl"><Glyph e={plan.emoji} /></span>
                     <h3
                       className="mb-1 mt-2 font-syne text-[18px] font-bold sm:text-[20px]"
                       style={{ color: "var(--txt)" }}
@@ -926,18 +927,18 @@ export function SubscribePlans() {
                       className="inline-block rounded-full px-3 py-1 text-[10px] font-semibold sm:text-[11px]"
                       style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}
                     >
-                      💰 {plan.savings}
+                      <Glyph e="💰" /> {plan.savings}
                     </span>
                   </div>
 
                   <button
                     onClick={() => requestPlan(plan.id)}
                     disabled={buying === plan.id || isDisabled}
-                    className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-none py-3 text-[13px] font-bold text-white transition-all active:scale-[0.98] disabled:opacity-50 sm:text-[14px]"
+                    className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none py-3 text-[13px] font-bold text-white transition-all active:scale-[0.98] disabled:opacity-50 sm:text-[14px]"
                     style={{
                       background: isDisabled
                         ? "var(--border2)"
-                        : "linear-gradient(135deg, #2563EB, #7C3AED)",
+                        : "#2563EB",
                     }}
                   >
                     {isCurrent ? (
@@ -964,7 +965,7 @@ export function SubscribePlans() {
         {currentSub && currentSub.status === "active" && (
           <div
             id="extra-credits"
-            className="mb-6 rounded-2xl border p-4 text-center sm:p-5"
+            className="mb-6 rounded-xl border p-4 text-center sm:p-5"
             style={{ background: "var(--surface)", borderColor: "var(--border)" }}
           >
             {/* Credit cost guide */}
@@ -973,7 +974,7 @@ export function SubscribePlans() {
               style={{ background: "var(--elevated)", border: "1px solid var(--border2)" }}
             >
               <p className="mb-1.5 text-[10px] font-bold" style={{ color: "var(--txt)" }}>
-                📐 How Credits Work
+                <Glyph e="📐" /> How Credits Work
               </p>
               <div className="space-y-1 text-[10px]" style={{ color: "var(--txt2)" }}>
                 <p>
@@ -1042,11 +1043,11 @@ export function SubscribePlans() {
                       toast.error("Network error");
                     }
                   }}
-                  className={`relative cursor-pointer rounded-2xl border-2 p-4 text-center transition-all active:scale-[0.98] ${
+                  className={`relative cursor-pointer rounded-xl border-2 p-4 text-center transition-all active:scale-[0.98] ${
                     pkg.popular
                       ? "border-[#F59E0B] bg-[#F59E0B]/5 hover:shadow-[0_4px_16px_rgba(245,158,11,0.2)]"
                       : pkg.bestValue
-                        ? "border-[#7C3AED] bg-[#7C3AED]/5 hover:shadow-[0_4px_16px_rgba(124,58,237,0.2)]"
+                        ? "border-[#2563EB] bg-[#2563EB]/5 hover:shadow-[0_4px_16px_rgba(37,99,235,0.2)]"
                         : "border-[var(--border2)] bg-[var(--elevated)] hover:border-[#2563EB]/30"
                   }`}
                 >
@@ -1056,11 +1057,11 @@ export function SubscribePlans() {
                     </span>
                   )}
                   {pkg.bestValue && !pkg.popular && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#7C3AED] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[10px] font-bold text-white">
                       Best Value
                     </span>
                   )}
-                  <span className="mb-2 block text-2xl">{pkg.icon}</span>
+                  <span className="mb-2 block text-2xl"><Glyph e={pkg.icon} /></span>
                   <p
                     className="mb-0.5 font-syne text-[20px] font-bold sm:text-[24px]"
                     style={{ color: "var(--txt)" }}
@@ -1073,7 +1074,7 @@ export function SubscribePlans() {
                   <p
                     className="mb-1 text-[22px] font-bold"
                     style={{
-                      color: pkg.popular ? "#F59E0B" : pkg.bestValue ? "#7C3AED" : "#2563EB",
+                      color: pkg.popular ? "#F59E0B" : pkg.bestValue ? "#2563EB" : "#2563EB",
                     }}
                   >
                     ${pkg.price}
@@ -1095,14 +1096,14 @@ export function SubscribePlans() {
         {/* Subscription & Activity History */}
         {(subHistory.length > 0 || invoices.length > 0) && (
           <div
-            className="mb-6 rounded-2xl border p-4 sm:p-5"
+            className="mb-6 rounded-xl border p-4 sm:p-5"
             style={{ background: "var(--surface)", borderColor: "var(--border)" }}
           >
             <h3
               className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold sm:text-[16px]"
               style={{ color: "var(--txt)" }}
             >
-              <Clock size={16} style={{ color: "#7C3AED" }} /> Subscription & Activity History
+              <Clock size={16} style={{ color: "#2563EB" }} /> Subscription & Activity History
             </h3>
             <div className="space-y-1.5">
               {/* Subscription entries */}
@@ -1277,7 +1278,7 @@ export function SubscribePlans() {
             />
             {/* Modal */}
             <div
-              className="relative w-full max-w-[420px] animate-fade-in-up rounded-2xl p-5 shadow-2xl sm:p-6"
+              className="relative w-full max-w-[420px] animate-fade-in-up rounded-xl p-5 shadow-2xl sm:p-6"
               style={{ background: "var(--surface)", border: "1px solid var(--border2)" }}
             >
               <div className="mb-5 text-center">

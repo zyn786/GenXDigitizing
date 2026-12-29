@@ -41,7 +41,7 @@ export function SectionHeading({
       <h2 className="mb-4 font-syne text-3xl font-bold leading-[1.15] text-[var(--txt)] md:text-5xl">
         {title}{" "}
         {gradientTitle && (
-          <span className="bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+          <span className="text-[#2563EB]">
             {gradientTitle}
           </span>
         )}

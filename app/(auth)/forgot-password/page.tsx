@@ -46,14 +46,14 @@ export default function ForgotPasswordPage() {
       <div className="mb-8 flex items-center justify-center gap-3">
         <div
           className="flex h-10 w-10 items-center justify-center rounded-[10px] font-syne text-xl font-bold text-white"
-          style={{ background: "linear-gradient(135deg,#2563EB,#F97316)" }}
+          style={{ background: "#2563EB" }}
         >
           ✦
         </div>
         <span
           className="font-syne text-[18px] font-bold"
           style={{
-            background: "linear-gradient(135deg,#2563EB,#F97316)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
           }}
@@ -62,12 +62,12 @@ export default function ForgotPasswordPage() {
         </span>
       </div>
 
-      <div className="rounded-2xl border border-[var(--border2)] bg-[var(--surface)] p-6">
+      <div className="rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-6">
         {done ? (
           <div className="py-4 text-center">
             <div
               className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full"
-              style={{ background: "linear-gradient(135deg,#2563EB22,#F9731622)" }}
+              style={{ background: "#2563EB22" }}
             >
               <CheckCircle2 size={26} className="text-[#16A34A]" />
             </div>

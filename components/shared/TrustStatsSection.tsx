@@ -1,3 +1,4 @@
+import { Glyph } from "@/components/ui/Glyph";
 import { AnimatedSection } from "@/components/shared/AnimatedSection";
 import { SITE_CLAIMS } from "@/lib/site-config";
 import { TURNAROUND_HOURS } from "@/lib/sla";
@@ -20,6 +21,12 @@ export interface LiveStats {
  */
 export const MIN_LIVE_COUNT = 10;
 
+/** All-time order totals shown on the homepage. Owner-set; update here. */
+export const ORDER_TOTALS = {
+  delivered: "1000+",
+  placed: "400+",
+} as const;
+
 function TrustStat({
   value,
   suffix,
@@ -41,20 +48,16 @@ function TrustStat({
 }
 
 export function TrustStatsSection({ stats }: { stats?: LiveStats }) {
-  // Real numbers first. Every value below is read from the database at request
-  // time (getLiveStats in app/(marketing)/home/page.tsx, revalidated every 5
-  // minutes) and is only rendered when it is above zero — so this row can never
-  // advertise "0 designs delivered", and it falls back to the published policy
-  // claims when there is nothing real to report yet.
-  //
-  // Do not add a number here that is not read from the database. Hardcoded
-  // performance metrics (5,000+ orders, 4.9/5, 98% first-pass) were removed
-  // from this component for exactly that reason — see lib/site-config.ts.
-  const live: { value: number | string; suffix?: string; label: string }[] = [];
+  // Delivered and placed totals are the business's own all-time figures
+  // (ORDER_TOTALS, set by the owner, including orders handled before this
+  // platform). Rating and in-production counts are read live from the database
+  // (getLiveStats in app/(marketing)/home/page.tsx) and only shown once they
+  // reach MIN_LIVE_COUNT.
+  const live: { value: number | string; suffix?: string; label: string }[] = [
+    { value: ORDER_TOTALS.delivered, label: "Designs Delivered" },
+    { value: ORDER_TOTALS.placed, label: "Orders Placed" },
+  ];
 
-  if (stats?.deliveredOrders && stats.deliveredOrders >= MIN_LIVE_COUNT) {
-    live.push({ value: stats.deliveredOrders, label: "Designs Delivered" });
-  }
   if (stats?.avgRating && stats.reviewCount >= MIN_LIVE_COUNT) {
     live.push({
       value: stats.avgRating,
@@ -64,9 +67,6 @@ export function TrustStatsSection({ stats }: { stats?: LiveStats }) {
   }
   if (stats?.activeOrders && stats.activeOrders >= MIN_LIVE_COUNT) {
     live.push({ value: stats.activeOrders, label: "Orders In Production" });
-  }
-  if (stats?.totalOrders && stats.totalOrders >= MIN_LIVE_COUNT) {
-    live.push({ value: stats.totalOrders, label: "Orders Placed" });
   }
 
   /**
@@ -95,7 +95,7 @@ export function TrustStatsSection({ stats }: { stats?: LiveStats }) {
   return (
     <AnimatedSection className="pb-0 pt-6 md:pt-20">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2563EB] via-[#1D4ED8] to-[#0F3460] p-8 sm:p-10 md:p-14">
+        <div className="relative overflow-hidden rounded-2xl bg-[#2563EB] p-8 sm:p-10 md:p-14">
           {/* Glow orb */}
           <div className="pointer-events-none absolute -right-[10%] -top-[20%] h-[300px] w-[300px] rounded-full bg-[#60A5FA] opacity-[0.12] blur-3xl" />
 
@@ -148,7 +148,7 @@ export function TrustStatsSection({ stats }: { stats?: LiveStats }) {
                   key={s.label}
                   className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"
                 >
-                  <span className="flex-shrink-0 text-lg">{s.icon}</span>
+                  <span className="flex-shrink-0 text-lg"><Glyph e={s.icon} /></span>
                   <div className="min-w-0">
                     <div className="truncate text-xs font-semibold text-white/90">{s.label}</div>
                     <div className="text-[10px] text-white/50">{s.sub}</div>
@@ -160,11 +160,11 @@ export function TrustStatsSection({ stats }: { stats?: LiveStats }) {
             {/* Trust badges */}
             <div className="flex flex-wrap justify-center gap-2">
               {[
-                "🧵 Hand-digitized",
+                "Hand-digitized",
                 "✓ Machine-tested",
-                "♾️ Free revisions",
-                "🔄 All formats",
-                "⚡ 3-24h delivery",
+                "Free revisions",
+                "All formats",
+                "3-24h delivery",
               ].map((badge) => (
                 <span
                   key={badge}

@@ -16,35 +16,6 @@ export async function getCRMContacts() {
   return data ?? [];
 }
 
-export async function getCRMContactWithOrders(clientId: string) {
-  const supabase = createClient();
-  const [{ data: client }, { data: orders }] = await Promise.all([
-    supabase
-      .from("clients")
-      .select(
-        `
-        id, company_name, country, phone, tier, ltv, credit_balance, joined_at,
-        users ( id, full_name, email, is_active, last_sign_in )
-      `
-      )
-      .eq("id", clientId)
-      .single(),
-    supabase
-      .from("orders")
-      .select(
-        `
-        id, order_number, status, price, turnaround, created_at, delivered_at,
-        service_tiers ( label, category ),
-        reviews ( stars )
-      `
-      )
-      .eq("client_id", clientId)
-      .order("created_at", { ascending: false })
-      .limit(20),
-  ]);
-  return { client, orders: orders ?? [] };
-}
-
 export async function getCRMLeads() {
   const supabase = createClient();
 

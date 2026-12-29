@@ -65,7 +65,7 @@ export async function POST() {
             name: "Sew-out Samples",
             slug: "sewouts",
             emoji: "🪡",
-            color: "#7C3AED",
+            color: "#2563EB",
             sort_order: 4,
           },
         ]);

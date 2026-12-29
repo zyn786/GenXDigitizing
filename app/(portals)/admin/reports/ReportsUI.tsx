@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import {
   BarChart,
   Bar,
@@ -47,17 +48,17 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
@@ -67,7 +68,7 @@ const txt = "var(--txt)",
   txt3 = "var(--txt3)";
 const clr = CARD_COLORS;
 
-const PIE_COLORS = ["#A855F7", "#22D3EE", "#34D399", "#FCD34D", "#FB7185", "#F97316"];
+const PIE_COLORS = ["#3B82F6", "#22D3EE", "#34D399", "#FCD34D", "#FB7185", "#F97316"];
 
 interface Props {
   monthly: { month: string; revenue: number; orders: number }[];
@@ -100,7 +101,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
       {payload.map((p: any) => (
         <p
           key={p.name}
-          style={{ color: p.color ?? "#8B5CF6", fontWeight: 700, fontFamily: "Syne,sans-serif" }}
+          style={{ color: p.color ?? "#3B82F6", fontWeight: 700, fontFamily: "Syne,sans-serif" }}
         >
           {p.name === "revenue" ? formatCurrency(p.value) : `${p.value} orders`}
         </p>
@@ -128,7 +129,7 @@ export function AdminReportsUI({
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -144,7 +145,7 @@ export function AdminReportsUI({
       {/* Sales funnel — the lead-flow question, above the revenue charts
           because a lead that goes cold never becomes revenue. */}
       <div
-        className="mb-5 rounded-2xl border p-4 sm:p-5"
+        className="mb-5 rounded-xl border p-4 sm:p-5"
         style={{ background: "var(--surface)", borderColor: "var(--border)" }}
       >
         <h3 className="mb-1 font-syne text-[15px] font-bold" style={{ color: txt }}>
@@ -215,7 +216,7 @@ export function AdminReportsUI({
           return (
             <div
               key={s.label}
-              className="rounded-2xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
+              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
               style={{ background: c.bgSoft, border: `1px solid ${c.border}` }}
             >
               <div className="mb-2 flex items-center gap-2">
@@ -223,7 +224,7 @@ export function AdminReportsUI({
                   className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
                   style={{ background: c.bgSoft, color: c.icon }}
                 >
-                  {s.icon}
+                  <Glyph e={s.icon} />
                 </div>
                 <div
                   className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
@@ -242,7 +243,7 @@ export function AdminReportsUI({
 
       {/* Monthly revenue bar chart */}
       <div
-        className="mb-4 rounded-2xl p-4 sm:p-5"
+        className="mb-4 rounded-xl p-4 sm:p-5"
         style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <h3 className="mb-4 font-syne text-sm font-bold" style={{ color: txt }}>
@@ -278,7 +279,7 @@ export function AdminReportsUI({
               </Bar>
               <defs>
                 <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8B5CF6" />
+                  <stop offset="0%" stopColor="#3B82F6" />
                   <stop offset="100%" stopColor="#3B82F6" />
                 </linearGradient>
               </defs>
@@ -291,7 +292,7 @@ export function AdminReportsUI({
       <div className="mb-4 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
         {/* Bar breakdown */}
         <div
-          className="rounded-2xl p-4 sm:p-5"
+          className="rounded-xl p-4 sm:p-5"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: txt }}>
@@ -336,7 +337,7 @@ export function AdminReportsUI({
 
         {/* Pie chart */}
         <div
-          className="rounded-2xl p-4 sm:p-5"
+          className="rounded-xl p-4 sm:p-5"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: txt }}>
@@ -388,7 +389,7 @@ export function AdminReportsUI({
       <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
         {/* Designers */}
         <div
-          className="overflow-x-auto rounded-2xl p-4 sm:p-5"
+          className="overflow-x-auto rounded-xl p-4 sm:p-5"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: txt }}>
@@ -419,7 +420,7 @@ export function AdminReportsUI({
                     <td className="flex items-center gap-2 p-2">
                       <div
                         className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[9px] font-bold text-white"
-                        style={{ background: `linear-gradient(135deg,#F59E0B,#F97316)` }}
+                        style={{ background: `#F59E0B` }}
                       >
                         {getInitials((d.users as any)?.full_name ?? "")}
                       </div>
@@ -454,7 +455,7 @@ export function AdminReportsUI({
 
         {/* Top clients */}
         <div
-          className="rounded-2xl p-4 sm:p-5"
+          className="rounded-xl p-4 sm:p-5"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: txt }}>
@@ -480,8 +481,8 @@ export function AdminReportsUI({
                         style={{
                           background:
                             i === 0
-                              ? "linear-gradient(135deg,#F59E0B,#F97316)"
-                              : "linear-gradient(135deg,#7C3AED,#06B6D4)",
+                              ? "#F59E0B"
+                              : "#2563EB",
                         }}
                       >
                         {getInitials(c.company_name ?? "?")}
@@ -489,7 +490,7 @@ export function AdminReportsUI({
                       <span className="text-xs font-medium" style={{ color: txt }}>
                         {c.company_name}
                       </span>
-                      {c.tier === "vip" && <span className="text-[10px]">👑</span>}
+                      {c.tier === "vip" && <span className="text-[10px]"><Glyph e="👑" /></span>}
                     </div>
                     <span className="font-syne text-[13px] font-bold" style={{ color: "#34D399" }}>
                       {formatCurrency(c.ltv)}
@@ -505,8 +506,8 @@ export function AdminReportsUI({
                         width: `${pct}%`,
                         background:
                           i === 0
-                            ? "linear-gradient(90deg,#F59E0B,#F97316)"
-                            : "linear-gradient(90deg,#7C3AED,#A855F7)",
+                            ? "#F59E0B"
+                            : "#2563EB",
                       }}
                     />
                   </div>

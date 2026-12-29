@@ -1,10 +1,11 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState } from "react";
 import Image from "next/image";
 import { ImageOff } from "lucide-react";
 import type { PortfolioItem } from "./data";
-import { generateBlurPlaceholder } from "./data";
+import { brandAccent, generateBlurPlaceholder } from "./data";
 
 interface PortfolioCardProps {
   item: PortfolioItem;
@@ -19,7 +20,7 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
   const category = item.category;
   const thumbnail = item.images?.find((i: any) => i.isThumbnail || i.sortOrder === -1);
   const firstImage = thumbnail || item.images?.[0];
-  const accent = item.accent || category?.color || "#2563EB";
+  const accent = brandAccent(item.accent || category?.color);
   const emoji = category?.emoji || "✦";
   const blurData = generateBlurPlaceholder(accent, firstImage?.blurhash);
 
@@ -37,7 +38,7 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
           onClick();
         }
       }}
-      className="group relative w-full animate-fade-in-up cursor-pointer select-none overflow-hidden rounded-2xl transition-all duration-500"
+      className="group relative w-full animate-fade-in-up cursor-pointer select-none overflow-hidden rounded-xl transition-all duration-500"
       style={{
         background: "var(--surface)",
         border: `1px solid ${isHovered ? accent + "30" : "var(--border)"}`,
@@ -82,7 +83,7 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
                 className="text-5xl opacity-30"
                 style={{ filter: `drop-shadow(0 0 16px ${accent}40)` }}
               >
-                {emoji}
+                <Glyph e={emoji} />
               </span>
               <span className="text-[10px] font-medium text-[var(--txt3)]">No preview</span>
             </div>
@@ -99,30 +100,30 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
 
       {/* Info */}
       <div className="flex flex-col gap-2.5 p-4 sm:p-5">
-        <h3 className="line-clamp-1 font-syne text-sm font-bold leading-snug text-[var(--txt)] transition-colors duration-300 group-hover:text-[#2563EB] sm:text-[15px]">
+        <h3 className="line-clamp-2 min-h-[2.5em] font-syne text-sm font-bold leading-[1.25] text-[var(--txt)] transition-colors duration-300 group-hover:text-[#2563EB] sm:text-[15px]">
           {item.title}
         </h3>
 
         {item.description ? (
-          <p className="line-clamp-2 min-h-[36px] text-[11px] leading-relaxed text-[var(--txt2)] opacity-80 sm:min-h-[39px] sm:text-xs">
+          <p className="line-clamp-2 h-[3em] overflow-hidden text-[11px] leading-[1.5] text-[var(--txt2)] sm:text-xs">
             {item.description}
           </p>
         ) : null}
 
-        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
+        <div className="mt-auto flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden whitespace-nowrap pt-1">
           {category && (
             <span
-              className="rounded-lg px-2.5 py-1 text-[9px] font-semibold transition-colors duration-300 sm:text-[10px]"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold sm:text-[11px]"
               style={{ background: `${accent}10`, color: accent, border: `1px solid ${accent}20` }}
             >
-              {category.emoji} {category.name}
+              <Glyph e={category.emoji} /> {category.name}
             </span>
           )}
           {item.tags &&
             item.tags.slice(0, 2).map((tag: string) => (
               <span
                 key={tag}
-                className="rounded-lg border border-[var(--border)] bg-[var(--elevated)] px-2 py-1 text-[9px] font-medium text-[var(--txt3)] sm:text-[10px]"
+                className="rounded-md border border-[var(--border)] bg-[var(--elevated)] px-2 py-1 text-[10px] font-medium text-[var(--txt2)] sm:text-[11px]"
               >
                 {tag}
               </span>

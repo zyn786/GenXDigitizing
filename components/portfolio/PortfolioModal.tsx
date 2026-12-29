@@ -4,7 +4,6 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   X,
   ChevronLeft,
@@ -22,6 +21,7 @@ import {
 } from "lucide-react";
 import { buildUploadHref } from "@/lib/portfolio-to-order";
 import type { PortfolioItem } from "./data";
+import { brandAccent } from "./data";
 
 type GalleryTab = "all" | "sewout" | "compare";
 type GalleryImage = NonNullable<PortfolioItem["images"]>[number];
@@ -81,7 +81,6 @@ export function PortfolioModal({ item, onClose }: Props) {
   const suppressClickUntil = useRef(0);
 
   const titleId = useId();
-  const reduceMotion = useReducedMotion();
 
   useEffect(() => setMounted(true), []);
 
@@ -119,7 +118,7 @@ export function PortfolioModal({ item, onClose }: Props) {
   const total = images.length;
   const index = total ? Math.min(activeIdx, total - 1) : 0;
   const current = images[index];
-  const accent = item?.accent || item?.category?.color || "#2563EB";
+  const accent = brandAccent(item?.accent || item?.category?.color);
 
   useEffect(() => {
     setActiveIdx(0);
@@ -181,11 +180,12 @@ export function PortfolioModal({ item, onClose }: Props) {
     if (!strip || !active) return;
 
     const target = active.offsetLeft - (strip.clientWidth - active.clientWidth) / 2;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     strip.scrollTo({
       left: Math.max(0, target),
       behavior: reduceMotion ? "auto" : "smooth",
     });
-  }, [index, reduceMotion]);
+  }, [index]);
 
   const close = useCallback(() => {
     touchStart.current = null;
@@ -353,17 +353,12 @@ export function PortfolioModal({ item, onClose }: Props) {
 
   if (!mounted || !item) return null;
 
-  const transition = reduceMotion ? { duration: 0 } : { duration: 0.2, ease: "easeOut" as const };
-
   const modal = (
-    <AnimatePresence>
-      <motion.div
+    <>
+      <div
         key="portfolio-backdrop"
-        className="fixed inset-0 z-[999] flex items-center justify-center overflow-y-auto bg-[#050816]/50 p-0 backdrop-blur-sm sm:p-5 lg:p-8"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={transition}
+        data-anim="fade"
+        className="fixed inset-0 z-[999] flex items-center justify-center overflow-y-auto p-0 sm:p-5 lg:p-8"
         onClick={() => {
           if (Date.now() < suppressClickUntil.current) {
             suppressClickUntil.current = 0;
@@ -377,17 +372,14 @@ export function PortfolioModal({ item, onClose }: Props) {
             bottom edge, since `sticky` has nothing to hold onto when an
             ancestor does the scrolling. Desktop keeps the clipped, fixed-height
             panel whose columns scroll independently. */}
-        <motion.div
+        <div
           ref={dialogRef}
+          data-anim="fade-up"
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className="relative my-auto flex max-h-[100dvh] min-h-[100dvh] w-full max-w-[1240px] flex-col overflow-y-auto overscroll-contain border border-[var(--border2)] bg-[var(--bg)] text-[var(--txt)] shadow-[0_30px_120px_rgba(5,8,22,0.28)] outline-none sm:max-h-none sm:min-h-0 sm:overflow-hidden sm:rounded-2xl lg:rounded-[22px]"
-          initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.99 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 8, scale: 0.99 }}
-          transition={transition}
+          className="relative my-auto flex max-h-[100dvh] min-h-[100dvh] w-full max-w-[1240px] flex-col overflow-y-auto overscroll-contain border border-[var(--border2)] bg-[var(--bg)] text-[var(--txt)] shadow-[0_30px_120px_rgba(5,8,22,0.28)] outline-none sm:max-h-none sm:min-h-0 sm:overflow-hidden sm:rounded-xl lg:rounded-[22px]"
           onClick={(event) => event.stopPropagation()}
         >
           {/* Close button. Stays dark: it sits on top of whatever photo is
@@ -437,14 +429,10 @@ export function PortfolioModal({ item, onClose }: Props) {
                 />
 
                 {current ? (
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
+                    <div
                       key={`${tab}-${current.url}`}
+                      data-anim="fade"
                       className="absolute inset-0 flex items-center justify-center p-3 sm:p-5"
-                      initial={reduceMotion ? false : { opacity: 0, scale: 0.99 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={transition}
                     >
                       <Image
                         src={current.url}
@@ -456,8 +444,7 @@ export function PortfolioModal({ item, onClose }: Props) {
                         draggable={false}
                         className="h-full w-full select-none object-contain"
                       />
-                    </motion.div>
-                  </AnimatePresence>
+                    </div>
                 ) : (
                   <div className="px-5 text-center text-sm text-[var(--txt3)]">
                     No photos in this collection.
@@ -679,7 +666,7 @@ export function PortfolioModal({ item, onClose }: Props) {
                   Make something like this
                   <ArrowUpRight
                     size={16}
-                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    className="transition-transform group-hover:translate-x-0.5"
                   />
                 </Link>
 
@@ -728,8 +715,8 @@ export function PortfolioModal({ item, onClose }: Props) {
 
           {/* Phone-only action bar. Sticky rather than fixed: it takes part in
               layout, so it never covers the end of the panel, and it does not
-              care that framer-motion's transform on the dialog would otherwise
-              break `position: fixed`. */}
+              care that the dialog's entrance transform would otherwise break
+              `position: fixed`. */}
           <div
             className="bg-[rgb(var(--bg-rgb)/0.95)] sticky bottom-0 z-30 border-t border-[var(--border)] px-3 py-3 sm:hidden"
             style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
@@ -750,7 +737,7 @@ export function PortfolioModal({ item, onClose }: Props) {
                 Make something like this
                 <ArrowUpRight
                   size={16}
-                  className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  className="transition-transform group-hover:translate-x-0.5"
                 />
               </Link>
 
@@ -776,9 +763,9 @@ export function PortfolioModal({ item, onClose }: Props) {
               </button>
             </div>
           </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+        </div>
+      </div>
+    </>
   );
 
   return createPortal(modal, document.body);

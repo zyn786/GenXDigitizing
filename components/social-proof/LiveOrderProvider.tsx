@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { AnimatePresence } from "framer-motion";
 import { LiveOrderToast } from "./LiveOrderToast";
 import { createClient } from "@/lib/supabase/client";
 import { getRecentOrdersForLiveToast } from "@/lib/supabase/queries";
@@ -98,11 +97,11 @@ export function LiveOrderProvider() {
       aria-live="polite"
       aria-label="Live order activity"
     >
-      <AnimatePresence mode="popLayout">
+      <>
         {notifications.map((n) => (
           <LiveOrderToast key={n.id} notification={n} onDismiss={() => dismiss(n.id)} />
         ))}
-      </AnimatePresence>
+      </>
     </div>
   );
 }

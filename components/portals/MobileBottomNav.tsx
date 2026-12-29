@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import * as Icons from "lucide-react";
 import { BadgeProvider, useBadges } from "@/hooks/BadgeProvider";
@@ -25,22 +24,19 @@ const TABS = MOBILE_TABS;
 
 function Badge({ count }: { count: number }) {
   return (
-    <AnimatePresence>
+    <>
       {count > 0 && (
-        <motion.span
+        <span
           key="badge"
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 500, damping: 25 }}
+          data-anim="pop"
           className="absolute -right-3 -top-1.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none text-white"
           style={{ background: "#EF4444", boxShadow: "0 0 0 2px var(--bg)" }}
           aria-label={`${count} notifications`}
         >
           {count > 99 ? "99+" : count}
-        </motion.span>
+        </span>
       )}
-    </AnimatePresence>
+    </>
   );
 }
 
@@ -123,7 +119,7 @@ function MenuDrawer({
           >
             <div
               className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-              style={{ background: `linear-gradient(135deg,${accentColor},#EC4899)` }}
+              style={{ background: `${accentColor}` }}
             >
               {userName?.charAt(0) || "U"}
             </div>
@@ -227,18 +223,14 @@ function MobileBottomNavInner({
                   key="menu"
                   onClick={() => setMenuOpen(true)}
                   className={cn(
-                    "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1",
+                    "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1",
                     "cursor-pointer border-none bg-transparent text-[10px] font-semibold transition-all duration-200",
                     "active:scale-90",
-                    menuOpen ? "text-[#6D28D9]" : "text-[var(--txt3)]"
+                    menuOpen ? "text-[#1D4ED8]" : "text-[var(--txt3)]"
                   )}
                 >
                   {menuOpen && (
-                    <motion.div
-                      layoutId="bottomNavActive"
-                      className="bg-[#6D28D9]/[0.08] absolute inset-1 rounded-2xl"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    />
+                    <div className="bg-[#1D4ED8]/[0.08] absolute inset-1 rounded-xl" data-anim="fade" />
                   )}
                   <span className="relative leading-none">
                     <NavIcon name={tab.iconName} size={20} />
@@ -254,27 +246,23 @@ function MobileBottomNavInner({
                 key={tab.href}
                 href={tab.href!}
                 className={cn(
-                  "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1",
+                  "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1",
                   "text-[10px] font-semibold no-underline transition-all duration-200",
                   "active:scale-90",
-                  isActive ? "text-[#6D28D9]" : "text-[var(--txt3)]",
+                  isActive ? "text-[#1D4ED8]" : "text-[var(--txt3)]",
                   tab.highlight && !isActive && "animate-pulse"
                 )}
               >
                 {isActive && (
-                  <motion.div
-                    layoutId="bottomNavActive"
-                    className="bg-[#6D28D9]/[0.08] absolute inset-1 rounded-2xl"
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  />
+                  <div className="bg-[#1D4ED8]/[0.08] absolute inset-1 rounded-xl" data-anim="fade" />
                 )}
                 <span
                   className="relative leading-none"
                   style={
                     tab.highlight && !isActive
                       ? {
-                          color: "#8B5CF6",
-                          filter: "drop-shadow(0 0 6px rgba(139,92,246,0.4))",
+                          color: "#3B82F6",
+                          filter: "drop-shadow(0 0 6px rgba(59,130,246,0.4))",
                           animation: "pulse 2s ease-in-out infinite",
                         }
                       : {}
@@ -288,7 +276,7 @@ function MobileBottomNavInner({
                   style={
                     tab.highlight && !isActive
                       ? {
-                          background: "linear-gradient(135deg,#8B5CF6,#EC4899)",
+                          background: "#3B82F6",
                           WebkitBackgroundClip: "text",
                           WebkitTextFillColor: "transparent",
                           fontWeight: 700,

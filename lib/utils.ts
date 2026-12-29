@@ -55,90 +55,6 @@ export const DEFAULT_PRICES: Record<string, number> = {
   sewout_jumbo: 15,
 };
 
-export const SERVICE_TIERS = [
-  {
-    id: "digitizing_standard",
-    category: "digitizing" as ServiceCategory,
-    label: "Standard Design",
-    size: "4″–8″",
-    est: "3–24h",
-    isBigDesign: false,
-    sortOrder: 1,
-  },
-  {
-    id: "digitizing_large",
-    category: "digitizing" as ServiceCategory,
-    label: "Large Design",
-    size: "8″–12″",
-    est: "3–24h",
-    isBigDesign: false,
-    sortOrder: 2,
-  },
-  {
-    id: "digitizing_jumbo",
-    category: "digitizing" as ServiceCategory,
-    label: "Jumbo / Full Back",
-    size: "12″+",
-    est: "~12h",
-    isBigDesign: true,
-    sortOrder: 3,
-  },
-  {
-    id: "vector_basic",
-    category: "vector" as ServiceCategory,
-    label: "Basic Logo",
-    size: "Up to 2 colors",
-    est: "3–24h",
-    isBigDesign: false,
-    sortOrder: 4,
-  },
-  {
-    id: "vector_standard",
-    category: "vector" as ServiceCategory,
-    label: "Standard",
-    size: "Up to 5 colors",
-    est: "3–24h",
-    isBigDesign: false,
-    sortOrder: 5,
-  },
-  {
-    id: "vector_complex",
-    category: "vector" as ServiceCategory,
-    label: "Complex Illustration",
-    size: "Multi-color",
-    est: "~12h",
-    isBigDesign: true,
-    sortOrder: 6,
-  },
-  {
-    id: "sewout_standard",
-    category: "sewout" as ServiceCategory,
-    label: "Standard Design",
-    size: "4″–8″",
-    est: "3–24h",
-    isBigDesign: false,
-    sortOrder: 7,
-  },
-  {
-    id: "sewout_large",
-    category: "sewout" as ServiceCategory,
-    label: "Large Design",
-    size: "8″–12″",
-    est: "3–24h",
-    isBigDesign: false,
-    sortOrder: 8,
-  },
-  {
-    id: "sewout_jumbo",
-    category: "sewout" as ServiceCategory,
-    label: "Jumbo / Full Back",
-    size: "12″+",
-    est: "~12h",
-    isBigDesign: true,
-    sortOrder: 9,
-  },
-];
-
 export const TURNAROUND_OPTIONS: Record<
   string,
   { label: string; time: string; icon: string; color: string; note: string }
@@ -209,32 +125,10 @@ export const STATUS_CLASS: Record<string, string> = {
   cancelled: "bg-red-500/15   text-red-400      border-red-500/30",
 };
 
-export const PRIORITY_CLASS: Record<Priority, string> = {
-  high: "bg-[#E76F2E]/15 text-[#E76F2E] border-[#E76F2E]/30",
-  medium: "bg-[#2FA4D7]/15 text-[#2FA4D7] border-[#2FA4D7]/30",
-  low: "bg-white/8      text-slate-400  border-white/15",
-};
-
 export const TIER_CLASS: Record<string, string> = {
   vip: "bg-[#E76F2E]/15 text-[#E76F2E] border-[#E76F2E]/30",
   active: "bg-green-500/15 text-green-400 border-green-500/30",
   new: "bg-[#2FA4D7]/15 text-[#2FA4D7] border-[#2FA4D7]/30",
-};
-
-export const PAY_CLASS: Record<PayStatus, string> = {
-  paid: "bg-green-500/15  text-green-400  border-green-500/30",
-  pending: "bg-yellow-400/15 text-yellow-300 border-yellow-400/30",
-  refunded: "bg-gray-400/15   text-gray-400   border-gray-400/30",
-  failed: "bg-red-500/15    text-red-400    border-red-500/30",
-};
-
-export const LEAD_STAGE_CLASS: Record<LeadStage, string> = {
-  lead: "bg-[#2FA4D7]/15 text-[#2FA4D7]  border-[#2FA4D7]/30",
-  contacted: "bg-purple-400/15 text-purple-300 border-purple-400/30",
-  quote_sent: "bg-yellow-400/15 text-yellow-300 border-yellow-400/30",
-  negotiation: "bg-[#E76F2E]/15 text-[#E76F2E]  border-[#E76F2E]/30",
-  won: "bg-green-500/15 text-green-400   border-green-500/30",
-  lost: "bg-red-500/15   text-red-400     border-red-500/30",
 };
 
 // ── Formatters ─────────────────────────────────────────────────
@@ -369,10 +263,6 @@ export function slugify(str: string): string {
     .replace(/[^\w\s-]/g, "")
     .replace(/[\s_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-export function sleep(ms: number): Promise<void> {
-  return new Promise((res) => setTimeout(res, ms));
 }
 
 export function truncate(str: string, maxLength: number): string {

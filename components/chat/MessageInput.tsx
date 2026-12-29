@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Send,
   Paperclip,
@@ -159,13 +158,10 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
   return (
     <div className="safe-area-bottom sticky bottom-2 z-10 border-t border-[var(--border)] bg-[var(--surface)] lg:relative lg:pb-0">
       {/* Files preview */}
-      <AnimatePresence>
+      <>
         {files.length > 0 && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="flex flex-wrap gap-2 px-4 pt-3"
+          <div
+            className="flex flex-wrap gap-2 px-4 pt-3" data-anim="fade"
           >
             {files.map((file, i) => (
               <div
@@ -186,73 +182,58 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
                 </button>
               </div>
             ))}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
 
       {/* Upload progress bar */}
-      <AnimatePresence>
+      <>
         {isUploading && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="flex items-center gap-3 border-b border-[#7C3AED]/15 bg-[#7C3AED]/5 px-4 py-2.5"
+          <div
+            className="flex items-center gap-3 border-b border-[#2563EB]/15 bg-[#2563EB]/5 px-4 py-2.5" data-anim="fade"
           >
-            <Loader2 size={14} className="flex-shrink-0 animate-spin text-[#7C3AED]" />
+            <Loader2 size={14} className="flex-shrink-0 animate-spin text-[#2563EB]" />
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-[#7C3AED]">Uploading file...</span>
-                <span className="text-[11px] font-bold tabular-nums text-[#7C3AED]">
+                <span className="text-[11px] font-semibold text-[#2563EB]">Uploading file...</span>
+                <span className="text-[11px] font-bold tabular-nums text-[#2563EB]">
                   {uploadProgress}%
                 </span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-[var(--elevated)]">
-                <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-[#7C3AED] to-[#0E7490]"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${uploadProgress}%` }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
+                <div
+                  className="h-full rounded-full bg-[#2563EB] transition-[width] duration-300 ease-out"
+                  style={{ width: `${uploadProgress}%` }}
                 />
               </div>
               <p className="mt-1 text-[10px] text-[#4B5563]">
                 Please wait while your file uploads...
               </p>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
 
       {/* Recording indicator */}
-      <AnimatePresence>
+      <>
         {isRecording && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="flex items-center gap-3 border-b border-[#DC2626]/15 bg-[#DC2626]/5 px-4 py-2"
+          <div
+            className="flex items-center gap-3 border-b border-[#DC2626]/15 bg-[#DC2626]/5 px-4 py-2" data-anim="fade"
           >
-            <motion.div
-              animate={{ scale: [1, 1.3, 1] }}
-              transition={{ duration: 1, repeat: Infinity }}
-              className="h-2.5 w-2.5 rounded-full bg-[#DC2626]"
-            />
+            <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#DC2626]" />
             <span className="text-[12px] font-semibold text-[#DC2626]">
               Recording {formatRecordingTime(recordingTime)}
             </span>
             <span className="text-[11px] text-[#4B5563]">Speak now — click stop when done</span>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
 
       {/* Quick replies panel */}
-      <AnimatePresence>
+      <>
         {showQuick && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-b border-[var(--border)]"
+          <div
+            className="overflow-hidden border-b border-[var(--border)]" data-anim="fade"
           >
             <div className="flex max-h-[200px] flex-col gap-2 overflow-y-auto px-4 py-3">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
@@ -263,10 +244,10 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
                   <button
                     key={qr.id}
                     onClick={() => insertQuickReply(qr.content)}
-                    className="max-w-[200px] cursor-pointer truncate rounded-lg border border-[var(--border2)] bg-[var(--elevated)] px-2.5 py-1.5 text-left text-[11px] text-[#374151] transition-all hover:border-[#7C3AED]/30 hover:text-[#1F2937]"
+                    className="max-w-[200px] cursor-pointer truncate rounded-lg border border-[var(--border2)] bg-[var(--elevated)] px-2.5 py-1.5 text-left text-[11px] text-[#374151] transition-all hover:border-[#2563EB]/30 hover:text-[#1F2937]"
                     title={qr.content}
                   >
-                    <span className="font-semibold text-[#7C3AED]">{qr.label}</span>
+                    <span className="font-semibold text-[#2563EB]">{qr.label}</span>
                   </button>
                 ))}
               </div>
@@ -278,7 +259,7 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
                   <button
                     key={sr.id}
                     onClick={() => insertQuickReply(sr.content)}
-                    className="max-w-[200px] cursor-pointer truncate rounded-lg border border-[var(--border2)] bg-[var(--elevated)] px-2.5 py-1.5 text-left text-[11px] text-[#374151] transition-all hover:border-[#7C3AED]/30 hover:text-[#1F2937]"
+                    className="max-w-[200px] cursor-pointer truncate rounded-lg border border-[var(--border2)] bg-[var(--elevated)] px-2.5 py-1.5 text-left text-[11px] text-[#374151] transition-all hover:border-[#2563EB]/30 hover:text-[#1F2937]"
                     title={sr.content}
                   >
                     <span className="font-semibold text-[#0E7490]">{sr.title}</span>
@@ -286,18 +267,15 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
 
       {/* Emoji picker */}
-      <AnimatePresence>
+      <>
         {showEmoji && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-b border-[var(--border)]"
+          <div
+            className="overflow-hidden border-b border-[var(--border)]" data-anim="fade"
           >
             <div className="flex flex-wrap gap-1.5 px-4 py-2.5">
               {EMOJIS.map((emoji) => (
@@ -314,23 +292,20 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
                 </button>
               ))}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
 
       {/* Reply preview — compact premium bar */}
-      <AnimatePresence>
+      <>
         {replyTo && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="bg-[rgb(var(--elevated-rgb)/0.8)] overflow-hidden border-b border-[var(--border)]"
+          <div
+            className="bg-[rgb(var(--elevated-rgb)/0.8)] overflow-hidden border-b border-[var(--border)]" data-anim="fade"
           >
             <div className="flex items-center gap-2 px-3 py-2.5 sm:px-4">
-              <div className="h-8 w-1 flex-shrink-0 rounded-full bg-[#7C3AED]" />
+              <div className="h-8 w-1 flex-shrink-0 rounded-full bg-[#2563EB]" />
               <div className="min-w-0 flex-1 overflow-hidden">
-                <p className="truncate text-[10px] font-bold text-[#7C3AED]">
+                <p className="truncate text-[10px] font-bold text-[#2563EB]">
                   Replying to {replyTo.senderName}
                 </p>
                 <p className="mt-0.5 truncate text-[11px] text-[#374151]">{replyTo.content}</p>
@@ -342,9 +317,9 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
                 <X size={14} />
               </button>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
 
       {/* Input bar */}
       <div
@@ -384,19 +359,16 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
             <div className="relative">
               <button
                 onClick={() => setShowPlusMenu((v) => !v)}
-                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-none bg-transparent transition-all ${showPlusMenu ? "rotate-45 bg-[#7C3AED]/10 text-[#7C3AED]" : "text-[#4B5563] hover:bg-[var(--border)] hover:text-[#1F2937]"}`}
+                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-none bg-transparent transition-all ${showPlusMenu ? "rotate-45 bg-[#2563EB]/10 text-[#2563EB]" : "text-[#4B5563] hover:bg-[var(--border)] hover:text-[#1F2937]"}`}
                 title="More options"
               >
                 <Plus size={20} />
               </button>
               {/* Dropup menu — 2 options only */}
-              <AnimatePresence>
+              <>
                 {showPlusMenu && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                    className="absolute bottom-full left-0 z-20 mb-2 flex min-w-[160px] flex-col gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-lg"
+                  <div
+                    className="absolute bottom-full left-0 z-20 mb-2 flex min-w-[160px] flex-col gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-lg" data-anim="fade-up"
                   >
                     <button
                       onClick={() => {
@@ -419,21 +391,21 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
                           setShowPlusMenu(false);
                           setShowQuick((v) => !v);
                         }}
-                        className={`flex cursor-pointer items-center gap-2.5 rounded-xl border-none bg-transparent px-3 py-2.5 text-left text-xs font-medium transition-all ${showQuick ? "bg-[#7C3AED]/10 text-[#7C3AED]" : "text-[#374151] hover:bg-[var(--elevated)] hover:text-[#1F2937]"}`}
+                        className={`flex cursor-pointer items-center gap-2.5 rounded-xl border-none bg-transparent px-3 py-2.5 text-left text-xs font-medium transition-all ${showQuick ? "bg-[#2563EB]/10 text-[#2563EB]" : "text-[#374151] hover:bg-[var(--elevated)] hover:text-[#1F2937]"}`}
                       >
                         <Zap size={14} />
                         <span>Quick Replies</span>
                       </button>
                     )}
-                  </motion.div>
+                  </div>
                 )}
-              </AnimatePresence>
+              </>
             </div>
           )}
         </div>
 
         {/* Text input — premium pill */}
-        <div className="flex flex-1 items-center gap-1 rounded-2xl border border-[var(--border2)] bg-[var(--elevated)] px-1.5 py-0.5 transition-all focus-within:border-[#7C3AED]/40 focus-within:ring-1 focus-within:ring-[#7C3AED]/10 sm:px-2 sm:py-1">
+        <div className="flex flex-1 items-center gap-1 rounded-xl border border-[var(--border2)] bg-[var(--elevated)] px-1.5 py-0.5 transition-all focus-within:border-[#2563EB]/40 focus-within:ring-1 focus-within:ring-[#2563EB]/10 sm:px-2 sm:py-1">
           <button
             onClick={() => {
               setShowEmoji((v) => !v);
@@ -472,7 +444,7 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
           onClick={handleSend}
           aria-label="Send message"
           disabled={(!text.trim() && files.length === 0) || isUploading}
-          className="flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded-xl border-none bg-[#7C3AED] text-white shadow-[0_1px_4px_rgba(109,40,217,0.25)] transition-all hover:bg-[#5B21B6] hover:shadow-[0_2px_8px_rgba(109,40,217,0.3)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:shadow-none"
+          className="flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded-xl border-none bg-[#2563EB] text-white shadow-[0_1px_4px_rgba(109,40,217,0.25)] transition-all hover:bg-[#1D4ED8] hover:shadow-[0_2px_8px_rgba(109,40,217,0.3)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:shadow-none"
         >
           <Send size={16} />
         </button>

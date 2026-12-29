@@ -1,11 +1,12 @@
 // @ts-nocheck
+import { Glyph } from "@/components/ui/Glyph";
 import { CheckCircle, ArrowRight } from "lucide-react";
 
 const txt = "var(--txt)",
   txt2 = "var(--txt2)",
   txt3 = "var(--txt3)";
 const GREEN = { bgSoft: "rgba(16,185,129,0.08)", border: "rgba(16,185,129,0.25)", text: "#047857" };
-const PURPLE = { bg: "#8B5CF6", icon: "#7C3AED" };
+const PURPLE = { bg: "#3B82F6", icon: "#2563EB" };
 
 const FMTS = [
   "DST",
@@ -27,10 +28,10 @@ const CATS = {
   digitizing: {
     emoji: "🧵",
     label: "Embroidery Digitizing",
-    color: "#7C3AED",
-    bg: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    text: "#6D28D9",
+    color: "#2563EB",
+    bg: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    text: "#1D4ED8",
   },
   vector: {
     emoji: "✏️",
@@ -79,7 +80,7 @@ export function Step1Tier({
 }: any) {
   return (
     <div
-      className="rounded-2xl p-3.5 sm:p-5"
+      className="rounded-xl p-3.5 sm:p-5"
       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
     >
       <div className="mb-4">
@@ -108,15 +109,15 @@ export function Step1Tier({
             const m = CATS[cat] || {
               emoji: "📋",
               label: cat,
-              color: "#7C3AED",
-              bg: "rgba(139,92,246,0.08)",
-              border: "rgba(139,92,246,0.25)",
-              text: "#6D28D9",
+              color: "#2563EB",
+              bg: "rgba(59,130,246,0.08)",
+              border: "rgba(59,130,246,0.25)",
+              text: "#1D4ED8",
             };
             return (
               <div key={cat}>
                 <div className="mb-1.5 flex items-center gap-2 px-1">
-                  <span className="text-sm">{m.emoji}</span>
+                  <span className="text-sm"><Glyph e={m.emoji} /></span>
                   <span
                     className="text-xs font-bold uppercase tracking-wider"
                     style={{ color: m.text }}
@@ -168,7 +169,7 @@ export function Step1Tier({
                           <span>{t.est_hours}</span>
                           {t.is_big_design && (
                             <span className="font-medium" style={{ color: "#C2410C" }}>
-                              ⚠️~12h
+                              <Glyph e="⚠️" className="mr-0.5" />~12h
                             </span>
                           )}
                         </div>
@@ -272,7 +273,7 @@ export function Step1Tier({
         style={{
           background:
             sel && designName.trim()
-              ? "linear-gradient(135deg," + PURPLE.bg + "," + PURPLE.icon + ")"
+              ? PURPLE.bg
               : "var(--border2)",
           cursor: sel && designName.trim() ? "pointer" : "not-allowed",
         }}

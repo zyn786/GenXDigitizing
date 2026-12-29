@@ -45,17 +45,17 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
@@ -110,7 +110,7 @@ function StatusTimeline({ status }: any) {
               style={{
                 background:
                   i <= idx
-                    ? "linear-gradient(135deg," + clr[4].icon + "," + clr[3].icon + ")"
+                    ? clr[4].icon
                     : "var(--border2)",
               }}
             >
@@ -283,7 +283,7 @@ export function MyOrdersClient({ orders, userId }: any) {
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -321,11 +321,11 @@ export function MyOrdersClient({ orders, userId }: any) {
       {/* Orders list */}
       {filtered.length === 0 ? (
         <div
-          className="rounded-2xl border py-16 text-center"
+          className="rounded-xl border py-16 text-center"
           style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
           <div
-            className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl"
+            className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl"
             style={{ background: clr[0].bgSoft }}
           >
             <Package size={22} style={{ color: clr[0].icon }} />
@@ -359,7 +359,7 @@ export function MyOrdersClient({ orders, userId }: any) {
                   router.push(`/client/my-orders/${o.id}`);
                 }
               }}
-              className="mb-2.5 cursor-pointer rounded-2xl border p-3.5 transition-all active:scale-[0.99] sm:p-5"
+              className="mb-2.5 cursor-pointer rounded-xl border p-3.5 transition-all active:scale-[0.99] sm:p-5"
               style={{ background: "var(--surface)", borderColor: "var(--border)" }}
             >
               {/* Row 1: Order# + price + badges */}
@@ -525,7 +525,7 @@ export function MyOrdersClient({ orders, userId }: any) {
                           disabled={submittingRev}
                           className="flex-1 cursor-pointer rounded-lg border-none py-1.5 text-[11px] font-semibold text-white"
                           style={{
-                            background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})`,
+                            background: `${clr[4].bg}`,
                           }}
                         >
                           {submittingRev ? "Sending…" : "Submit"}
@@ -557,7 +557,7 @@ export function MyOrdersClient({ orders, userId }: any) {
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex cursor-pointer items-center rounded-xl px-5 py-2.5 text-sm font-semibold text-white no-underline"
-                    style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})` }}
+                    style={{ background: `${clr[4].bg}` }}
                   >
                     Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
                   </a>
@@ -614,7 +614,7 @@ export function MyOrdersClient({ orders, userId }: any) {
                       style={{
                         background: !stars
                           ? "var(--border2)"
-                          : `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})`,
+                          : `${clr[4].bg}`,
                         cursor: !stars ? "not-allowed" : "pointer",
                       }}
                     >

@@ -41,7 +41,7 @@ export function MobileCtaBar({ hidden = false }: { hidden?: boolean }) {
 
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-40 bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#0F3460] shadow-[0_-2px_12px_rgba(15,52,96,0.25)] transition-all duration-300 sm:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 bg-[#2563EB] shadow-[0_-2px_12px_rgba(15,52,96,0.25)] transition-all duration-300 sm:hidden ${
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"
       }`}
     >
@@ -50,7 +50,7 @@ export function MobileCtaBar({ hidden = false }: { hidden?: boolean }) {
           href={`https://wa.me/${SITE_INFO.whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-md transition-all active:scale-95"
+          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-[#25D366] text-white shadow-md transition-all active:scale-95"
           aria-label="Message us on WhatsApp"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
@@ -60,7 +60,7 @@ export function MobileCtaBar({ hidden = false }: { hidden?: boolean }) {
 
         <Link
           href="/upload"
-          className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-white py-3 text-[14px] font-bold text-[#0F3460] shadow-md transition-all active:scale-[0.98]"
+          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-white py-3 text-[14px] font-bold text-[#0F3460] shadow-md transition-all active:scale-[0.98]"
         >
           <Upload size={16} />
           Upload Design — Free

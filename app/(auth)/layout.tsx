@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div
         className="fixed inset-x-0 top-0 z-50 h-[2px]"
         style={{
-          background: "linear-gradient(90deg,#2563EB,#F97316,#16A34A)",
+          background: "#2563EB",
         }}
       />
 

@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -39,17 +40,17 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
@@ -224,7 +225,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
             background:
               paying || !amount
                 ? "var(--border2)"
-                : `linear-gradient(135deg,${CARD_COLORS[1].bg},${CARD_COLORS[3].bg})`,
+                : `${CARD_COLORS[1].bg}`,
             cursor: paying || !amount ? "not-allowed" : "pointer",
           }}
         >
@@ -270,14 +271,14 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
         <div className="grid grid-cols-1 gap-3 sm:gap-3.5 lg:grid-cols-2">
           {/* Profile card */}
           <div
-            className="rounded-2xl p-4 sm:p-5"
+            className="rounded-xl p-4 sm:p-5"
             style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
           >
             <div className="mb-4 flex items-center gap-3">
               <div
                 className="w-12 h-12 flex flex-shrink-0 items-center justify-center rounded-full text-lg font-bold text-white"
                 style={{
-                  background: `linear-gradient(135deg,${CARD_COLORS[2].bg},${CARD_COLORS[5].bg})`,
+                  background: `${CARD_COLORS[2].bg}`,
                   width: 52,
                   height: 52,
                 }}
@@ -370,7 +371,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
               </div>
               {!detail.payoneer_id && (
                 <p className="mb-2 text-[11px] font-medium" style={{ color: CARD_COLORS[2].text }}>
-                  ⚠️ No Payoneer ID set for this designer yet.
+                  <Glyph e="⚠️" /> No Payoneer ID set for this designer yet.
                 </p>
               )}
               <PayoutForm designerId={detail.id} designerName={u?.full_name ?? ""} />
@@ -379,7 +380,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
 
           {/* Recent jobs */}
           <div
-            className="rounded-2xl p-4 sm:p-5"
+            className="rounded-xl p-4 sm:p-5"
             style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
           >
             <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
@@ -438,7 +439,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -468,7 +469,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
           return (
             <div
               key={s.label}
-              className="rounded-2xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
+              className="rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:p-3.5"
               style={{ background: clr.bgSoft, border: `1px solid ${clr.border}` }}
             >
               <div className="mb-2 flex items-center gap-2">
@@ -476,7 +477,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
                   className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
                   style={{ background: clr.bgSoft, color: clr.icon }}
                 >
-                  {s.icon}
+                  <Glyph e={s.icon} />
                 </div>
                 <div
                   className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
@@ -499,7 +500,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
           onClick={() => setShowAddForm(true)}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-none px-4 py-2.5 text-xs font-semibold text-white transition-all active:scale-95"
           style={{
-            background: `linear-gradient(135deg,${CARD_COLORS[4].bg},${CARD_COLORS[4].icon})`,
+            background: `${CARD_COLORS[4].bg}`,
           }}
         >
           <Plus size={13} /> Add Designer
@@ -509,7 +510,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
       {/* Add Designer Modal */}
       {showAddForm && (
         <div
-          className="mb-4 rounded-2xl p-5"
+          className="mb-4 rounded-xl p-5"
           style={{ background: "var(--surface)", border: `1px solid ${CARD_COLORS[4].border}` }}
         >
           <h3 className="mb-4 font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
@@ -560,7 +561,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
                 style={{
                   background: adding
                     ? "var(--border2)"
-                    : `linear-gradient(135deg,${CARD_COLORS[4].bg},${CARD_COLORS[4].icon})`,
+                    : `${CARD_COLORS[4].bg}`,
                   cursor: adding ? "not-allowed" : "pointer",
                 }}
               >
@@ -574,7 +575,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
       {/* Designer grid */}
       {designers.length === 0 ? (
         <div className="py-16 text-center">
-          <p className="mb-2 text-[40px]">🎨</p>
+          <p className="mb-2 text-[40px]"><Glyph e="🎨" /></p>
           <p className="font-syne text-base font-bold" style={{ color: "var(--txt)" }}>
             No designers yet
           </p>
@@ -590,7 +591,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
               <div
                 key={d.id}
                 onClick={() => openDetail(d)}
-                className="cursor-pointer rounded-2xl p-4 transition-all duration-200 hover:translate-y-[-2px] sm:p-5"
+                className="cursor-pointer rounded-xl p-4 transition-all duration-200 hover:translate-y-[-2px] sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
                 onMouseEnter={(e) => {
                   (e.currentTarget as HTMLElement).style.borderColor = CARD_COLORS[4].border;
@@ -607,7 +608,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
                   <div
                     className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
                     style={{
-                      background: `linear-gradient(135deg,${CARD_COLORS[2].bg},${CARD_COLORS[5].bg})`,
+                      background: `${CARD_COLORS[2].bg}`,
                     }}
                   >
                     {getInitials(u?.full_name ?? "")}

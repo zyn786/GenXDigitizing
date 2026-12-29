@@ -4,7 +4,6 @@
 // CouponInput — coupon code entry with validation feedback
 // ============================================================
 
-import { motion, AnimatePresence } from "framer-motion";
 import { Check, X, Loader2 } from "lucide-react";
 import type { Coupon } from "@/types/coupon";
 
@@ -35,14 +34,11 @@ export function CouponInput({
         Coupon Code
       </label>
 
-      <AnimatePresence mode="wait">
+      <>
         {appliedCoupon ? (
-          <motion.div
+          <div
             key="applied"
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.97 }}
-            className="flex items-center gap-3 rounded-xl border border-[#16A34A]/15 bg-[#16A34A]/5 p-3 sm:p-3.5"
+            className="flex items-center gap-3 rounded-xl border border-[#16A34A]/15 bg-[#16A34A]/5 p-3 sm:p-3.5" data-anim="fade"
           >
             <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#16A34A]/15 sm:h-8 sm:w-8">
               <Check size={14} className="text-[#16A34A]" />
@@ -66,13 +62,10 @@ export function CouponInput({
             >
               <X size={14} />
             </button>
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
-            key="input"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
+            key="input" data-anim="fade"
           >
             <div className="flex gap-2">
               <input
@@ -97,18 +90,15 @@ export function CouponInput({
               </button>
             </div>
 
-            <AnimatePresence>
+            <>
               {error && (
-                <motion.p
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  className="mt-1.5 flex items-center gap-1 text-[11px] text-red-500 sm:text-[12px]"
+                <p
+                  className="mt-1.5 flex items-center gap-1 text-[11px] text-red-500 sm:text-[12px]" data-anim="fade-up"
                 >
                   <X size={11} /> {error}
-                </motion.p>
+                </p>
               )}
-            </AnimatePresence>
+            </>
 
             <p className="mt-1.5 text-[10px] text-[var(--txt3)] sm:text-[11px]">
               Try:{" "}
@@ -142,9 +132,9 @@ export function CouponInput({
                 RUSHFREE
               </button>
             </p>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
     </div>
   );
 }

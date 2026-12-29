@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect, useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
@@ -55,17 +56,17 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
@@ -140,7 +141,7 @@ const DEFAULT_FORM = {
   format: "DST · PES",
   turnaround: "Standard",
   size: "",
-  accent: "#5B21B6",
+  accent: "#1D4ED8",
   featured: false,
   visible: true,
   tags: [] as string[],
@@ -457,13 +458,13 @@ export function PortfolioAdminClient() {
       <div className="portal-content" style={{ background: "var(--bg)" }}>
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div
-            className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl text-2xl"
+            className="mb-6 flex h-16 w-16 items-center justify-center rounded-xl text-2xl"
             style={{
               background: CARD_COLORS[4].bgSoft,
               border: `1px solid ${CARD_COLORS[4].border}`,
             }}
           >
-            🗄️
+            <Glyph e="🗄️" />
           </div>
           <h2 className="mb-2 font-syne text-lg font-bold" style={{ color: txt }}>
             Database Setup Required
@@ -516,7 +517,7 @@ export function PortfolioAdminClient() {
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -534,7 +535,7 @@ export function PortfolioAdminClient() {
         <button
           onClick={openNew}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-none px-4 py-2.5 text-xs font-semibold text-white transition-all active:scale-95"
-          style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})` }}
+          style={{ background: `${clr[4].bg}` }}
         >
           <Plus size={15} /> Add Project
         </button>
@@ -552,7 +553,7 @@ export function PortfolioAdminClient() {
             onDragStart={() => handleDragStart(idx)}
             onDragOver={(e) => handleDragOver(e, idx)}
             onDragEnd={handleDragEnd}
-            className={`flex cursor-default items-center gap-2 rounded-2xl border p-2.5 transition-all sm:gap-3 sm:p-3 ${dragIndex === idx ? "scale-[0.98] opacity-50" : ""}`}
+            className={`flex cursor-default items-center gap-2 rounded-xl border p-2.5 transition-all sm:gap-3 sm:p-3 ${dragIndex === idx ? "scale-[0.98] opacity-50" : ""}`}
             style={{
               background: p.featured ? "var(--surface)" : "var(--surface)",
               borderColor: p.featured ? CARD_COLORS[2].border : "var(--border)",
@@ -703,7 +704,7 @@ export function PortfolioAdminClient() {
           }}
         >
           <div
-            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl shadow-2xl"
+            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl shadow-2xl"
             style={{ background: "var(--surface)", border: "1px solid var(--border2)" }}
           >
             {/* Header */}
@@ -773,7 +774,7 @@ export function PortfolioAdminClient() {
                       <option value="">Select category...</option>
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.emoji} {c.name}
+                          <Glyph e={c.emoji} /> {c.name}
                         </option>
                       ))}
                     </select>

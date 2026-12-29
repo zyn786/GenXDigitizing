@@ -74,17 +74,17 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
@@ -152,24 +152,6 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header */}
-      <div className="mb-5 sm:mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Platform Overview
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: "var(--txt3)" }}>
-          Live metrics — updates on every page load
-        </p>
-      </div>
-
       {/* What needs attention, before the totals. A number that tells you the
           month is fine does not tell you a lead has been waiting 40 minutes. */}
       <AttentionPanel report={attention} />
@@ -181,29 +163,25 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
           return (
             <div
               key={s.label}
-              className="rounded-2xl p-3.5 transition-all duration-200 hover:translate-y-[-2px] sm:p-4"
-              style={{
-                background: clr.bgSoft,
-                border: `1px solid ${clr.border}`,
-              }}
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-card sm:p-4"
             >
               <div className="mb-2.5 flex items-center gap-2.5 sm:mb-3">
                 <div
-                  className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10"
+                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9"
                   style={{ background: clr.bgSoft, color: clr.icon }}
                 >
                   {s.icon}
                 </div>
                 <p
-                  className="text-[10px] font-semibold uppercase leading-tight tracking-wider sm:text-[11px]"
+                  className="text-[12px] font-medium leading-tight sm:text-[13px]"
                   style={{ color: "var(--txt2)" }}
                 >
                   {s.label}
                 </p>
               </div>
               <p
-                className="mb-1.5 font-syne text-[22px] font-bold leading-tight sm:text-[26px]"
-                style={{ color: clr.text }}
+                className="num mb-1.5 font-syne text-[22px] font-bold leading-tight sm:text-[26px]"
+                style={{ color: "var(--txt)" }}
               >
                 {s.value}
               </p>
@@ -238,7 +216,7 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
       <div className="mb-5 grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* Weekly volume */}
         <div
-          className="rounded-2xl p-4 sm:p-5"
+          className="rounded-xl p-4 sm:p-5"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -273,7 +251,7 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
                       style={{
                         height: `${h}px`,
                         background: isToday
-                          ? "linear-gradient(180deg, #3B82F6, #8B5CF6)"
+                          ? "#3B82F6"
                           : "#D1D5DB",
                       }}
                     />
@@ -317,7 +295,7 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
                 </Bar>
                 <defs>
                   <linearGradient id="todayGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#8B5CF6" />
+                    <stop offset="0%" stopColor="#3B82F6" />
                     <stop offset="100%" stopColor="#3B82F6" />
                   </linearGradient>
                 </defs>
@@ -328,7 +306,7 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
 
         {/* Service mix */}
         <div
-          className="rounded-2xl p-4 sm:p-5"
+          className="rounded-xl p-4 sm:p-5"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <h3 className="mb-4 font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
@@ -359,7 +337,7 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
                       className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${s.pct}%`,
-                        background: `linear-gradient(135deg, ${clr.bg}, ${clr.icon})`,
+                        background: `${clr.bg}`,
                       }}
                     />
                   </div>
@@ -372,7 +350,7 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
 
       {/* Recent orders */}
       <div
-        className="overflow-hidden rounded-2xl"
+        className="overflow-hidden rounded-xl"
         style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <div
@@ -435,7 +413,7 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
                         className="mb-3 flex flex-wrap items-center gap-2 text-[13px]"
                         style={{ color: "var(--txt2)" }}
                       >
-                        <span className="font-medium">{o.clients?.company_name ?? "—"}</span>
+                        <span className="font-medium">{o.clients?.company_name || o.clients?.users?.full_name || "—"}</span>
                         <span
                           className="h-1 w-1 rounded-full"
                           style={{ background: "var(--txt3)" }}
@@ -516,7 +494,7 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
                           className="px-4 py-3 text-[13px] font-medium"
                           style={{ color: "var(--txt)" }}
                         >
-                          {o.clients?.company_name ?? "—"}
+                          {o.clients?.company_name || o.clients?.users?.full_name || "—"}
                         </td>
                         <td className="px-4 py-3 text-[13px]" style={{ color: "var(--txt2)" }}>
                           {o.service_tiers?.label ?? "—"}

@@ -60,7 +60,7 @@ var MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
 var CLR = {
   blue: { bg: "rgba(59,130,246,0.1)", icon: "#3B82F6", text: "#1D4ED8" },
   green: { bg: "rgba(16,185,129,0.1)", icon: "#10B981", text: "#047857" },
-  purple: { bg: "rgba(139,92,246,0.1)", icon: "#8B5CF6", text: "#6D28D9" },
+  purple: { bg: "rgba(59,130,246,0.1)", icon: "#3B82F6", text: "#1D4ED8" },
   orange: { bg: "rgba(249,115,22,0.1)", icon: "#F97316", text: "#C2410C" },
   red: { bg: "rgba(239,68,68,0.1)", icon: "#EF4444", text: "#B91C1C" },
   amber: { bg: "rgba(245,158,11,0.12)", icon: "#F59E0B", text: "#B45309" },
@@ -170,12 +170,12 @@ function avColor(email: string) {
   var colors = [
     "#3B82F6",
     "#10B981",
-    "#8B5CF6",
+    "#3B82F6",
     "#F97316",
-    "#EC4899",
+    "#F97316",
     "#06B6D4",
     "#EF4444",
-    "#6366F1",
+    "#2563EB",
   ];
   var hash = 0;
   for (var i = 0; i < (email || "").length; i++) hash = email.charCodeAt(i) + ((hash << 5) - hash);
@@ -507,7 +507,7 @@ function PdfThumb({
           height: 268,
           padding: 8,
           border: "none",
-          background: "linear-gradient(160deg,#e2e8f0,#cbd5e1)",
+          background: "#e2e8f0",
           cursor: onOpen ? "zoom-in" : "default",
         }}
       >
@@ -2109,8 +2109,8 @@ export function EmailComposer({
               border: "none",
               background:
                 folder === "compose"
-                  ? "linear-gradient(135deg, #1D4ED8, #6D28D9)"
-                  : "linear-gradient(135deg, #2563EB, #7C3AED)",
+                  ? "#1D4ED8"
+                  : "#2563EB",
               color: "#fff",
               fontSize: 13,
               fontWeight: 700,
@@ -2362,7 +2362,7 @@ export function EmailComposer({
                         padding: "10px 20px",
                         borderRadius: 10,
                         border: "none",
-                        background: "linear-gradient(135deg, #2563EB, #7C3AED)",
+                        background: "#2563EB",
                         color: "#fff",
                         fontSize: 13,
                         fontWeight: 600,
@@ -2527,7 +2527,7 @@ export function EmailComposer({
                         border: "none",
                         background: sending
                           ? "#94A3B8"
-                          : "linear-gradient(135deg, #2563EB, #7C3AED)",
+                          : "#2563EB",
                         color: "#fff",
                         fontSize: 13,
                         fontWeight: 700,
@@ -3524,7 +3524,7 @@ function InlineReply({
               fontWeight: 700,
               cursor: sending || !text.trim() ? "not-allowed" : "pointer",
               background:
-                sending || !text.trim() ? "#94A3B8" : "linear-gradient(135deg, #2563EB, #7C3AED)",
+                sending || !text.trim() ? "#94A3B8" : "#2563EB",
               fontFamily: "Inter, sans-serif",
             }}
           >

@@ -1,6 +1,7 @@
 // @ts-nocheck
 export const dynamic = "force-dynamic";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { getClientStats, getClientOrders, getServiceTiers } from "@/lib/supabase/client-queries";
 import { Topbar } from "@/components/portals/Topbar";
@@ -25,7 +26,7 @@ export default async function ClientDashPage() {
             opacity: 0.6,
           }}
         >
-          <p style={{ fontSize: 32 }}>⚠️</p>
+          <p style={{ fontSize: 32 }}><Glyph e="⚠️" /></p>
           <p style={{ fontFamily: "Syne,sans-serif", fontWeight: 700, fontSize: 16 }}>
             Client profile not found
           </p>

@@ -60,7 +60,7 @@ export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
               fontFamily: "Syne,sans-serif",
               fontWeight: 800,
               fontSize: 48,
-              background: "linear-gradient(135deg,#FCD34D,#F59E0B)",
+              background: "#FCD34D",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               lineHeight: 1,
@@ -109,7 +109,7 @@ export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
                     style={{
                       width: `${pct}%`,
                       height: "100%",
-                      background: "linear-gradient(90deg,#F59E0B,#FCD34D)",
+                      background: "#F59E0B",
                       borderRadius: 3,
                       transition: "width .4s",
                     }}
@@ -134,7 +134,7 @@ export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
             onClick={() => setFilter(0)}
             style={{
               fontSize: 11,
-              color: "#A855F7",
+              color: "#3B82F6",
               background: "none",
               border: "none",
               cursor: "pointer",
@@ -181,7 +181,7 @@ export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
                     style={{
                       fontFamily: "monospace",
                       fontSize: 10,
-                      color: "#A855F7",
+                      color: "#3B82F6",
                       marginTop: 2,
                     }}
                   >
@@ -217,7 +217,7 @@ export function CRMReviewsUI({ reviews: initial }: { reviews: any[] }) {
                     color: "var(--txt2)",
                     lineHeight: 1.6,
                     fontStyle: "italic",
-                    borderLeft: "2px solid #7C3AED",
+                    borderLeft: "2px solid #2563EB",
                     paddingLeft: 10,
                   }}
                 >

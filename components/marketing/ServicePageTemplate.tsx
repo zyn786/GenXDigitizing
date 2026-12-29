@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -136,9 +137,9 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
                 {data.benefits.map((b) => (
                   <div
                     key={b.title}
-                    className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-all hover:border-[var(--border3)]"
+                    className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-all hover:border-[var(--border3)]"
                   >
-                    <span className="flex-shrink-0 text-2xl">{b.icon}</span>
+                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[#2563EB]/10 text-[20px] text-[#2563EB]"><Glyph e={b.icon} /></span>
                     <div>
                       <h3 className="mb-0.5 font-syne text-sm font-bold">{b.title}</h3>
                       <p className="text-xs leading-relaxed text-[var(--txt2)]">{b.desc}</p>
@@ -185,7 +186,7 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
                           <button
                             key={item.id}
                             onClick={() => setSelectedItem(item)}
-                            className="group w-full cursor-pointer overflow-hidden rounded-2xl border border-solid border-[var(--border)] bg-[var(--bg)] bg-transparent p-0 text-left transition-all duration-300 hover:border-[var(--border3)] hover:shadow-lg"
+                            className="group w-full cursor-pointer overflow-hidden rounded-xl border border-solid border-[var(--border)] bg-[var(--bg)] bg-transparent p-0 text-left transition-all duration-300 hover:border-[var(--border3)] hover:shadow-lg"
                           >
                             <div
                               className="relative aspect-[4/3] overflow-hidden"

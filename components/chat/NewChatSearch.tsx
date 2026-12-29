@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, User, Loader2, MessageSquare } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useChat } from "./ChatProvider";
@@ -137,7 +136,7 @@ export function UnifiedSearch() {
             if (searchQuery.length >= 2 && hasResults) setIsOpen(true);
           }}
           placeholder="Search or start new chat..."
-          className="w-full rounded-lg border border-[var(--border2)] bg-[var(--elevated)] py-2 pl-8 pr-8 text-[12px] text-[var(--txt)] outline-none transition-colors placeholder:text-[var(--txt3)] focus:border-[#A855F7] focus:ring-1 focus:ring-[#A855F7]/20"
+          className="w-full rounded-lg border border-[var(--border2)] bg-[var(--elevated)] py-2 pl-8 pr-8 text-[12px] text-[var(--txt)] outline-none transition-colors placeholder:text-[var(--txt3)] focus:border-[#3B82F6] focus:ring-1 focus:ring-[#3B82F6]/20"
         />
         {loading && (
           <Loader2
@@ -159,14 +158,11 @@ export function UnifiedSearch() {
       </div>
 
       {/* Dropdown */}
-      <AnimatePresence>
+      <>
         {isOpen && searchQuery.length >= 2 && (
-          <motion.div
+          <div
             ref={dropdownRef}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            className="absolute left-3 right-3 top-full z-50 mt-1 max-h-[320px] overflow-hidden overflow-y-auto rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-xl"
+            className="absolute left-3 right-3 top-full z-50 mt-1 max-h-[320px] overflow-hidden overflow-y-auto rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-xl" data-anim="fade-up"
           >
             {/* Existing conversations */}
             {matchedConversations.length > 0 && (
@@ -180,7 +176,7 @@ export function UnifiedSearch() {
                     onClick={() => selectConversation(conv.id)}
                     className="flex w-full cursor-pointer items-center gap-3 border-x-0 border-b border-t-0 border-[var(--border)] bg-transparent px-3 py-2.5 text-left transition-colors last:border-b-0 hover:bg-[var(--border)]"
                   >
-                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED]/20 to-[#06B6D4]/20 text-[11px] font-bold text-[var(--txt)]">
+                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#2563EB]/20 text-[11px] font-bold text-[var(--txt)]">
                       {conv.clientName.charAt(0)}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -200,7 +196,7 @@ export function UnifiedSearch() {
             {/* User search results */}
             {results.length > 0 && (
               <div>
-                <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#A855F7]">
+                <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#3B82F6]">
                   Start new chat
                 </div>
                 {results.map((user) => (
@@ -209,7 +205,7 @@ export function UnifiedSearch() {
                     onClick={() => startChat(user)}
                     className="flex w-full cursor-pointer items-center gap-3 border-x-0 border-b border-t-0 border-[var(--border)] bg-transparent px-3 py-2.5 text-left transition-colors last:border-b-0 hover:bg-[var(--border)]"
                   >
-                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED]/20 to-[#06B6D4]/20 text-[11px] font-bold text-[var(--txt)]">
+                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#2563EB]/20 text-[11px] font-bold text-[var(--txt)]">
                       {(user.full_name ?? user.email).charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -223,7 +219,7 @@ export function UnifiedSearch() {
                       </div>
                       <p className="truncate text-[11px] text-[var(--txt3)]">{user.email}</p>
                     </div>
-                    <Plus size={14} className="flex-shrink-0 text-[#A855F7]" />
+                    <Plus size={14} className="flex-shrink-0 text-[#3B82F6]" />
                   </button>
                 ))}
               </div>
@@ -237,9 +233,9 @@ export function UnifiedSearch() {
                 <p className="mt-0.5 text-[11px] text-[var(--txt3)]">Try a different search</p>
               </div>
             )}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
     </div>
   );
 }

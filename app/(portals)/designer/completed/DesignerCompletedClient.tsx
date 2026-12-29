@@ -1,5 +1,6 @@
 // @ts-nocheck
 "use client";
+import { Glyph } from "@/components/ui/Glyph";
 import { useState } from "react";
 import { Star, CheckCircle2, Clock, RotateCcw, ChevronDown, ChevronUp } from "lucide-react";
 import { formatDate, TURNAROUND_OPTIONS } from "@/lib/utils";
@@ -132,7 +133,7 @@ export function DesignerCompletedClient({
         avatar={designerAvatar}
         badge="Designer"
         badgeColor="#10B981"
-        avatarGradient="linear-gradient(135deg, #10B981, #06B6D4)"
+        avatarGradient="#10B981"
         right={
           avgRating ? (
             <span
@@ -144,7 +145,7 @@ export function DesignerCompletedClient({
           ) : undefined
         }
         title="Completed Jobs"
-        titleGradient="linear-gradient(135deg, #10B981, #06B6D4, #6366F1)"
+        titleGradient="#10B981"
         subtitle={`${orders.length} jobs completed · ${counts.approved} approved · ${counts.delivered} delivered · ${counts.fiveStar} top-rated`}
       />
 
@@ -215,7 +216,7 @@ export function DesignerCompletedClient({
                         <span
                           className="font-mono text-sm font-bold tracking-tight"
                           style={{
-                            background: "linear-gradient(90deg, #10B981, #06B6D4)",
+                            background: "#10B981",
                             WebkitBackgroundClip: "text",
                             WebkitTextFillColor: "transparent",
                           }}
@@ -240,7 +241,7 @@ export function DesignerCompletedClient({
                             border: `1px solid ${t.color}40`,
                           }}
                         >
-                          {t.icon} {t.label}
+                          <Glyph e={t.icon} /> {t.label}
                         </span>
                       </div>
                       <h3 className="mb-1 text-sm font-semibold" style={{ color: "var(--txt)" }}>
@@ -401,12 +402,12 @@ export function DesignerCompletedClient({
                             background:
                               f.file_type === "output"
                                 ? "rgba(16,185,129,0.08)"
-                                : "rgba(99,102,241,0.06)",
-                            color: f.file_type === "output" ? "#047857" : "#4338CA",
-                            border: `1px solid ${f.file_type === "output" ? "rgba(16,185,129,0.20)" : "rgba(99,102,241,0.18)"}`,
+                                : "rgba(37,99,235,0.06)",
+                            color: f.file_type === "output" ? "#047857" : "#1D4ED8",
+                            border: `1px solid ${f.file_type === "output" ? "rgba(16,185,129,0.20)" : "rgba(37,99,235,0.18)"}`,
                           }}
                         >
-                          {f.file_type === "output" ? "📎 " : "🖼 "}
+                          <Glyph e={f.file_type === "output" ? "📎 " : "🖼 "} />
                           {f.file_name}
                         </span>
                       ))}

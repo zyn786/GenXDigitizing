@@ -4,6 +4,7 @@
 // TieredPricingTable — volume discount pricing display
 // ============================================================
 
+import { Glyph } from "@/components/ui/Glyph";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import { formatCurrency } from "@/lib/utils";
@@ -35,7 +36,7 @@ export function TieredPricingTable({ fileCount }: TieredPricingTableProps) {
         className="hover:bg-[rgb(var(--elevated-rgb)/0.5)] flex w-full items-center justify-between gap-3 p-3 text-left transition-colors sm:p-4"
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm">📊</span>
+          <span className="text-sm"><Glyph e="📊" /></span>
           <div>
             <p className="text-[12px] font-semibold text-[var(--txt)] sm:text-[13px]">
               Volume pricing — save up to 30%

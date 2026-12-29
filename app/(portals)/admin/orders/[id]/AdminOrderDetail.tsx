@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -77,24 +78,24 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
 
 const CLR = {
-  purple: "#5B21B6",
-  purpleBg: "rgba(91,33,182,0.08)",
+  purple: "#1D4ED8",
+  purpleBg: "rgba(29,78,216,0.08)",
   cyan: "#0E7490",
   cyanBg: "rgba(14,116,144,0.08)",
   amber: "#92400E",
@@ -141,11 +142,11 @@ function Section({
   const clr = CARD_COLORS[colorIdx];
   return (
     <div
-      className="mb-3 rounded-2xl p-4 sm:p-5"
+      className="mb-3 rounded-xl p-4 sm:p-5"
       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
     >
       <div className="mb-3 flex items-center gap-2.5">
-        <span style={{ color: clr.icon }}>{icon}</span>
+        <span style={{ color: clr.icon }}><Glyph e={icon} /></span>
         <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)", margin: 0 }}>
           {title}
         </h3>
@@ -571,7 +572,7 @@ export function AdminOrderDetail({
 
       {/* Header strip */}
       <div
-        className="mb-4 rounded-2xl p-4 sm:p-5"
+        className="mb-4 rounded-xl p-4 sm:p-5"
         style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         {/* Mobile: stacked layout. Desktop: side-by-side */}
@@ -611,7 +612,7 @@ export function AdminOrderDetail({
                     border: `1px solid ${t.color}35`,
                   }}
                 >
-                  {t.icon} {t.label}
+                  <Glyph e={t.icon} /> {t.label}
                 </span>
               </div>
               {/* Price visible on mobile next to badges */}
@@ -737,7 +738,7 @@ export function AdminOrderDetail({
               <div
                 className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
                 style={{
-                  background: `linear-gradient(135deg,${CARD_COLORS[4].bg},${CARD_COLORS[4].icon})`,
+                  background: `${CARD_COLORS[4].bg}`,
                 }}
               >
                 {getInitials(clientUser?.full_name ?? client?.company_name ?? "?")}
@@ -888,7 +889,7 @@ export function AdminOrderDetail({
                             border: `1px solid ${CARD_COLORS[2].border}`,
                           }}
                         >
-                          ⚠️ Unreviewed
+                          <Glyph e="⚠️" /> Unreviewed
                         </span>
                       )}
                     </div>
@@ -1045,11 +1046,11 @@ export function AdminOrderDetail({
           {/* QA Review — Step 1: Designer submitted */}
           {order.status === "review" && (
             <div
-              className="mb-3 rounded-2xl p-4 sm:p-5"
+              className="mb-3 rounded-xl p-4 sm:p-5"
               style={{ background: "var(--surface)", border: `1px solid ${CARD_COLORS[2].border}` }}
             >
               <div className="mb-3 flex items-center gap-2">
-                <span className="text-lg">🔍</span>
+                <span className="text-lg"><Glyph e="🔍" /></span>
                 <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
                   Designer QA
                 </h3>
@@ -1106,7 +1107,7 @@ export function AdminOrderDetail({
                         background:
                           !qaRevisionNotes.trim() || qaSaving
                             ? "var(--border2)"
-                            : `linear-gradient(135deg,${CARD_COLORS[2].bg},${CARD_COLORS[5].bg})`,
+                            : `${CARD_COLORS[2].bg}`,
                         cursor: !qaRevisionNotes.trim() || qaSaving ? "not-allowed" : "pointer",
                       }}
                     >
@@ -1127,7 +1128,7 @@ export function AdminOrderDetail({
                       cursor: statusLoading ? "not-allowed" : "pointer",
                     }}
                   >
-                    ✅ Approve Design
+                    <Glyph e="✅" /> Approve Design
                   </button>
                   <button
                     onClick={() => setQaRevisionOpen(true)}
@@ -1138,7 +1139,7 @@ export function AdminOrderDetail({
                       color: CARD_COLORS[5].text,
                     }}
                   >
-                    ↩️ Request Revision
+                    <Glyph e="↩️" /> Request Revision
                   </button>
                 </div>
               )}
@@ -1148,11 +1149,11 @@ export function AdminOrderDetail({
           {/* Revision pending — waiting for designer to re-upload */}
           {order.status === "revision" && (
             <div
-              className="mb-3 rounded-2xl p-4 sm:p-5"
+              className="mb-3 rounded-xl p-4 sm:p-5"
               style={{ background: "var(--surface)", border: `1px solid ${CARD_COLORS[5].border}` }}
             >
               <div className="mb-3 flex items-center gap-2">
-                <span className="text-lg">🔄</span>
+                <span className="text-lg"><Glyph e="🔄" /></span>
                 <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
                   Client Revision Requested
                 </h3>
@@ -1198,7 +1199,7 @@ export function AdminOrderDetail({
                 style={{
                   background: designerLoading
                     ? "var(--border2)"
-                    : `linear-gradient(135deg, ${CARD_COLORS[5].bg}, ${CARD_COLORS[2].bg})`,
+                    : `${CARD_COLORS[5].bg}`,
                   cursor: designerLoading ? "not-allowed" : "pointer",
                 }}
               >
@@ -1210,11 +1211,11 @@ export function AdminOrderDetail({
           {/* QA Review — Step 2: Release */}
           {order.status === "approved" && (
             <div
-              className="mb-3 rounded-2xl p-4 sm:p-5"
+              className="mb-3 rounded-xl p-4 sm:p-5"
               style={{ background: "var(--surface)", border: `1px solid ${CARD_COLORS[3].border}` }}
             >
               <div className="mb-3 flex items-center gap-2">
-                <span className="text-lg">📦</span>
+                <span className="text-lg"><Glyph e="📦" /></span>
                 <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
                   Release to Client
                 </h3>
@@ -1245,7 +1246,7 @@ export function AdminOrderDetail({
                     cursor: statusLoading ? "not-allowed" : "pointer",
                   }}
                 >
-                  🚀 Release to Client
+                  <Glyph e="🚀" /> Release to Client
                 </button>
                 <button
                   onClick={() => setQaRevisionOpen(true)}
@@ -1256,7 +1257,7 @@ export function AdminOrderDetail({
                     color: CARD_COLORS[5].text,
                   }}
                 >
-                  ↩️ Send Back
+                  <Glyph e="↩️" /> Send Back
                 </button>
               </div>
               {qaRevisionOpen && (
@@ -1300,7 +1301,7 @@ export function AdminOrderDetail({
                         background:
                           !qaRevisionNotes.trim() || qaSaving
                             ? "var(--border2)"
-                            : `linear-gradient(135deg,${CARD_COLORS[2].bg},${CARD_COLORS[5].bg})`,
+                            : `${CARD_COLORS[2].bg}`,
                         cursor: !qaRevisionNotes.trim() || qaSaving ? "not-allowed" : "pointer",
                       }}
                     >
@@ -1404,7 +1405,7 @@ export function AdminOrderDetail({
                           disabled={checkoutLoading}
                           className="flex-1 cursor-pointer rounded-xl border-none py-1.5 text-xs font-semibold text-white transition-all active:scale-95"
                           style={{
-                            background: `linear-gradient(135deg,${CARD_COLORS[4].bg},${CARD_COLORS[4].icon})`,
+                            background: `${CARD_COLORS[4].bg}`,
                             opacity: checkoutLoading ? 0.6 : 1,
                           }}
                         >
@@ -1486,7 +1487,7 @@ export function AdminOrderDetail({
                       style={{
                         background:
                           i === timeline.length - 1
-                            ? `linear-gradient(135deg,${CARD_COLORS[4].bg},${CARD_COLORS[3].bg})`
+                            ? `${CARD_COLORS[4].bg}`
                             : "var(--border2)",
                         border:
                           i === timeline.length - 1
@@ -1500,7 +1501,7 @@ export function AdminOrderDetail({
                       {evt.date ? formatDateTime(evt.date) : ""}
                     </div>
                     <div className="text-xs font-medium" style={{ color: "var(--txt)" }}>
-                      {evt.icon} {evt.label}
+                      <Glyph e={evt.icon} /> {evt.label}
                       {evt.detail && (
                         <span style={{ color: "var(--txt2)", fontWeight: 400 }}>
                           {" "}
@@ -1524,7 +1525,7 @@ export function AdminOrderDetail({
           onClick={() => setPreviewFile(null)}
         >
           <div
-            className="flex max-h-[92vh] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border"
+            className="flex max-h-[92vh] w-full max-w-[980px] flex-col overflow-hidden rounded-xl border"
             style={{ background: "var(--surface)", borderColor: "var(--border2)" }}
             onClick={(e) => e.stopPropagation()}
           >

@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -86,11 +87,11 @@ export default function ResetPasswordPage() {
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border2)] bg-[var(--surface)] p-8">
+        <div className="rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-8">
           {done ? (
             <div className="text-center">
-              <div className="mb-4 text-[52px]">✅</div>
-              <h2 className="mb-2.5 bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text font-syne text-[22px] font-bold text-transparent">
+              <div className="mb-4 text-[52px]"><Glyph e="✅" /></div>
+              <h2 className="mb-2.5 bg-[#2563EB] bg-clip-text font-syne text-[22px] font-bold text-transparent">
                 Password Updated!
               </h2>
               <p className="mb-5 text-sm text-[var(--txt2)]">
@@ -102,7 +103,7 @@ export default function ResetPasswordPage() {
             </div>
           ) : !ready ? (
             <div className="text-center">
-              <div className="mb-4 text-[40px]">🔐</div>
+              <div className="mb-4 text-[40px]"><Glyph e="🔐" /></div>
               <h2 className="mb-2.5 font-syne text-xl font-bold text-[var(--txt)]">
                 Verifying Reset Link…
               </h2>
@@ -120,7 +121,7 @@ export default function ResetPasswordPage() {
           ) : (
             <>
               <div className="mb-7 text-center">
-                <div className="mb-3.5 text-[40px]">🔑</div>
+                <div className="mb-3.5 text-[40px]"><Glyph e="🔑" /></div>
                 <h1 className="mb-2 font-syne text-2xl font-bold text-[var(--txt)]">
                   Set New Password
                 </h1>

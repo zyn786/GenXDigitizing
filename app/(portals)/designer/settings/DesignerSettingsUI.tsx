@@ -1,5 +1,6 @@
 // @ts-nocheck
 "use client";
+import { Glyph } from "@/components/ui/Glyph";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -34,10 +35,10 @@ const SPECIALTIES_OPTIONS = [
 
 const STAT_COLORS = [
   {
-    bgSoft: "rgba(124,58,237,0.08)",
-    border: "rgba(124,58,237,0.20)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bgSoft: "rgba(37,99,235,0.08)",
+    border: "rgba(37,99,235,0.20)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
     bgSoft: "rgba(16,185,129,0.08)",
@@ -118,13 +119,13 @@ export function DesignerSettingsUI({ user, profile }: any) {
     >
       {/* ── Profile strip ── */}
       <div
-        className="mb-5 rounded-2xl px-4 py-3"
+        className="mb-5 rounded-xl px-4 py-3"
         style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <div className="flex items-center gap-3">
           <div
             className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white"
-            style={{ background: "linear-gradient(135deg, #7C3AED, #D946EF)" }}
+            style={{ background: "#2563EB" }}
           >
             {designerAvatar ? (
               <Image
@@ -145,9 +146,9 @@ export function DesignerSettingsUI({ user, profile }: any) {
             <span
               className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold"
               style={{
-                background: "rgba(124,58,237,0.10)",
-                color: "#6D28D9",
-                border: "1px solid rgba(124,58,237,0.25)",
+                background: "rgba(37,99,235,0.10)",
+                color: "#1D4ED8",
+                border: "1px solid rgba(37,99,235,0.25)",
               }}
             >
               Settings
@@ -168,7 +169,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
       <h2
         className="mb-1 font-syne text-xl font-bold leading-tight sm:text-2xl"
         style={{
-          background: "linear-gradient(135deg, #7C3AED, #D946EF)",
+          background: "#2563EB",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
           backgroundClip: "text",
@@ -215,7 +216,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
             return (
               <div
                 key={s.label}
-                className="rounded-2xl p-3 transition-all hover:translate-y-[-2px] sm:p-3.5"
+                className="rounded-xl p-3 transition-all hover:translate-y-[-2px] sm:p-3.5"
                 style={{
                   background: c.bgSoft,
                   border: `1px solid ${c.border}`,
@@ -227,7 +228,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
                     className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg"
                     style={{ background: c.bgSoft, color: c.icon }}
                   >
-                    {s.icon}
+                    <Glyph e={s.icon} />
                   </div>
                   <span
                     className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
@@ -259,14 +260,14 @@ export function DesignerSettingsUI({ user, profile }: any) {
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-5 py-2.5 text-[12px] font-semibold transition-all active:scale-95 sm:flex-none sm:text-[13px]"
               style={{
                 background: isActive
-                  ? "linear-gradient(135deg, #7C3AED, #D946EF)"
+                  ? "#2563EB"
                   : "var(--elevated)",
                 color: isActive ? "#fff" : txt2,
                 borderColor: isActive ? "transparent" : "var(--border2)",
-                boxShadow: isActive ? "0 2px 12px rgba(124,58,237,0.20)" : "none",
+                boxShadow: isActive ? "0 2px 12px rgba(37,99,235,0.20)" : "none",
               }}
             >
-              {tab.icon} {tab.label}
+              <Glyph e={tab.icon} /> {tab.label}
             </button>
           );
         })}
@@ -275,7 +276,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
       {/* ── Profile section ── */}
       {section === "profile" && (
         <div
-          className="mb-5 rounded-2xl p-4 sm:p-6"
+          className="mb-5 rounded-xl p-4 sm:p-6"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <h3
@@ -284,7 +285,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
           >
             <div
               className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg"
-              style={{ background: "rgba(124,58,237,0.10)", color: "#7C3AED" }}
+              style={{ background: "rgba(37,99,235,0.10)", color: "#2563EB" }}
             >
               <User size={13} />
             </div>
@@ -310,8 +311,8 @@ export function DesignerSettingsUI({ user, profile }: any) {
                   fontFamily: "Inter, sans-serif",
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#7C3AED";
-                  e.target.style.boxShadow = "0 0 0 3px rgba(124,58,237,0.10)";
+                  e.target.style.borderColor = "#2563EB";
+                  e.target.style.boxShadow = "0 0 0 3px rgba(37,99,235,0.10)";
                 }}
                 onBlur={(e) => {
                   e.target.style.borderColor = "var(--border2)";
@@ -357,9 +358,9 @@ export function DesignerSettingsUI({ user, profile }: any) {
                       onClick={() => toggleSpecialty(s)}
                       className="cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-all active:scale-95"
                       style={{
-                        background: active ? "rgba(124,58,237,0.12)" : "var(--elevated)",
-                        color: active ? "#7C3AED" : txt3,
-                        border: `1.5px solid ${active ? "rgba(124,58,237,0.35)" : "var(--border2)"}`,
+                        background: active ? "rgba(37,99,235,0.12)" : "var(--elevated)",
+                        color: active ? "#2563EB" : txt3,
+                        border: `1.5px solid ${active ? "rgba(37,99,235,0.35)" : "var(--border2)"}`,
                       }}
                     >
                       {s}
@@ -376,8 +377,8 @@ export function DesignerSettingsUI({ user, profile }: any) {
             className="mt-5 w-full cursor-pointer rounded-xl border-none py-3 text-[13px] font-semibold text-white transition-all active:scale-[0.98]"
             style={{
               background: saving
-                ? "linear-gradient(135deg, #7C3AED, #D946EF)"
-                : "linear-gradient(135deg, #7C3AED, #D946EF)",
+                ? "#2563EB"
+                : "#2563EB",
               opacity: saving ? 0.7 : 1,
             }}
           >
@@ -389,7 +390,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
       {/* ── Performance section ── */}
       {section === "performance" && (
         <div
-          className="mb-5 rounded-2xl p-4 sm:p-6"
+          className="mb-5 rounded-xl p-4 sm:p-6"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <h3
@@ -424,7 +425,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
 
               <div className="space-y-0">
                 {[
-                  ["Total Orders", profile.total_orders ?? "—", "#7C3AED", <BarChart3 size={13} />],
+                  ["Total Orders", profile.total_orders ?? "—", "#2563EB", <BarChart3 size={13} />],
                   [
                     "Completed",
                     profile.completed_orders ?? "—",
@@ -452,7 +453,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
                     style={{ borderBottom: "1px solid var(--border)" }}
                   >
                     <div className="flex items-center gap-2" style={{ color: txt2 }}>
-                      <span style={{ color: c }}>{icon}</span>
+                      <span style={{ color: c }}><Glyph e={icon} /></span>
                       <span>{l}</span>
                     </div>
                     <span className="font-syne text-[15px] font-bold" style={{ color: c }}>
@@ -467,7 +468,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
               className="rounded-xl py-12 text-center"
               style={{ background: "var(--elevated)", border: "1px solid var(--border)" }}
             >
-              <p className="mb-2 text-3xl">📊</p>
+              <p className="mb-2 text-3xl"><Glyph e="📊" /></p>
               <p className="text-[13px]" style={{ color: txt3 }}>
                 No performance data yet
               </p>
@@ -484,7 +485,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
               border: "1px solid rgba(16,185,129,0.18)",
             }}
           >
-            <span className="mt-0.5 flex-shrink-0 text-lg">♾️</span>
+            <span className="mt-0.5 flex-shrink-0 text-lg"><Glyph e="♾️" /></span>
             <div>
               <p className="mb-0.5 text-[13px] font-semibold" style={{ color: "#047857" }}>
                 Free Revisions

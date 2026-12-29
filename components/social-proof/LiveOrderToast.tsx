@@ -1,7 +1,7 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { serviceEmoji, serviceAccent } from "./data";
 import type { LiveNotification } from "./data";
@@ -38,16 +38,13 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
   const firstName = clientName.split(" ")[0] || clientName;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 80, y: 16, scale: 0.95 }}
-      animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-      exit={{ opacity: 0, x: 80, y: -8, scale: 0.95 }}
-      transition={{ type: "spring", stiffness: 350, damping: 30 }}
+    <div
+      data-anim="toast-in"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={() => setIsPaused(true)}
       onTouchEnd={() => setIsPaused(false)}
-      className="pointer-events-auto relative flex w-[300px] select-none items-start gap-3 overflow-hidden rounded-2xl p-3.5 pr-10 sm:w-[340px] sm:p-4"
+      className="pointer-events-auto relative flex w-[300px] select-none items-start gap-3 overflow-hidden rounded-xl p-3.5 pr-10 sm:w-[340px] sm:p-4"
       style={{
         background: "#FFFFFF",
         border: "1px solid var(--border2)",
@@ -59,7 +56,7 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
         className="absolute left-0 right-0 top-0 h-[2.5px]"
         style={{ background: "var(--border)" }}
       >
-        <motion.div
+        <div
           className="h-full rounded-r-full"
           style={{
             background: `linear-gradient(90deg, ${accent}, ${accent}88)`,
@@ -70,9 +67,8 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
 
       {/* Pause indicator */}
       {isPaused && (
-        <motion.div
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
+          data-anim="fade-up"
           className="absolute left-4 top-3 z-10 rounded-full border px-2 py-0.5 text-[9px] font-semibold"
           style={{
             background: "var(--elevated)",
@@ -81,7 +77,7 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
           }}
         >
           Paused
-        </motion.div>
+        </div>
       )}
 
       {/* Close button */}
@@ -99,7 +95,7 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
 
       {/* Service icon */}
       <div className="flex flex-shrink-0 flex-col items-center gap-1 pt-0.5">
-        <span className="text-lg leading-none sm:text-xl">{emoji}</span>
+        <span className="text-lg leading-none sm:text-xl"><Glyph e={emoji} /></span>
       </div>
 
       {/* Content */}
@@ -125,7 +121,7 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
               border: `1px solid ${accent}25`,
             }}
           >
-            {emoji} {serviceLabel}
+            <Glyph e={emoji} /> {serviceLabel}
           </span>
         </p>
         <p className="mt-1.5 text-[10px] font-medium" style={{ color: "var(--txt3)" }}>
@@ -141,16 +137,15 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
 
       {/* Pause ring */}
       {isPaused && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="pointer-events-none absolute inset-0 rounded-2xl"
+        <div
+          data-anim="fade"
+          className="pointer-events-none absolute inset-0 rounded-xl"
           style={{
             border: `2px solid ${accent}30`,
             boxShadow: `inset 0 0 24px ${accent}08`,
           }}
         />
       )}
-    </motion.div>
+    </div>
   );
 }

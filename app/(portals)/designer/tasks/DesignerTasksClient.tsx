@@ -1,5 +1,6 @@
 // @ts-nocheck
 "use client";
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -83,7 +84,7 @@ function SLABadge({ deadline, turnaround }: { deadline: string; turnaround: stri
         whiteSpace: "nowrap",
       }}
     >
-      {t.icon} {text}
+      <Glyph e={t.icon} /> {text}
     </span>
   );
 }
@@ -111,11 +112,11 @@ const STAT_COLORS = [
     text: "#C2410C",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.20)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.20)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
 ];
 
@@ -282,13 +283,13 @@ export function DesignerTasksClient({
     >
       {/* ── Profile strip (top) ── */}
       <div
-        className="mb-5 rounded-2xl px-4 py-3"
+        className="mb-5 rounded-xl px-4 py-3"
         style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <div className="flex items-center gap-3">
           <div
             className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white"
-            style={{ background: "linear-gradient(135deg, #7C3AED, #D946EF)" }}
+            style={{ background: "#2563EB" }}
           >
             {designerAvatar ? (
               <img
@@ -323,7 +324,7 @@ export function DesignerTasksClient({
       <h2
         className="mb-1 font-syne text-xl font-bold leading-tight sm:text-2xl"
         style={{
-          background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+          background: "#2563EB",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
           backgroundClip: "text",
@@ -365,7 +366,7 @@ export function DesignerTasksClient({
           return (
             <div
               key={s.label}
-              className="rounded-2xl p-3 transition-all hover:translate-y-[-2px] sm:p-3.5"
+              className="rounded-xl p-3 transition-all hover:translate-y-[-2px] sm:p-3.5"
               style={{
                 background: c.bgSoft,
                 border: `1px solid ${c.border}`,
@@ -377,7 +378,7 @@ export function DesignerTasksClient({
                   className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
                   style={{ background: c.bgSoft, color: c.icon }}
                 >
-                  {s.icon}
+                  <Glyph e={s.icon} />
                 </div>
                 <span
                   className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
@@ -409,13 +410,13 @@ export function DesignerTasksClient({
           className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
           style={{
             background:
-              filter === "all" ? "linear-gradient(135deg, #6366F1, #3B82F6)" : "var(--elevated)",
+              filter === "all" ? "#2563EB" : "var(--elevated)",
             color: filter === "all" ? "#fff" : txt2,
             borderColor: filter === "all" ? "transparent" : "var(--border2)",
-            boxShadow: filter === "all" ? "0 2px 12px rgba(99,102,241,0.20)" : "none",
+            boxShadow: filter === "all" ? "0 2px 12px rgba(37,99,235,0.20)" : "none",
           }}
         >
-          📋 All <span className="text-[10px] opacity-75">({counts.all})</span>
+          <Glyph e="📋" /> All <span className="text-[10px] opacity-75">({counts.all})</span>
         </button>
         {[
           { key: "urgent", label: "Urgent", icon: "🔥", c: PC.urgent },
@@ -435,7 +436,7 @@ export function DesignerTasksClient({
                 boxShadow: isActive ? `0 2px 12px ${tab.c.glow}` : "none",
               }}
             >
-              {tab.icon} {tab.label}{" "}
+              <Glyph e={tab.icon} /> {tab.label}{" "}
               <span className="text-[10px] opacity-80">({counts[tab.key]})</span>
             </button>
           );
@@ -445,10 +446,10 @@ export function DesignerTasksClient({
       {/* ── Active task list ── */}
       {tasks.length === 0 ? (
         <div
-          className="mb-5 rounded-2xl border py-14 text-center"
+          className="mb-5 rounded-xl border py-14 text-center"
           style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
-          <p className="mb-3 text-4xl">📭</p>
+          <p className="mb-3 text-4xl"><Glyph e="📭" /></p>
           <p className="font-syne text-lg font-bold" style={{ color: txt }}>
             No active tasks
           </p>
@@ -458,10 +459,10 @@ export function DesignerTasksClient({
         </div>
       ) : filtered.length === 0 ? (
         <div
-          className="mb-5 rounded-2xl border py-14 text-center"
+          className="mb-5 rounded-xl border py-14 text-center"
           style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
-          <p className="mb-3 text-4xl">📭</p>
+          <p className="mb-3 text-4xl"><Glyph e="📭" /></p>
           <p className="font-syne text-lg font-bold" style={{ color: txt }}>
             No matching tasks
           </p>
@@ -480,7 +481,7 @@ export function DesignerTasksClient({
             return (
               <div
                 key={o.id}
-                className="overflow-hidden rounded-2xl transition-all"
+                className="overflow-hidden rounded-xl transition-all"
                 style={{
                   background: "var(--surface)",
                   border: `1px solid var(--border)`,
@@ -501,7 +502,7 @@ export function DesignerTasksClient({
                         <span
                           className="font-mono text-[13px] font-bold tracking-tight sm:text-[14px]"
                           style={{
-                            background: "linear-gradient(90deg, #7C3AED, #06B6D4)",
+                            background: "#2563EB",
                             WebkitBackgroundClip: "text",
                             WebkitTextFillColor: "transparent",
                           }}
@@ -554,7 +555,7 @@ export function DesignerTasksClient({
                           className="mt-1.5 max-w-[280px] truncate text-[11px]"
                           style={{ color: txt3 }}
                         >
-                          📝 {o.placement_notes}
+                          <Glyph e="📝" /> {o.placement_notes}
                         </p>
                       )}
                     </div>
@@ -579,7 +580,7 @@ export function DesignerTasksClient({
                         className="mb-3 rounded-xl p-3 text-[12px]"
                         style={{ background: "var(--elevated)", color: txt2, lineHeight: 1.5 }}
                       >
-                        📝 {o.placement_notes}
+                        <Glyph e="📝" /> {o.placement_notes}
                       </div>
                     )}
                     <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -858,7 +859,7 @@ export function DesignerTasksClient({
                           disabled={isUpd}
                           className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-none px-4 py-2.5 text-[12px] font-semibold text-white transition-all active:scale-[0.98] sm:text-[13px]"
                           style={{
-                            background: "linear-gradient(135deg, #06B6D4, #10B981)",
+                            background: "#06B6D4",
                             width: "fit-content",
                           }}
                         >
@@ -872,7 +873,7 @@ export function DesignerTasksClient({
                             setUploadFiles([]);
                           }}
                           className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-none px-4 py-2.5 text-[12px] font-semibold text-white transition-all active:scale-[0.98] sm:text-[13px]"
-                          style={{ background: "linear-gradient(135deg, #7C3AED, #D946EF)" }}
+                          style={{ background: "#2563EB" }}
                         >
                           ⬆ Upload Completed File
                         </button>
@@ -885,7 +886,7 @@ export function DesignerTasksClient({
                             border: "1px solid rgba(245,158,11,0.20)",
                           }}
                         >
-                          <span className="flex-shrink-0 text-lg">🔍</span>
+                          <span className="flex-shrink-0 text-lg"><Glyph e="🔍" /></span>
                           <div>
                             <div
                               className="mb-1 text-[13px] font-semibold"
@@ -907,7 +908,7 @@ export function DesignerTasksClient({
                             border: "1px solid rgba(6,182,212,0.20)",
                           }}
                         >
-                          <span className="flex-shrink-0 text-lg">✅</span>
+                          <span className="flex-shrink-0 text-lg"><Glyph e="✅" /></span>
                           <div>
                             <div
                               className="mb-1 text-[13px] font-semibold"
@@ -930,7 +931,7 @@ export function DesignerTasksClient({
                           }}
                         >
                           <div className="flex items-start gap-3">
-                            <span className="flex-shrink-0 text-lg">↩️</span>
+                            <span className="flex-shrink-0 text-lg"><Glyph e="↩️" /></span>
                             <div>
                               <div
                                 className="mb-1 text-[13px] font-semibold"
@@ -947,7 +948,7 @@ export function DesignerTasksClient({
                                     lineHeight: 1.5,
                                   }}
                                 >
-                                  📝 {o.admin_notes}
+                                  <Glyph e="📝" /> {o.admin_notes}
                                 </div>
                               )}
                             </div>
@@ -958,7 +959,7 @@ export function DesignerTasksClient({
                               setUploadFiles([]);
                             }}
                             className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-none px-4 py-2.5 text-[12px] font-semibold text-white transition-all active:scale-[0.98]"
-                            style={{ background: "linear-gradient(135deg, #E76F2E, #EF4444)" }}
+                            style={{ background: "#E76F2E" }}
                           >
                             ⬆ Re-upload Fixed File
                           </button>
@@ -972,7 +973,7 @@ export function DesignerTasksClient({
                             border: "1px solid rgba(16,185,129,0.20)",
                           }}
                         >
-                          <span className="flex-shrink-0 text-lg">🚀</span>
+                          <span className="flex-shrink-0 text-lg"><Glyph e="🚀" /></span>
                           <div>
                             <div
                               className="mb-1 text-[13px] font-semibold"
@@ -999,7 +1000,7 @@ export function DesignerTasksClient({
       {completedOrders && completedOrders.length > 0 && (
         <div className="mb-5">
           <div className="mb-3 flex items-center gap-2.5">
-            <span className="text-lg">✅</span>
+            <span className="text-lg"><Glyph e="✅" /></span>
             <span className="font-syne text-[14px] font-bold" style={{ color: txt }}>
               Completed Orders
             </span>
@@ -1019,7 +1020,7 @@ export function DesignerTasksClient({
             {(showCompleted ? completedOrders : completedOrders.slice(0, 5)).map((o: any) => (
               <div
                 key={o.id}
-                className="cursor-pointer overflow-hidden rounded-2xl transition-all hover:shadow-sm active:scale-[0.99]"
+                className="cursor-pointer overflow-hidden rounded-xl transition-all hover:shadow-sm active:scale-[0.99]"
                 style={{
                   background: "var(--surface)",
                   border: "1px solid var(--border)",
@@ -1034,7 +1035,7 @@ export function DesignerTasksClient({
                         <span
                           className="font-mono text-[13px] font-bold tracking-tight"
                           style={{
-                            background: "linear-gradient(90deg, #7C3AED, #06B6D4)",
+                            background: "#2563EB",
                             WebkitBackgroundClip: "text",
                             WebkitTextFillColor: "transparent",
                           }}
@@ -1113,7 +1114,7 @@ export function DesignerTasksClient({
         >
           <div className="flex h-full items-center justify-center p-4">
             <div
-              className="w-full rounded-2xl border border-[var(--border)] shadow-2xl sm:max-w-xl"
+              className="w-full rounded-xl border border-[var(--border)] shadow-2xl sm:max-w-xl"
               style={{
                 background: "var(--bg)",
                 maxHeight: "90vh",
@@ -1132,7 +1133,7 @@ export function DesignerTasksClient({
                     <p
                       className="truncate font-mono text-lg font-bold tracking-tight sm:text-xl"
                       style={{
-                        background: "linear-gradient(90deg, #7C3AED, #06B6D4)",
+                        background: "#2563EB",
                         WebkitBackgroundClip: "text",
                         WebkitTextFillColor: "transparent",
                       }}
@@ -1163,7 +1164,7 @@ export function DesignerTasksClient({
                               border: `1px solid ${tt.color}40`,
                             }}
                           >
-                            {tt.icon} {tt.label}
+                            <Glyph e={tt.icon} /> {tt.label}
                           </span>
                         );
                       })()}
@@ -1496,7 +1497,7 @@ export function DesignerTasksClient({
           onClick={() => setPreviewFile(null)}
         >
           <div
-            className="flex max-h-[92vh] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border"
+            className="flex max-h-[92vh] w-full max-w-[980px] flex-col overflow-hidden rounded-xl border"
             style={{ background: "var(--surface)", borderColor: "var(--border2)" }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -1591,7 +1592,7 @@ export function DesignerTasksClient({
           }}
         >
           <div
-            className="max-h-[85vh] w-full max-w-[520px] overflow-y-auto rounded-2xl p-5 sm:p-6"
+            className="max-h-[85vh] w-full max-w-[520px] overflow-y-auto rounded-xl p-5 sm:p-6"
             style={{ background: "var(--bg)", border: "1px solid var(--border2)" }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -1724,7 +1725,7 @@ export function DesignerTasksClient({
                 background:
                   uploading || uploadFiles.length === 0
                     ? "var(--border2)"
-                    : "linear-gradient(135deg, #7C3AED, #D946EF)",
+                    : "#2563EB",
               }}
             >
               {uploading

@@ -1,8 +1,8 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   Check,
@@ -40,7 +40,7 @@ const SERVICES = [
       "Rush 6h / Urgent 3h — always free",
     ],
     color: "#2563EB",
-    grad: "linear-gradient(135deg, #2563EB, #1D4ED8)",
+    grad: "#2563EB",
     icon: Shirt,
   },
   {
@@ -60,7 +60,7 @@ const SERVICES = [
       "Free revisions & format conversions",
     ],
     color: "#F97316",
-    grad: "linear-gradient(135deg, #F97316, #EA580C)",
+    grad: "#F97316",
     icon: PenTool,
   },
   {
@@ -84,7 +84,7 @@ const SERVICES = [
       "Free revisions & fast turnaround",
     ],
     color: "#16A34A",
-    grad: "linear-gradient(135deg, #16A34A, #15803D)",
+    grad: "#16A34A",
     icon: FileText,
   },
 ];
@@ -113,7 +113,7 @@ function PortfolioThumb({ item, onClick }: { item: PortfolioItem; onClick: () =>
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-2xl opacity-30">
-            {item.category?.emoji || "✦"}
+            <Glyph e={item.category?.emoji || "✦"} />
           </div>
         )}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-2 sm:p-3">
@@ -181,35 +181,27 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
         />
         <GradientOrb color="#F97316" size={280} className="right-[5%] top-[10%] opacity-10" />
 
-        <motion.span
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-4 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]"
+        <span
+          className="mb-4 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]" data-anim="fade-up"
         >
           Our Services
-        </motion.span>
+        </span>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="mb-4 font-syne text-[clamp(32px,7vw,64px)] font-bold leading-[1.08] sm:mb-5"
+        <h1
+          className="mb-4 font-syne text-[clamp(32px,7vw,64px)] font-bold leading-[1.08] sm:mb-5" data-anim="fade-up" style={{ animationDelay: "0.05s" }}
         >
           Premium Embroidery
-          <span className="block bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+          <span className="block text-[#2563EB]">
             Production Services
           </span>
-        </motion.h1>
+        </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mx-auto max-w-2xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg"
+        <p
+          className="mx-auto max-w-2xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg" data-anim="fade-up" style={{ animationDelay: "0.1s" }}
         >
           Professional digitizing, vector redraws, and custom patch design — built for serious
           embroidery businesses.
-        </motion.p>
+        </p>
       </section>
 
       {/* ── BROWSE BY SERVICE ──────────────────────────── */}
@@ -255,7 +247,7 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
                   emoji: "🎩",
                   label: "3D Puff",
                   href: "/services/3d-puff-digitizing",
-                  color: "#7C3AED",
+                  color: "#2563EB",
                 },
                 {
                   emoji: "✨",
@@ -287,7 +279,7 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
                   href: "/services/towels-digitizing",
                   color: "#06B6D4",
                 },
-                { emoji: "🎒", label: "Bags", href: "/services/bags-digitizing", color: "#8B5CF6" },
+                { emoji: "🎒", label: "Bags", href: "/services/bags-digitizing", color: "#3B82F6" },
                 {
                   emoji: "👔",
                   label: "Uniforms",
@@ -310,13 +302,13 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
                 <Link
                   key={svc.href}
                   href={svc.href}
-                  className="group flex flex-col items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--border3)] hover:shadow-lg sm:p-4"
+                  className="group flex flex-col items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 transition-all duration-200 hover:border-[var(--border3)] hover:shadow-lg sm:p-4"
                 >
                   <div
                     className="flex h-10 w-10 items-center justify-center rounded-xl text-xl sm:h-12 sm:w-12 sm:text-2xl"
-                    style={{ background: `${svc.color}12`, border: `2px solid ${svc.color}25` }}
+                    style={{ background: `${svc.color}12`, border: `2px solid ${svc.color}25`, color: svc.color }}
                   >
-                    {svc.emoji}
+                    <Glyph e={svc.emoji} />
                   </div>
                   <span className="text-center text-[11px] font-semibold leading-tight text-[var(--txt)] group-hover:text-[var(--txt)] sm:text-xs">
                     {svc.label}
@@ -354,13 +346,14 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
                   >
                     {/* Icon badge */}
                     <div
-                      className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl text-2xl sm:mx-0 sm:mb-5 sm:h-14 sm:w-14 sm:text-3xl"
+                      className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl text-2xl sm:mx-0 sm:mb-5 sm:h-14 sm:w-14 sm:text-3xl"
                       style={{
                         background: `${svc.color}12`,
                         border: `2px solid ${svc.color}25`,
+                        color: svc.color,
                       }}
                     >
-                      {svc.emoji}
+                      <Glyph e={svc.emoji} />
                     </div>
 
                     <h2
@@ -425,7 +418,7 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
 
                   {/* Artwork/Image side */}
                   <div className={`hidden sm:block ${isReversed ? "lg:order-1" : "lg:order-2"}`}>
-                    <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--elevated)]">
+                    <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--elevated)]">
                       {featuredSample ? (
                         <Image
                           src={featuredSample.images[0].url}
@@ -437,13 +430,10 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
                       ) : (
                         <div className="p-8 text-center">
                           <div
-                            className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl text-4xl"
-                            style={{
-                              background: `linear-gradient(135deg, ${svc.color}, ${svc.color}CC)`,
-                              boxShadow: `0 12px 32px ${svc.color}30`,
-                            }}
+                            className="mx-auto flex h-20 w-20 items-center justify-center rounded-xl text-4xl text-white"
+                            style={{ background: svc.color }}
                           >
-                            {svc.emoji}
+                            <Glyph e={svc.emoji} />
                           </div>
                           <p className="mt-4 text-sm text-[var(--txt3)]">Sample coming soon</p>
                         </div>
@@ -499,7 +489,7 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ── ALWAYS FREE (Green Box) ────────────────────────── */}
       <section className="py-0">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#16A34A] via-[#15803D] to-[#14532D] p-6 sm:rounded-3xl sm:p-10 md:p-14">
+          <div className="relative overflow-hidden rounded-xl bg-[#16A34A] p-6 sm:rounded-2xl sm:p-10 md:p-14">
             <div className="pointer-events-none absolute -right-[10%] -top-[20%] h-[300px] w-[300px] rounded-full bg-[#4ADE80] opacity-[0.10] blur-3xl" />
 
             <div className="relative z-10">
@@ -524,11 +514,11 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
                 ].map(([emoji, label, status], i) => (
                   <div
                     key={label}
-                    className="relative flex flex-col items-center overflow-hidden rounded-2xl bg-white p-5 text-center shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-xl md:p-6"
+                    className="relative flex flex-col items-center overflow-hidden rounded-xl bg-white p-5 text-center shadow-lg transition-all duration-300 hover:shadow-xl md:p-6"
                   >
-                    <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-[#4ADE80] to-[#16A34A]" />
+                    <div className="absolute left-0 right-0 top-0 h-1 bg-[#4ADE80]" />
                     <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#16A34A]/20 bg-[#F0FDF4] text-2xl">
-                      {emoji}
+                      <Glyph e={emoji} />
                     </div>
                     <div className="mb-1 text-sm font-bold text-[var(--txt)]">{label}</div>
                     <span className="inline-flex items-center gap-1 rounded-full border border-[#16A34A]/20 bg-[#16A34A]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#16A34A]">
@@ -545,7 +535,7 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ── FINAL CTA ──────────────────────────────────────── */}
       <section className="py-16 md:py-20">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
-          <div className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-white/90 p-8 text-center shadow-[0_0_60px_rgba(37,99,235,0.1)] sm:rounded-[36px] sm:p-12 md:p-16">
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-white/90 p-8 text-center shadow-[0_0_60px_rgba(37,99,235,0.1)] sm:rounded-[36px] sm:p-12 md:p-16">
             <GradientOrb
               color="#2563EB"
               size={260}

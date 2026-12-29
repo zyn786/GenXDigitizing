@@ -116,6 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              document.documentElement.classList.add('js');
               if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('/sw.js').catch(function(err){
                   console.error('[SW] Registration failed:', err);

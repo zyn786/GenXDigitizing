@@ -14,7 +14,7 @@ export function FreeSampleBanner({ variant = "default", className = "" }: FreeSa
   if (variant === "compact") {
     return (
       <div
-        className={`relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] p-4 sm:p-5 ${className}`}
+        className={`relative overflow-hidden rounded-xl bg-[#2563EB] p-4 sm:p-5 ${className}`}
       >
         <div className="relative z-10 flex flex-col items-center justify-between gap-3 sm:flex-row">
           <div className="flex items-center gap-2.5 text-white">
@@ -49,7 +49,7 @@ export function FreeSampleBanner({ variant = "default", className = "" }: FreeSa
   return (
     <section className={`py-10 sm:py-12 ${className}`}>
       <div className="mx-auto max-w-[1000px] px-4 sm:px-6 md:px-12">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F3460] via-[#1D4ED8] to-[#2563EB] p-8 text-center shadow-2xl sm:p-10 md:p-12">
+        <div className="relative overflow-hidden rounded-2xl bg-[#0F3460] p-8 text-center shadow-2xl sm:p-10 md:p-12">
           {/* Glow orbs */}
           <div className="pointer-events-none absolute -right-[10%] -top-[20%] h-[300px] w-[300px] rounded-full bg-[#60A5FA] opacity-[0.1] blur-3xl" />
           <div className="pointer-events-none absolute -bottom-[20%] -left-[10%] h-[250px] w-[250px] rounded-full bg-[#F97316] opacity-[0.08] blur-3xl" />
@@ -67,7 +67,7 @@ export function FreeSampleBanner({ variant = "default", className = "" }: FreeSa
 
             <h2 className="mb-3 font-syne text-2xl font-bold leading-[1.15] text-white sm:text-3xl md:text-4xl">
               New Clients Get{" "}
-              <span className="bg-gradient-to-r from-[#FBBF24] via-[#F97316] to-[#EF4444] bg-clip-text text-transparent">
+              <span className="text-[#FBBF24]">
                 One Free Sample
               </span>{" "}
               Digitizing

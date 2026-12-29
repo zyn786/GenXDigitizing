@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -53,17 +54,17 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
@@ -174,7 +175,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
     <div className="portal-content overflow-x-hidden" style={{ background: "var(--bg)" }}>
       {/* Hero header card */}
       <div
-        className="mb-5 rounded-2xl p-4 sm:p-6"
+        className="mb-5 rounded-xl p-4 sm:p-6"
         style={{
           background: `linear-gradient(135deg, ${clr[4].bgSoft}, ${clr[3].bgSoft}, ${clr[0].bgSoft})`,
           border: `1px solid ${clr[4].border}`,
@@ -183,7 +184,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
         <div className="mb-4 flex items-center gap-3 sm:gap-5">
           <div
             onClick={() => fileRef.current?.click()}
-            className="relative flex h-[60px] w-[60px] flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-[3px] transition-all active:scale-95 sm:h-[88px] sm:w-[88px]"
+            className="relative flex h-[60px] w-[60px] flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-[3px] transition-all active:scale-95 sm:h-[88px] sm:w-[88px]"
             style={{ borderColor: clr[4].border, boxShadow: `0 8px 24px ${clr[4].bgSoft}` }}
           >
             {avatarUrl ? (
@@ -197,7 +198,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
             ) : (
               <span
                 className="flex h-full w-full items-center justify-center font-syne text-xl font-bold text-white sm:text-3xl"
-                style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[5].bg})` }}
+                style={{ background: `${clr[4].bg}` }}
               >
                 {initials}
               </span>
@@ -223,7 +224,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
               <span
                 className="whitespace-nowrap"
                 style={{
-                  background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+                  background: "#2563EB",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   backgroundClip: "text",
@@ -231,7 +232,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
               >
                 {user.full_name || "there"}
               </span>
-              <span className="ml-1">👋</span>
+              <span className="ml-1"><Glyph e="👋" /></span>
             </h2>
             <p className="mt-1 text-[12px] sm:text-[13px]" style={{ color: txt2 }}>
               {stats.total > 0
@@ -247,7 +248,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
             style={{
               background:
                 subscription.status === "active"
-                  ? "linear-gradient(135deg, rgba(245,158,11,0.06), rgba(139,92,246,0.04))"
+                  ? "linear-gradient(135deg, rgba(245,158,11,0.06), rgba(59,130,246,0.04))"
                   : "rgba(249,115,22,0.04)",
               border:
                 subscription.status === "active"
@@ -287,7 +288,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
             <Link
               href="/client/subscribe"
               className="ml-auto flex-shrink-0 font-bold no-underline"
-              style={{ color: "#7C3AED" }}
+              style={{ color: "#2563EB" }}
             >
               Manage
             </Link>
@@ -297,7 +298,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
           <div
             className="mb-2.5 flex items-center gap-1.5 rounded-lg p-2"
             style={{
-              background: "linear-gradient(135deg, rgba(37,99,235,0.06), rgba(124,58,237,0.04))",
+              background: "linear-gradient(135deg, rgba(37,99,235,0.06), rgba(37,99,235,0.04))",
               border: "1px solid rgba(37,99,235,0.15)",
             }}
           >
@@ -318,7 +319,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
           <Link href="/client/new-order" className="flex-1">
             <button
               className="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border-none px-2 py-2 text-[11px] font-bold text-white transition-all active:scale-95"
-              style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[5].bg})` }}
+              style={{ background: `${clr[4].bg}` }}
             >
               <Plus size={13} />
               Order
@@ -399,7 +400,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
       {actualPending > 0 && (
         <Link href="/client/my-orders" className="no-underline">
           <div
-            className="mb-5 flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 transition-all hover:translate-y-[-2px] active:scale-[0.99] sm:p-5"
+            className="mb-5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 transition-all hover:translate-y-[-2px] active:scale-[0.99] sm:p-5"
             style={{
               background: `linear-gradient(135deg, ${clr[2].bgSoft}, rgba(249,115,22,0.05))`,
               borderColor: clr[2].border,
@@ -439,7 +440,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
       <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
         {/* Pricing */}
         <div
-          className="rounded-2xl p-4 sm:p-5"
+          className="rounded-xl p-4 sm:p-5"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <div className="mb-3 flex items-center justify-between">
@@ -468,7 +469,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
                     className="flex items-center gap-2 px-3 py-2"
                     style={{ background: c.bgSoft }}
                   >
-                    <span className="text-sm">{meta.emoji}</span>
+                    <span className="text-sm"><Glyph e={meta.emoji} /></span>
                     <span className="text-xs font-bold" style={{ color: c.text }}>
                       {cat === "digitizing"
                         ? "Embroidery Digitizing"
@@ -533,7 +534,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
 
         {/* Recent orders */}
         <div
-          className="rounded-2xl p-4 sm:p-5"
+          className="rounded-xl p-4 sm:p-5"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <div className="mb-3 flex items-center justify-between">
@@ -551,7 +552,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
           {recentOrders.length === 0 ? (
             <div className="py-10 text-center">
               <div
-                className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl"
+                className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl"
                 style={{ background: clr[0].bgSoft }}
               >
                 <Package size={22} style={{ color: clr[0].icon }} />
@@ -565,7 +566,7 @@ export function ClientDashboard({ user, stats, recentOrders, tiers, pendingRevie
               <Link href="/client/new-order">
                 <button
                   className="cursor-pointer rounded-xl border-none px-5 py-2.5 text-xs font-semibold text-white"
-                  style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})` }}
+                  style={{ background: `${clr[4].bg}` }}
                 >
                   <Plus size={12} className="mr-1 inline" /> Place First Order
                 </button>

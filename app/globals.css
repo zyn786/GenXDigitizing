@@ -12,26 +12,28 @@ html {
    Background: warm off-white #FAFAF9 | Cards: #F7F8FF
 ═══════════════════════════════ */
 :root {
-  /* Surfaces — Warm off-white / dark grey */
+  /* Surfaces — warm off-white page, white cards, neutral fills.
+     (--surface was a blue-tinted #f7f8ff and --elevated a heavy #e5e7eb grey:
+     cards looked tinted and every stat tile / hover read as a grey slab.) */
   --bg: #fafaf9;
-  --surface: #f7f8ff;
-  --elevated: #e5e7eb;
-  --elevated2: #d1d5db;
+  --surface: #ffffff;
+  --elevated: #f4f4f5;
+  --elevated2: #e4e4e7;
 
   /* RGB channels — for Tailwind opacity modifiers (bg-[rgb(var(--bg-rgb)/0.95)]) */
   --bg-rgb: 250 250 249;
-  --surface-rgb: 247 248 255;
-  --elevated-rgb: 229 231 235;
-  --elevated2-rgb: 209 213 219;
+  --surface-rgb: 255 255 255;
+  --elevated-rgb: 244 244 245;
+  --elevated2-rgb: 228 228 231;
 
   /* Text — Near-black / darker grey */
   --txt: #050816;
   --txt2: #374151;
   --txt3: #6b7280;
 
-  /* Borders — increased contrast */
-  --border: rgba(5, 8, 22, 0.1);
-  --border2: rgba(5, 8, 22, 0.16);
+  /* Borders — hairline by default, stronger only when it carries meaning */
+  --border: rgba(5, 8, 22, 0.08);
+  --border2: rgba(5, 8, 22, 0.14);
   --border3: rgba(5, 8, 22, 0.22);
 
   /* Brand accents — Blue / Orange / Green */
@@ -95,6 +97,10 @@ textarea,
   body {
     @apply antialiased;
     font-family: var(--font-inter), "Inter", sans-serif;
+    /* Inter's open digits and single-storey forms: crisper UI text */
+    font-feature-settings:
+      "cv11" 1,
+      "ss01" 1;
     background-color: var(--bg);
     color: var(--txt);
     font-size: 0.875rem; /* 14px — matches text-md token */
@@ -258,25 +264,24 @@ textarea,
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    @apply rounded-2xl p-5 shadow-card;
+    @apply rounded-xl p-5 shadow-card;
   }
   .card-sm {
     background: var(--surface);
     border: 1px solid var(--border);
-    @apply rounded-2xl p-4 shadow-card;
+    @apply rounded-xl p-4 shadow-card;
   }
   .stat-card {
-    background: var(--elevated);
+    background: var(--surface);
     border: 1px solid var(--border);
-    @apply rounded-2xl p-4;
+    @apply rounded-xl p-4 shadow-card;
   }
   .card-hover {
-    @apply card cursor-pointer transition-all duration-200;
+    @apply card cursor-pointer transition-[border-color,box-shadow] duration-150;
   }
   .card-hover:hover {
-    border-color: var(--border3);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    border-color: var(--border2);
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
   }
 
   /* ── Form inputs ────────────────────────────────────────── */
@@ -339,8 +344,9 @@ textarea,
   .data-table tbody tr {
     @apply transition-colors;
   }
+  /* Cards are white now, so a white hover would be invisible */
   .data-table tbody tr:hover td {
-    background: var(--surface);
+    background: var(--bg);
   }
 
   /* ── Portal Layout ───────────────────────────────────────── */
@@ -359,15 +365,17 @@ textarea,
   .portal-topbar {
     @apply flex flex-shrink-0 items-center justify-between px-3 sm:px-6;
     @apply sticky top-0 z-30;
-    min-height: 48px;
+    min-height: 52px;
     padding-top: 8px;
     padding-bottom: 8px;
-    background: var(--surface);
+    background: rgb(var(--surface-rgb) / 0.88);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid var(--border);
   }
   @media (min-width: 640px) {
     .portal-topbar {
-      min-height: 56px;
+      min-height: 60px;
       padding-top: 10px;
       padding-bottom: 10px;
     }
@@ -377,6 +385,19 @@ textarea,
     overflow-x: hidden;
     word-wrap: break-word;
     scroll-behavior: smooth;
+  }
+  /* Readable measure on wide monitors: content stops growing at 1400px and
+     centres, without every page needing its own max-width wrapper. */
+  @media (min-width: 1280px) {
+    .portal-topbar {
+      padding-left: max(2rem, calc((100% - 1400px) / 2));
+      padding-right: max(2rem, calc((100% - 1400px) / 2));
+    }
+    .portal-content {
+      padding-left: max(2rem, calc((100% - 1400px) / 2));
+      padding-right: max(2rem, calc((100% - 1400px) / 2));
+      padding-top: 1.75rem;
+    }
   }
 
   /* Mobile portal optimizations */
@@ -456,40 +477,23 @@ textarea,
     @apply rounded-[18px_18px_4px_18px] px-4 py-2.5 text-[13px] leading-relaxed;
     max-width: 75%;
     align-self: flex-end;
-    background: linear-gradient(135deg, #2563eb, #f97316);
+    background: #2563eb;
     color: white;
   }
 
-  /* ── Gradient text ───────────────────────────────────────── */
-  .gtext {
-    background: linear-gradient(135deg, #2563eb, #f97316);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .gtext-blue {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  /* ── Accent text ─────────────────────────────────────────────
+     Formerly gradient-clipped text. Solid brand colours read as a product,
+     gradient headlines read as a template. Class names kept for callers. */
+  .gtext,
+  .gtext-blue,
+  .gtext-full {
+    color: #2563eb;
   }
   .gtext-warm {
-    background: linear-gradient(135deg, #f97316, #fb923c);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: #ea580c;
   }
   .gtext-green {
-    background: linear-gradient(135deg, #2563eb, #16a34a);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .gtext-full {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8, #f97316);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: #16a34a;
   }
 
   /* ── Divider ─────────────────────────────────────────────── */
@@ -518,8 +522,7 @@ textarea,
   }
 
   .border-l-grad {
-    border-left: 3px solid transparent;
-    border-image: linear-gradient(180deg, #2563eb, #f97316) 1;
+    border-left: 3px solid #2563eb;
   }
 
   .ring-brand {
@@ -551,20 +554,21 @@ textarea,
   }
 
   /* ── Premium microinteractions ─────────────────────────── */
+  /* Hover feedback without movement: cards that jump on hover feel gimmicky
+     and shift layout under the cursor. */
   .lift {
     transition:
-      transform 200ms ease-out,
-      box-shadow 200ms ease-out;
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out;
   }
   .lift:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
   }
   .lift-sm {
-    transition: transform 150ms ease-out;
+    transition: box-shadow 150ms ease-out;
   }
   .lift-sm:hover {
-    transform: translateY(-1px);
+    box-shadow: 0 1px 4px rgba(16, 24, 40, 0.06);
   }
 
   .press {
@@ -575,31 +579,108 @@ textarea,
   }
 
   .magnetic {
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .magnetic:hover {
-    transform: scale(1.02);
+    transition: transform 100ms ease-out;
   }
   .magnetic:active {
     transform: scale(0.98);
   }
 
+  /* Was an infinite light sweep across buttons; kept as a no-op so callers
+     don't break. Constant motion on a CTA is noise, not emphasis. */
   .shimmer {
     position: relative;
-    overflow: hidden;
   }
-  .shimmer::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      105deg,
-      transparent 40%,
-      rgba(255, 255, 255, 0.12) 50%,
-      transparent 60%
-    );
-    transform: translateX(-100%);
-    animation: shimmer 2s ease-in-out infinite;
+
+  /* Scroll reveal for <AnimatedSection>. Hidden state only applies once JS
+     has marked the page (html.js), so content is never invisible without it. */
+  html.js .reveal {
+    opacity: 0;
+    transition:
+      opacity 0.5s ease-out,
+      transform 0.5s ease-out;
+  }
+  html.js .reveal[data-dir="up"] {
+    transform: translateY(16px);
+  }
+  html.js .reveal[data-dir="down"] {
+    transform: translateY(-16px);
+  }
+  html.js .reveal[data-dir="left"] {
+    transform: translateX(-16px);
+  }
+  html.js .reveal[data-dir="right"] {
+    transform: translateX(16px);
+  }
+  html.js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Entrance animations that replaced framer-motion on simple elements.
+     Usage: data-anim="fade" | "fade-up", optional style animationDelay. */
+  [data-anim="fade"] {
+    animation: gx-fade 0.35s ease-out both;
+  }
+  [data-anim="fade-up"] {
+    animation: gx-fade-up 0.4s ease-out both;
+  }
+  /* Hero rotating word: remounts per word (React key), so fade in + keep shimmer */
+  .hero-word.animate-gradient-shimmer {
+    animation:
+      gx-fade-up 0.35s ease-out both,
+      gradient-shimmer 3s ease-in-out infinite;
+  }
+  [data-anim="pop"] {
+    animation: gx-pop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes gx-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+  /* Chat "typing…" dots */
+  .typing-dot {
+    animation: gx-typing 0.6s ease-in-out infinite;
+  }
+  @keyframes gx-typing {
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+  [data-anim="toast-in"] {
+    animation: gx-toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes gx-toast-in {
+    from {
+      opacity: 0;
+      transform: translate(48px, 8px);
+    }
+  }
+  @keyframes gx-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes gx-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-anim],
+    html.js .reveal {
+      animation: none !important;
+      transition: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
+  /* Numbers that line up in tables and stat tiles */
+  .num {
+    font-variant-numeric: tabular-nums;
   }
 
   .pulse-success {

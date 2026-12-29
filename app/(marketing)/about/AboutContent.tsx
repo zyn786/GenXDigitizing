@@ -1,8 +1,8 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   Check,
@@ -61,7 +61,7 @@ const STATS = [
     value: "8",
     label: "Machine Formats",
     icon: Globe,
-    color: "#7C3AED",
+    color: "#2563EB",
   },
   {
     value: "3–24h",
@@ -106,7 +106,7 @@ const VALUES = [
     icon: RefreshCw,
     title: "Continuous Learning",
     desc: "Every fabric, machine, and design teaches us something. We refine our process constantly based on real production feedback.",
-    color: "#7C3AED",
+    color: "#2563EB",
   },
   {
     icon: Globe,
@@ -226,7 +226,7 @@ const TEAM = [
     name: "Client Support",
     role: "Someone answers",
     bio: "Questions about a quote, a revision or an order go to a person who can see your file and your history with us.",
-    color: "#7C3AED",
+    color: "#2563EB",
   },
 ];
 
@@ -287,39 +287,31 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
           size={500}
           className="left-1/2 top-[-150px] -translate-x-1/2 opacity-20"
         />
-        <GradientOrb color="#7C3AED" size={300} className="opacity-[0.08] right-[5%] top-[20%]" />
+        <GradientOrb color="#2563EB" size={300} className="opacity-[0.08] right-[5%] top-[20%]" />
         <GradientOrb color="#F97316" size={250} className="opacity-[0.06] bottom-[10%] left-[5%]" />
 
-        <motion.span
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-5 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]"
+        <span
+          className="mb-5 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]" data-anim="fade-up"
         >
           About genxdigitizing
-        </motion.span>
+        </span>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="mb-4 font-syne text-[clamp(34px,6vw,60px)] font-bold leading-[1.08] sm:mb-5"
+        <h1
+          className="mb-4 font-syne text-[clamp(34px,6vw,60px)] font-bold leading-[1.08] sm:mb-5" data-anim="fade-up" style={{ animationDelay: "0.05s" }}
         >
           We Make Your Logo
-          <span className="block bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+          <span className="block text-[#2563EB]">
             Machine-Ready
           </span>
-        </motion.h1>
+        </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mx-auto max-w-3xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg"
+        <p
+          className="mx-auto max-w-3xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg" data-anim="fade-up" style={{ animationDelay: "0.1s" }}
         >
           Founded in {SITE_INFO.founded}, genxdigitizing was born from a simple frustration:
           embroidery shops were paying premium prices for digitized files that still broke threads,
           misregistered, and wasted production hours. We knew there was a better way.
-        </motion.p>
+        </p>
       </section>
 
       {/* ════════════════════════════════════════════════════════
@@ -331,7 +323,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-16">
               {/* Left: Story text */}
               <div className="text-center lg:text-left">
-                <SectionBadge color="#7C3AED">Our Story</SectionBadge>
+                <SectionBadge color="#2563EB">Our Story</SectionBadge>
                 <h2 className="mb-5 font-syne text-2xl font-bold leading-[1.15] sm:text-3xl md:text-4xl">
                   From Production Floor
                   <span className="block text-[var(--txt2)]">to Digital Precision</span>
@@ -391,7 +383,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
                 ].map((stat) => (
                   <div
                     key={stat.sub}
-                    className="flex flex-col items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--elevated)] p-5 transition-all duration-200 hover:border-[var(--border3)] sm:p-7"
+                    className="flex flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-5 transition-all duration-200 hover:border-[var(--border3)] sm:p-7"
                   >
                     <span className="font-syne text-2xl font-bold text-[var(--txt)] sm:text-3xl md:text-4xl">
                       {stat.n}
@@ -411,15 +403,15 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       <section className="md:py-16 py-10 sm:py-14">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
-            <div className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-white/90 p-8 text-center sm:p-12 md:p-16">
+            <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-white/90 p-8 text-center sm:p-12 md:p-16">
               <GradientOrb
-                color="#7C3AED"
+                color="#2563EB"
                 size={300}
                 className="right-[-80px] top-[-100px] opacity-15"
               />
 
               <div className="relative z-10 mx-auto max-w-3xl">
-                <Quote size={32} className="mx-auto mb-5 text-[#7C3AED]/40" />
+                <Quote size={32} className="mx-auto mb-5 text-[#2563EB]/40" />
 
                 <blockquote className="mb-6 font-syne text-xl font-bold leading-[1.25] sm:text-2xl md:text-3xl">
                   &ldquo;To make every embroidery shop — from garage startups to commercial
@@ -448,11 +440,11 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
             <div className="mb-8 text-center sm:mb-10">
               <SectionBadge color="#06B6D4">By the Numbers</SectionBadge>
               <h2 className="mb-2 font-syne text-2xl font-bold sm:text-3xl md:text-4xl">
-                Trusted at Scale
+                What Every Order Gets
               </h2>
               <p className="mx-auto max-w-xl text-sm text-[var(--txt2)] sm:text-base">
-                Every number represents a real order, a real client, a real file that ran clean on a
-                real machine.
+                Our published prices, turnaround and policies, the same for every client and every
+                order.
               </p>
             </div>
 
@@ -462,7 +454,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
                 return (
                   <div
                     key={stat.label}
-                    className="flex flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--elevated)] p-5 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[var(--border3)] sm:p-6"
+                    className="flex flex-col items-center rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-5 text-center transition-all duration-200 hover:border-[var(--border3)] sm:p-6"
                   >
                     <div
                       className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl sm:mb-4 sm:h-12 sm:w-12"
@@ -508,7 +500,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
                 return (
                   <div
                     key={reason.title}
-                    className="group relative rounded-2xl border border-[var(--border)] bg-[var(--elevated)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--border3)] sm:p-6"
+                    className="group relative rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-5 transition-all duration-200 hover:border-[var(--border3)] sm:p-6"
                   >
                     {/* Stat badge */}
                     <span
@@ -557,7 +549,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
               {TEAM.map((member) => (
                 <div
                   key={member.name}
-                  className="group rounded-2xl border border-[var(--border)] bg-[var(--elevated)] p-5 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[var(--border3)] sm:p-6"
+                  className="group rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-5 text-center transition-all duration-200 hover:border-[var(--border3)] sm:p-6"
                 >
                   {/* Avatar */}
                   <div
@@ -613,7 +605,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
                 return (
                   <div
                     key={v.title}
-                    className="group rounded-2xl border border-[var(--border)] bg-[var(--elevated)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--border3)] sm:p-6"
+                    className="group rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-5 transition-all duration-200 hover:border-[var(--border3)] sm:p-6"
                   >
                     <div
                       className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl sm:h-11 sm:w-11"
@@ -639,7 +631,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">
-              <SectionBadge color="#7C3AED">How It Works</SectionBadge>
+              <SectionBadge color="#2563EB">How It Works</SectionBadge>
               <h2 className="mb-3 font-syne text-2xl font-bold sm:text-3xl md:text-4xl">
                 Order in Minutes, Delivered Fast
               </h2>
@@ -650,7 +642,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
 
             <div className="relative">
               {/* Connecting line (desktop) */}
-              <div className="absolute left-[calc(12.5%+28px)] right-[calc(12.5%+28px)] top-[56px] hidden h-[2px] bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] opacity-20 lg:block" />
+              <div className="absolute left-[calc(12.5%+28px)] right-[calc(12.5%+28px)] top-[56px] hidden h-[2px] bg-[#2563EB] opacity-20 lg:block" />
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6">
                 {PROCESS.map((step, i) => {
@@ -660,9 +652,9 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
                       {/* Step number + icon */}
                       <div className="relative z-10 flex flex-col items-center">
                         <div
-                          className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl font-syne text-lg font-bold text-white shadow-lg transition-all duration-200 group-hover:-translate-y-1 sm:mb-5 sm:h-16 sm:w-16"
+                          className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl font-syne text-lg font-bold text-white shadow-lg transition-all duration-200 sm:mb-5 sm:h-16 sm:w-16"
                           style={{
-                            background: `linear-gradient(135deg, #2563EB, #1D4ED8)`,
+                            background: `#2563EB`,
                             boxShadow: "0 8px 28px rgba(37,99,235,0.3)",
                           }}
                         >
@@ -696,7 +688,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
           ════════════════════════════════════════════════════════ */}
       <section className="py-12 sm:py-16 md:py-20">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
-          <div className="relative overflow-hidden rounded-3xl border border-[#2563EB]/20 bg-gradient-to-br from-[#2563EB]/10 via-white/40 to-[#F97316]/10 p-8 text-center shadow-[0_0_60px_rgba(37,99,235,0.1)] sm:rounded-[36px] sm:p-12 md:p-16">
+          <div className="relative overflow-hidden rounded-2xl border border-[#2563EB]/20 bg-gradient-to-br from-[#2563EB]/10 via-white/40 to-[#F97316]/10 p-8 text-center shadow-[0_0_60px_rgba(37,99,235,0.1)] sm:rounded-[36px] sm:p-12 md:p-16">
             <GradientOrb
               color="#2563EB"
               size={300}
@@ -749,7 +741,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
               </div>
 
               <p className="mt-5 text-xs text-[var(--txt3)]">
-                🔄 Free revisions forever &bull; All machine formats &bull; Pay when satisfied
+                <Glyph e="🔄" /> Free revisions forever &bull; All machine formats &bull; Pay when satisfied
               </p>
             </div>
           </div>

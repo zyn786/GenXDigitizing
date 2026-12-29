@@ -147,7 +147,7 @@ export function CouponsAdmin({ coupons: initialCoupons, redemptions, clients }) 
         {/* Create modal */}
         {showCreate && (
           <div
-            className="mb-5 rounded-2xl border p-5"
+            className="mb-5 rounded-xl border p-5"
             style={{ background: "var(--surface)", borderColor: "var(--border)" }}
           >
             <div className="mb-4 flex items-center justify-between">

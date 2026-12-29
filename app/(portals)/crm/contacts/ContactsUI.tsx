@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -144,7 +145,7 @@ function ContactDetail({ contact, onClose }: { contact: any; onClose: () => void
                 width: 52,
                 height: 52,
                 borderRadius: "50%",
-                background: "linear-gradient(135deg,#7C3AED,#06B6D4)",
+                background: "#2563EB",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -207,7 +208,7 @@ function ContactDetail({ contact, onClose }: { contact: any; onClose: () => void
                   fontSize: 13,
                 }}
               >
-                <span style={{ color: "var(--txt3)", flexShrink: 0 }}>{icon}</span>
+                <span style={{ color: "var(--txt3)", flexShrink: 0 }}><Glyph e={icon} /></span>
                 <span style={{ color: "var(--txt3)", flexShrink: 0, minWidth: 56 }}>{label}</span>
                 <span
                   style={{ color: "var(--txt2)", overflow: "hidden", textOverflow: "ellipsis" }}
@@ -282,7 +283,7 @@ function ContactDetail({ contact, onClose }: { contact: any; onClose: () => void
                   marginTop: 8,
                   padding: "8px 0",
                   borderRadius: 8,
-                  background: "linear-gradient(135deg,#7C3AED,#D946EF)",
+                  background: "#2563EB",
                   color: "#fff",
                   border: "none",
                   fontSize: 12,
@@ -312,7 +313,7 @@ function ContactDetail({ contact, onClose }: { contact: any; onClose: () => void
                     cursor: "pointer",
                   }}
                 >
-                  ✉ Email
+                  <Glyph e="✉" /> Email
                 </button>
               </a>
             )}
@@ -422,9 +423,9 @@ export function CRMContactsUI({ contacts }: { contacts: any[] }) {
                 fontWeight: 500,
                 border: "none",
                 cursor: "pointer",
-                background: tierFilter === t ? "rgba(124,58,237,0.2)" : "transparent",
-                color: tierFilter === t ? "#A855F7" : "#94A3B8",
-                boxShadow: tierFilter === t ? "inset 0 0 0 1px rgba(168,85,247,0.3)" : "none",
+                background: tierFilter === t ? "rgba(37,99,235,0.2)" : "transparent",
+                color: tierFilter === t ? "#3B82F6" : "#94A3B8",
+                boxShadow: tierFilter === t ? "inset 0 0 0 1px rgba(59,130,246,0.3)" : "none",
               }}
             >
               {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -510,7 +511,7 @@ export function CRMContactsUI({ contacts }: { contacts: any[] }) {
                           width: 30,
                           height: 30,
                           borderRadius: "50%",
-                          background: "linear-gradient(135deg,#7C3AED,#06B6D4)",
+                          background: "#2563EB",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",

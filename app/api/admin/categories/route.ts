@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       name: body.name,
       slug: body.slug,
       emoji: body.emoji || "✦",
-      color: body.color || "#A855F7",
+      color: body.color || "#3B82F6",
       sort_order: body.sortOrder || 0,
     });
     return NextResponse.json(category, { status: 201 });

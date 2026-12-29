@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { Glyph } from "@/components/ui/Glyph";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { getCRMMessages } from "@/lib/supabase/crm-queries";
 import { Topbar } from "@/components/portals/Topbar";
@@ -21,12 +22,12 @@ export default async function CRMMessagesPage() {
       <div className="portal-content">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
-            <p className="mb-4 text-5xl">📭</p>
+            <p className="mb-4 text-5xl"><Glyph e="📭" /></p>
             <p className="mb-1 font-syne text-base font-bold text-[var(--txt)]">No messages yet</p>
             <p className="text-[13px] text-[var(--txt3)]">Client messages will appear here</p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+          <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
             <div className="border-b border-[var(--border)] p-4">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--txt3)]">
                 {messages.length} messages
@@ -43,9 +44,9 @@ export default async function CRMMessagesPage() {
                 return (
                   <div
                     key={msg.id}
-                    className={`flex items-start gap-3 px-4 py-3 ${!msg.is_read && isIncoming ? "bg-[#A855F7]/5" : ""}`}
+                    className={`flex items-start gap-3 px-4 py-3 ${!msg.is_read && isIncoming ? "bg-[#3B82F6]/5" : ""}`}
                   >
-                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED] to-[#06B6D4] text-xs font-bold text-white">
+                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-xs font-bold text-white">
                       {senderName.charAt(0)}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -54,7 +55,7 @@ export default async function CRMMessagesPage() {
                           {isIncoming ? senderName : `To: ${recipientName}`}
                         </span>
                         {!msg.is_read && isIncoming && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#A855F7]" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
                         )}
                       </div>
                       <p className="text-[13px] leading-relaxed text-[var(--txt2)]">{msg.body}</p>

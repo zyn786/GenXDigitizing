@@ -66,18 +66,18 @@ export const SAVED_RESPONSES: SavedResponse[] = [
     id: "sr-1",
     title: "Welcome Message",
     content:
-      "Welcome to genxdigitizing! 👋 I'm here to help with your embroidery digitizing needs. Feel free to ask any questions about your order, turnaround times, or file requirements.",
+      "Welcome to genxdigitizing! I'm here to help with your embroidery digitizing needs. Feel free to ask any questions about your order, turnaround times, or file requirements.",
   },
   {
     id: "sr-2",
     title: "Order Confirmation",
     content:
-      "Thank you for your order! 🧵 Here's what happens next:\n\n1. We'll review your artwork\n2. Our digitizer will hand-craft your file\n3. You'll receive it within the turnaround time\n4. Free revisions if needed\n\nYour order number is attached above.",
+      "Thank you for your order! Here's what happens next:\n\n1. We'll review your artwork\n2. Our digitizer will hand-craft your file\n3. You'll receive it within the turnaround time\n4. Free revisions if needed\n\nYour order number is attached above.",
   },
   {
     id: "sr-3",
     title: "Delivery Notice",
     content:
-      "Great news! 🎉 Your digitized files are ready. Please check the attachment and verify:\n\n✓ Stitch density\n✓ Color sequence\n✓ Size and placement\n\nIf anything needs adjustment, just reply here — revisions are free!",
+      "Great news! Your digitized files are ready. Please check the attachment and verify:\n\n✓ Stitch density\n✓ Color sequence\n✓ Size and placement\n\nIf anything needs adjustment, just reply here — revisions are free!",
   },
 ];

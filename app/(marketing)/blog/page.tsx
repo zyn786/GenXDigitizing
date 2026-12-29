@@ -48,7 +48,7 @@ export default async function BlogPage() {
           </span>
           <h1 className="mb-3 font-syne text-[clamp(32px,7vw,56px)] font-bold leading-[1.08]">
             Embroidery
-            <span className="block bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+            <span className="block text-[#2563EB]">
               Guides & Tutorials
             </span>
           </h1>
@@ -61,11 +61,22 @@ export default async function BlogPage() {
         {/* Posts grid */}
         <section className="pb-16 sm:pb-20">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 md:px-12">
+            {BLOG_POSTS.length === 0 && (
+              <div className="mx-auto max-w-md rounded-xl border border-dashed border-[var(--border2)] bg-[var(--surface)] px-6 py-12 text-center">
+                <p className="font-syne text-base font-bold text-[var(--txt)]">
+                  New guides are on the way
+                </p>
+                <p className="mt-1.5 text-sm text-[var(--txt2)]">
+                  We are writing up digitizing tips, file formats and machine settings. Check back
+                  soon, or ask us anything on WhatsApp.
+                </p>
+              </div>
+            )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
               {BLOG_POSTS.map((post) => (
                 <AnimatedSection key={post.slug}>
                   <Link href={`/blog/${post.slug}`} className="group block no-underline">
-                    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--border3)]">
+                    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 hover:border-[var(--border3)]">
                       {post.hero.image ? (
                         <div className="relative aspect-[16/9] w-full flex-shrink-0 overflow-hidden">
                           <Image

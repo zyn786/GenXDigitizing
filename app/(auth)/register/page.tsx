@@ -1,4 +1,5 @@
 "use client";
+import { Glyph } from "@/components/ui/Glyph";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -6,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Eye,
   EyeOff,
@@ -231,14 +231,14 @@ export default function RegisterPage() {
             key={p.label}
             className="flex items-center gap-1.5 rounded-full border border-[var(--border2)] bg-[var(--elevated)] px-2.5 py-1 text-[11px] text-[var(--txt2)]"
           >
-            <span>{p.emoji}</span>
+            <span><Glyph e={p.emoji} /></span>
             <span className="font-medium text-[var(--txt)]">{p.label}</span>
             <span>from ${p.from}</span>
           </div>
         ))}
       </div>
 
-      <div className="rounded-2xl border border-[var(--border2)] bg-[var(--surface)] p-6">
+      <div className="rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-6">
         {/* Step indicator */}
         <div className="mb-7 flex items-center justify-center gap-0">
           {STEPS.map((s, i) => {
@@ -280,15 +280,11 @@ export default function RegisterPage() {
 
         {/* Step content */}
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <AnimatePresence mode="wait">
+          <>
             {/* ── Step 1: Account ─────────────────────────────────── */}
             {step === 1 && (
-              <motion.div
-                key="step1"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              <div
+                key="step1" data-anim="fade"
               >
                 <h2 className="mb-1 font-syne text-[17px] font-bold text-[var(--txt)]">
                   Create your account
@@ -376,17 +372,13 @@ export default function RegisterPage() {
                     </span>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {/* ── Step 2: Profile ────────────────────────────────── */}
             {step === 2 && (
-              <motion.div
-                key="step2"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              <div
+                key="step2" data-anim="fade"
               >
                 <h2 className="mb-1 font-syne text-[17px] font-bold text-[var(--txt)]">
                   Tell us about yourself
@@ -472,7 +464,7 @@ export default function RegisterPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 rounded-lg bg-white/50 p-2">
-                      <Clock size={14} className="flex-shrink-0 text-[#7C3AED]" />
+                      <Clock size={14} className="flex-shrink-0 text-[#2563EB]" />
                       <div>
                         <p className="text-xs font-bold text-[var(--txt)]">
                           {SITE_CLAIMS.turnaround.value}
@@ -489,17 +481,13 @@ export default function RegisterPage() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {/* ── Step 3: Confirm ─────────────────────────────────── */}
             {step === 3 && (
-              <motion.div
-                key="step3"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              <div
+                key="step3" data-anim="fade"
               >
                 <h2 className="mb-1 font-syne text-[17px] font-bold text-[var(--txt)]">
                   Review your details
@@ -567,9 +555,9 @@ export default function RegisterPage() {
                 {errors.agreed_terms && (
                   <p className="mt-1.5 text-[11px] text-[#FB7185]">{errors.agreed_terms.message}</p>
                 )}
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
+          </>
 
           {/* Navigation buttons */}
           <div className={`flex gap-3 ${step === 1 ? "justify-end" : "justify-between"} mt-6`}>

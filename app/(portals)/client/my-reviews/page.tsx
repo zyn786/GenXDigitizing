@@ -33,7 +33,7 @@ export default async function MyReviewsPage() {
           <h2
             className="font-syne text-xl font-bold sm:text-2xl"
             style={{
-              background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+              background: "#2563EB",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -48,11 +48,11 @@ export default async function MyReviewsPage() {
 
         {list.length === 0 ? (
           <div
-            className="rounded-2xl border py-16 text-center"
+            className="rounded-xl border py-16 text-center"
             style={{ background: "var(--surface)", borderColor: "var(--border)" }}
           >
             <div
-              className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl"
+              className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl"
               style={{ background: "rgba(245,158,11,0.1)" }}
             >
               <Star size={22} style={{ color: "#F59E0B" }} />
@@ -68,12 +68,12 @@ export default async function MyReviewsPage() {
           list.map((r) => (
             <div
               key={r.id}
-              className="mb-3 rounded-2xl border p-4 sm:p-5"
+              className="mb-3 rounded-xl border p-4 sm:p-5"
               style={{ background: "var(--surface)", borderColor: "var(--border)" }}
             >
               <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <div className="mb-1 font-mono text-xs font-bold" style={{ color: "#6D28D9" }}>
+                  <div className="mb-1 font-mono text-xs font-bold" style={{ color: "#1D4ED8" }}>
                     {r.orders?.order_number}
                   </div>
                   <div
@@ -120,7 +120,7 @@ export default async function MyReviewsPage() {
                   style={{
                     background: "var(--elevated)",
                     color: "var(--txt2)",
-                    borderLeft: "3px solid #7C3AED",
+                    borderLeft: "3px solid #2563EB",
                   }}
                 >
                   &ldquo;{r.text}&rdquo;

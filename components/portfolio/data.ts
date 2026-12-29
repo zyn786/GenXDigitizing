@@ -57,6 +57,25 @@ export interface PortfolioResponse {
 }
 
 // Generate blur placeholder — use Cloudinary blurhash if available, fallback to inline SVG
+/**
+ * Category colours come from the database and some predate the palette
+ * (purples, violets, pinks). Map anything in that hue band to brand blue so
+ * a card never shows an off-brand accent; on-brand colours pass through.
+ */
+export function brandAccent(color?: string | null): string {
+  const fallback = "#2563EB";
+  if (!color) return fallback;
+  const m = /^#?([0-9a-f]{6})$/i.exec(color.trim());
+  if (!m) return fallback;
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  if (d < 0.08) return `#${m[1]}`; // greys pass through
+  let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  return h >= 245 && h <= 345 ? fallback : `#${m[1]}`;
+}
+
 export function generateBlurPlaceholder(color: string, blurhash?: string): string {
   if (blurhash) return blurhash;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="${encodeURIComponent(color)}" opacity="0.3"/></svg>`;
@@ -91,7 +110,7 @@ export const DEFAULT_CATEGORIES: PortfolioCategory[] = [
     name: "Sew-out Samples",
     slug: "sewouts",
     emoji: "🪡",
-    color: "#7C3AED",
+    color: "#2563EB",
     sortOrder: 4,
   },
 ];
@@ -116,16 +135,6 @@ export const SUB_CATEGORIES: Record<string, string[]> = {
   sewouts: ["Cap", "Left Chest", "Jacket Back", "Puff 3D", "Applique", "Towel", "Full Back"],
 };
 
-// Default placeholder colors by category
-export const CATEGORY_ACCENTS: Record<string, string> = {
-  digitizing: "#2563EB",
-  vector: "#F97316",
-  patches: "#16A34A",
-  sewouts: "#7C3AED",
-  cap: "#2563EB",
-  jacket: "#F97316",
-};
-
 // Fetch portfolio data from API
 export async function fetchPortfolio(category?: string, featured?: boolean) {
   const params = new URLSearchParams();
@@ -134,19 +143,6 @@ export async function fetchPortfolio(category?: string, featured?: boolean) {
 
   const url = `/api/portfolio${params.toString() ? `?${params}` : ""}`;
   const res = await fetch(url);
-  if (!res.ok) throw new Error("Failed to fetch portfolio");
-  return res.json() as Promise<PortfolioResponse>;
-}
-
-// For server components
-export async function fetchPortfolioServer(category?: string, featured?: boolean) {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const params = new URLSearchParams();
-  if (category && category !== "all") params.set("category", category);
-  if (featured) params.set("featured", "true");
-
-  const url = `${baseUrl}/api/portfolio${params.toString() ? `?${params}` : ""}`;
-  const res = await fetch(url, { next: { revalidate: 60 } });
   if (!res.ok) throw new Error("Failed to fetch portfolio");
   return res.json() as Promise<PortfolioResponse>;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { MessageSquare, Trash2 } from "lucide-react";
 import { useChat } from "./ChatProvider";
 import { UnifiedSearch } from "./NewChatSearch";
@@ -19,9 +18,9 @@ const STATUS_OPTIONS = [
 const STATUS_DOT: Record<string, string> = {
   pending: "bg-[#EA580C]",
   assigned: "bg-[#0891B2]",
-  in_progress: "bg-[#7C3AED]",
+  in_progress: "bg-[#2563EB]",
   review: "bg-[#F59E0B]",
-  revision: "bg-[#DB2777]",
+  revision: "bg-[#EA580C]",
   approved: "bg-[#059669]",
   delivered: "bg-[#059669]",
   cancelled: "bg-[#6B7280]",
@@ -48,9 +47,7 @@ function ConversationItem({ conv }: { conv: Conversation }) {
   const canDelete = currentUserRole === "admin";
 
   return (
-    <motion.div
-      whileHover={{ scale: 1.005 }}
-      whileTap={{ scale: 0.995 }}
+    <div
       role="button"
       tabIndex={0}
       aria-label={conv.clientName || "Conversation"}
@@ -73,7 +70,7 @@ function ConversationItem({ conv }: { conv: Conversation }) {
       }}
       className={`group relative flex w-full min-w-0 cursor-pointer items-start gap-3 border-b border-[var(--border)] px-3 py-3 text-left transition-colors ${
         isActive
-          ? "border-l-[3px] border-l-[#7C3AED]"
+          ? "border-l-[3px] border-l-[#2563EB]"
           : "border-l-[3px] border-l-transparent hover:bg-[var(--elevated)]"
       }`}
     >
@@ -91,7 +88,7 @@ function ConversationItem({ conv }: { conv: Conversation }) {
           <div
             className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-white"
             style={{
-              background: `linear-gradient(135deg, ${isActive ? "#7C3AED" : "#6B7280"}, ${isActive ? "#06B6D4" : "#9CA3AF"})`,
+              background: `${isActive ? "#2563EB" : "#6B7280"}`,
             }}
           >
             {conv.clientName.charAt(0)}
@@ -124,7 +121,7 @@ function ConversationItem({ conv }: { conv: Conversation }) {
             {order.status === "revision" && (
               <span
                 className="flex-shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold"
-                style={{ background: "rgba(219,39,119,0.12)", color: "#DB2777" }}
+                style={{ background: "rgba(234,88,12,0.12)", color: "#EA580C" }}
               >
                 Revision
               </span>
@@ -140,13 +137,13 @@ function ConversationItem({ conv }: { conv: Conversation }) {
         <div className="flex min-w-0 items-center justify-between gap-2">
           <p className="min-w-0 truncate text-[11.5px] text-[#374151]">
             {conv.isTyping ? (
-              <span className="italic text-[#7C3AED]">typing...</span>
+              <span className="italic text-[#2563EB]">typing...</span>
             ) : (
               formatPreview(conv.lastMessage)
             )}
           </p>
           {conv.unreadCount > 0 && (
-            <span className="flex h-[18px] min-w-[18px] flex-shrink-0 items-center justify-center rounded-full bg-[#7C3AED] px-1 text-[10px] font-bold text-white">
+            <span className="flex h-[18px] min-w-[18px] flex-shrink-0 items-center justify-center rounded-full bg-[#2563EB] px-1 text-[10px] font-bold text-white">
               {conv.unreadCount}
             </span>
           )}
@@ -172,7 +169,7 @@ function ConversationItem({ conv }: { conv: Conversation }) {
           <Trash2 size={14} />
         </button>
       )}
-    </motion.div>
+    </div>
   );
 }
 
@@ -186,8 +183,8 @@ function formatPreview(text: string | undefined): string {
   }
   // Strip attachment metadata
   const attIdx = clean.indexOf("\n--attachments--\n");
-  if (attIdx !== -1) clean = clean.slice(0, attIdx) || "📎 Attachment";
-  return clean || "📎 Attachment";
+  if (attIdx !== -1) clean = clean.slice(0, attIdx) || "Attachment";
+  return clean || "Attachment";
 }
 
 function formatTime(date: Date): string {
@@ -210,11 +207,11 @@ export function ChatSidebar() {
       {/* Header */}
       <div className="border-b border-[var(--border)] p-4">
         <div className="mb-3 flex items-center gap-2">
-          <MessageSquare size={16} className="text-[#7C3AED]" />
+          <MessageSquare size={16} className="text-[#2563EB]" />
           <h2 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
             {currentUserRole === "admin" ? "Support Inbox" : "Messages"}
           </h2>
-          <span className="ml-auto rounded-full border border-[#7C3AED]/20 bg-[#7C3AED]/10 px-2 py-0.5 text-[10px] font-semibold text-[#7C3AED]">
+          <span className="ml-auto rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-2 py-0.5 text-[10px] font-semibold text-[#2563EB]">
             {filteredConversations.length}
           </span>
         </div>
@@ -230,7 +227,7 @@ export function ChatSidebar() {
               onClick={() => setStatusFilter(opt.value)}
               className={`flex-shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold transition-all active:scale-95 ${
                 statusFilter === opt.value
-                  ? "border-[#7C3AED]/30 bg-[#7C3AED]/10 text-[#7C3AED]"
+                  ? "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB]"
                   : "border-[var(--border2)] bg-[var(--border)] text-[#4B5563] hover:text-[#374151]"
               }`}
             >

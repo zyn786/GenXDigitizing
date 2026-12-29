@@ -1,8 +1,8 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   Check,
   Sparkles,
@@ -112,10 +112,7 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
     <div className="min-h-screen bg-[var(--bg)] text-[var(--txt)]">
       {/* ═══ HERO ══════════════════════════════ */}
       <section className="relative px-4 pb-8 pt-12 text-center sm:px-6 sm:pb-10 sm:pt-16 md:pb-14 md:pt-20">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+        <div data-anim="fade-up"
         >
           {/* Pill badge */}
           <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/20 bg-[#F97316]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#F97316] sm:mb-5">
@@ -158,13 +155,13 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
               </a>
             )}
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* ═══ WHY SUBSCRIBE ═══════════════════════ */}
       <section className="px-4 pb-6 sm:pb-8">
-        <div className="mx-auto max-w-[720px] rounded-2xl border border-[#7C3AED]/20 bg-gradient-to-r from-[#7C3AED]/10 via-[#2563EB]/10 to-[#F97316]/10 p-5 text-center sm:p-6">
-          <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-[#7C3AED] sm:text-[13px]">
+        <div className="mx-auto max-w-[720px] rounded-xl border border-[#2563EB]/20 bg-[#2563EB]/10 p-5 text-center sm:p-6">
+          <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-[#2563EB] sm:text-[13px]">
             Why Businesses Choose Our Plans
           </p>
           <p className="mb-3 font-syne text-[20px] font-bold text-[var(--txt)] sm:text-[24px]">
@@ -181,7 +178,7 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
                 key={text}
                 className="flex flex-col items-center gap-1 rounded-xl border border-[var(--border)] bg-white/60 p-3"
               >
-                <span className="text-lg sm:text-xl">{emoji}</span>
+                <span className="text-lg sm:text-xl"><Glyph e={emoji} /></span>
                 <span className="text-[11px] font-semibold text-[var(--txt)] sm:text-[12px]">
                   {text}
                 </span>
@@ -203,19 +200,16 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
           {buildPlans().map((plan, i) => {
             const perDesign = (plan.price / (parseInt(String(plan.designs)) || 1)).toFixed(2);
             return (
-              <motion.div
+              <div
                 key={plan.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: i * 0.1 }}
-                className={`relative flex flex-col rounded-2xl border-2 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-6 ${
+                className={`relative flex flex-col rounded-xl border-2 p-5 transition-all duration-300 hover:shadow-xl sm:p-6 ${
                   plan.popular
-                    ? "to-[#7C3AED]/[0.03] border-[#2563EB] bg-gradient-to-b from-[#2563EB]/5 shadow-[0_8px_32px_rgba(37,99,235,0.15)]"
+                    ? "to-[#2563EB]/[0.03] border-[#2563EB] bg-gradient-to-b from-[#2563EB]/5 shadow-[0_8px_32px_rgba(37,99,235,0.15)]"
                     : "border-[var(--border2)] bg-[var(--surface)] hover:border-[#2563EB]/30"
-                }`}
+                }`} data-anim="fade-up" style={{ animationDelay: `${i * 0.1}s` }}
               >
                 {plan.popular && (
-                  <span className="absolute -top-3.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#7C3AED] px-4 py-1.5 text-[11px] font-bold text-white shadow-lg">
+                  <span className="absolute -top-3.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-1.5 text-[11px] font-bold text-white shadow-lg">
                     <Star size={11} fill="white" /> Most Popular
                   </span>
                 )}
@@ -223,14 +217,14 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
                 {/* Plan header */}
                 <div className="mb-4 text-center">
                   <span
-                    className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl text-3xl sm:h-16 sm:w-16 sm:text-4xl"
+                    className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-xl text-3xl sm:h-16 sm:w-16 sm:text-4xl"
                     style={{
                       background: plan.popular
-                        ? "linear-gradient(135deg, rgba(37,99,235,0.15), rgba(124,58,237,0.1))"
+                        ? "linear-gradient(135deg, rgba(37,99,235,0.15), rgba(37,99,235,0.1))"
                         : "var(--elevated)",
                     }}
                   >
-                    {plan.emoji}
+                    <Glyph e={plan.emoji} />
                   </span>
                   <h3 className="mb-0.5 font-syne text-[16px] font-bold sm:text-[18px]">
                     {plan.name}
@@ -285,11 +279,10 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
                       color: plan.popular ? "#2563EB" : "#16A34A",
                     }}
                   >
-                    {plan.savings === "Best Value"
-                      ? "🏆 "
-                      : plan.savings === "Maximum Output"
-                        ? "🚀 "
-                        : "💰 "}
+                    <Glyph
+                      e={plan.savings === "Best Value" ? "🏆" : plan.savings === "Maximum Output" ? "🚀" : "💰"}
+                      className="mr-1"
+                    />
                     {plan.savings === "Best Value"
                       ? "Best Value"
                       : plan.savings === "Maximum Output"
@@ -300,22 +293,22 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
 
                 {/* CTA */}
                 {!authChecked ? (
-                  <span className="block w-full rounded-2xl bg-[var(--border2)] py-3 text-center text-[13px] font-bold text-[var(--txt3)]">
+                  <span className="block w-full rounded-xl bg-[var(--border2)] py-3 text-center text-[13px] font-bold text-[var(--txt3)]">
                     <Loader2 size={14} className="mr-1 inline animate-spin" /> Loading…
                   </span>
                 ) : (
                   <Link
                     href={getPlanHref(plan.id)}
-                    className={`block w-full rounded-2xl py-3 text-center text-[13px] font-bold text-white no-underline transition-all active:scale-[0.98] sm:py-3.5 sm:text-[14px] ${
+                    className={`block w-full rounded-xl py-3 text-center text-[13px] font-bold text-white no-underline transition-all active:scale-[0.98] sm:py-3.5 sm:text-[14px] ${
                       plan.popular
-                        ? "bg-gradient-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] shadow-[0_6px_20px_rgba(37,99,235,0.35)] hover:shadow-[0_8px_28px_rgba(37,99,235,0.45)]"
-                        : "bg-gradient-to-r from-[#374151] to-[#1F2937] shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:from-[#2563EB] hover:to-[#1D4ED8] hover:shadow-[0_6px_18px_rgba(37,99,235,0.3)]"
+                        ? "bg-[#2563EB] shadow-[0_6px_20px_rgba(37,99,235,0.35)] hover:shadow-[0_8px_28px_rgba(37,99,235,0.45)]"
+                        : "bg-[#374151] shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:from-[#2563EB] hover:to-[#1D4ED8] hover:shadow-[0_6px_18px_rgba(37,99,235,0.3)]"
                     }`}
                   >
                     {isLoggedIn ? `Get ${plan.name}` : plan.cta}
                   </Link>
                 )}
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -351,8 +344,8 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
 
       {/* ═══ ENTERPRISE ═════════════════════════ */}
       <section className="px-4 pb-8 sm:pb-12">
-        <div className="mx-auto max-w-[720px] rounded-2xl bg-gradient-to-r from-[#050816] to-[#1a1a2e] p-6 text-center sm:p-8">
-          <span className="mb-3 block text-3xl sm:text-4xl">💼</span>
+        <div className="mx-auto max-w-[720px] rounded-xl bg-[#050816] p-6 text-center sm:p-8">
+          <span className="mb-3 block text-3xl sm:text-4xl"><Glyph e="💼" /></span>
           <h2 className="mb-2 font-syne text-[22px] font-bold text-white sm:text-[26px]">
             Enterprise Plan
           </h2>
@@ -413,13 +406,11 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
                   )}
                 </div>
                 {openFaq === i && (
-                  <motion.p
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    className="mt-3 border-t border-[var(--border)] pt-3 text-[12px] text-[var(--txt2)] sm:text-[13px]"
+                  <p
+                    className="mt-3 border-t border-[var(--border)] pt-3 text-[12px] text-[var(--txt2)] sm:text-[13px]" data-anim="fade"
                   >
                     {faq.a}
-                  </motion.p>
+                  </p>
                 )}
               </button>
             ))}

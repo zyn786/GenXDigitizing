@@ -80,21 +80,6 @@ export function calculateDiscount(coupon: Coupon, subtotal: number): number {
   return Math.min(coupon.discount_value, subtotal);
 }
 
-/** Find auto-applicable coupons based on context (bulk, first-order). */
-export async function getAutoCoupons(context: CouponContext): Promise<Coupon[]> {
-  const supabase = createAdminClient();
-
-  const { data } = await supabase
-    .from("coupons")
-    .select("*")
-    .eq("status", "active")
-    .eq("is_bulk_discount", true)
-    .lte("min_file_count", context.fileCount)
-    .order("min_file_count", { ascending: false });
-
-  return (data as Coupon[]) ?? [];
-}
-
 /** Record a coupon redemption. */
 export async function recordRedemption(
   couponId: string,

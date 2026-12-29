@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -432,7 +433,7 @@ export function InboxClient({ currentUserId }: { currentUserId: string }) {
         {/* ── Thread list ───────────────────────────────── */}
         <section
           aria-label="Conversations"
-          className={`overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] ${
+          className={`overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] ${
             selected ? "hidden lg:block" : ""
           }`}
         >
@@ -480,7 +481,7 @@ export function InboxClient({ currentUserId }: { currentUserId: string }) {
                       }`}
                     >
                       <div className="mb-1 flex items-center gap-2">
-                        <span aria-hidden="true">{CHANNEL_EMOJI[t.channel] ?? "💬"}</span>
+                        <span aria-hidden="true"><Glyph e={CHANNEL_EMOJI[t.channel] ?? "💬"} /></span>
                         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[var(--txt)]">
                           {displayName(t)}
                         </span>
@@ -517,7 +518,7 @@ export function InboxClient({ currentUserId }: { currentUserId: string }) {
         {/* ── Thread detail ─────────────────────────────── */}
         <section
           aria-label="Conversation"
-          className={`overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] ${
+          className={`overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] ${
             selected ? "" : "hidden lg:block"
           }`}
         >
@@ -641,7 +642,7 @@ export function InboxClient({ currentUserId }: { currentUserId: string }) {
                       >
                         <div className="max-w-[85%] sm:max-w-[75%]">
                           <div
-                            className={`rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed ${
+                            className={`rounded-xl px-3.5 py-2.5 text-[12.5px] leading-relaxed ${
                               outbound
                                 ? "bg-[#2563EB] text-white"
                                 : "border border-[var(--border)] bg-[var(--elevated)] text-[var(--txt)]"

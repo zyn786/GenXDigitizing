@@ -57,7 +57,7 @@ export default async function AdminDashboard() {
     .select(
       `
       id, order_number, status, price, turnaround, stitch_count, output_format, created_at,
-      clients ( company_name, tier ),
+      clients ( company_name, tier, users ( full_name ) ),
       designers ( users ( full_name ) ),
       service_tiers ( label, category )
     `

@@ -63,12 +63,6 @@ export function dismissOffer(offerType: string): void {
   localStorage.setItem(`${OFFER_DISMISSED_KEY}_${offerType}`, new Date().toISOString());
 }
 
-/** Check if current time is within a range (hours, local time). */
-export function isTimeInRange(startHour: number, endHour: number): boolean {
-  const h = new Date().getHours();
-  return h >= startHour && h < endHour;
-}
-
 /** Get coupon code from cookie. */
 export function getCouponCookie(): string | null {
   if (typeof document === "undefined") return null;

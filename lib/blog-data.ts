@@ -14,9 +14,6 @@ export interface BlogPost {
   cta: { text: string; href: string; label: string };
 }
 
-// Empty — all blog content managed via admin panel /admin/blog
-export const STATIC_POSTS: BlogPost[] = [];
-
 function calcReadTime(p: any): string {
   const sections = p.content?.sections || [];
   const bodyText = sections.map((s: any) => (s.body || "") + (s.heading || "")).join(" ");
@@ -57,42 +54,6 @@ export async function fetchBlogPosts(publishedOnly = true): Promise<BlogPost[]> 
     const { data, error } = await query;
     if (error) throw error;
     if (data && data.length > 0) return data.map(mapPost);
-  } catch {}
-  return [];
-}
-
-// Client-side fetch
-export async function fetchBlogPostsClient(publishedOnly = true): Promise<BlogPost[]> {
-  try {
-    const params = publishedOnly ? "?published=true" : "";
-    const res = await fetch(`/api/admin/blog${params}`);
-    if (!res.ok) throw new Error("Failed to fetch");
-    const data = await res.json();
-    if (data.posts && data.posts.length > 0) {
-      return data.posts.map((p: any) => ({
-        id: p.id,
-        slug: p.slug,
-        title: p.title,
-        description: p.description,
-        date: p.created_at?.split("T")[0],
-        category: p.category,
-        readTime: "6 min read",
-        keywords: p.keywords || [],
-        hero: {
-          emoji: p.emoji || "📝",
-          color: p.accent_color || "#2563EB",
-          image: p.hero_image || undefined,
-        },
-        sections: p.content?.sections || [],
-        faqs: p.content?.faqs || [],
-        internalLinks: p.content?.internalLinks || [],
-        cta: p.content?.cta || {
-          text: "Get a Free Quote",
-          href: "/contact",
-          label: "Upload Design",
-        },
-      }));
-    }
   } catch {}
   return [];
 }

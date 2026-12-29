@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -107,10 +108,10 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
     text: "#C2410C",
   };
   var purple = {
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   };
   var cyan = {
     bgSoft: "rgba(6,182,212,0.08)",
@@ -125,7 +126,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -172,7 +173,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
           style={{ background: orange.bgSoft, borderColor: orange.border }}
         >
           <div className="flex items-center gap-2.5">
-            <span className="text-lg">⚠️</span>
+            <span className="text-lg"><Glyph e="⚠️" /></span>
             <span className="text-[13px] font-medium" style={{ color: orange.text }}>
               Payment not completed. Link still valid.
             </span>
@@ -208,7 +209,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
           return (
             <div
               key={s.label}
-              className="flex-1 rounded-2xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:flex-shrink sm:p-3.5"
+              className="flex-1 rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:flex-shrink sm:p-3.5"
               style={{ background: s.c.bgSoft, border: "1px solid " + s.c.border }}
             >
               <div className="mb-2 flex items-center gap-2">
@@ -216,7 +217,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
                   className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
                   style={{ background: s.c.bgSoft, color: s.c.icon }}
                 >
-                  {s.icon}
+                  <Glyph e={s.icon} />
                 </div>
                 <div
                   className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
@@ -237,20 +238,20 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
         className="mb-4 flex flex-wrap gap-3 rounded-xl border p-3 text-[11px] font-semibold sm:text-xs"
         style={{ background: green.bgSoft, color: green.text, borderColor: green.border }}
       >
-        <span>♾️ Unlimited revisions — FREE</span>
+        <span><Glyph e="♾️" /> Unlimited revisions — FREE</span>
         <span>·</span>
-        <span>🔄 All format conversions — FREE</span>
+        <span><Glyph e="🔄" /> All format conversions — FREE</span>
         <span>·</span>
-        <span>⚡ Rush & urgent turnaround — FREE</span>
+        <span><Glyph e="⚡" /> Rush & urgent turnaround — FREE</span>
       </div>
 
       {invoices.length === 0 ? (
         <div
-          className="rounded-2xl border py-16 text-center"
+          className="rounded-xl border py-16 text-center"
           style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
           <div
-            className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl"
+            className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl"
             style={{ background: purple.bgSoft }}
           >
             <Receipt size={22} style={{ color: purple.icon }} />
@@ -326,7 +327,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
                             className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none px-3 py-2 text-[12px] font-semibold text-white"
                             style={{
                               background:
-                                "linear-gradient(135deg," + purple.icon + "," + "#DB2777)",
+                                purple.icon,
                             }}
                           >
                             <ExternalLink size={12} /> Pay Now
@@ -340,7 +341,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
                           disabled={loading === inv.id}
                           className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none px-3 py-2 text-[12px] font-semibold text-white"
                           style={{
-                            background: "linear-gradient(135deg," + purple.icon + "," + "#DB2777)",
+                            background: purple.icon,
                           }}
                         >
                           <CreditCard size={12} />{" "}
@@ -367,7 +368,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
           </div>
 
           <div
-            className="hidden overflow-hidden rounded-2xl sm:block"
+            className="hidden overflow-hidden rounded-xl sm:block"
             style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
           >
             <table className="w-full border-collapse">
@@ -457,7 +458,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
                                   className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-none px-2.5 py-1.5 text-[11px] font-semibold text-white"
                                   style={{
                                     background:
-                                      "linear-gradient(135deg," + purple.icon + "," + "#DB2777)",
+                                      purple.icon,
                                   }}
                                 >
                                   <ExternalLink size={11} /> Pay Now
@@ -472,7 +473,7 @@ export function ClientInvoicesUI({ invoices, paymentStatus, demoInvoiceId }) {
                                 className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-none px-2.5 py-1.5 text-[11px] font-semibold text-white"
                                 style={{
                                   background:
-                                    "linear-gradient(135deg," + purple.icon + "," + "#DB2777)",
+                                    purple.icon,
                                 }}
                               >
                                 <CreditCard size={11} /> {isLoading ? "Loading…" : "Pay"}

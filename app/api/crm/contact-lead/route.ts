@@ -37,11 +37,11 @@ export async function POST(req: NextRequest) {
 <div style="padding:40px 20px;">
 <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
 
-<div style="background:linear-gradient(160deg,#0F172A 0%,#1E293B 60%,#1E3A5F 100%);padding:36px 32px 32px;text-align:center;">
+<div style="background:#0F172A;padding:36px 32px 32px;text-align:center;">
   <div style="display:inline-block;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px 28px;margin-bottom:12px;">
     <img src="${appUrl}/images/white_logo.png" alt="genxdigitizing" width="180" height="34" style="height:34px;width:auto;display:block;"/>
   </div>
-  <div style="width:48px;height:3px;background:linear-gradient(90deg,#2563EB,#F97316);border-radius:2px;margin:14px auto 0;"></div>
+  <div style="width:48px;height:3px;background:#2563EB;border-radius:2px;margin:14px auto 0;"></div>
   <p style="color:rgba(255,255,255,0.50);font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;margin:10px 0 0;">Professional Embroidery Digitizing</p>
 </div>
 
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
   <div style="white-space:pre-wrap;margin:16px 0;">${message}</div>
   <div style="margin:24px 0 8px;padding:18px 20px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;color:#1E40AF;font-size:14px;line-height:1.7;">
     <strong>Reply faster in your portal:</strong> Sign in and message us directly — we typically respond within 1 hour.
-    <div style="text-align:center;margin-top:14px;"><a href="${appUrl}/client/messages" style="display:inline-block;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFFFFF;padding:14px 36px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(37,99,235,0.25);">Open Support Chat →</a></div>
+    <div style="text-align:center;margin-top:14px;"><a href="${appUrl}/client/messages" style="display:inline-block;background:#2563EB;color:#FFFFFF;padding:14px 36px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(37,99,235,0.25);">Open Support Chat →</a></div>
   </div>
 </div>
 

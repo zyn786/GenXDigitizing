@@ -342,7 +342,7 @@ export function ChatProvider({
       }
 
       // Build message body with reply + attachment metadata
-      let body = content || (voiceBlob ? "🎤 Voice message" : "");
+      let body = content || (voiceBlob ? "Voice message" : "");
       if (replyTo) {
         body = `--reply--\n${JSON.stringify({ id: replyTo.id, c: replyTo.content, n: replyTo.senderName })}\n--reply--\n${body}`;
       }

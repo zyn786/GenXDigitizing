@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Package, Check } from "lucide-react";
 import { useChat } from "./ChatProvider";
 import type { LinkedOrder } from "./types";
@@ -13,7 +12,7 @@ interface OrderSelectorProps {
 const STATUS_DOT: Record<string, string> = {
   pending: "bg-[#F59E0B]",
   assigned: "bg-[#22D3EE]",
-  in_progress: "bg-[#A855F7]",
+  in_progress: "bg-[#3B82F6]",
   review: "bg-[#FCD34D]",
   revision: "bg-[#FB7185]",
   approved: "bg-[#06B6D4]",
@@ -53,7 +52,7 @@ export function OrderSelector({ orders }: OrderSelectorProps) {
         onClick={() => setIsOpen((v) => !v)}
         className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-none bg-transparent transition-all ${
           hasSelection
-            ? "text-[#A855F7]"
+            ? "text-[#3B82F6]"
             : "text-[var(--txt3)] hover:bg-[var(--border)] hover:text-[var(--txt)]"
         }`}
         title={
@@ -62,18 +61,15 @@ export function OrderSelector({ orders }: OrderSelectorProps) {
       >
         <Package size={18} />
         {hasSelection && (
-          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#A855F7]" />
+          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#3B82F6]" />
         )}
       </button>
 
-      <AnimatePresence>
+      <>
         {isOpen && (
-          <motion.div
+          <div
             ref={dropdownRef}
-            initial={{ opacity: 0, y: 8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
-            className="absolute bottom-full left-0 z-50 mb-2 max-h-[320px] w-72 overflow-hidden overflow-y-auto rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-xl"
+            className="absolute bottom-full left-0 z-50 mb-2 max-h-[320px] w-72 overflow-hidden overflow-y-auto rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-xl" data-anim="fade-up"
           >
             <div className="border-b border-[var(--border)] px-3 py-2">
               <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--txt3)]">
@@ -103,7 +99,7 @@ export function OrderSelector({ orders }: OrderSelectorProps) {
                     }
                     setIsOpen(false);
                   }}
-                  className={`flex w-full cursor-pointer items-center gap-3 border-x-0 border-b border-t-0 border-[var(--border)] bg-transparent px-3 py-2.5 text-left transition-colors last:border-b-0 ${isSelected ? "bg-[#A855F7]/5" : "hover:bg-[var(--border)]"}`}
+                  className={`flex w-full cursor-pointer items-center gap-3 border-x-0 border-b border-t-0 border-[var(--border)] bg-transparent px-3 py-2.5 text-left transition-colors last:border-b-0 ${isSelected ? "bg-[#3B82F6]/5" : "hover:bg-[var(--border)]"}`}
                 >
                   <div
                     className={`h-2 w-2 flex-shrink-0 rounded-full ${STATUS_DOT[order.status] ?? "bg-[var(--txt3)]"}`}
@@ -122,13 +118,13 @@ export function OrderSelector({ orders }: OrderSelectorProps) {
                       {order.designName ? ` · ${order.designName}` : ""}
                     </p>
                   </div>
-                  {isSelected && <Check size={14} className="flex-shrink-0 text-[#A855F7]" />}
+                  {isSelected && <Check size={14} className="flex-shrink-0 text-[#3B82F6]" />}
                 </button>
               );
             })}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
     </div>
   );
 }

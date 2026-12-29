@@ -13,7 +13,7 @@ const DATA: ServicePageData = {
   description:
     "Specialized 3D puff digitizing for caps, jackets, and apparel. Proper foam underlay settings, satin stitch optimization, and density adjustments for raised, dimensional embroidery that stands out.",
   emoji: "🎩",
-  color: "#7C3AED",
+  color: "#2563EB",
   keywords: [
     "3D puff digitizing service",
     "3d puff embroidery",

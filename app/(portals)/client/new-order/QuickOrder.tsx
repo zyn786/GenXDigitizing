@@ -1,5 +1,6 @@
 // @ts-nocheck
 "use client";
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,7 +13,7 @@ const txt = "var(--txt)",
   txt2 = "var(--txt2)",
   txt3 = "var(--txt3)";
 const GREEN = { icon: "#059669", text: "#047857", bgSoft: "rgba(16,185,129,0.08)" };
-const PURPLE = { icon: "#7C3AED", text: "#6D28D9", bgSoft: "rgba(139,92,246,0.08)" };
+const PURPLE = { icon: "#2563EB", text: "#1D4ED8", bgSoft: "rgba(59,130,246,0.08)" };
 const TURNS = [
   { id: "standard", label: "Standard", time: "24h", icon: "🕐" },
   { id: "rush", label: "Rush", time: "6h", icon: "⚡" },
@@ -289,7 +290,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
       <div className="mx-auto max-w-[600px]">
         {/* Header — stitch-inspired */}
         <div
-          className="relative mb-2 overflow-hidden rounded-2xl p-3"
+          className="relative mb-2 overflow-hidden rounded-xl p-3"
           style={{
             background:
               "linear-gradient(135deg, rgba(220,38,38,0.04), rgba(245,158,11,0.04), rgba(37,99,235,0.03))",
@@ -303,7 +304,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
             </h2>
             <span
               className="rounded px-1.5 py-0.5 text-[10px] font-bold"
-              style={{ background: "rgba(124,58,237,0.1)", color: "#7C3AED" }}
+              style={{ background: "rgba(37,99,235,0.1)", color: "#2563EB" }}
             >
               {subscription.plan.toUpperCase()}
             </span>
@@ -340,7 +341,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
                   color: subCat === c ? PURPLE.text : txt3,
                 }}
               >
-                {c === "digitizing" ? "🧵" : c === "vector" ? "✏️" : "🪡"} {c}
+                <Glyph e={c === "digitizing" ? "🧵" : c === "vector" ? "✏️" : "🪡"} /> {c}
               </button>
             ))}
           </div>
@@ -444,7 +445,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
                   className="mb-0.5 text-[12px] font-semibold"
                   style={{ color: dragOver ? "#2563EB" : txt2 }}
                 >
-                  {dragOver ? "Drop files here" : "📤 Upload artwork"}
+                  {dragOver ? "Drop files here" : "Upload artwork"}
                 </p>
                 <p className="text-[10px]" style={{ color: txt3 }}>
                   Drag & drop or click · {formatSize(MAX_SIZE)} max
@@ -590,7 +591,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
             </div>
           </div>
           <p className="mt-0.5 text-[9px]" style={{ color: txt3 }}>
-            💡 DST works with most machines. We convert to any format free.
+            <Glyph e="💡" /> DST works with most machines. We convert to any format free.
           </p>
           <div className="mt-1.5 flex items-center gap-2">
             <span
@@ -611,7 +612,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
                     color: turn === t.id ? PURPLE.text : txt3,
                   }}
                 >
-                  {t.icon} {t.time}
+                  <Glyph e={t.icon} /> {t.time}
                 </button>
               ))}
             </div>
@@ -622,12 +623,12 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
         {isUploading && (
           <div
             className="mb-2 rounded-xl border p-2.5"
-            style={{ background: "rgba(124,58,237,0.04)", borderColor: "rgba(124,58,237,0.2)" }}
+            style={{ background: "rgba(37,99,235,0.04)", borderColor: "rgba(37,99,235,0.2)" }}
           >
             <div className="mb-1 flex items-center justify-between">
               <span
                 className="flex items-center gap-1.5 text-[11px] font-semibold"
-                style={{ color: "#7C3AED" }}
+                style={{ color: "#2563EB" }}
               >
                 <Loader2 size={12} className="animate-spin" /> Uploading… {uploadProgress}%
               </span>
@@ -647,7 +648,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
                 className="h-full rounded-full transition-all duration-300"
                 style={{
                   width: `${uploadProgress}%`,
-                  background: "linear-gradient(90deg, #7C3AED, #D946EF)",
+                  background: "#2563EB",
                 }}
               />
             </div>
@@ -658,9 +659,9 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
         <button
           onClick={placeOrder}
           disabled={busy || !sel || !designName.trim() || files.length === 0}
-          className="w-full cursor-pointer rounded-2xl border-none py-3.5 text-[14px] font-bold text-white transition-all active:scale-[0.98] disabled:opacity-40"
+          className="w-full cursor-pointer rounded-xl border-none py-3.5 text-[14px] font-bold text-white transition-all active:scale-[0.98] disabled:opacity-40"
           style={{
-            background: canSubmit ? "linear-gradient(135deg, #2563EB, #7C3AED)" : "var(--border2)",
+            background: canSubmit ? "#2563EB" : "var(--border2)",
             boxShadow: canSubmit ? "0 6px 24px rgba(37,99,235,0.3)" : "none",
           }}
         >
@@ -669,11 +670,11 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
             : isUploading
               ? "Uploading…"
               : !sel
-                ? "👆 Select a tier"
+                ? "Select a tier"
                 : !designName.trim()
-                  ? "👆 Enter design name"
+                  ? "Enter design name"
                   : files.length === 0
-                    ? "👆 Upload artwork"
+                    ? "Upload artwork"
                     : `Place Order · ${displayCredits} credit${displayCredits !== 1 ? "s" : ""}${displayExtra > 0 ? " + " + displayExtra + " extra" : ""}`}
         </button>
         <div className="mt-1.5 space-y-0.5 text-center">
@@ -684,7 +685,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
             </p>
           )}
           <p className="text-[10px]" style={{ color: txt3, fontStyle: "italic" }}>
-            🧵 Thread-by-thread precision · 🛡️ Free revisions · ♾️ All formats included
+            Thread-by-thread precision · Free revisions · All formats included
           </p>
         </div>
       </div>

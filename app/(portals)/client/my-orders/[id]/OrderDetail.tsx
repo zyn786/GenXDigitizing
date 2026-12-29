@@ -1,5 +1,6 @@
 // @ts-nocheck
 "use client";
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -62,11 +63,11 @@ const txt = "var(--txt)",
   txt3 = "var(--txt3)";
 const CLR = {
   purple: {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   green: {
     bg: "#10B981",
@@ -146,7 +147,7 @@ function StatusTimeline({ status }: any) {
               style={{
                 background:
                   i <= idx
-                    ? "linear-gradient(135deg," + CLR.purple.icon + "," + CLR.cyan.icon + ")"
+                    ? CLR.purple.icon
                     : "var(--border2)",
               }}
             >
@@ -174,11 +175,11 @@ function StatusTimeline({ status }: any) {
 function Section({ title, icon, color, children }: any) {
   return (
     <div
-      className="mb-3 rounded-2xl p-4 sm:p-5"
+      className="mb-3 rounded-xl p-4 sm:p-5"
       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
     >
       <div className="mb-3 flex items-center gap-2.5">
-        <span style={{ color }}>{icon}</span>
+        <span style={{ color }}><Glyph e={icon} /></span>
         <h3 className="font-syne text-sm font-bold" style={{ color: txt }}>
           {title}
         </h3>
@@ -238,7 +239,7 @@ function FileCard({ file, icon, onPreview, onDownload }: any) {
           </button>
         ) : (
           <span className="flex-shrink-0" style={{ color: txt2 }}>
-            {icon}
+            <Glyph e={icon} />
           </span>
         )}
         <div className="min-w-0">
@@ -585,7 +586,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
           <h2
             className="font-syne text-xl font-bold sm:text-2xl"
             style={{
-              background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+              background: "#2563EB",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -600,7 +601,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
 
         {/* Status card */}
         <div
-          className="mb-3 rounded-2xl p-3.5 sm:p-5"
+          className="mb-3 rounded-xl p-3.5 sm:p-5"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           {/* Row 1: Status badges + Price */}
@@ -688,7 +689,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
 
         {/* Progress — compact */}
         <div
-          className="mb-3 rounded-2xl p-3.5 sm:p-5"
+          className="mb-3 rounded-xl p-3.5 sm:p-5"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <StatusTimeline status={order.status} />
@@ -697,14 +698,14 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
         {/* Pay + Chat actions */}
         {invoice?.status === "pending" && invoice.payoneer_checkout_url && (
           <div
-            className="mb-3 rounded-2xl border p-3.5 text-center"
+            className="mb-3 rounded-xl border p-3.5 text-center"
             style={{ background: CLR.purple.bgSoft, borderColor: CLR.purple.border }}
           >
             <a href={invoice.payoneer_checkout_url} target="_blank" rel="noreferrer">
               <button
                 className="w-full cursor-pointer rounded-xl border-none py-2.5 text-sm font-bold text-white"
                 style={{
-                  background: `linear-gradient(135deg,${CLR.purple.bg},${CLR.purple.icon})`,
+                  background: `${CLR.purple.bg}`,
                 }}
               >
                 Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
@@ -717,7 +718,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
           <div>
             {/* Specs — compact on mobile, only show key fields */}
             <div
-              className="mb-3 rounded-2xl p-3.5 sm:p-5"
+              className="mb-3 rounded-xl p-3.5 sm:p-5"
               style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
             >
               <h3
@@ -828,7 +829,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
 
             {/* Artwork */}
             <div
-              className="mb-3 rounded-2xl p-3.5 sm:p-5"
+              className="mb-3 rounded-xl p-3.5 sm:p-5"
               style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
             >
               <h3
@@ -856,7 +857,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
 
             {/* Output — grouped by version */}
             <div
-              className="mb-3 rounded-2xl p-3.5 sm:p-5 lg:mb-0"
+              className="mb-3 rounded-xl p-3.5 sm:p-5 lg:mb-0"
               style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
             >
               <h3
@@ -935,7 +936,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
             {/* Revision Messages */}
             {orderMessages?.length > 0 && (
               <div
-                className="mb-3 rounded-2xl p-3.5 sm:p-5 lg:mb-0"
+                className="mb-3 rounded-xl p-3.5 sm:p-5 lg:mb-0"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
@@ -989,7 +990,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
             {/* Edit History */}
             {editLogs.length > 0 && (
               <div
-                className="mb-3 rounded-2xl p-3.5 sm:p-5 lg:mb-0"
+                className="mb-3 rounded-xl p-3.5 sm:p-5 lg:mb-0"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
@@ -1217,7 +1218,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                       style={{
                         background: editSaving
                           ? "var(--border2)"
-                          : `linear-gradient(135deg,${CLR.purple.bg},${CLR.purple.icon})`,
+                          : `${CLR.purple.bg}`,
                       }}
                     >
                       {editSaving ? "Saving…" : "Save Changes"}
@@ -1229,7 +1230,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
 
             {/* Help + Message tabs */}
             <div
-              className="mb-3 rounded-2xl p-3.5 sm:p-5"
+              className="mb-3 rounded-xl p-3.5 sm:p-5"
               style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
             >
               <h3
@@ -1246,7 +1247,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                 href={`/client/messages?order=${order.id}`}
                 className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-none px-4 py-2.5 text-[13px] font-semibold text-white no-underline transition-all active:scale-95"
                 style={{
-                  background: `linear-gradient(135deg,${CLR.purple.bg},${CLR.purple.icon})`,
+                  background: `${CLR.purple.bg}`,
                 }}
               >
                 <MessageSquare size={15} /> Message Support
@@ -1256,7 +1257,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
             {/* Pay button */}
             {invoice?.status === "pending" && invoice.payoneer_checkout_url && (
               <div
-                className="mb-3 rounded-2xl p-4 text-center sm:p-5"
+                className="mb-3 rounded-xl p-4 text-center sm:p-5"
                 style={{ background: CLR.purple.bgSoft, border: `1px solid ${CLR.purple.border}` }}
               >
                 <p className="mb-2 text-sm font-semibold" style={{ color: CLR.purple.text }}>
@@ -1266,7 +1267,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                   <button
                     className="cursor-pointer rounded-xl border-none px-6 py-2.5 text-sm font-bold text-white"
                     style={{
-                      background: `linear-gradient(135deg,${CLR.purple.bg},${CLR.purple.icon})`,
+                      background: `${CLR.purple.bg}`,
                     }}
                   >
                     Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
@@ -1303,7 +1304,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                   onClick={() => setReviewing(true)}
                   className="w-full cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white"
                   style={{
-                    background: `linear-gradient(135deg,${CLR.purple.bg},${CLR.purple.icon})`,
+                    background: `${CLR.purple.bg}`,
                   }}
                 >
                   Write a Review ⭐
@@ -1351,7 +1352,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                     style={{
                       background: !stars
                         ? "var(--border2)"
-                        : `linear-gradient(135deg,${CLR.purple.bg},${CLR.purple.icon})`,
+                        : `${CLR.purple.bg}`,
                       cursor: !stars ? "not-allowed" : "pointer",
                     }}
                   >
@@ -1372,7 +1373,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
           onClick={() => setPreviewFile(null)}
         >
           <div
-            className="flex max-h-[92vh] w-full max-w-[980px] flex-col overflow-hidden rounded-2xl border"
+            className="flex max-h-[92vh] w-full max-w-[980px] flex-col overflow-hidden rounded-xl border"
             style={{ background: "var(--surface)", borderColor: "var(--border2)" }}
             onClick={(e) => e.stopPropagation()}
           >

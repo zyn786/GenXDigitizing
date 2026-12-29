@@ -95,7 +95,7 @@ const SERVICE_META = {
     desc: "Production-ready digitizing for caps, jackets, polos, left chest logos, small text, and high-detail commercial embroidery.",
     tags: ["Left Chest", "Cap / Hat", "3D Puff", "Jacket Back"],
     color: "#2563EB",
-    grad: "linear-gradient(135deg, #2563EB, #1D4ED8)",
+    grad: "#2563EB",
   },
   vector: {
     emoji: "✏️",
@@ -103,7 +103,7 @@ const SERVICE_META = {
     desc: "Clean, scalable logo rebuilds for apparel decoration, print workflows, signage, and brand asset systems.",
     tags: ["JPG to Vector", "Logo Redraw", "Print-Ready", "DTF / DTG"],
     color: "#F97316",
-    grad: "linear-gradient(135deg, #F97316, #EA580C)",
+    grad: "#F97316",
   },
   sewout: {
     emoji: "🏷️",
@@ -116,7 +116,7 @@ const SERVICE_META = {
     // is_bulk_discount false. No bulk discount exists to advertise.
     tags: ["Embroidered", "Chenille", "PVC / Woven", "Leather", "Merrow Borders"],
     color: "#16A34A",
-    grad: "linear-gradient(135deg, #16A34A, #15803D)",
+    grad: "#16A34A",
   },
 };
 

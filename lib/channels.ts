@@ -27,9 +27,6 @@ export function isChannel(value: unknown): value is Channel {
   return typeof value === "string" && (CHANNELS as readonly string[]).includes(value);
 }
 
-/** Channels a message can arrive on. `website` is a form, not a thread. */
-export const MESSAGE_CHANNELS: Channel[] = ["whatsapp", "instagram", "facebook", "email"];
-
 export interface InboundMessage {
   channel: Channel;
   /** Normalised by the caller using the helpers below. */

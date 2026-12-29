@@ -102,8 +102,3 @@ export const SITE_INFO = {
 export function fmt(n: number): string {
   return n.toLocaleString("en-US");
 }
-
-/** Format number with + suffix */
-export function fmtPlus(n: number): string {
-  return `${fmt(n)}+`;
-}

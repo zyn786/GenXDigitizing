@@ -95,13 +95,6 @@ export function getPlanPrice(plan: string): string {
   return `$${config.price}`;
 }
 
-/** Get annual price display. */
-export function getAnnualPrice(plan: string): string {
-  const config = PLAN_CONFIG[plan];
-  if (!config) return "—";
-  return `$${config.priceAnnual}`;
-}
-
 /** Get credit cost for a design tier. Uses per-tier credit_cost if available, falls back to plan's big-design cost. */
 export function getCreditCost(
   plan: string,

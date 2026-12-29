@@ -1,9 +1,9 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Loader2,
   ArrowRight,
@@ -26,6 +26,7 @@ import { AnimatedSection } from "@/components/shared/AnimatedSection";
 import { Button } from "@/components/ui/Button";
 import { PortfolioModal } from "@/components/portfolio/PortfolioModal";
 import {
+  brandAccent,
   fetchPortfolio,
   DEFAULT_CATEGORIES,
   SUB_CATEGORIES,
@@ -69,7 +70,7 @@ function StatPill({ icon: Icon, value, label }: { icon: any; value: string; labe
 }
 
 function CategoryIcon({ emoji, size = "md" }: { emoji: string; size?: "sm" | "md" }) {
-  return <span className={size === "sm" ? "text-sm" : "text-lg"}>{emoji}</span>;
+  return <span className={size === "sm" ? "text-sm" : "text-lg"}><Glyph e={emoji} /></span>;
 }
 
 /* ── Filter Chip ────────────────────────────────────────── */
@@ -99,7 +100,7 @@ function FilterChip({
         boxShadow: isActive ? `0 0 24px ${color}30` : "none",
       }}
     >
-      <span className="text-sm leading-none">{emoji}</span>
+      <span className="text-sm leading-none"><Glyph e={emoji} /></span>
       <span className="leading-tight">{label}</span>
       {count > 0 && (
         <span
@@ -133,18 +134,17 @@ function GalleryCard({
   const category = item.category;
   const thumbnail = item.images?.find((i: any) => i.isThumbnail || i.sortOrder === -1);
   const firstImage = thumbnail || item.images?.[0];
-  const accent = item.accent || category?.color || "#2563EB";
+  const accent = brandAccent(item.accent || category?.color);
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.04, duration: 0.3 }}
+    <article
+      data-anim="fade-up"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={onClick}
       className="group relative cursor-pointer overflow-hidden rounded-[8px] bg-[var(--surface)] transition-all duration-300"
       style={{
+        animationDelay: `${Math.min(index, 12) * 0.04}s`,
         border: `1px solid ${isHovered ? accent + "40" : "var(--border2)"}`,
         boxShadow: isHovered ? `0 16px 48px ${accent}14` : "0 2px 8px rgba(0,0,0,0.04)",
       }}
@@ -191,20 +191,20 @@ function GalleryCard({
 
       {/* Info section */}
       <div className="flex flex-col gap-2 p-3 sm:p-4">
-        <h3 className="line-clamp-1 font-syne text-sm font-bold leading-snug text-[var(--txt)] sm:text-[15px]">
+        <h3 className="line-clamp-2 min-h-[2.5em] font-syne text-sm font-bold leading-[1.25] text-[var(--txt)] sm:text-[15px]">
           {item.title}
         </h3>
 
         {item.description ? (
-          <p className="line-clamp-2 text-[11px] leading-relaxed text-[var(--txt2)] sm:text-xs">
+          <p className="line-clamp-2 h-[3em] overflow-hidden text-[11px] leading-[1.5] text-[var(--txt2)] sm:text-xs">
             {item.description}
           </p>
         ) : null}
 
-        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
+        <div className="mt-auto flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden whitespace-nowrap pt-1">
           {category && (
             <span className="rounded-full border border-[var(--border)] bg-[var(--elevated)] px-2 py-px text-[9px] font-medium text-[var(--txt3)] sm:px-2.5 sm:py-1 sm:text-[11px]">
-              {category.emoji} {category.name}
+              <Glyph e={category.emoji} /> {category.name}
             </span>
           )}
           {item.tags &&
@@ -223,13 +223,13 @@ function GalleryCard({
           )}
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
 /* ── Before/After Showcase Card ──────────────────────────── */
 function BeforeAfterCard({ item, onClick }: { item: PortfolioItem; onClick: () => void }) {
-  const accent = item.accent || item.category?.color || "#2563EB";
+  const accent = brandAccent(item.accent || item.category?.color);
   const beforeImg = item.images?.find((i: any) => i.isBefore);
   const afterImg = item.images?.find((i: any) => !i.isBefore);
 
@@ -238,7 +238,7 @@ function BeforeAfterCard({ item, onClick }: { item: PortfolioItem; onClick: () =
   return (
     <div
       onClick={onClick}
-      className="group relative cursor-pointer overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1"
+      className="group relative cursor-pointer overflow-hidden rounded-xl border transition-all duration-300"
       style={{
         background: "var(--surface)",
         borderColor: "var(--border2)",
@@ -301,12 +301,12 @@ function BeforeAfterCard({ item, onClick }: { item: PortfolioItem; onClick: () =
 
 /* ── Client Results Card ─────────────────────────────────── */
 function ClientResultCard({ item }: { item: PortfolioItem }) {
-  const accent = item.accent || item.category?.color || "#2563EB";
+  const accent = brandAccent(item.accent || item.category?.color);
   const firstImg = item.images?.[0];
 
   return (
     <div
-      className="flex items-start gap-4 rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-1"
+      className="flex items-start gap-4 rounded-xl border p-5 transition-all duration-200"
       style={{
         background: "var(--surface)",
         borderColor: "var(--border2)",
@@ -330,7 +330,7 @@ function ClientResultCard({ item }: { item: PortfolioItem }) {
             className="flex h-full w-full items-center justify-center text-xl"
             style={{ background: `${accent}10` }}
           >
-            {item.category?.emoji || "✦"}
+            <Glyph e={item.category?.emoji || "✦"} />
           </div>
         )}
       </div>
@@ -368,25 +368,22 @@ function SewoutTile({
   onClick: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
-  const accent = item.accent || item.category?.color || "#16A34A";
+  const accent = brandAccent(item.accent || item.category?.color || "#16A34A");
 
   return (
-    <motion.button
+    <button
       type="button"
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ delay: Math.min(index, 8) * 0.04, duration: 0.35 }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onClick={onClick}
       aria-label={`View sew-out for ${item.title}`}
       className="group relative block cursor-pointer overflow-hidden rounded-xl text-left"
       style={{
+        animationDelay: `${Math.min(index, 8) * 0.04}s`,
         border: `1px solid ${hovered ? accent + "55" : "var(--border2)"}`,
         boxShadow: hovered ? `0 14px 40px ${accent}20` : "0 2px 8px rgba(0,0,0,0.05)",
         transition: "border-color 250ms, box-shadow 250ms",
-      }}
+      }} data-anim="fade-up"
     >
       <div className="relative aspect-square overflow-hidden sm:aspect-[4/5]">
         <Image
@@ -420,7 +417,7 @@ function SewoutTile({
           </div>
         </div>
       </div>
-    </motion.button>
+    </button>
   );
 }
 
@@ -436,7 +433,7 @@ function SewoutSection({
   return (
     <section className="relative overflow-hidden py-10 sm:py-14">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
-        <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--elevated)] p-5 sm:rounded-3xl sm:p-8 md:p-10">
+        <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-5 sm:rounded-2xl sm:p-8 md:p-10">
           <GradientOrb color="#16A34A" size={280} className="-left-16 -top-24 opacity-10" />
           <GradientOrb color="#2563EB" size={200} className="opacity-[0.08] -bottom-20 right-[5%]" />
 
@@ -571,48 +568,37 @@ export function PortfolioClient() {
         />
         <GradientOrb color="#F97316" size={220} className="opacity-[0.08] right-[3%] top-[15%]" />
 
-        <motion.span
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-5 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]"
+        <span
+          className="mb-5 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]" data-anim="fade-up"
         >
           Our Portfolio
-        </motion.span>
+        </span>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="mb-4 font-syne text-[clamp(34px,7vw,68px)] font-bold leading-[1.05]"
+        <h1
+          className="mb-4 font-syne text-[clamp(34px,7vw,68px)] font-bold leading-[1.05]" data-anim="fade-up" style={{ animationDelay: "0.05s" }}
         >
           See the Quality
-          <span className="block bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+          <span className="block text-[#2563EB]">
             Before You Order
           </span>
-        </motion.h1>
+        </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mx-auto mb-6 max-w-2xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg"
+        <p
+          className="mx-auto mb-6 max-w-2xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg" data-anim="fade-up" style={{ animationDelay: "0.1s" }}
         >
           Every project below was hand-digitized by our team. Real files. Real results. No stock
           photography.
-        </motion.p>
+        </p>
 
         {/* Trust stats bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+        <div
+          className="flex flex-wrap items-center justify-center gap-2 sm:gap-3" data-anim="fade-up" style={{ animationDelay: "0.15s" }}
         >
           <StatPill icon={Star} value={SITE_CLAIMS.price.value} label="Standard Designs" />
           <StatPill icon={FileCheck} value={SITE_CLAIMS.turnaround.value} label="Turnaround" />
           <StatPill icon={Clock} value={SITE_CLAIMS.revisions.value} label="Revisions" />
           <StatPill icon={Globe} value={SITE_CLAIMS.formats.value} label="Formats" />
-        </motion.div>
+        </div>
       </section>
 
       {/* ════════════════════════════════════════════════════════
@@ -659,13 +645,10 @@ export function PortfolioClient() {
           </div>
 
           {/* Sub-category chips — scrollable on mobile, zero-count hidden */}
-          <AnimatePresence>
+          <>
             {subsWithItems.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="mb-2"
+              <div
+                className="mb-2" data-anim="fade"
               >
                 <div className="relative">
                   {/* Fade hint on right edge — mobile only */}
@@ -710,9 +693,9 @@ export function PortfolioClient() {
                     })}
                   </div>
                 </div>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
+          </>
 
           {/* Count */}
           <div className="mx-auto mt-2 max-w-[1400px] text-center">
@@ -754,8 +737,8 @@ export function PortfolioClient() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 py-24">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--elevated)] text-3xl">
-                {categories.find((c) => c.slug === activeCat)?.emoji || "📂"}
+              <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--elevated)] text-3xl">
+                <Glyph e={categories.find((c) => c.slug === activeCat)?.emoji || "📂"} />
               </div>
               <p className="text-sm font-semibold text-[var(--txt)]">
                 No projects in this category yet
@@ -803,7 +786,7 @@ export function PortfolioClient() {
       {filtered.length > 0 && (
         <section className="py-8 sm:py-10">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
-            <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-white/90 p-6 text-center sm:rounded-3xl sm:p-10">
+            <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-white/90 p-6 text-center sm:rounded-2xl sm:p-10">
               <GradientOrb color="#2563EB" size={200} className="opacity-[0.12] -top-16 left-1/3" />
 
               <div className="relative z-10 mx-auto max-w-xl">
@@ -826,7 +809,7 @@ export function PortfolioClient() {
                   </Link>
                 </div>
                 <p className="mt-3 text-[10px] text-[var(--txt3)]">
-                  ♾️ Free revisions &bull; 🔄 All formats &bull; ⚡ 3–24h delivery &bull; 💳 Pay
+                  Free revisions &bull; All formats &bull; 3–24h delivery &bull; Pay
                   when satisfied
                 </p>
               </div>

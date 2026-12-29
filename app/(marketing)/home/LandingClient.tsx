@@ -1,44 +1,19 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useRef, useCallback, useEffect } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import {
-  Search,
-  ChevronDown,
-  ChevronUp,
-  Star,
-  ArrowRight,
-  Upload,
-  Check,
-  Shield,
-  Zap,
-  GripHorizontal,
-  Sparkles,
-  Clock,
-  RefreshCw,
-  Globe,
-  FileCheck,
-  Heart,
-  PenTool,
-  Eye,
-  Scissors,
-  ShoppingCart,
-  Layers,
-  Download,
-  Trophy,
-} from "lucide-react";
+import { Search, ChevronDown, ChevronUp, ArrowRight, Upload, Check, Shield, Zap, GripHorizontal, Sparkles, RefreshCw, Heart, PenTool, Eye, Scissors, ShoppingCart, Layers, Download, Trophy } from "lucide-react";
 import { SITE_INFO, SITE_CLAIMS, SITE_CLAIM_LIST } from "@/lib/site-config";
-import { BIG_DESIGN_HOURS } from "@/lib/sla";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { GradientOrb } from "@/components/shared/GradientOrb";
 import { AnimatedSection } from "@/components/shared/AnimatedSection";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import {
   TrustStatsSection,
-  MIN_LIVE_COUNT,
+  ORDER_TOTALS,
   type LiveStats,
 } from "@/components/shared/TrustStatsSection";
 import { SewOutGuarantee } from "@/components/marketing/SewOutGuarantee";
@@ -60,12 +35,12 @@ const PortfolioPreview = dynamic(
    ═══════════════════════════════════════════════════════════════ */
 
 const SERVICE_CARDS = [
-  { emoji: "🧵", title: "Embroidery Digitizing", label: "DST / PES Ready" },
-  { emoji: "✏️", title: "Vector Artwork", label: "AI / EPS / SVG" },
-  { emoji: "🏷️", title: "Custom Patches", label: "Merrow / PVC / Woven" },
-  { emoji: "🧢", title: "3D Puff Caps", label: "Raised Stitch Finish" },
-  { emoji: "🧥", title: "Jacket Back", label: "Stitch Finish" },
-  { emoji: "👕", title: "Left Chest", label: "Small Logo Digitizing" },
+  { emoji: "🧵", title: "Embroidery Digitizing", label: "DST, PES, EMB + more", href: "/services/embroidery-digitizing" },
+  { emoji: "✏️", title: "Vector Artwork", label: "AI / EPS / SVG", href: "/services/vector-art-conversion" },
+  { emoji: "🏷️", title: "Custom Patches", label: "Merrow / PVC / Woven", href: "/services/custom-patches" },
+  { emoji: "🧢", title: "3D Puff Caps", label: "Raised foam stitching", href: "/services/3d-puff-digitizing" },
+  { emoji: "🧥", title: "Jacket Back", label: "Large-format backs", href: "/services/jacket-back-digitizing" },
+  { emoji: "👕", title: "Left Chest", label: "Small logos, crisp text", href: "/services/left-chest-digitizing" },
 ];
 
 const SERVICES_GRID = [
@@ -119,7 +94,7 @@ const WHY_CHOOSE_US = [
     // promise now matches the published policy.
     desc: "Review the file, request revisions, and only sign off when it runs right. If a delivered file can't be used at all, the refund policy covers it.",
     stat: "Risk-free",
-    color: "#7C3AED",
+    color: "#2563EB",
   },
   {
     icon: Download,
@@ -259,7 +234,7 @@ const HEADLINES = {
     line1: "Real Digitizers.",
     gradient: "Just Quality.",
     sub: "",
-    line1Weight: "font-light",
+    line1Weight: "font-bold",
     gradientWeight: "font-bold",
     line1Tracking: "tracking-wide",
     gradientTracking: "tracking-tight",
@@ -384,7 +359,7 @@ function BeforeAfterSlider({
   return (
     <div
       ref={containerRef}
-      className="relative aspect-[4/3] cursor-col-resize select-none overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--elevated)] shadow-lg sm:rounded-3xl"
+      className="relative aspect-[4/3] cursor-col-resize select-none overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--elevated)] shadow-lg sm:rounded-2xl"
       onMouseDown={startDrag}
       onTouchStart={startDrag}
     >
@@ -451,7 +426,7 @@ function SewoutGifShowcase({
   const hasGif = !!gifUrl;
 
   return (
-    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--elevated)] shadow-lg sm:rounded-3xl">
+    <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--elevated)] shadow-lg sm:rounded-2xl">
       {/* Static poster (webp) — always shown, fades out when GIF loads */}
       <Image
         src={webpUrl}
@@ -496,24 +471,26 @@ const ROTATING_WORDS = ["Just Quality.", "No Auto-Trace.", "Pure Craft."];
 function HeroSection({ stats }: { stats?: LiveStats }) {
   const headline = HEADLINES.primary;
   const [wordIndex, setWordIndex] = useState(0);
-  const [portalReady, setPortalReady] = useState(false);
-  useEffect(() => {
-    setPortalReady(true);
-  }, []);
   useEffect(() => {
     const interval = setInterval(() => {
       setWordIndex((prev) => (prev + 1) % ROTATING_WORDS.length);
-    }, 3000);
+    }, 3200);
     return () => clearInterval(interval);
   }, []);
 
-  // Desktop sticky CTA — appears on scroll
-  const { scrollY } = useScroll();
-  const stickyBtnAlpha = useTransform(scrollY, [300, 600], [0, 1], { clamp: true });
+  // One ruled row of figures. ORDER_TOTALS is the owner-set all-time total,
+  // the same figure as the trust stats row further down.
+  const facts = [
+    { value: ORDER_TOTALS.delivered, label: "Designs delivered" },
+    { value: SITE_CLAIMS.price.value, label: "Per standard design" },
+    { value: SITE_CLAIMS.turnaround.value, label: "Turnaround" },
+    { value: SITE_CLAIMS.formats.value, label: "Machine formats" },
+  ];
+  const assurances = ["Free quote", "No payment up front", "Pay after you approve the preview"];
 
   return (
     <section
-      className="relative -mt-[100px] flex min-h-screen flex-col items-center justify-center overflow-hidden pb-6 pt-[100px] sm:pb-8"
+      className="relative -mt-[100px] flex min-h-[92vh] flex-col overflow-hidden pt-[100px] sm:min-h-screen"
       aria-labelledby="hero-heading"
     >
       <div className="absolute inset-0 z-0">
@@ -554,202 +531,150 @@ function HeroSection({ stats }: { stats?: LiveStats }) {
           height={1080}
           poster="https://res.cloudinary.com/djoixgojj/video/upload/q_auto:low,so_0,w_1200/v1781040748/hero-bg-desktop_ogydtd.jpg"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/50 to-black/75 sm:from-black/55 sm:via-black/50 sm:to-black/70" />
+        {/* Readability scrim: dark where the text sits (left), lighter where it doesn't */}
+        <div className="pointer-events-none absolute inset-0 bg-black/60 lg:bg-transparent lg:bg-[linear-gradient(90deg,rgba(0,0,0,0.82)_0%,rgba(0,0,0,0.6)_45%,rgba(0,0,0,0.25)_100%)]" />
       </div>
 
-      {/* Service cards slider */}
-      <div className="relative z-10 mb-6 w-full sm:mb-8">
-        <div className="relative overflow-hidden py-2 sm:pt-6" aria-label="Our services">
-          <div className="flex w-max animate-marquee gap-2 sm:gap-3">
-            {[...SERVICE_CARDS, ...SERVICE_CARDS, ...SERVICE_CARDS, ...SERVICE_CARDS].map(
-              (card, i) => (
-                <div
-                  key={`${card.title}-${i}`}
-                  className="flex min-w-[135px] flex-shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/15 px-2.5 py-1.5 sm:min-w-[220px] sm:gap-3 sm:px-4 sm:py-2.5"
+      {/* Copy */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-1 items-center px-5 py-12 sm:px-8 sm:py-16">
+        {/* w-full: as a flex item this column would otherwise size to its content,
+            so each rotating word of a different width re-flowed the whole hero. */}
+        <div className="mx-auto w-full max-w-[780px] text-center lg:mx-0 lg:text-left">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70 backdrop-blur-sm sm:text-[12px]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F97316]" aria-hidden="true" />
+            Embroidery digitizing &middot; Vector art &middot; Patches
+          </p>
+
+          <h1
+            id="hero-heading"
+            data-anim="fade-up"
+            className="mb-5 font-syne text-[clamp(38px,9vw,56px)] leading-[1.04] text-white sm:text-[clamp(52px,6.4vw,84px)]"
+          >
+            <span className={`block ${headline.line1Weight || "font-light"} tracking-tight`}>
+              {headline.line1}
+            </span>
+            <span className="relative block font-bold tracking-tight" style={{ minHeight: "1.08em" }}>
+              <span
+                  key={wordIndex}
+                  aria-live="off"
+                  className="hero-word inline-block animate-gradient-shimmer whitespace-nowrap bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
+                  style={{ backgroundSize: "200% auto" }}
                 >
-                  <span className="flex-shrink-0 text-base sm:text-xl">{card.emoji}</span>
-                  <div className="min-w-0">
-                    <div className="truncate text-[10px] font-semibold text-white sm:text-xs">
-                      {card.title}
-                    </div>
-                    <div className="text-[8px] text-white/40 sm:text-[10px]">{card.label}</div>
-                  </div>
-                </div>
-              )
+                  {ROTATING_WORDS[wordIndex]}
+              </span>
+            </span>
+          </h1>
+
+          <p className="mx-auto mb-8 max-w-[520px] text-[15px] leading-relaxed text-white/80 sm:text-[17px] lg:mx-0">
+            {headline.sub || (
+              <>
+                Hand-digitized stitch files tuned to your machine and fabric. From{" "}
+                <strong className="font-semibold text-white">{SITE_CLAIMS.price.value}</strong>, delivered in{" "}
+                <strong className="font-semibold text-white">{SITE_CLAIMS.turnaround.value}</strong>, revised free
+                until it runs clean.
+              </>
             )}
-          </div>
-        </div>
-      </div>
+          </p>
 
-      {/* Center-aligned hero content */}
-      <div className="relative z-10 mx-auto w-full max-w-[900px] px-4 text-center sm:px-6">
-        {/* Mini trust bar */}
-        <div className="mb-2.5 inline-flex w-auto max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-[11px] font-medium sm:mb-6 sm:gap-2.5 sm:px-6 sm:py-2.5 sm:text-[13px]">
-          <span className="text-white/85">
-            <span className="font-bold text-white">{SITE_CLAIMS.price.value}</span> Standard Designs
-          </span>
-          <span className="text-white/25">|</span>
-          <span className="text-white/85">
-            <span className="font-semibold text-white">{SITE_CLAIMS.turnaround.value}</span>{" "}
-            Turnaround
-          </span>
-          <span className="hidden text-white/25 sm:inline">|</span>
-          <span className="hidden text-white/85 sm:inline">
-            <span className="font-semibold text-white">{SITE_CLAIMS.formats.value}</span> Formats
-          </span>
-          <span className="text-white/25">|</span>
-          <span className="flex items-center gap-1 font-semibold text-[#4ADE80]">
-            <span className="h-1 w-1 animate-pulse rounded-full bg-[#4ADE80]" />
-            Free Revisions
-          </span>
-        </div>
-
-        {/* Headline */}
-        <motion.h1
-          id="hero-heading"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut", delay: 0.15 }}
-          className="group mb-3 cursor-default font-syne text-[clamp(34px,8vw,64px)] leading-[1.05] text-white sm:mb-5 sm:text-[clamp(48px,8vw,96px)]"
-        >
-          <span
-            className={`block whitespace-nowrap ${headline.line1Weight || "font-light"} ${headline.line1Tracking || "tracking-wide"}`}
-          >
-            {headline.line1}
-          </span>
-          <span className="relative block font-bold tracking-tight" style={{ minHeight: "1.1em" }}>
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={wordIndex}
-                initial={{ opacity: 0, y: 16, filter: "blur(3px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -16, filter: "blur(3px)" }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-                className="block animate-gradient-shimmer whitespace-nowrap bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
-                style={{ backgroundSize: "200% auto" }}
-              >
-                {ROTATING_WORDS[wordIndex]}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-        </motion.h1>
-
-        <p className="mx-auto mb-3 max-w-[480px] text-[13px] leading-relaxed text-white/80 sm:mb-8 sm:max-w-[520px] sm:text-base md:text-lg">
-          {headline.sub}
-        </p>
-
-        {/* Primary CTAs — Upload Design leads, as the business intends.
-            This slot used to be "Sign In / Register": the loudest button on the
-            page asked a first-time visitor to create an account before they had
-            seen a price, and the only Upload action was a pill that faded in
-            after the hero. Someone who is ready to buy should not have to sign
-            up to ask. Register stays in the header for people who want it. */}
-        <div className="mb-3 flex flex-row justify-center gap-2 sm:mb-4 sm:gap-4">
-          <Link href="/upload" className="flex-1 sm:flex-none">
-            <Button
-              variant="grad"
-              size="xl"
-              className="w-full !rounded-2xl !px-5 !py-3.5 !text-sm !font-bold !shadow-[0_8px_32px_rgba(37,99,235,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:!shadow-[0_12px_40px_rgba(37,99,235,0.55)] sm:w-auto sm:!px-10 sm:!py-4 sm:!text-lg"
-              rightIcon={<Upload size={15} className="sm:size-[20px]" />}
-            >
-              Upload Design — Free
-            </Button>
-          </Link>
-          <a
-            href={`https://wa.me/${SITE_INFO.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 no-underline sm:flex-none"
-          >
-            <Button
-              variant="grad"
-              size="xl"
-              className="w-full !rounded-2xl !border !border-white/25 !bg-white/10 !px-5 !py-3.5 !text-sm !font-semibold !text-white !shadow-none backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:!bg-white/20 sm:w-auto sm:!px-10 sm:!py-4 sm:!text-lg"
-              rightIcon={
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-[15px] w-[15px] fill-current sm:h-[20px] sm:w-[20px]"
-                >
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                </svg>
-              }
-            >
-              WhatsApp Us
-            </Button>
-          </a>
-        </div>
-
-        {/* Reassurance strip — hesitation removal */}
-        <p className="mb-3 text-center text-[11px] text-white/50 sm:mb-4 sm:text-xs">
-          ✓ Free quote · ✓ No payment required · ✓ Pay only after preview approval
-        </p>
-
-        {/* Hero stats — 6 separate cards */}
-        <div className="mt-5 hidden w-full grid-cols-2 gap-3 sm:mt-6 sm:grid sm:gap-4 md:grid-cols-6">
-          {[
-            // Was a 4.9/5 rating, 5,000+ orders and 100+ countries — all
-            // invented. These are capabilities and published policies, plus a
-            // real delivered count when the database actually has one.
-            ...(stats?.deliveredOrders && stats.deliveredOrders >= MIN_LIVE_COUNT
-              ? [
-                  {
-                    value: stats.deliveredOrders.toLocaleString(),
-                    sub: "Designs delivered",
-                    icon: FileCheck,
-                  },
-                ]
-              : [{ value: "100%", sub: "Hand-digitized", icon: Shield }]),
-            { value: SITE_CLAIMS.price.value, sub: "Standard designs", icon: Star },
-            { value: SITE_CLAIMS.turnaround.value, sub: "Turnaround", icon: Clock },
-            { value: SITE_CLAIMS.revisions.value, sub: "Unlimited revisions", icon: RefreshCw },
-            { value: SITE_CLAIMS.formats.value, sub: "Machine formats", icon: Globe },
-            // Was a second hardcoded "3–24h" — the same figure as the Turnaround
-            // card two slots earlier, so the strip stated one thing twice and
-            // bypassed the SITE_CLAIMS constants. Large designs are genuinely
-            // quoted at BIG_DESIGN_HOURS, which is a different, real number.
-            {
-              value: `${BIG_DESIGN_HOURS}h`,
-              sub: "Large designs",
-              icon: FileCheck,
-            },
-          ].map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={stat.sub}
-                className="flex flex-col items-center rounded-2xl border border-white/10 bg-white/10 p-3 text-center transition-all hover:bg-white/20 sm:p-4"
-              >
-                <Icon size={16} className="mb-1.5 text-white/50" />
-                <span className="font-syne text-sm font-bold text-white sm:text-lg">
-                  {stat.value}
-                </span>
-                <span className="mt-0.5 text-[10px] text-white/40 sm:text-[11px]">{stat.sub}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Desktop sticky CTA — hidden initially, appears on scroll */}
-      {portalReady &&
-        createPortal(
-          <motion.div
-            className="pointer-events-none fixed left-0 right-0 top-[120px] z-[999] flex justify-center"
-            style={{ opacity: stickyBtnAlpha }}
-          >
-            <Link href="/upload" className="pointer-events-auto">
+          {/* Upload leads: someone ready to buy should not have to sign up to ask.
+              Register stays in the header for people who want it. */}
+          <div className="mb-4 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+            <Link href="/upload" className="sm:flex-none">
               <Button
                 variant="grad"
-                size="md"
-                className="!rounded-2xl !px-8 !py-3 !text-sm !font-bold shadow-[0_8px_32px_rgba(37,99,235,0.45)]"
-                rightIcon={<Upload size={14} />}
+                size="xl"
+                className="w-full !rounded-xl !px-7 !py-3.5 !text-[15px] !font-semibold sm:w-auto"
+                rightIcon={<Upload size={17} />}
               >
-                Upload Design — Get Free Quote
+                Upload design — free quote
               </Button>
             </Link>
-          </motion.div>,
-          document.body
-        )}
+            <a
+              href={`https://wa.me/${SITE_INFO.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="no-underline sm:flex-none"
+            >
+              <Button
+                variant="ghost"
+                size="xl"
+                className="w-full !rounded-xl !border-white/30 !bg-white/5 !px-7 !py-3.5 !text-[15px] !font-semibold !text-white hover:!bg-white/15 sm:w-auto"
+                rightIcon={
+                  <svg viewBox="0 0 24 24" className="h-[17px] w-[17px] fill-current" aria-hidden="true">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                  </svg>
+                }
+              >
+                WhatsApp us
+              </Button>
+            </a>
+          </div>
+
+          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[12px] text-white/70 sm:text-[13px] lg:justify-start">
+            {assurances.map((a) => (
+              <li key={a} className="inline-flex items-center gap-1.5">
+                <Check size={14} strokeWidth={2.5} className="text-[#4ADE80]" aria-hidden="true" />
+                {a}
+              </li>
+            ))}
+          </ul>
+
+          {/* Facts row */}
+          <dl className="mt-10 grid grid-cols-2 gap-y-5 border-t border-white/15 pt-6 text-left sm:grid-cols-4 sm:gap-y-0 lg:max-w-[600px]">
+            {facts.map((f, i) => (
+              <div
+                key={f.label}
+                className={cn(
+                  "flex flex-col-reverse gap-1 pr-4",
+                  // 2x2 on phones: right column gets the rule; 1x4 from sm: every item after the first
+                  i % 2 === 1 && "border-l border-white/15 pl-4",
+                  i === 2 && "sm:border-l sm:border-white/15 sm:pl-4"
+                )}
+              >
+                <dt className="text-[11px] leading-tight text-white/55 sm:text-[12px]">{f.label}</dt>
+                <dd className="num font-syne text-[22px] font-bold leading-none text-white sm:text-[26px]">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+
+      {/* Services: six tiles across the foot of the hero, each a direct link */}
+      <nav
+        aria-label="Our services"
+        className="relative z-10 border-t border-white/10 bg-black/45 backdrop-blur-md"
+      >
+        <ul className="mx-auto grid max-w-[1400px] grid-cols-3 xl:grid-cols-6">
+          {SERVICE_CARDS.map((card, i) => (
+            <li
+              key={card.title}
+              className={cn(
+                "border-white/10",
+                i % 3 !== 0 && "border-l",
+                i >= 3 && "border-t xl:border-t-0",
+                i === 3 && "xl:border-l"
+              )}
+            >
+              <Link
+                href={card.href}
+                className="group flex h-full items-center gap-3 px-4 py-3.5 no-underline transition-colors hover:bg-white/[0.07]"
+              >
+                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/10 text-[18px] text-white ring-1 ring-inset ring-white/10 transition-colors group-hover:bg-[#2563EB] group-hover:ring-[#2563EB]">
+                  <Glyph e={card.emoji} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold leading-tight text-white">
+                    {card.title}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] leading-tight text-white/55">
+                    {card.label}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </section>
   );
 }
@@ -802,9 +727,9 @@ function __unused_services_body() {
             <Link
               key={s.label}
               href={s.href}
-              className="group flex flex-col items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-center no-underline transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/30 hover:shadow-md sm:gap-3 sm:p-5"
+              className="group flex flex-col items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-center no-underline transition-all duration-200 hover:border-[#2563EB]/30 hover:shadow-md sm:gap-3 sm:p-5"
             >
-              <span className="text-2xl sm:text-3xl">{s.emoji}</span>
+              <span className="text-2xl sm:text-3xl"><Glyph e={s.emoji} /></span>
               <span className="text-xs font-semibold leading-tight text-[var(--txt)] transition-colors group-hover:text-[#2563EB] sm:text-sm">
                 {s.label}
               </span>
@@ -850,7 +775,7 @@ function WhyChooseUsSection() {
               className="mb-3 mt-3 font-syne text-3xl font-bold leading-[1.15] text-[var(--txt)] md:text-5xl"
             >
               Built for{" "}
-              <span className="bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+              <span className="text-[#2563EB]">
                 Professional Results
               </span>
             </h2>
@@ -866,7 +791,7 @@ function WhyChooseUsSection() {
               return (
                 <div
                   key={item.title}
-                  className="group relative rounded-2xl border border-[var(--border)] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[var(--border3)] sm:p-6"
+                  className="group relative rounded-xl border border-[var(--border)] bg-white p-5 shadow-sm transition-all duration-200 hover:border-[var(--border3)] sm:p-6"
                 >
                   <span
                     className="absolute right-4 top-4 rounded-lg px-2 py-0.5 font-mono text-[10px] font-bold tracking-tight opacity-60 transition-opacity group-hover:opacity-100"
@@ -921,7 +846,7 @@ function HowItWorksSection() {
           {PROCESS_STEPS.map((step, i) => (
             <div
               key={step.n}
-              className="relative flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 transition-all duration-200 hover:border-[#2563EB]/20 lg:flex-col lg:gap-0 lg:rounded-2xl lg:p-6 lg:text-center lg:shadow-sm lg:hover:-translate-y-1"
+              className="relative flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 transition-all duration-200 hover:border-[#2563EB]/20 lg:flex-col lg:gap-0 lg:rounded-xl lg:p-6 lg:text-center lg:shadow-sm lg:"
             >
               {/* Desktop arrow connector */}
               {i < PROCESS_STEPS.length - 1 && (
@@ -939,7 +864,7 @@ function HowItWorksSection() {
               </div>
               {/* Icon */}
               <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-lg lg:mx-auto lg:mb-3 lg:h-[52px] lg:w-[52px] lg:rounded-full lg:border-2 lg:border-[#2563EB]/20 lg:text-[22px]">
-                {step.icon}
+                <Glyph e={step.icon} />
               </div>
               {/* Text */}
               <div className="min-w-0 lg:w-full">
@@ -1001,7 +926,7 @@ function WhyUsSection() {
               id="why-heading"
               className="mb-3 mt-3 font-syne text-3xl font-bold leading-[1.15] md:text-5xl"
             >
-              <span className="bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+              <span className="text-[#2563EB]">
                 Built For Production
               </span>{" "}
               Embroidery
@@ -1015,7 +940,7 @@ function WhyUsSection() {
             {SITE_CLAIM_LIST.map((c) => (
               <div
                 key={c.label}
-                className="flex flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-center sm:p-6"
+                className="flex flex-col items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-center sm:p-6"
               >
                 <div className="mb-1.5 font-syne text-3xl font-bold text-[var(--txt)] sm:text-4xl">
                   {c.value}
@@ -1090,10 +1015,10 @@ function PricingSection({ tiers }: { tiers: Record<string, { size: string; price
           {plans.map((plan) => (
             <div
               key={plan.name}
-              className="relative flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md sm:p-7"
+              className="relative flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition-all duration-200 hover:shadow-md sm:p-7"
             >
               <div className="text-center">
-                <span className="mb-3 block text-3xl">{plan.emoji}</span>
+                <span className="mb-3 block text-3xl"><Glyph e={plan.emoji} /></span>
                 <h3 className="mb-1 font-syne text-lg font-bold text-[var(--txt)]">{plan.name}</h3>
                 <p className="mb-3 text-xs text-[var(--txt3)]">{plan.desc}</p>
                 <div
@@ -1223,7 +1148,7 @@ function __unused_manual_vs_auto() {
         </div>
 
         {/* Desktop: table */}
-        <div className="hidden overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-sm lg:block">
+        <div className="hidden overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-sm lg:block">
           <div className="grid grid-cols-[1.5fr_1fr_1fr] border-b border-[var(--border)] bg-[var(--elevated)]">
             <div className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-[var(--txt2)]">
               Feature
@@ -1362,7 +1287,7 @@ function FinalCTASection() {
     <section className="py-12 sm:py-16 md:py-24">
       <div className="mx-auto max-w-[1000px] px-4 text-center sm:px-6 md:px-12">
         <AnimatedSection>
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F3460] via-[#1D4ED8] to-[#2563EB] p-8 shadow-2xl sm:p-12 md:p-16">
+          <div className="relative overflow-hidden rounded-2xl bg-[#0F3460] p-8 shadow-2xl sm:p-12 md:p-16">
             <GradientOrb
               color="#60A5FA"
               size={350}
@@ -1511,7 +1436,7 @@ function BeforeAfterShowcaseSection() {
               className="mb-3 font-syne text-[clamp(28px,5vw,48px)] font-bold leading-[1.08] text-[var(--txt)]"
             >
               See the{" "}
-              <span className="bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] bg-clip-text text-transparent">
+              <span className="text-[#2563EB]">
                 Difference
               </span>
             </h2>
@@ -1540,7 +1465,7 @@ function BeforeAfterShowcaseSection() {
                         : "border border-[var(--border)] bg-[var(--elevated)] text-[var(--txt2)] hover:text-[var(--txt)]"
                     }`}
                   >
-                    {i === 0 ? "🧵" : i === 1 ? "✏️" : "🏷️"} {set.label}
+                    <Glyph e={i === 0 ? "🧵" : i === 1 ? "✏️" : "🏷️"} /> {set.label}
                   </button>
                 ))}
               </div>
@@ -1548,7 +1473,7 @@ function BeforeAfterShowcaseSection() {
               {/* Before/After Slider */}
               <div
                 ref={containerRef}
-                className="relative aspect-[4/3] w-full cursor-ew-resize select-none overflow-hidden rounded-2xl"
+                className="relative aspect-[4/3] w-full cursor-ew-resize select-none overflow-hidden rounded-xl"
                 style={{ boxShadow: "0 8px 40px rgba(0,0,0,0.12)" }}
                 onMouseDown={handleDown}
                 onTouchStart={handleDown}
@@ -1627,10 +1552,10 @@ function BeforeAfterShowcaseSection() {
                   </div>
                   <span className="flex-shrink-0 rounded-full border border-white/20 bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-white">
                     {activeSet === 0
-                      ? "🧵 Digitizing"
+                      ? "Digitizing"
                       : activeSet === 1
-                        ? "✏️ Vector Art"
-                        : "🏷️ Patches"}
+                        ? "Vector Art"
+                        : "Patches"}
                   </span>
                 </div>
               </div>
@@ -1641,7 +1566,7 @@ function BeforeAfterShowcaseSection() {
 
             {/* Right: Context — desktop only */}
             <div className="hidden lg:block">
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
                 <h3 className="mb-4 font-syne text-lg font-bold text-[var(--txt)]">
                   Why Hand-Digitizing Wins
                 </h3>
@@ -1669,7 +1594,7 @@ function BeforeAfterShowcaseSection() {
                     },
                   ].map((b) => (
                     <div key={b.title} className="flex items-start gap-3">
-                      <span className="mt-0.5 flex-shrink-0 text-xl">{b.icon}</span>
+                      <span className="mt-0.5 flex-shrink-0 text-xl"><Glyph e={b.icon} /></span>
                       <div>
                         <p className="mb-0.5 text-sm font-semibold text-[var(--txt)]">{b.title}</p>
                         <p className="text-xs leading-relaxed text-[var(--txt2)]">{b.desc}</p>
@@ -1681,10 +1606,10 @@ function BeforeAfterShowcaseSection() {
                   <p className="text-[11px] leading-relaxed text-[var(--txt3)]">
                     <strong className="text-[var(--txt)]">
                       {activeSet === 0
-                        ? "🧵 Digitizing"
+                        ? "Digitizing"
                         : activeSet === 1
-                          ? "✏️ Vector Art"
-                          : "🏷️ Patches"}
+                          ? "Vector Art"
+                          : "Patches"}
                     </strong>{" "}
                     — shown above. Drag the orange handle left to see the original artwork, right to
                     reveal the finished result.

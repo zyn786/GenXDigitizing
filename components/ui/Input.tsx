@@ -37,7 +37,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               "w-full rounded-xl px-4 py-2.5 text-[13px] outline-none transition-all duration-200",
               "border-[1.5px] border-[var(--border2)] bg-[var(--bg)] text-[var(--txt)]",
               "placeholder:text-[var(--txt3)]",
-              "focus:border-[#A855F7] focus:shadow-[0_0_0_3px_rgba(168,85,247,0.12)]",
+              "focus:border-[#3B82F6] focus:shadow-[0_0_0_3px_rgba(59,130,246,0.12)]",
               "disabled:cursor-not-allowed disabled:opacity-50",
               error &&
                 "border-[#F43F5E] focus:border-[#F43F5E] focus:shadow-[0_0_0_3px_rgba(244,63,94,0.12)]",
@@ -93,7 +93,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             "w-full resize-none rounded-xl px-4 py-2.5 text-[13px] outline-none transition-all duration-200",
             "border-[1.5px] border-[var(--border2)] bg-[var(--bg)] text-[var(--txt)]",
             "placeholder:text-[var(--txt3)]",
-            "focus:border-[#A855F7] focus:shadow-[0_0_0_3px_rgba(168,85,247,0.12)]",
+            "focus:border-[#3B82F6] focus:shadow-[0_0_0_3px_rgba(59,130,246,0.12)]",
             error && "border-[#F43F5E] focus:border-[#F43F5E]",
             className
           )}
@@ -131,7 +131,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           className={cn(
             "w-full cursor-pointer rounded-xl px-4 py-2.5 text-[13px] outline-none transition-all duration-200",
             "border-[1.5px] border-[var(--border2)] bg-[var(--bg)] text-[var(--txt)]",
-            "focus:border-[#A855F7] focus:shadow-[0_0_0_3px_rgba(168,85,247,0.12)]",
+            "focus:border-[#3B82F6] focus:shadow-[0_0_0_3px_rgba(59,130,246,0.12)]",
             error && "border-[#F43F5E]",
             className
           )}

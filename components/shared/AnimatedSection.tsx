@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 interface AnimatedSectionProps {
@@ -12,14 +12,13 @@ interface AnimatedSectionProps {
   as?: "section" | "div";
 }
 
-const variants: Record<string, Variants> = {
-  up: { hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0 } },
-  down: { hidden: { opacity: 0, y: -40 }, visible: { opacity: 1, y: 0 } },
-  left: { hidden: { opacity: 0, x: -40 }, visible: { opacity: 1, x: 0 } },
-  right: { hidden: { opacity: 0, x: 40 }, visible: { opacity: 1, x: 0 } },
-  none: { hidden: { opacity: 0 }, visible: { opacity: 1 } },
-};
-
+/**
+ * Fade/slide a block in the first time it scrolls into view.
+ *
+ * Plain IntersectionObserver + a CSS transition (see `.reveal` in globals.css):
+ * no animation library on the pages that only need this, and a 16px travel
+ * instead of 40px so sections settle rather than swoop.
+ */
 export function AnimatedSection({
   children,
   className,
@@ -28,19 +27,39 @@ export function AnimatedSection({
   direction = "up",
   as = "section",
 }: AnimatedSectionProps) {
-  const Component = motion[as] as typeof motion.section;
+  const ref = useRef<HTMLElement | null>(null);
+  const [visible, setVisible] = useState(false);
 
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -60px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const Tag = as;
   return (
-    <Component
+    <Tag
+      ref={ref as React.Ref<HTMLDivElement>}
       id={id}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, delay, ease: "easeOut" }}
-      variants={variants[direction]}
-      className={className}
+      data-dir={direction}
+      className={cn("reveal", visible && "is-visible", className)}
+      style={delay ? { transitionDelay: `${delay}s` } : undefined}
     >
       {children}
-    </Component>
+    </Tag>
   );
 }

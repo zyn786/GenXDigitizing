@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { Glyph } from "@/components/ui/Glyph";
 import {
   Check,
   CheckCheck,
@@ -75,12 +75,12 @@ function ReplyPreview({
     >
       <div
         className="flex items-stretch"
-        style={{ borderLeft: isOwn ? "3px solid rgba(255,255,255,0.25)" : "3px solid #7C3AED" }}
+        style={{ borderLeft: isOwn ? "3px solid rgba(255,255,255,0.25)" : "3px solid #2563EB" }}
       >
         <div className="min-w-0 flex-1 overflow-hidden px-2.5 py-1.5">
           <p
             className="truncate text-[11px] font-semibold leading-tight"
-            style={{ color: isOwn ? "rgba(255,255,255,0.8)" : "#7C3AED" }}
+            style={{ color: isOwn ? "rgba(255,255,255,0.8)" : "#2563EB" }}
           >
             {replyTo.senderName || "User"}
           </p>
@@ -120,7 +120,7 @@ const FilePreview = memo(function FilePreview({ att }: { att: Attachment }) {
     type === "image" || isImage
       ? "#0E7490"
       : type === "embroidery"
-        ? "#7C3AED"
+        ? "#2563EB"
         : type === "vector"
           ? "#D97706"
           : type === "archive"
@@ -216,7 +216,7 @@ const FilePreview = memo(function FilePreview({ att }: { att: Attachment }) {
         className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-sm"
         style={{ background: `${accent}15`, color: accent }}
       >
-        {icon}
+        <Glyph e={icon} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="max-w-[200px] truncate text-[11px] font-semibold text-[#1F2937] sm:max-w-[280px]">
@@ -264,16 +264,15 @@ function VoiceNotePlayer({ duration, played }: { duration: number; played: boole
       <button
         onClick={togglePlay}
         aria-label={isPlaying ? "Pause voice note" : "Play voice note"}
-        className="flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-[#7C3AED] text-white transition-colors hover:bg-[#7C3AED]"
+        className="flex h-8 w-8 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-[#2563EB] text-white transition-colors hover:bg-[#2563EB]"
       >
         {isPlaying ? <Pause size={13} /> : <Play size={13} className="ml-0.5" />}
       </button>
       <div className="min-w-0 flex-1">
         <div className="h-1.5 overflow-hidden rounded-full bg-[var(--border2)]">
-          <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-[#7C3AED] to-[#0891B2]"
-            animate={{ width: `${progress}%` }}
-            transition={{ duration: 0.1 }}
+          <div
+            className="h-full rounded-full bg-[#2563EB] transition-[width] duration-100"
+            style={{ width: `${progress}%` }}
           />
         </div>
         <p className="mt-0.5 text-[10px] text-[#4B5563]">
@@ -342,17 +341,14 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
     ) : null;
 
   return (
-    <motion.div
+    <div
       id={`msg-${message.id}`}
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-      className={`mb-1.5 flex gap-2 ${isOwn ? "flex-row-reverse" : "flex-row"}`}
+      className={`mb-1.5 flex gap-2 ${isOwn ? "flex-row-reverse" : "flex-row"}`} data-anim="fade-up"
     >
       {/* Avatar — incoming only */}
       {!isOwn && (
         <div className="mb-0.5 flex-shrink-0 self-end">
-          <div className="flex h-7 w-7 select-none items-center justify-center rounded-full bg-gradient-to-br from-[#4B5563] to-[#1F2937] text-[10px] font-bold text-white">
+          <div className="flex h-7 w-7 select-none items-center justify-center rounded-full bg-[#4B5563] text-[10px] font-bold text-white">
             {initials}
           </div>
         </div>
@@ -384,7 +380,7 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
                       : message.linkedOrder.status === "review"
                         ? "#D97706"
                         : message.linkedOrder.status === "in_progress"
-                          ? "#7C3AED"
+                          ? "#2563EB"
                           : message.linkedOrder.status === "approved"
                             ? "#0891B2"
                             : "#D97706",
@@ -409,12 +405,12 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
                   const el = document.getElementById(`msg-${message.replyTo!.id}`);
                   if (el) {
                     el.scrollIntoView({ behavior: "smooth", block: "center" });
-                    el.classList.add("ring-2", "ring-[#7C3AED]", "ring-offset-2", "rounded-lg");
+                    el.classList.add("ring-2", "ring-[#2563EB]", "ring-offset-2", "rounded-lg");
                     setTimeout(
                       () =>
                         el.classList.remove(
                           "ring-2",
-                          "ring-[#7C3AED]",
+                          "ring-[#2563EB]",
                           "ring-offset-2",
                           "rounded-lg"
                         ),
@@ -445,7 +441,7 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
                       e.stopPropagation();
                       handleReply();
                     }}
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[#4B5563] transition-all hover:bg-[#7C3AED]/10 hover:text-[#7C3AED]"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[#4B5563] transition-all hover:bg-[#2563EB]/10 hover:text-[#2563EB]"
                   >
                     <Reply size={13} />
                   </button>
@@ -455,7 +451,7 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
                         e.stopPropagation();
                         handleStartEdit();
                       }}
-                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[#4B5563] transition-all hover:bg-[#7C3AED]/10 hover:text-[#7C3AED]"
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[#4B5563] transition-all hover:bg-[#2563EB]/10 hover:text-[#2563EB]"
                     >
                       <Edit2 size={13} />
                     </button>
@@ -480,7 +476,7 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
           <div
             className={`relative min-w-0 overflow-hidden px-3.5 pb-2 pt-2 text-sm leading-[1.5] [overflow-wrap:anywhere] ${
               isOwn
-                ? "rounded-[16px_16px_4px_16px] bg-[#7C3AED] text-white shadow-[0_1px_3px_rgba(109,40,217,0.2)]"
+                ? "rounded-[16px_16px_4px_16px] bg-[#2563EB] text-white shadow-[0_1px_3px_rgba(109,40,217,0.2)]"
                 : "rounded-[16px_16px_16px_4px] border border-[var(--border)] bg-[var(--surface)] text-[#1F2937] shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
             }`}
           >
@@ -493,12 +489,12 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
                   const el = document.getElementById(`msg-${message.replyTo!.id}`);
                   if (el) {
                     el.scrollIntoView({ behavior: "smooth", block: "center" });
-                    el.classList.add("ring-2", "ring-[#7C3AED]", "ring-offset-2", "rounded-lg");
+                    el.classList.add("ring-2", "ring-[#2563EB]", "ring-offset-2", "rounded-lg");
                     setTimeout(
                       () =>
                         el.classList.remove(
                           "ring-2",
-                          "ring-[#7C3AED]",
+                          "ring-[#2563EB]",
                           "ring-offset-2",
                           "rounded-lg"
                         ),
@@ -526,7 +522,7 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
                 <div className="flex gap-2 text-[10px]">
                   <button
                     onClick={handleSaveEdit}
-                    className={`${isOwn ? "text-white/80" : "text-[#7C3AED]"} font-semibold`}
+                    className={`${isOwn ? "text-white/80" : "text-[#2563EB]"} font-semibold`}
                   >
                     Save
                   </button>
@@ -570,7 +566,7 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
                       e.stopPropagation();
                       handleReply();
                     }}
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[#4B5563] transition-all hover:bg-[#7C3AED]/10 hover:text-[#7C3AED]"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[#4B5563] transition-all hover:bg-[#2563EB]/10 hover:text-[#2563EB]"
                     title="Reply"
                   >
                     <Reply size={13} />
@@ -581,7 +577,7 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
                         e.stopPropagation();
                         handleStartEdit();
                       }}
-                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[#4B5563] transition-all hover:bg-[#7C3AED]/10 hover:text-[#7C3AED]"
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[#4B5563] transition-all hover:bg-[#2563EB]/10 hover:text-[#2563EB]"
                       title="Edit"
                     >
                       <Edit2 size={13} />
@@ -614,6 +610,6 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

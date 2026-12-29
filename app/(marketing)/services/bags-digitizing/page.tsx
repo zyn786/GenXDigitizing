@@ -13,7 +13,7 @@ const DATA: ServicePageData = {
   description:
     "Professional digitizing for tote bags, backpacks, duffel bags, and promotional bags. Multi-material optimization for canvas, nylon, polyester, and leather. Clean sew-outs on thick and thin bag fabrics.",
   emoji: "🎒",
-  color: "#8B5CF6",
+  color: "#3B82F6",
   keywords: [
     "bag digitizing",
     "tote bag embroidery digitizing",

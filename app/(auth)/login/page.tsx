@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { Suspense } from "react";
 import { useState } from "react";
 import Link from "next/link";
@@ -183,9 +184,9 @@ function LoginForm() {
     return (
       <div>
         <Logo />
-        <div className="rounded-2xl border border-[var(--border2)] bg-[var(--surface)] p-6">
+        <div className="rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-6">
           <div className="py-2 text-center">
-            <div className="mb-3 text-[40px]">📬</div>
+            <div className="mb-3 text-[40px]"><Glyph e="📬" /></div>
             <h2 className="mb-2 font-syne text-[17px] font-bold text-[var(--txt)]">
               Check your email
             </h2>
@@ -210,7 +211,7 @@ function LoginForm() {
     return (
       <div>
         <Logo />
-        <div className="rounded-2xl border border-[var(--border2)] bg-[var(--surface)] p-6">
+        <div className="rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-6">
           <div className="flex flex-col items-center gap-4 py-6">
             <Image
               src="/images/black_logo.png"
@@ -243,7 +244,7 @@ function LoginForm() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-[var(--border2)] bg-[var(--surface)] p-6">
+      <div className="rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-6">
         <h2 className="mb-5 font-syne text-[17px] font-bold text-[var(--txt)]">
           {magicMode ? "Magic link sign in" : "Sign in"}
         </h2>
@@ -299,7 +300,7 @@ function LoginForm() {
                   onClick={() => setShowPw((v) => !v)}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer border-none bg-transparent text-[13px] text-[var(--txt3)]"
                 >
-                  {showPw ? "🙈" : "👁"}
+                  <Glyph e={showPw ? "🙈" : "👁"} />
                 </button>
               </div>
               {fieldErr.password && (
@@ -309,7 +310,7 @@ function LoginForm() {
           )}
 
           <Button type="submit" variant="grad" className="w-full" disabled={loading}>
-            {loading ? "Signing in…" : magicMode ? "✨ Send magic link" : "Sign in →"}
+            {loading ? "Signing in…" : magicMode ? "Send magic link" : "Sign in →"}
           </Button>
 
           <div className="my-0.5 flex items-center gap-2.5">
@@ -342,7 +343,7 @@ export default function LoginPage() {
       fallback={
         <div>
           <Logo />
-          <div className="rounded-2xl border border-[var(--border2)] bg-[var(--surface)] p-6">
+          <div className="rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-6">
             <div className="py-7 text-center">
               <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent" />
             </div>

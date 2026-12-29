@@ -23,7 +23,7 @@ const GREEN = {
   icon: "#059669",
   text: "#047857",
 };
-const PURPLE = { bg: "#8B5CF6", bgSoft: "rgba(139,92,246,0.08)", icon: "#7C3AED", text: "#6D28D9" };
+const PURPLE = { bg: "#3B82F6", bgSoft: "rgba(59,130,246,0.08)", icon: "#2563EB", text: "#1D4ED8" };
 const TURNS = [
   { id: "standard", label: "Standard", time: "24h", icon: "🕐" },
   { id: "rush", label: "Rush", time: "6h", icon: "⚡" },
@@ -59,11 +59,11 @@ function DoneScreen({
       style={{ background: "var(--bg)" }}
     >
       <div
-        className="w-full max-w-[420px] rounded-2xl border p-6 text-center sm:p-8"
+        className="w-full max-w-[420px] rounded-xl border p-6 text-center sm:p-8"
         style={{ background: "var(--surface)", borderColor: GREEN.border }}
       >
         <div
-          className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl"
+          className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl"
           style={{ background: GREEN.bgSoft }}
         >
           <CheckCircle size={28} style={{ color: GREEN.icon }} />
@@ -89,14 +89,14 @@ function DoneScreen({
             c={GREEN.text}
           />
           <Row k="Turnaround" v={selTurn?.icon + " " + selTurn?.label} />
-          <Row k="Revisions" v="♾️ FREE" />
-          <Row k="Conversions" v="🔄 FREE" />
+          <Row k="Revisions" v="FREE" />
+          <Row k="Conversions" v="FREE" />
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => router.push("/client/my-orders")}
             className="flex-1 cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white"
-            style={{ background: "linear-gradient(135deg," + PURPLE.bg + "," + PURPLE.icon + ")" }}
+            style={{ background: PURPLE.bg }}
           >
             My Orders
           </button>
@@ -413,7 +413,7 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -450,9 +450,9 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
                   style={{
                     background:
                       step > i + 1
-                        ? "linear-gradient(135deg," + GREEN.bg + ",#06B6D4)"
+                        ? GREEN.bg
                         : step === i + 1
-                          ? "linear-gradient(135deg," + PURPLE.bg + "," + PURPLE.icon + ")"
+                          ? PURPLE.bg
                           : "var(--border2)",
                   }}
                 >

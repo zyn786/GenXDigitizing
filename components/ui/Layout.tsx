@@ -6,6 +6,7 @@
  * Consistent spacing, consistent structure, identifiable from a screenshot.
  */
 
+import { Glyph } from "@/components/ui/Glyph";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
@@ -83,15 +84,14 @@ export function PageHeader({
   titleGradient,
   subtitle,
 }: PageHeaderProps) {
-  const badgeBg = badgeColor ?? "#7C3AED";
-  const grad = avatarGradient ?? "linear-gradient(135deg, #7C3AED, #D946EF)";
-  const titleGrad = titleGradient ?? "linear-gradient(135deg, #7C3AED, #D946EF)";
+  const badgeBg = badgeColor ?? "#2563EB";
+  const grad = avatarGradient ?? "#2563EB";
 
   return (
     <>
       {/* Profile strip */}
       <Section>
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-card">
           <div className="flex items-center gap-3">
             <div
               className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white"
@@ -133,13 +133,7 @@ export function PageHeader({
 
       {/* Title */}
       <h2
-        className="mb-1 font-syne text-xl font-bold leading-tight sm:text-2xl"
-        style={{
-          background: titleGrad,
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
-        }}
+        className="mb-1 font-syne text-xl font-bold leading-tight text-[var(--txt)] sm:text-2xl"
       >
         {title}
       </h2>
@@ -170,28 +164,23 @@ export function StatGrid({ items }: { items: StatItem[] }) {
         {items.map((s) => (
           <div
             key={s.label}
-            className="rounded-2xl p-3 transition-all hover:translate-y-[-2px] sm:p-3.5"
-            style={{
-              background: s.color.bgSoft,
-              border: `1px solid ${s.color.border}`,
-              boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
-            }}
+            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-card sm:p-4"
           >
             <div className="mb-2 flex items-center gap-2">
               <div
-                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
+                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg"
                 style={{ background: s.color.bgSoft, color: s.color.icon }}
               >
                 {s.icon}
               </div>
               <span
-                className="text-2xs font-semibold uppercase tracking-wider"
+                className="text-xs font-medium"
                 style={{ color: "var(--txt3)" }}
               >
                 {s.label}
               </span>
             </div>
-            <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: s.color.text }}>
+            <div className="num font-syne text-xl font-bold text-[var(--txt)] sm:text-2xl">
               {s.value}
             </div>
           </div>
@@ -234,15 +223,14 @@ export function FilterTabs({
             <button
               key={tab.key}
               onClick={() => onChange(isActive ? tabs[0].key : tab.key)}
-              className="tab-switch inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-all active:scale-95 sm:py-2"
+              className="tab-switch inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-semibold sm:py-1.5"
               style={{
                 background: isActive ? tab.color.bg : tab.color.bgSoft,
                 color: isActive ? "#fff" : tab.color.text,
                 borderColor: isActive ? tab.color.bg : tab.color.border,
-                boxShadow: isActive ? `0 2px 12px ${tab.color.glow}` : "none",
               }}
             >
-              {tab.icon && <span>{tab.icon}</span>}
+              {tab.icon && <Glyph e={tab.icon} />}
               {tab.label}
               {tab.count !== undefined && (
                 <span className="text-2xs opacity-75">({tab.count})</span>
@@ -271,7 +259,7 @@ interface ListCardProps {
 function ListCard({ id, expanded, onToggle, accentColor, header, children }: ListCardProps) {
   return (
     <div
-      className="overflow-hidden rounded-2xl transition-all"
+      className="overflow-hidden rounded-xl transition-shadow"
       style={{
         background: "var(--surface)",
         border: `1px solid var(--border)`,
@@ -333,9 +321,13 @@ export function EmptyState({
 }) {
   return (
     <Section>
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] py-14 text-center">
-        {icon && <p className="mb-3 text-4xl">{icon}</p>}
-        <p className="font-syne text-lg font-bold" style={{ color: "var(--txt)" }}>
+      <div className="rounded-xl border border-dashed border-[var(--border2)] bg-[var(--surface)] px-6 py-14 text-center">
+        {icon && (
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--elevated)] text-[22px] text-[var(--txt3)]">
+            <Glyph e={icon} />
+          </div>
+        )}
+        <p className="font-syne text-base font-bold" style={{ color: "var(--txt)" }}>
           {title}
         </p>
         {description && (

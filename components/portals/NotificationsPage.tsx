@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState } from "react";
 import Image from "next/image";
 import { useNotificationContext } from "@/hooks/NotificationProvider";
@@ -47,20 +48,20 @@ const TC = [
     glow: "rgba(6,182,212,0.25)",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
-    glow: "rgba(139,92,246,0.25)",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
+    glow: "rgba(59,130,246,0.25)",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
-    glow: "rgba(236,72,153,0.25)",
+    glow: "rgba(249,115,22,0.25)",
   },
 ];
 
@@ -76,16 +77,16 @@ const NOTIF_META: Record<NotifType, { icon: string; label: string; ci: number }>
 const TYPE_KEYS = Object.keys(NOTIF_META) as NotifType[];
 
 const ROLE_GRADIENTS: Record<string, string> = {
-  admin: "linear-gradient(135deg, #3B82F6, #6366F1)",
-  client: "linear-gradient(135deg, #0EA5E9, #06B6D4)",
-  crm: "linear-gradient(135deg, #6366F1, #8B5CF6)",
-  designer: "linear-gradient(135deg, #10B981, #06B6D4)",
+  admin: "#3B82F6",
+  client: "#0EA5E9",
+  crm: "#2563EB",
+  designer: "#10B981",
 };
 
 const ROLE_COLORS: Record<string, string> = {
   admin: "#3B82F6",
   client: "#0EA5E9",
-  crm: "#6366F1",
+  crm: "#2563EB",
   designer: "#10B981",
 };
 
@@ -136,7 +137,7 @@ export function NotificationsPage({
       {/* ── Profile strip ── */}
       {userName && (
         <div
-          className="mb-5 rounded-2xl px-4 py-3"
+          className="mb-5 rounded-xl px-4 py-3"
           style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
         >
           <div className="flex items-center gap-3">
@@ -191,7 +192,7 @@ export function NotificationsPage({
           <h2
             className="font-syne text-xl font-bold leading-tight sm:text-2xl"
             style={{
-              background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+              background: "#2563EB",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -205,7 +206,7 @@ export function NotificationsPage({
           >
             {unreadCount > 0
               ? `${unreadCount} unread message${unreadCount !== 1 ? "s" : ""}`
-              : "All caught up! ✨"}
+              : "All caught up!"}
           </p>
         </div>
 
@@ -247,13 +248,13 @@ export function NotificationsPage({
           className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
           style={{
             background:
-              filter === "all" ? "linear-gradient(135deg, #6366F1, #3B82F6)" : "var(--elevated)",
+              filter === "all" ? "#2563EB" : "var(--elevated)",
             color: filter === "all" ? "#fff" : txt2,
             borderColor: filter === "all" ? "transparent" : "var(--border2)",
-            boxShadow: filter === "all" ? "0 2px 12px rgba(99,102,241,0.25)" : "none",
+            boxShadow: filter === "all" ? "0 2px 12px rgba(37,99,235,0.25)" : "none",
           }}
         >
-          📋 All
+          <Glyph e="📋" /> All
           <span className="text-[10px] opacity-75">({notifications.length})</span>
         </button>
 
@@ -275,7 +276,7 @@ export function NotificationsPage({
                 boxShadow: isActive ? `0 2px 12px ${c.glow}` : "none",
               }}
             >
-              {meta.icon} {meta.label}
+              <Glyph e={meta.icon} /> {meta.label}
               <span className="text-[10px] opacity-80">({count})</span>
             </button>
           );
@@ -285,10 +286,10 @@ export function NotificationsPage({
       {/* ── Notification list ── */}
       {filtered.length === 0 ? (
         <div
-          className="rounded-2xl border py-16 text-center sm:py-20"
+          className="rounded-xl border py-16 text-center sm:py-20"
           style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
-          <div className="mb-4 text-5xl">🔔</div>
+          <div className="mb-4 text-5xl"><Glyph e="🔔" /></div>
           <h3 className="mb-1 font-syne text-lg font-bold" style={{ color: txt }}>
             {filter !== "all" ? "No matching notifications" : "No notifications yet"}
           </h3>
@@ -310,7 +311,7 @@ export function NotificationsPage({
                 role="button"
                 tabIndex={0}
                 aria-label={`${n.title || "Notification"}${isUnread ? " (unread)" : ""}`}
-                className="group cursor-pointer rounded-2xl border px-4 py-3.5 transition-all active:scale-[0.98] sm:px-5 sm:py-4"
+                className="group cursor-pointer rounded-xl border px-4 py-3.5 transition-all active:scale-[0.98] sm:px-5 sm:py-4"
                 style={{
                   background: isUnread ? c.bgSoft : "var(--surface)",
                   borderColor: isUnread ? c.border : "var(--border)",
@@ -336,7 +337,7 @@ export function NotificationsPage({
                     className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-lg transition-transform group-hover:scale-110"
                     style={{ background: c.bgSoft }}
                   >
-                    {meta.icon}
+                    <Glyph e={meta.icon} />
                   </div>
 
                   {/* Content */}

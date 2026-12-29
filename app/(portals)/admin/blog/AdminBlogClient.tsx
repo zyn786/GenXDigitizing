@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect, useMemo } from "react";
 import {
   Plus,
@@ -467,7 +468,7 @@ export default function AdminBlogPage() {
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -490,27 +491,27 @@ export default function AdminBlogPage() {
         ].map((s) => (
           <div
             key={s.label}
-            className="rounded-2xl border p-3.5 sm:p-4"
+            className="rounded-xl border p-3.5 sm:p-4"
             style={{
               background: [
                 "rgba(37,99,235,0.06)",
                 "rgba(16,185,129,0.06)",
                 "rgba(249,115,22,0.06)",
-                "rgba(139,92,246,0.06)",
+                "rgba(59,130,246,0.06)",
               ][s.ci],
               borderColor: [
                 "rgba(37,99,235,0.2)",
                 "rgba(16,185,129,0.2)",
                 "rgba(249,115,22,0.2)",
-                "rgba(139,92,246,0.2)",
+                "rgba(59,130,246,0.2)",
               ][s.ci],
             }}
           >
             <div
               className="mb-1 flex items-center gap-2"
-              style={{ color: ["#2563EB", "#16A34A", "#F97316", "#7C3AED"][s.ci] }}
+              style={{ color: ["#2563EB", "#16A34A", "#F97316", "#2563EB"][s.ci] }}
             >
-              {s.icon}
+              <Glyph e={s.icon} />
               <span className="text-[10px] font-semibold uppercase tracking-wide">{s.label}</span>
             </div>
             <p className="text-xl font-bold sm:text-2xl" style={{ color: "var(--txt)" }}>
@@ -648,8 +649,8 @@ export default function AdminBlogPage() {
             </div>
           ) : posts.length === 0 ? (
             <div className="px-4 py-16 text-center">
-              <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--elevated)] text-4xl">
-                📝
+              <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--elevated)] text-4xl">
+                <Glyph e="📝" />
               </div>
               <h2 className="mb-2 font-syne text-lg font-bold text-[var(--txt)]">
                 No Blog Posts Yet
@@ -685,7 +686,7 @@ export default function AdminBlogPage() {
               {filteredPosts.map((post) => (
                 <div
                   key={post.id}
-                  className="group overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  className="group overflow-hidden rounded-xl border transition-all duration-200 hover:shadow-md"
                   style={{ background: "var(--surface)", borderColor: "var(--border)" }}
                 >
                   {/* Card hero area */}
@@ -697,7 +698,7 @@ export default function AdminBlogPage() {
                         : `linear-gradient(135deg, ${post.accentColor}22, ${post.accentColor}44)`,
                     }}
                   >
-                    {!post.heroImage && <span className="text-4xl">{post.emoji || "📝"}</span>}
+                    {!post.heroImage && <span className="text-4xl"><Glyph e={post.emoji || "📝"} /></span>}
                     {/* Status badge */}
                     <span
                       className="absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-medium"
@@ -801,7 +802,7 @@ export default function AdminBlogPage() {
           ) : comments.length === 0 ? (
             <div className="py-12 text-center">
               <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--elevated)] text-2xl">
-                💬
+                <Glyph e="💬" />
               </div>
               <p className="text-sm text-[var(--txt2)]">No comments yet.</p>
               <p className="mt-1 text-xs text-[var(--txt3)]">
@@ -813,7 +814,7 @@ export default function AdminBlogPage() {
               {comments.map((c: any) => (
                 <div
                   key={c.id}
-                  className="rounded-2xl border p-4 transition-all"
+                  className="rounded-xl border p-4 transition-all"
                   style={{
                     background: c.is_approved ? "var(--surface)" : "rgba(249,115,22,0.04)",
                     borderColor: c.is_approved ? "var(--border)" : "rgba(249,115,22,0.2)",
@@ -888,7 +889,7 @@ export default function AdminBlogPage() {
       {showModal && form && (
         <div className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto p-4">
           <div className="fixed inset-0 bg-black/50" onClick={closeModal} />
-          <div className="relative z-10 my-4 w-full max-w-4xl rounded-2xl border border-[var(--border2)] bg-[var(--surface)] shadow-2xl">
+          <div className="relative z-10 my-4 w-full max-w-4xl rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-2xl">
             {/* Modal header */}
             <div className="sticky top-0 z-10 flex items-center justify-between rounded-t-2xl border-b border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
               <div>
@@ -1124,7 +1125,7 @@ export default function AdminBlogPage() {
                                     : "border-[var(--border)] text-[var(--txt3)] hover:border-[var(--border3)] hover:text-[var(--txt)]"
                                 }`}
                               >
-                                <span className="text-sm">{tpl.icon}</span> {tpl.label}
+                                <span className="text-sm"><Glyph e={tpl.icon} /></span> {tpl.label}
                               </button>
                             ))}
                           </div>
@@ -1451,7 +1452,7 @@ export default function AdminBlogPage() {
       {showPreview && form && (
         <div className="fixed inset-0 z-[300] flex items-start justify-center overflow-y-auto">
           <div className="fixed inset-0 bg-black/60" onClick={() => setShowPreview(false)} />
-          <div className="relative z-10 my-4 w-full max-w-5xl overflow-hidden rounded-2xl border border-[var(--border2)] bg-[var(--bg)] shadow-2xl">
+          <div className="relative z-10 my-4 w-full max-w-5xl overflow-hidden rounded-xl border border-[var(--border2)] bg-[var(--bg)] shadow-2xl">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] p-3 sm:p-4">
               <div className="flex items-center gap-2">
                 <span className="rounded-full border border-[#F97316]/20 bg-[#F97316]/10 px-2 py-1 text-xs font-semibold text-[#F97316]">

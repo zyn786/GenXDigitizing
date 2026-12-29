@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -49,17 +50,17 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
@@ -163,7 +164,7 @@ function SaveBtn({ onClick }: { onClick: () => void; loading?: boolean }) {
     <button
       onClick={onClick}
       className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-none px-5 py-2.5 text-[13px] font-semibold text-white transition-all active:scale-95"
-      style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})` }}
+      style={{ background: `${clr[4].bg}` }}
     >
       <Save size={13} /> Save Changes
     </button>
@@ -409,7 +410,7 @@ export function AdminSettingsUI({
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -438,7 +439,7 @@ export function AdminSettingsUI({
                 borderColor: active ? c.border : "var(--border)",
               }}
             >
-              <span style={{ color: active ? c.icon : txt3 }}>{t.icon}</span>
+              <span style={{ color: active ? c.icon : txt3 }}><Glyph e={t.icon} /></span>
               {t.label}
             </button>
           );
@@ -448,7 +449,7 @@ export function AdminSettingsUI({
       <div className="flex gap-5">
         {/* Desktop sidebar */}
         <div
-          className="hidden h-fit w-[190px] flex-shrink-0 flex-col gap-1 rounded-2xl border p-1.5 lg:flex"
+          className="hidden h-fit w-[190px] flex-shrink-0 flex-col gap-1 rounded-xl border p-1.5 lg:flex"
           style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
           {TABS.map((t) => {
@@ -464,7 +465,7 @@ export function AdminSettingsUI({
                   color: active ? c.text : txt2,
                 }}
               >
-                <span style={{ color: active ? c.icon : txt3 }}>{t.icon}</span>
+                <span style={{ color: active ? c.icon : txt3 }}><Glyph e={t.icon} /></span>
                 {t.label}
               </button>
             );
@@ -477,7 +478,7 @@ export function AdminSettingsUI({
           {tab === "company" && (
             <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
               <div
-                className="rounded-2xl p-4 sm:p-5"
+                className="rounded-xl p-4 sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
@@ -538,7 +539,7 @@ export function AdminSettingsUI({
                 </div>
               </div>
               <div
-                className="rounded-2xl p-4 sm:p-5"
+                className="rounded-xl p-4 sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
@@ -559,7 +560,7 @@ export function AdminSettingsUI({
                     }
                   >
                     <div className="text-center">
-                      <div className="mb-1.5 text-2xl">🖼️</div>
+                      <div className="mb-1.5 text-2xl"><Glyph e="🖼️" /></div>
                       <p className="text-xs" style={{ color: txt3 }}>
                         Click to upload
                       </p>
@@ -603,7 +604,7 @@ export function AdminSettingsUI({
           {tab === "payoneer" && (
             <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
               <div
-                className="rounded-2xl p-4 sm:p-5"
+                className="rounded-xl p-4 sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
@@ -659,14 +660,14 @@ export function AdminSettingsUI({
                 ))}
               </div>
               <div
-                className="rounded-2xl p-4 sm:p-5"
+                className="rounded-xl p-4 sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
                   className="mb-3 flex items-center gap-2 font-syne text-[13px] font-bold"
                   style={{ color: txt }}
                 >
-                  🌐 Webhook
+                  <Glyph e="🌐" /> Webhook
                 </h3>
                 <p className="mb-3 text-[13px] leading-relaxed" style={{ color: txt2 }}>
                   Register this URL in your Payoneer merchant dashboard to receive payment events.
@@ -689,7 +690,7 @@ export function AdminSettingsUI({
                   }}
                 >
                   {payoneer.env === "sandbox"
-                    ? "⚠️ Sandbox mode — no real payments"
+                    ? "Sandbox mode — no real payments"
                     : "✓ Production mode — live payments enabled"}
                 </div>
                 <div className="mt-4">
@@ -718,7 +719,7 @@ export function AdminSettingsUI({
           {tab === "email" && (
             <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
               <div
-                className="rounded-2xl p-4 sm:p-5"
+                className="rounded-xl p-4 sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
@@ -779,14 +780,14 @@ export function AdminSettingsUI({
                 ))}
               </div>
               <div
-                className="rounded-2xl p-4 sm:p-5"
+                className="rounded-xl p-4 sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
                   className="mb-3 flex items-center gap-2 font-syne text-[13px] font-bold"
                   style={{ color: txt }}
                 >
-                  📧 Notification Templates
+                  <Glyph e="📧" /> Notification Templates
                 </h3>
                 <p className="mb-3 text-xs" style={{ color: txt3 }}>
                   Templates in{" "}
@@ -804,7 +805,7 @@ export function AdminSettingsUI({
                       className="flex items-center gap-2.5 rounded-xl border px-3 py-2"
                       style={{ background: "var(--elevated)", borderColor: "var(--border)" }}
                     >
-                      <span className="flex-shrink-0 text-sm">{t.icon}</span>
+                      <span className="flex-shrink-0 text-sm"><Glyph e={t.icon} /></span>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[12px] font-medium" style={{ color: txt }}>
                           {t.label}
@@ -834,7 +835,7 @@ export function AdminSettingsUI({
           {tab === "sla" && (
             <div>
               <div
-                className="mb-4 rounded-2xl p-4 sm:p-5"
+                className="mb-4 rounded-xl p-4 sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
@@ -855,7 +856,7 @@ export function AdminSettingsUI({
                       className="flex items-center gap-3 rounded-xl border p-3"
                       style={{ background: "var(--elevated)", borderColor: "var(--border)" }}
                     >
-                      <span className="w-7 flex-shrink-0 text-center text-lg">{item.icon}</span>
+                      <span className="w-7 flex-shrink-0 text-center text-lg"><Glyph e={item.icon} /></span>
                       <div className="min-w-0 flex-1">
                         <div className="text-[13px] font-semibold" style={{ color: txt }}>
                           {item.label}
@@ -896,7 +897,7 @@ export function AdminSettingsUI({
                   borderColor: clr[2].border,
                 }}
               >
-                ⚠️ All turnaround speeds are free. Changing hours only affects SLA deadlines shown
+                <Glyph e="⚠️" /> All turnaround speeds are free. Changing hours only affects SLA deadlines shown
                 to designers.
               </div>
             </div>
@@ -930,7 +931,7 @@ export function AdminSettingsUI({
                   return (
                     <div
                       key={r.role}
-                      className="h-full rounded-2xl p-4 sm:p-5"
+                      className="h-full rounded-xl p-4 sm:p-5"
                       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
                     >
                       <div
@@ -941,7 +942,7 @@ export function AdminSettingsUI({
                           className="flex h-8 w-8 items-center justify-center rounded-xl text-base"
                           style={{ background: c.bgSoft }}
                         >
-                          {r.emoji}
+                          <Glyph e={r.emoji} />
                         </div>
                         <h3
                           className="font-syne text-[13px] font-bold capitalize"
@@ -970,7 +971,7 @@ export function AdminSettingsUI({
           {tab === "account" && (
             <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
               <div
-                className="rounded-2xl p-4 sm:p-5"
+                className="rounded-xl p-4 sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
@@ -998,14 +999,14 @@ export function AdminSettingsUI({
                 </div>
               </div>
               <div
-                className="rounded-2xl p-4 sm:p-5"
+                className="rounded-xl p-4 sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
                   className="mb-4 flex items-center gap-2 font-syne text-[13px] font-bold"
                   style={{ color: txt }}
                 >
-                  🔑 Change Password
+                  <Glyph e="🔑" /> Change Password
                 </h3>
                 <Field label="New Password">
                   <input

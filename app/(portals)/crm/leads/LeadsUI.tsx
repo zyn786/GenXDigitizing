@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -62,17 +63,17 @@ const CARD_COLORS = [
     text: "#0E7490",
   },
   {
-    bg: "#8B5CF6",
-    bgSoft: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    icon: "#7C3AED",
-    text: "#6D28D9",
+    bg: "#3B82F6",
+    bgSoft: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.25)",
+    icon: "#2563EB",
+    text: "#1D4ED8",
   },
   {
-    bg: "#EC4899",
-    bgSoft: "rgba(236,72,153,0.08)",
-    border: "rgba(236,72,153,0.25)",
-    icon: "#DB2777",
+    bg: "#F97316",
+    bgSoft: "rgba(249,115,22,0.08)",
+    border: "rgba(249,115,22,0.25)",
+    icon: "#EA580C",
     text: "#BE185D",
   },
 ];
@@ -157,7 +158,7 @@ function LeadCard({ lead, onClick }: { lead: any; onClick: () => void }) {
             className="rounded-md border px-2 py-0.5 text-[10px] font-semibold"
             style={{ background: sc.bgSoft, color: sc.text, borderColor: sc.border }}
           >
-            {stage.icon} {stage.label}
+            <Glyph e={stage.icon} /> {stage.label}
           </span>
           <span className="text-[10px] capitalize" style={{ color: txt2 }}>
             {lead.source?.replace("_", " ")}
@@ -221,7 +222,7 @@ function AddLeadModal({
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-[480px] overflow-y-auto rounded-2xl border p-6"
+        className="max-h-[90vh] w-full max-w-[480px] overflow-y-auto rounded-xl border p-6"
         style={{ background: "var(--bg)", borderColor: "var(--border2)" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -327,7 +328,7 @@ function AddLeadModal({
             onClick={submit}
             disabled={saving}
             className="flex-[2] cursor-pointer rounded-xl border-none py-2 text-[13px] font-semibold text-white transition-all active:scale-95"
-            style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})` }}
+            style={{ background: `${clr[4].bg}` }}
           >
             {saving ? "Adding…" : "Add Lead"}
           </button>
@@ -371,7 +372,7 @@ function LostReasonModal({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-[420px] rounded-2xl border p-6"
+        className="w-full max-w-[420px] rounded-xl border p-6"
         style={{ background: "var(--bg)", borderColor: "var(--border2)" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -423,7 +424,7 @@ function LostReasonModal({
             disabled={!reason.trim()}
             onClick={() => onConfirm(reason.trim())}
             className="flex-1 cursor-pointer rounded-xl border-none px-4 py-2.5 text-[13px] font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
-            style={{ background: `linear-gradient(135deg,${clr[5].bg},${clr[5].icon})` }}
+            style={{ background: `${clr[5].bg}` }}
           >
             Mark as Lost
           </button>
@@ -509,7 +510,7 @@ function LeadDetailModal({
       onClick={onClose}
     >
       <div
-        className="max-h-[88vh] w-full max-w-[600px] overflow-y-auto rounded-2xl border"
+        className="max-h-[88vh] w-full max-w-[600px] overflow-y-auto rounded-xl border"
         style={{ background: "var(--bg)", borderColor: "var(--border2)" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -523,8 +524,8 @@ function LeadDetailModal({
           </button>
           <div className="mb-4 flex items-center gap-3 sm:gap-3.5">
             <div
-              className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl text-[18px] font-bold text-white sm:h-14 sm:w-14 sm:text-[22px]"
-              style={{ background: `linear-gradient(135deg,${sc.icon},${sc.text})` }}
+              className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl text-[18px] font-bold text-white sm:h-14 sm:w-14 sm:text-[22px]"
+              style={{ background: `${sc.icon}` }}
             >
               {getInitials(lead.contact_name)}
             </div>
@@ -537,7 +538,7 @@ function LeadDetailModal({
                   className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold"
                   style={{ background: sc.bgSoft, color: sc.text, borderColor: sc.border }}
                 >
-                  {stage?.icon} {stage?.label}
+                  <Glyph e={stage?.icon} /> {stage?.label}
                 </span>
                 <span className="text-[11px] font-medium capitalize" style={{ color: txt2 }}>
                   {lead.source?.replace("_", " ") || "Unknown source"}
@@ -966,14 +967,14 @@ function LeadDetailModal({
             <button
               onClick={onConvertToOrder}
               className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-none py-2.5 text-[13px] font-semibold text-white transition-all active:scale-95"
-              style={{ background: `linear-gradient(135deg,${clr[1].bg},${clr[1].icon})` }}
+              style={{ background: `${clr[1].bg}` }}
             >
               <ShoppingCart size={15} /> Convert to Order
             </button>
             <button
               onClick={onContact}
               className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-none px-4 py-2.5 text-[13px] font-semibold text-white transition-all active:scale-95"
-              style={{ background: `linear-gradient(135deg,${clr[0].bg},${clr[4].bg})` }}
+              style={{ background: `${clr[0].bg}` }}
             >
               <Send size={15} /> Contact via Email
             </button>
@@ -1190,7 +1191,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
       onClick={() => onClose()}
     >
       <div
-        className="max-h-[90vh] w-full max-w-[580px] overflow-y-auto rounded-2xl border p-6"
+        className="max-h-[90vh] w-full max-w-[580px] overflow-y-auto rounded-xl border p-6"
         style={{ background: "var(--bg)", borderColor: "var(--border2)" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -1312,7 +1313,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
                 <option value="">Select tier…</option>
                 {tiers.map((t: any) => (
                   <option key={t.id} value={t.id}>
-                    {t.category === "digitizing" ? "🧵" : t.category === "vector" ? "✏️" : "🏷️"}{" "}
+                    <Glyph e={t.category === "digitizing" ? "🧵" : t.category === "vector" ? "✏️" : "🏷️"} />{" "}
                     {t.label} — ${t.price}
                   </option>
                 ))}
@@ -1380,9 +1381,9 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
                     borderColor: "var(--border2)",
                   }}
                 >
-                  <option value="standard">🕐 Standard (24h)</option>
-                  <option value="rush">⚡ Rush (6h)</option>
-                  <option value="urgent">🔥 Urgent (3h)</option>
+                  <option value="standard">Standard (24h)</option>
+                  <option value="rush">Rush (6h)</option>
+                  <option value="urgent">Urgent (3h)</option>
                 </select>
               </div>
             </div>
@@ -1490,7 +1491,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
             style={{
               background: busy
                 ? "var(--border2)"
-                : `linear-gradient(135deg,${clr[1].bg},${clr[1].icon})`,
+                : `${clr[1].bg}`,
               cursor: busy ? "not-allowed" : "pointer",
             }}
           >
@@ -1593,7 +1594,7 @@ function ContactLeadModal({ lead, onClose }: { lead: any; onClose: () => void })
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-2xl border p-6"
+        className="max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-xl border p-6"
         style={{ background: "var(--bg)", borderColor: "var(--border2)" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -1660,7 +1661,7 @@ function ContactLeadModal({ lead, onClose }: { lead: any; onClose: () => void })
               }}
             >
               <strong className="mb-1 block">
-                ⚠ Needs a human — internal note, not sent to the customer
+                <Glyph e="⚠" /> Needs a human — internal note, not sent to the customer
               </strong>
               {escalation}
             </div>
@@ -1689,7 +1690,7 @@ function ContactLeadModal({ lead, onClose }: { lead: any; onClose: () => void })
             onClick={handleSend}
             disabled={sending}
             className="flex flex-[2] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none py-2 text-[13px] font-semibold text-white transition-all active:scale-95"
-            style={{ background: `linear-gradient(135deg,${clr[0].bg},${clr[4].bg})` }}
+            style={{ background: `${clr[0].bg}` }}
           >
             {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
             {sending ? "Sending..." : "Send Email & Move to Contacted"}
@@ -1757,7 +1758,7 @@ export function CRMLeadsUI({
     return (
       <div className="portal-content" style={{ background: "var(--bg)" }}>
         <div className="px-4 py-16 text-center">
-          <div className="mb-4 text-5xl">⚠️</div>
+          <div className="mb-4 text-5xl"><Glyph e="⚠️" /></div>
           <h3 className="mb-2 font-syne text-lg font-bold" style={{ color: txt }}>
             Failed to load leads
           </h3>
@@ -1767,7 +1768,7 @@ export function CRMLeadsUI({
           <button
             onClick={() => window.location.reload()}
             className="cursor-pointer rounded-xl border-none px-5 py-2 text-[13px] font-semibold text-white transition-all active:scale-95"
-            style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})` }}
+            style={{ background: `${clr[4].bg}` }}
           >
             Retry
           </button>
@@ -1934,7 +1935,7 @@ export function CRMLeadsUI({
         <h2
           className="font-syne text-xl font-bold sm:text-2xl"
           style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
+            background: "#2563EB",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             backgroundClip: "text",
@@ -1973,7 +1974,7 @@ export function CRMLeadsUI({
                 className="flex flex-shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5"
                 style={{ background: c.bgSoft, border: `1px solid ${c.border}` }}
               >
-                <span style={{ color: c.icon }}>{s.icon}</span>
+                <span style={{ color: c.icon }}><Glyph e={s.icon} /></span>
                 <div>
                   <div
                     className="text-[9px] font-semibold uppercase tracking-wider"
@@ -1992,7 +1993,7 @@ export function CRMLeadsUI({
         <button
           onClick={() => setShowAdd(true)}
           className="inline-flex cursor-pointer items-center gap-1.5 self-start rounded-xl border-none px-4 py-2.5 text-[13px] font-semibold text-white transition-all active:scale-95 sm:self-auto"
-          style={{ background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})` }}
+          style={{ background: `${clr[4].bg}` }}
         >
           <Plus size={14} /> Add Lead
         </button>
@@ -2016,7 +2017,7 @@ export function CRMLeadsUI({
                 color: isActive ? fc.text : txt2,
               }}
             >
-              <span className="text-xs">{f.icon || "📋"}</span>
+              <span className="text-xs"><Glyph e={f.icon || "📋"} /></span>
               <span>{f.label}</span>
               <span
                 className="rounded-full px-1.5 py-0.5 text-[10px] font-bold"
@@ -2047,7 +2048,7 @@ export function CRMLeadsUI({
 
       {/* Desktop: table */}
       <div
-        className="hidden overflow-hidden rounded-2xl sm:block"
+        className="hidden overflow-hidden rounded-xl sm:block"
         style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <div
@@ -2130,7 +2131,7 @@ export function CRMLeadsUI({
                   className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-semibold"
                   style={{ background: sc.bgSoft, color: sc.text, borderColor: sc.border }}
                 >
-                  {stage?.icon} {stage?.label}
+                  <Glyph e={stage?.icon} /> {stage?.label}
                 </span>
                 <div className="flex items-center justify-end gap-1">
                   <select

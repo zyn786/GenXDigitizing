@@ -1,11 +1,11 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { SITE_INFO, SITE_CLAIMS } from "@/lib/site-config";
@@ -64,10 +64,10 @@ const SERVICES_SUB = [
 ];
 
 const PORTFOLIO_SUB = [
-  { label: "🧵 Digitizing", href: "/portfolio?category=digitizing" },
-  { label: "✏️ Vector Art", href: "/portfolio?category=vector" },
-  { label: "🏷️ Patches", href: "/portfolio?category=patches" },
-  { label: "🪡 Sew-outs", href: "/portfolio?category=sewouts" },
+  { label: "Digitizing", href: "/portfolio?category=digitizing" },
+  { label: "Vector Art", href: "/portfolio?category=vector" },
+  { label: "Patches", href: "/portfolio?category=patches" },
+  { label: "Sew-outs", href: "/portfolio?category=sewouts" },
 ];
 
 const PORTAL_HOME: Record<string, string> = {
@@ -86,7 +86,7 @@ function NotifIcon({ name }: { name: string }) {
     sla_warning: "⚠️",
     review: "⭐",
   };
-  return <span>{icons[name] ?? "🔔"}</span>;
+  return <span><Glyph e={icons[name] ?? "🔔"} /></span>;
 }
 
 function AuthButtons() {
@@ -324,11 +324,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
               >
                 {l.label}
                 {isActive && (
-                  <motion.div
-                    layoutId="navActive"
-                    className="absolute -bottom-[2px] left-[15%] right-[15%] h-[3px] rounded-full bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#F97316] shadow-[0_1px_4px_rgba(37,99,235,0.3)]"
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  />
+                  <div className="absolute -bottom-[2px] left-[15%] right-[15%] h-[3px] rounded-full bg-[#2563EB]" />
                 )}
               </Link>
             );
@@ -455,20 +451,14 @@ export function Nav({ topOffset }: { topOffset?: string }) {
           >
             <div className="flex w-5 flex-col gap-[5px]">
               {[0, 1, 2].map((i) => (
-                <motion.span
+                <span
                   key={i}
-                  animate={{
-                    rotate: open && i === 0 ? 45 : 0,
-                    y: open && i === 0 ? 6.5 : open && i === 2 ? -6.5 : 0,
-                    width: open && i === 1 ? 0 : 20,
-                  }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="block h-[2px] rounded-full bg-[var(--txt)]"
-                  style={{
-                    rotate: open && i === 2 ? -45 : 0,
-                    originX: 0.5,
-                    originY: 0.5,
-                  }}
+                  className={cn(
+                    "block h-[2px] w-5 rounded-full bg-[var(--txt)] transition-all duration-200",
+                    open && i === 0 && "translate-y-[7px] rotate-45",
+                    open && i === 1 && "opacity-0",
+                    open && i === 2 && "-translate-y-[7px] -rotate-45"
+                  )}
                 />
               ))}
             </div>
@@ -477,26 +467,19 @@ export function Nav({ topOffset }: { topOffset?: string }) {
       </div>
 
       {/* Mobile dropdown */}
-      <AnimatePresence>
-        {open && (
+      {open && (
           <>
             {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+            <div
+              data-anim="fade"
               className="fixed inset-0 z-30 bg-white/90 md:hidden"
               style={{ top: topOffset ? `calc(${topOffset} + 64px)` : "64px" }}
               onClick={() => setOpen(false)}
             />
 
             {/* Menu panel */}
-            <motion.div
-              initial={{ opacity: 0, y: -16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.99 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            <div
+              data-anim="fade-up"
               className="fixed inset-x-0 bottom-0 z-30 overflow-y-auto border-t border-[var(--border)] bg-white shadow-2xl md:hidden"
               style={{ top: topOffset ? `calc(${topOffset} + 64px)` : "64px" }}
             >
@@ -523,15 +506,10 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                           : [];
 
                     return (
-                      <motion.div
+                      <div
                         key={l.href}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{
-                          delay: 0.08 + i * 0.05,
-                          duration: 0.3,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
+                        data-anim="fade-up"
+                        style={{ animationDelay: `${0.05 + i * 0.04}s` }}
                       >
                         {isExpandable ? (
                           <>
@@ -551,23 +529,16 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                                 className={`ml-auto transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
                               />
                               {isActive && (
-                                <div className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#7C3AED]" />
+                                <div className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
                               )}
                             </button>
                             {isExpanded && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
+                              <div
+                                data-anim="fade"
                                 className="mb-1 ml-4 overflow-hidden border-l-2 border-[#2563EB]/15 pl-3"
                               >
                                 {subItems.map((sub, si) => (
-                                  <motion.div
-                                    key={sub.label}
-                                    initial={{ opacity: 0, x: -8 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: si * 0.04, duration: 0.2 }}
-                                  >
+                                  <div key={sub.label}>
                                     <Link
                                       href={sub.href}
                                       onClick={() => setOpen(false)}
@@ -576,9 +547,9 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                                       <span className="h-1 w-1 flex-shrink-0 rounded-full bg-[var(--border3)]" />
                                       {sub.label}
                                     </Link>
-                                  </motion.div>
+                                  </div>
                                 ))}
-                              </motion.div>
+                              </div>
                             )}
                           </>
                         ) : (
@@ -595,11 +566,11 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                             <span className="text-[var(--txt3)]">{NAV_ICONS[l.href]}</span>
                             {l.label}
                             {isActive && (
-                              <div className="ml-auto h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#7C3AED]" />
+                              <div className="ml-auto h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
                             )}
                           </Link>
                         )}
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>
@@ -633,7 +604,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                   </Link>
 
                   {/* Premium highlights card */}
-                  <div className="mt-2.5 rounded-2xl border border-[var(--border)] bg-white/90 p-3.5">
+                  <div className="mt-2.5 rounded-xl border border-[var(--border)] bg-white/90 p-3.5">
                     <div className="grid grid-cols-2 gap-2.5">
                       <div className="flex items-center gap-2.5 rounded-xl bg-white/50 p-2">
                         <Star size={16} className="flex-shrink-0 fill-[#F59E0B] text-[#F59E0B]" />
@@ -663,7 +634,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                         </div>
                       </div>
                       <div className="flex items-center gap-2.5 rounded-xl bg-white/50 p-2">
-                        <RefreshCw size={16} className="flex-shrink-0 text-[#7C3AED]" />
+                        <RefreshCw size={16} className="flex-shrink-0 text-[#2563EB]" />
                         <div>
                           <p className="text-xs font-bold text-[var(--txt)]">Unlimited</p>
                           <p className="text-[10px] text-[var(--txt3)]">Free revisions</p>
@@ -710,10 +681,9 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </>
         )}
-      </AnimatePresence>
     </nav>
   );
 }

@@ -5,22 +5,12 @@ interface GradientOrbProps {
   style?: React.CSSProperties;
 }
 
-export function GradientOrb({
-  color = "#3B82F6",
-  size = 500,
-  className = "",
-  style,
-}: GradientOrbProps) {
-  return (
-    <div className={`pointer-events-none absolute ${className}`} style={style} aria-hidden="true">
-      <div
-        className="animate-float rounded-full"
-        style={{
-          width: size,
-          height: size,
-          background: `radial-gradient(circle, ${color}15, ${color}05 40%, transparent 70%)`,
-        }}
-      />
-    </div>
-  );
+/**
+ * Retired decoration. The floating blurred colour blobs behind sections were
+ * the most template-looking element on the site and cost a 500px animated
+ * layer each. Kept as a no-op so the ~40 call sites need no change; delete the
+ * calls and this file when those sections are next edited.
+ */
+export function GradientOrb(_props: GradientOrbProps) {
+  return null;
 }

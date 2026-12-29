@@ -1,5 +1,6 @@
 // @ts-nocheck
 "use client";
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -258,7 +259,7 @@ export function DesignerUploadUI({
       >
         <div className="flex items-center justify-center" style={{ minHeight: "60vh" }}>
           <div
-            className="rounded-2xl p-8 text-center sm:p-10"
+            className="rounded-xl p-8 text-center sm:p-10"
             style={{
               background: "var(--surface)",
               border: "1px solid rgba(16,185,129,0.25)",
@@ -266,7 +267,7 @@ export function DesignerUploadUI({
             }}
           >
             <div
-              className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl"
+              className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-xl"
               style={{ background: "rgba(16,185,129,0.10)" }}
             >
               <CheckCircle size={32} color="#10B981" />
@@ -274,7 +275,7 @@ export function DesignerUploadUI({
             <h2
               className="mb-2 font-syne text-xl font-bold sm:text-2xl"
               style={{
-                background: "linear-gradient(135deg, #10B981, #06B6D4)",
+                background: "#10B981",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",
@@ -286,7 +287,7 @@ export function DesignerUploadUI({
               <strong
                 className="font-mono"
                 style={{
-                  background: "linear-gradient(90deg, #10B981, #06B6D4)",
+                  background: "#10B981",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                 }}
@@ -299,7 +300,7 @@ export function DesignerUploadUI({
               <button
                 onClick={() => router.push("/designer/tasks")}
                 className="flex-1 cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white transition-all active:scale-[0.98]"
-                style={{ background: "linear-gradient(135deg, #7C3AED, #D946EF)" }}
+                style={{ background: "#2563EB" }}
               >
                 Back to Tasks
               </button>
@@ -333,14 +334,14 @@ export function DesignerUploadUI({
       >
         <div className="flex items-center justify-center" style={{ minHeight: "60vh" }}>
           <div
-            className="rounded-2xl p-8 text-center sm:p-10"
+            className="rounded-xl p-8 text-center sm:p-10"
             style={{
               background: "var(--surface)",
               border: "1px solid var(--border)",
               maxWidth: 400,
             }}
           >
-            <p className="mb-3 text-4xl">📭</p>
+            <p className="mb-3 text-4xl"><Glyph e="📭" /></p>
             <p className="font-syne text-lg font-bold" style={{ color: txt }}>
               No tasks to upload
             </p>
@@ -350,7 +351,7 @@ export function DesignerUploadUI({
             <button
               onClick={() => router.push("/designer/tasks")}
               className="cursor-pointer rounded-xl border-none px-5 py-2.5 text-[13px] font-semibold text-white transition-all active:scale-[0.98]"
-              style={{ background: "linear-gradient(135deg, #6366F1, #3B82F6)" }}
+              style={{ background: "#2563EB" }}
             >
               Go to My Tasks
             </button>
@@ -367,13 +368,13 @@ export function DesignerUploadUI({
     >
       {/* ── Profile strip ── */}
       <div
-        className="mb-5 rounded-2xl px-4 py-3"
+        className="mb-5 rounded-xl px-4 py-3"
         style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <div className="flex items-center gap-3">
           <div
             className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white"
-            style={{ background: "linear-gradient(135deg, #7C3AED, #D946EF)" }}
+            style={{ background: "#2563EB" }}
           >
             {designerAvatar ? (
               <NextImage
@@ -394,9 +395,9 @@ export function DesignerUploadUI({
             <span
               className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold"
               style={{
-                background: "rgba(124,58,237,0.10)",
-                color: "#6D28D9",
-                border: "1px solid rgba(124,58,237,0.25)",
+                background: "rgba(37,99,235,0.10)",
+                color: "#1D4ED8",
+                border: "1px solid rgba(37,99,235,0.25)",
               }}
             >
               Uploading
@@ -415,7 +416,7 @@ export function DesignerUploadUI({
       <h2
         className="mb-1 font-syne text-xl font-bold leading-tight sm:text-2xl"
         style={{
-          background: "linear-gradient(135deg, #7C3AED, #D946EF, #06B6D4)",
+          background: "#2563EB",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
           backgroundClip: "text",
@@ -437,10 +438,10 @@ export function DesignerUploadUI({
         ].map((s, i) => {
           const colors = [
             {
-              bgSoft: "rgba(99,102,241,0.08)",
-              border: "rgba(99,102,241,0.20)",
-              icon: "#4338CA",
-              text: "#4338CA",
+              bgSoft: "rgba(37,99,235,0.08)",
+              border: "rgba(37,99,235,0.20)",
+              icon: "#1D4ED8",
+              text: "#1D4ED8",
             },
             {
               bgSoft: "rgba(245,158,11,0.08)",
@@ -458,7 +459,7 @@ export function DesignerUploadUI({
           return (
             <div
               key={s.label}
-              className="rounded-2xl p-3 transition-all hover:translate-y-[-2px] sm:p-3.5"
+              className="rounded-xl p-3 transition-all hover:translate-y-[-2px] sm:p-3.5"
               style={{
                 background: colors.bgSoft,
                 border: `1px solid ${colors.border}`,
@@ -487,7 +488,7 @@ export function DesignerUploadUI({
 
       {/* ── Form card ── */}
       <div
-        className="mb-5 rounded-2xl p-4 sm:p-6"
+        className="mb-5 rounded-xl p-4 sm:p-6"
         style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <h3
@@ -496,7 +497,7 @@ export function DesignerUploadUI({
         >
           <span
             className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg"
-            style={{ background: "rgba(124,58,237,0.10)", color: "#7C3AED" }}
+            style={{ background: "rgba(37,99,235,0.10)", color: "#2563EB" }}
           >
             <Upload size={13} />
           </span>
@@ -523,9 +524,9 @@ export function DesignerUploadUI({
                   className="cursor-pointer rounded-xl border p-3 text-left transition-all active:scale-[0.98]"
                   style={{
                     background: isActive ? "var(--elevated)" : "var(--surface)",
-                    borderColor: isActive ? "#7C3AED" : "var(--border2)",
+                    borderColor: isActive ? "#2563EB" : "var(--border2)",
                     borderWidth: isActive ? "2px" : "1px",
-                    boxShadow: isActive ? "0 0 0 3px rgba(124,58,237,0.10)" : "none",
+                    boxShadow: isActive ? "0 0 0 3px rgba(37,99,235,0.10)" : "none",
                   }}
                 >
                   <div className="mb-1.5 flex flex-wrap items-center gap-2">
@@ -533,7 +534,7 @@ export function DesignerUploadUI({
                       className="font-mono text-[12px] font-bold tracking-tight"
                       style={{
                         background: isActive
-                          ? "linear-gradient(90deg, #7C3AED, #D946EF)"
+                          ? "#2563EB"
                           : "linear-gradient(90deg, var(--txt2), var(--txt3))",
                         WebkitBackgroundClip: "text",
                         WebkitTextFillColor: "transparent",
@@ -549,7 +550,7 @@ export function DesignerUploadUI({
                         border: `1px solid ${sc.border}`,
                       }}
                     >
-                      {sc.icon} {t.status?.replace(/_/g, " ")}
+                      <Glyph e={sc.icon} /> {t.status?.replace(/_/g, " ")}
                     </span>
                   </div>
                   <p className="text-[12px] font-medium" style={{ color: txt }}>
@@ -574,7 +575,7 @@ export function DesignerUploadUI({
                         border: `1px solid ${tc.border}`,
                       }}
                     >
-                      {tc.icon} {t.turnaround}
+                      <Glyph e={tc.icon} /> {t.turnaround}
                     </span>
                   </div>
                 </button>
@@ -588,8 +589,8 @@ export function DesignerUploadUI({
           <div
             className="mb-4 rounded-xl p-4"
             style={{
-              background: "linear-gradient(135deg, rgba(124,58,237,0.04), rgba(217,70,239,0.04))",
-              border: "1px solid rgba(124,58,237,0.18)",
+              background: "linear-gradient(135deg, rgba(37,99,235,0.04), rgba(249,115,22,0.04))",
+              border: "1px solid rgba(37,99,235,0.18)",
             }}
           >
             <div className="grid grid-cols-2 gap-3 text-[12px] sm:grid-cols-4">
@@ -643,7 +644,7 @@ export function DesignerUploadUI({
                 className="mt-3 pt-3 text-[11px] leading-relaxed"
                 style={{ borderTop: "1px solid var(--border)", color: txt2 }}
               >
-                📝 {selTask.placement_notes}
+                <Glyph e="📝" /> {selTask.placement_notes}
               </div>
             )}
           </div>
@@ -719,7 +720,7 @@ export function DesignerUploadUI({
                 >
                   <span
                     className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white"
-                    style={{ background: "linear-gradient(135deg, #7C3AED, #D946EF)" }}
+                    style={{ background: "#2563EB" }}
                   >
                     {idx + 1}
                   </span>
@@ -814,12 +815,12 @@ export function DesignerUploadUI({
         {uploading && uploadProgress > 0 && (
           <div
             className="mb-3 rounded-xl border p-3"
-            style={{ background: "rgba(124,58,237,0.04)", borderColor: "rgba(124,58,237,0.2)" }}
+            style={{ background: "rgba(37,99,235,0.04)", borderColor: "rgba(37,99,235,0.2)" }}
           >
             <div className="mb-1.5 flex items-center justify-between">
               <span
                 className="flex items-center gap-1.5 text-[12px] font-semibold"
-                style={{ color: "#7C3AED" }}
+                style={{ color: "#2563EB" }}
               >
                 <Loader2 size={12} className="animate-spin" /> Uploading… {uploadProgress}%
               </span>
@@ -839,7 +840,7 @@ export function DesignerUploadUI({
                 className="h-full rounded-full transition-all duration-300"
                 style={{
                   width: `${uploadProgress}%`,
-                  background: "linear-gradient(90deg, #7C3AED, #D946EF)",
+                  background: "#2563EB",
                 }}
               />
             </div>
@@ -858,7 +859,7 @@ export function DesignerUploadUI({
             <button
               onClick={submit}
               className="cursor-pointer rounded-lg border-none px-3 py-1.5 text-[11px] font-semibold text-white"
-              style={{ background: "linear-gradient(135deg, #7C3AED, #D946EF)" }}
+              style={{ background: "#2563EB" }}
             >
               Retry
             </button>
@@ -874,7 +875,7 @@ export function DesignerUploadUI({
             background:
               uploading || entries.length === 0
                 ? "var(--elevated)"
-                : "linear-gradient(135deg, #7C3AED, #D946EF)",
+                : "#2563EB",
             color: entries.length === 0 ? txt3 : "#fff",
             cursor: entries.length === 0 ? "not-allowed" : "pointer",
           }}

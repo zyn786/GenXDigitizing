@@ -103,7 +103,7 @@ export default async function CRMSettingsPage() {
               style={{
                 padding: "9px 18px",
                 borderRadius: 9,
-                background: "linear-gradient(135deg,#7C3AED,#D946EF)",
+                background: "#2563EB",
                 color: "#fff",
                 border: "none",
                 fontSize: 13,
@@ -156,7 +156,7 @@ export default async function CRMSettingsPage() {
                     height: 20,
                     borderRadius: 10,
                     background: defaultOn
-                      ? "linear-gradient(135deg,#7C3AED,#D946EF)"
+                      ? "#2563EB"
                       : "var(--border2)",
                     cursor: "pointer",
                     position: "relative",

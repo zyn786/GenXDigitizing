@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
@@ -48,11 +49,11 @@ const NOTIF_ICONS: Record<NotifType, string> = {
 
 const NOTIF_COLORS: Record<NotifType, { border: string; bg: string; dot: string }> = {
   order_update: { border: "rgba(59,130,246,0.45)", bg: "rgba(59,130,246,0.10)", dot: "#3B82F6" },
-  message: { border: "rgba(139,92,246,0.45)", bg: "rgba(139,92,246,0.10)", dot: "#8B5CF6" },
+  message: { border: "rgba(59,130,246,0.45)", bg: "rgba(59,130,246,0.10)", dot: "#3B82F6" },
   payment: { border: "rgba(16,185,129,0.45)", bg: "rgba(16,185,129,0.10)", dot: "#10B981" },
   system: { border: "rgba(6,182,212,0.45)", bg: "rgba(6,182,212,0.10)", dot: "#06B6D4" },
   sla_warning: { border: "rgba(249,115,22,0.45)", bg: "rgba(249,115,22,0.10)", dot: "#F97316" },
-  review: { border: "rgba(236,72,153,0.45)", bg: "rgba(236,72,153,0.10)", dot: "#EC4899" },
+  review: { border: "rgba(249,115,22,0.45)", bg: "rgba(249,115,22,0.10)", dot: "#F97316" },
 };
 
 interface TopbarProps {
@@ -80,7 +81,7 @@ function MobileSidebarDrawer({ user }: { user: AuthUser }) {
   };
 
   const portalColor =
-    { admin: "#3B82F6", crm: "#6366F1", client: "#0EA5E9", designer: "#10B981" }[user.role] ||
+    { admin: "#3B82F6", crm: "#2563EB", client: "#0EA5E9", designer: "#10B981" }[user.role] ||
     "#3B82F6";
 
   const SECTIONS: Record<
@@ -278,7 +279,7 @@ function MobileSidebarDrawer({ user }: { user: AuthUser }) {
                         }}
                       >
                         <span style={{ color: active ? portalColor : "var(--txt3)" }}>
-                          {item.icon}
+                          <Glyph e={item.icon} />
                         </span>
                         <span>{item.label}</span>
                       </Link>
@@ -321,44 +322,37 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
           className="mr-2 h-6 w-auto flex-shrink-0 sm:h-7 lg:hidden"
         />
         <div>
-          <h1
-            className="font-syne text-sm font-bold sm:text-[15px]"
-            style={{
-              background: "linear-gradient(90deg,var(--txt),var(--txt2))",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-            }}
-          >
+          <h1 className="font-syne text-[15px] font-bold leading-tight text-[var(--txt)] sm:text-[17px]">
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-0.5 text-[10px] text-[var(--txt3)] sm:text-[11px]">{subtitle}</p>
+            <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--txt3)] sm:text-[12px]">{subtitle}</p>
           )}
         </div>
       </div>
 
       {/* Right controls */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-1">
         {/* Back to Homepage */}
         <Link
           href="/"
           aria-label="Back to homepage"
-          className="flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--border2)] bg-[var(--elevated)] px-3 py-2 no-underline transition-colors hover:border-[var(--border3)] hover:bg-[var(--elevated2)]"
+          className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 no-underline transition-colors hover:bg-[var(--elevated)] hover:text-[var(--txt)]"
           style={{ color: "var(--txt2)" }}
         >
           <Home size={14} />
-          <span className="hidden text-[12px] sm:inline">Home</span>
+          <span className="hidden text-[13px] font-medium lg:inline">Site</span>
         </Link>
 
         {/* Logout */}
         <button
           onClick={handleSignOut}
           aria-label="Logout"
-          className="flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--border2)] bg-[var(--elevated)] px-3 py-2 transition-colors hover:border-[var(--border3)] hover:bg-[var(--elevated2)]"
+          className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 transition-colors hover:bg-[var(--elevated)] hover:text-[var(--txt)]"
           style={{ color: "var(--txt2)" }}
         >
           <LogOut size={14} />
-          <span className="hidden text-[12px] sm:inline">Logout</span>
+          <span className="hidden text-[13px] font-medium lg:inline">Log out</span>
         </button>
 
         {/* Notifications */}
@@ -371,15 +365,15 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
             aria-label="Notifications"
             aria-expanded={showNotifs}
             className={cn(
-              "relative rounded-[8px] p-2 transition-colors",
-              "text-[var(--txt2)] hover:bg-[var(--border)] hover:text-[var(--txt)]",
-              showNotifs && "bg-[var(--border)] text-[var(--txt)]"
+              "relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors",
+              "text-[var(--txt2)] hover:bg-[var(--elevated)] hover:text-[var(--txt)]",
+              showNotifs && "bg-[var(--elevated)] text-[var(--txt)]"
             )}
           >
-            <Bell size={18} />
+            <Bell size={17} />
             {unreadCount > 0 && (
               <span
-                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border-2 border-[var(--surface)] px-1 text-[9px] font-bold text-white"
+                className="num absolute right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border-2 border-[var(--surface)] px-1 text-[9px] font-bold text-white"
                 style={{ background: "#DC2626" }}
               >
                 {unreadCount > 9 ? "9+" : unreadCount}
@@ -393,7 +387,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
               {/* Backdrop */}
               <div className="fixed inset-0 z-[65]" onClick={() => setShowNotifs(false)} />
 
-              <div className="absolute right-0 top-11 z-[70] w-80 animate-fade-in-up overflow-hidden rounded-[14px] border border-[var(--border2)] bg-[var(--surface)] shadow-2xl">
+              <div className="absolute right-0 top-11 z-[70] w-80 animate-fade-in-up overflow-hidden rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-[0_12px_32px_rgba(16,24,40,0.12)]">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
                   <div className="flex items-center gap-2">
@@ -411,7 +405,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                     {unreadCount > 0 && (
                       <button
                         onClick={markAllRead}
-                        className="text-[11px] text-[#2FA4D7] hover:underline"
+                        className="text-[11px] font-medium text-[#2563EB] hover:underline"
                       >
                         Mark all read
                       </button>
@@ -430,7 +424,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                 <div className="max-h-80 overflow-y-auto">
                   {notifications.length === 0 ? (
                     <div className="py-10 text-center">
-                      <p className="mb-2 text-2xl">🔔</p>
+                      <p className="mb-2 text-2xl"><Glyph e="🔔" /></p>
                       <p className="text-[13px] text-[var(--txt3)]">No notifications yet</p>
                     </div>
                   ) : (
@@ -458,7 +452,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                         >
                           <div className="flex items-start gap-2.5">
                             <span className="mt-0.5 flex-shrink-0 text-base">
-                              {NOTIF_ICONS[n.type] ?? "🔔"}
+                              <Glyph e={NOTIF_ICONS[n.type] ?? "🔔"} />
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-2">
@@ -468,10 +462,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                                 {!n.is_read && (
                                   <span
                                     className="mt-1 h-2 w-2 flex-shrink-0 rounded-full"
-                                    style={{
-                                      background: nc.dot,
-                                      boxShadow: `0 0 6px ${nc.border}`,
-                                    }}
+                                    style={{ background: nc.dot }}
                                   />
                                 )}
                               </div>
