@@ -47,9 +47,16 @@ coverage/
 # Vercel
 .vercel
 
+# AWS Amplify Gen 3 adapter build output (regenerated on every build)
+/.amplify/
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
 
 /lib/generated/prisma
 .env*
+!.env.example
+
+# WhatsApp/Meta webhook test payloads, signatures and tokens — never commit
+.wa-*
