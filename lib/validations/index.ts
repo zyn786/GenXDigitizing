@@ -19,7 +19,7 @@ export const registerSchema = z
     confirm_password: z.string(),
     company_name: z.string().min(1, "Company name is required").max(100),
     country: z.string().min(2, "Country is required"),
-    agreed_terms: z.literal(true, { errorMap: () => ({ message: "You must accept the terms" }) }),
+    agreed_terms: z.literal(true, { error: "You must accept the terms" }),
   })
   .refine((d) => d.password === d.confirm_password, {
     message: "Passwords do not match",
