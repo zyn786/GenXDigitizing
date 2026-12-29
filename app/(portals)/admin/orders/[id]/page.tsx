@@ -9,7 +9,8 @@ import { AdminOrderDetail } from "./AdminOrderDetail";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 import { notFound } from "next/navigation";
 
-export default async function AdminOrderDetailPage({ params }: { params: { id: string } }) {
+export default async function AdminOrderDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = createClient();
   const user = await getAdminUser();
 

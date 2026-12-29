@@ -4,7 +4,8 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 // GET — fetch approved comments for a blog post
-export async function GET(req: NextRequest, { params }: { params: { slug: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const supabase = createAdminClient();
 
   // Resolve slug → post_id
@@ -32,7 +33,8 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
 }
 
 // POST — submit a new comment (goes to pending until approved)
-export async function POST(req: NextRequest, { params }: { params: { slug: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   // Rate limit: 3 comments per IP per 15 minutes
   const ip = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown";
   if (!checkRateLimit("blog-comments", ip, 3)) {

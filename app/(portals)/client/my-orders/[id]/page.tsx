@@ -9,7 +9,8 @@ import { OrderDetail } from "./OrderDetail";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 import { redirect, notFound } from "next/navigation";
 
-export default async function OrderDetailPage({ params }: { params: { id: string } }) {
+export default async function OrderDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await getAdminUser();
   if (!user.client_id) {
     redirect("/client");

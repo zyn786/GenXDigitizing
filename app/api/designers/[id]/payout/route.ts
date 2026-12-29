@@ -18,7 +18,8 @@ import { getAdminUser } from "@/lib/supabase/get-user";
  * Actual payouts are sent via Payoneer dashboard (Payments → Make a Payment).
  * This endpoint records the payout details for bookkeeping.
  */
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const user = await getAdminUser().catch(() => null);
     if (!user || user.role !== "admin") {

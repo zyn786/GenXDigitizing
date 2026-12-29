@@ -229,11 +229,12 @@ async function getEmailHistory(sentPage: number, inboxPage: number, repliesPage:
   };
 }
 
-export default async function AdminEmailPage({
-  searchParams,
-}: {
-  searchParams: { sentPage?: string; inboxPage?: string; repliesPage?: string };
-}) {
+export default async function AdminEmailPage(
+  props: {
+    searchParams: Promise<{ sentPage?: string; inboxPage?: string; repliesPage?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const user = await getAdminUser();
 
   // Required: this page reads with the service-role client, which bypasses RLS

@@ -11,7 +11,8 @@ import type { Database } from "@/types/supabase";
 function getEnv() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if ((!url || !anonKey) && process.env.VERCEL === "1") {
+  // Build-time only (any host): placeholders so `next build` doesn't crash.
+  if ((!url || !anonKey) && process.env.NEXT_PHASE === "phase-production-build") {
     return { url: "https://placeholder.supabase.co", anonKey: "placeholder" };
   }
   return { url: url || "", anonKey: anonKey || "" };

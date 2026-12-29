@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, type UnsafeUnwrappedCookies } from "next/headers";
 import type { Database } from "@/types/supabase";
 
 function getEnv(): { url: string; anonKey: string; serviceKey: string } {
@@ -12,7 +12,8 @@ function getEnv(): { url: string; anonKey: string; serviceKey: string } {
   // Return placeholder values to prevent build crash.
   // At runtime, actual env vars from Vercel dashboard will be used.
   if (!url || !anonKey) {
-    if (process.env.VERCEL === "1") {
+    // Build-time only, on any host (Vercel, Amplify, CI): `next build` sets NEXT_PHASE.
+    if (process.env.NEXT_PHASE === "phase-production-build") {
       // Build-time on Vercel without env vars — use placeholders
       // Set real values in Vercel dashboard to replace these at runtime
       return {
@@ -38,7 +39,7 @@ function getEnv(): { url: string; anonKey: string; serviceKey: string } {
  */
 export function createClient() {
   const { url, anonKey } = getEnv();
-  const cookieStore = cookies();
+  const cookieStore = (cookies() as unknown as UnsafeUnwrappedCookies);
 
   return createServerClient<Database>(url, anonKey, {
     cookies: {

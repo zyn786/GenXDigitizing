@@ -7,7 +7,8 @@ import { Topbar } from "@/components/portals/Topbar";
 import { ClientInvoicesUI } from "./InvoicesUI";
 import { redirect } from "next/navigation";
 
-export default async function InvoicesPage({ searchParams }) {
+export default async function InvoicesPage(props) {
+  const searchParams = await props.searchParams;
   const user = await getAdminUser();
   if (!user.client_id) {
     redirect("/client");

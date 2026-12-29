@@ -6,7 +6,8 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { generateInvoicePDF } from "@/lib/pdf/invoice";
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const user = await getAdminUser().catch(() => null);
     if (!user) {

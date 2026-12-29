@@ -1,0 +1,19 @@
+// AWS Amplify Gen 3 app config (aws amplifygen3). Build settings only:
+// environment variables and secrets are NOT set here. Set them per environment with
+//   aws amplifygen3 var set KEY value -e preview
+//   printf %s "$VALUE" | aws amplifygen3 var set KEY --secret -e preview
+// See .env.example for the full list of keys.
+{
+  "name": "genxdigitizing",
+  "deploy": {
+    "install": "npm ci",
+    // The Next.js adapter runs `npm run build` (next build) itself and packages
+    // the output for Amplify. Keep package.json's build script as plain `next build`.
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "env": {
+    "preview": {},
+    "production": {}
+  }
+}

@@ -8,8 +8,8 @@ import BlogComments from "@/components/blog/BlogComments";
 import { SITE_OG_IMAGE } from "@/lib/site-config";
 
 interface Props {
-  params: { slug: string };
-  searchParams?: { preview?: string };
+  params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ preview?: string }>;
 }
 
 export const revalidate = 60;
@@ -19,7 +19,8 @@ export async function generateStaticParams() {
   return posts.map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const posts = await fetchBlogPosts(true);
   const post = posts.find((p) => p.slug === params.slug);
   if (!post) return { title: "Post Not Found" };
@@ -69,7 +70,9 @@ function PostContent({ post }: { post: BlogPost }) {
   );
 }
 
-export default async function BlogPostPage({ params, searchParams }: Props) {
+export default async function BlogPostPage(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const isPreview = searchParams?.preview === "true";
   const posts = await fetchBlogPosts(!isPreview);
   const post = posts.find((p) => p.slug === params.slug);

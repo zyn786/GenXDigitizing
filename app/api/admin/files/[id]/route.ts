@@ -9,7 +9,8 @@ import {
   normalizeStoragePath,
 } from "@/lib/storage";
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = createClient();
 
   const {
