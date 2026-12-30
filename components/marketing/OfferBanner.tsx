@@ -94,7 +94,7 @@ export function OfferBanner({
               {currentOffer.title}
               {currentOffer.discountLabel && (
                 <span
-                  className={`ml-2 inline-block rounded-md px-1.5 py-0.5 text-[10px] font-bold sm:text-[11px] ${
+                  className={`ml-2 inline-block rounded-md px-1.5 py-0.5 text-[12px] font-bold ${
                     currentOffer.type === "bulk"
                       ? "bg-[#16A34A] text-white"
                       : currentOffer.type === "first_order"
@@ -106,7 +106,7 @@ export function OfferBanner({
                 </span>
               )}
             </p>
-            <p className="text-[11px] text-[var(--txt2)] sm:text-[12px]">
+            <p className="text-[12px] text-[var(--txt2)]">
               {currentOffer.description}
               {currentOffer.couponCode && !currentOffer.isAutoApplied && (
                 <span className="ml-1 font-mono font-bold text-[var(--txt)]">

@@ -7,7 +7,7 @@ import {
   Infinity as InfinityIcon, Key, Layers, Lightbulb, Lock, Mail, MailOpen, MapPin,
   Medal, MessageCircle, Mic, MousePointerClick, NotebookPen, Package, Palette, Paperclip,
   PartyPopper, PenTool, Phone, Pin, Puzzle, Receipt, RefreshCw, Rocket, Ruler, Save,
-  Scissors, Search, Settings, Shirt, ShieldCheck, ShoppingBag, Signature, Smile, Sparkle, Sparkles,   Target, ThumbsUp, Timer, TriangleAlert, Trophy, Type, Undo2, Upload, User, Wallet, Wrench, X, Zap,
+  Scissors, Search, Settings, Shirt, ShieldCheck, ShoppingBag, Signature, Smile, Sparkle, Sparkles, Star,   Target, ThumbsUp, Timer, TriangleAlert, Trophy, Type, Undo2, Upload, User, Wallet, Wrench, X, Zap,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ const MAP: Record<string, LucideIcon> = {
   "🎽": Shirt, "🏁": Flag, "🏃": Activity, "🏅": Medal, "🏆": Trophy, "🏗": HardHat,
   "🏢": Building2, "🏭": Factory, "🏷": Patch, "👁": Eye, "👆": MousePointerClick, "👋": Hand,
   "👍": ThumbsUp, "👑": Crown, "👔": Briefcase, "👕": Shirt, "👖": Shirt, "👜": ShoppingBag,
-  "👤": User, "👨": User, "💎": Gem, "💡": Lightbulb, "💪": Dumbbell, "💬": MessageCircle,
+  "👤": User, "👨": User, "👨💼": User, "💎": Gem, "💡": Lightbulb, "💪": Dumbbell, "💬": MessageCircle,
   "💯": Award, "💰": Wallet, "💳": CreditCard, "💵": Banknote, "💸": Banknote,
   "💼": Briefcase, "💾": Save, "📁": Folder, "📂": FolderOpen, "📊": ChartColumn,
   "📋": ClipboardList, "📌": Pin, "📍": MapPin, "📎": Paperclip, "📏": Ruler, "📐": Ruler,
@@ -38,7 +38,7 @@ const MAP: Record<string, LucideIcon> = {
   "🕐": Clock, "🖼": Image, "🗄": Archive, "😂": Smile, "😊": Smile, "🤩": Smile,
   "🙈": EyeOff, "🙏": Handshake, "🚀": Rocket, "🛡": ShieldCheck, "🤝": Handshake,
   "🧢": Cap, "🧣": Beanie, "🧥": Jacket, "🧩": Puzzle, "🧵": Spool, "🧶": Spool,
-  "🧸": Smile, "🧾": Receipt, "🪡": Needle, "🪣": Towel, "↩": Undo2, "⏱": Timer,
+  "🧸": Smile, "🧾": Receipt, "🪡": Needle, "🪣": Towel, "↩": Undo2, "⏱": Timer, "⭐": Star, "🌟": Star,
 };
 
 export function Glyph({

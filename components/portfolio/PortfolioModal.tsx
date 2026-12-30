@@ -1,5 +1,6 @@
 "use client";
 
+import { Glyph } from "@/components/ui/Glyph";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -400,12 +401,12 @@ export function PortfolioModal({ item, onClose }: Props) {
             <section className="flex min-w-0 flex-col border-b border-[var(--border)] bg-[var(--surface)] p-3 sm:p-5 lg:border-b-0 lg:border-r lg:p-6">
               <div className="mb-3 flex items-center justify-between gap-3 pr-12 sm:mb-4 sm:pr-14">
                 <div className="min-w-0">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--txt3)]">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[var(--txt3)]">
                     GENX DIGITIZING
                   </p>
-                  <p className="mt-1 truncate text-xs text-[var(--txt2)]">Project gallery</p>
+                  <p className="mt-1 truncate text-[12px] text-[var(--txt2)]">Project gallery</p>
                 </div>
-                <span className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--elevated)] px-3 py-1.5 text-[10px] tabular-nums text-[var(--txt2)]">
+                <span className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--elevated)] px-3 py-1.5 text-[12px] tabular-nums text-[var(--txt2)]">
                   {String(total ? index + 1 : 0).padStart(2, "0")} /{" "}
                   {String(total).padStart(2, "0")}
                 </span>
@@ -453,7 +454,7 @@ export function PortfolioModal({ item, onClose }: Props) {
 
                 {current && (current.isSewout || current.isBefore) && (
                   <span
-                    className={`absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-semibold backdrop-blur-xl sm:left-4 sm:top-4 ${
+                    className={`absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold backdrop-blur-xl sm:left-4 sm:top-4 ${
                       current.isSewout
                         ? "border-emerald-300 bg-emerald-50/95 text-emerald-700"
                         : "border-red-300 bg-red-50/95 text-red-700"
@@ -551,7 +552,7 @@ export function PortfolioModal({ item, onClose }: Props) {
                         setTab(t.key);
                         setActiveIdx(0);
                       }}
-                      className={`shrink-0 rounded-lg px-3 py-2 text-[10px] transition ${
+                      className={`shrink-0 rounded-lg px-3 py-2 text-[12px] transition ${
                         tab === t.key
                           ? "bg-[#2563EB] text-white"
                           : "text-[var(--txt2)] hover:text-[var(--txt)]"
@@ -569,14 +570,14 @@ export function PortfolioModal({ item, onClose }: Props) {
               <div className="mb-5 pr-10 sm:mb-7">
                 {item.category && (
                   <span
-                    className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.12em]"
+                    className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12px] font-bold uppercase tracking-[0.12em]"
                     style={{
                       color: accent,
                       borderColor: `${accent}50`,
                       backgroundColor: `${accent}15`,
                     }}
                   >
-                    {item.category.emoji} {item.category.name}
+                    <Glyph e={item.category.emoji} /> {item.category.name}
                   </span>
                 )}
 
@@ -601,7 +602,7 @@ export function PortfolioModal({ item, onClose }: Props) {
                   {item.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-[var(--border)] bg-[var(--elevated)] px-3 py-1.5 text-[10px] text-[var(--txt2)]"
+                      className="rounded-full border border-[var(--border)] bg-[var(--elevated)] px-3 py-1.5 text-[12px] text-[var(--txt2)]"
                     >
                       {tag}
                     </span>
@@ -627,7 +628,7 @@ export function PortfolioModal({ item, onClose }: Props) {
                       <Images size={17} className="text-[var(--txt3)]" />
                       Gallery
                     </div>
-                    <span className="text-xs tabular-nums text-[var(--txt3)]">
+                    <span className="text-[12px] tabular-nums text-[var(--txt3)]">
                       {index + 1} / {total}
                     </span>
                   </div>
@@ -642,7 +643,7 @@ export function PortfolioModal({ item, onClose }: Props) {
                           setTab(t.key);
                           setActiveIdx(0);
                         }}
-                        className={`flex-1 rounded-lg px-2 py-2.5 text-[10px] transition ${
+                        className={`flex-1 rounded-lg px-2 py-2.5 text-[12px] transition ${
                           tab === t.key
                             ? "bg-[#2563EB] text-white"
                             : "text-[var(--txt2)] hover:bg-[var(--border)] hover:text-[var(--txt)]"
@@ -660,7 +661,7 @@ export function PortfolioModal({ item, onClose }: Props) {
               <div className="mt-7 space-y-2.5 border-t border-[var(--border)] pt-5">
                 <Link
                   href={buildUploadHref(item)}
-                  className="group hidden min-h-[3rem] w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-3 text-center text-xs font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 sm:flex sm:text-sm"
+                  className="group hidden min-h-[3rem] w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-3 text-center text-[12px] font-semibold text-white transition hover:bg-[#1d4ed8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 sm:flex sm:text-sm"
                 >
                   <Sparkles size={16} />
                   Make something like this
@@ -674,7 +675,7 @@ export function PortfolioModal({ item, onClose }: Props) {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="hidden min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border2)] bg-[var(--surface)] px-4 py-2.5 text-xs font-medium text-[var(--txt2)] transition hover:border-[var(--border3)] hover:text-[var(--txt)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:flex"
+                  className="hidden min-h-[2.75rem] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border2)] bg-[var(--surface)] px-4 py-2.5 text-[12px] font-medium text-[var(--txt2)] transition hover:border-[var(--border3)] hover:text-[var(--txt)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:flex"
                 >
                   {shareState === "copied" ? (
                     <Check size={15} className="text-emerald-600" />
@@ -700,13 +701,13 @@ export function PortfolioModal({ item, onClose }: Props) {
                     in-app browser. Hand over the link itself instead of a
                     dead-end error. */}
                 {shareState === "error" && failedUrl && (
-                  <p className="hidden select-all rounded-lg border border-[var(--border)] bg-[var(--elevated)] px-3 py-2 text-[10px] leading-relaxed text-[var(--txt2)] [overflow-wrap:anywhere] sm:block">
+                  <p className="hidden select-all rounded-lg border border-[var(--border)] bg-[var(--elevated)] px-3 py-2 text-[12px] leading-relaxed text-[var(--txt2)] [overflow-wrap:anywhere] sm:block">
                     {failedUrl}
                   </p>
                 )}
               </div>
 
-              <div className="mt-5 hidden items-center justify-center gap-2 text-[9px] text-[var(--txt3)] lg:flex">
+              <div className="mt-5 hidden items-center justify-center gap-2 text-[12px] text-[var(--txt3)] lg:flex">
                 <CheckCircle2 size={12} />
                 Crafted with precision by GenX Digitizing
               </div>
@@ -723,7 +724,7 @@ export function PortfolioModal({ item, onClose }: Props) {
           >
             {/* The clipboard can refuse; show the link rather than a dead end. */}
             {shareState === "error" && failedUrl && (
-              <p className="mb-2 select-all rounded-lg border border-[var(--border)] bg-[var(--elevated)] px-3 py-2 text-[10px] leading-relaxed text-[var(--txt2)] [overflow-wrap:anywhere]">
+              <p className="mb-2 select-all rounded-lg border border-[var(--border)] bg-[var(--elevated)] px-3 py-2 text-[12px] leading-relaxed text-[var(--txt2)] [overflow-wrap:anywhere]">
                 {failedUrl}
               </p>
             )}
@@ -803,10 +804,10 @@ function DetailRow({
         )}
       </div>
       <div className="min-w-0 pt-0.5">
-        <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--txt3)]">
+        <p className="mb-1 text-[12px] font-medium uppercase tracking-[0.12em] text-[var(--txt3)]">
           {label}
         </p>
-        <p className="text-xs leading-relaxed text-[var(--txt2)] sm:text-[13px]">{value}</p>
+        <p className="text-[12px] leading-relaxed text-[var(--txt2)] sm:text-[13px]">{value}</p>
       </div>
     </div>
   );

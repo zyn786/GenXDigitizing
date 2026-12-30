@@ -124,7 +124,7 @@ export function ContactForm() {
           Request Sent
         </h3>
 
-        <p className="mb-4 text-xs text-[var(--txt2)] sm:text-sm">
+        <p className="mb-4 text-[12px] text-[var(--txt2)] sm:text-sm">
           We'll reply to <span className="font-semibold text-[var(--txt)]">{form.email}</span>{" "}
           within 1 hour.
         </p>
@@ -135,7 +135,7 @@ export function ContactForm() {
               Your reference:{" "}
               <span className="font-mono text-[15px] font-bold sm:text-[17px]">{reference}</span>
             </p>
-            <p className="mt-1 text-[11px] text-[var(--txt3)] sm:text-[12px]">
+            <p className="mt-1 text-[12px] text-[var(--txt3)]">
               Quote this in any follow-up and we can find your request immediately.
             </p>
           </div>
@@ -164,18 +164,18 @@ export function ContactForm() {
       <div className="mb-4 sm:mb-5">
         <h3 className="font-syne text-lg font-bold sm:text-xl">Send Your Request</h3>
 
-        <p className="mt-1 text-xs text-[var(--txt3)] sm:text-sm">
+        <p className="mt-1 text-[12px] text-[var(--txt3)] sm:text-sm">
           Tell us what you need — artwork optional, we reply within 1 hour
         </p>
 
         <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-3 sm:gap-2">
-          <span className="rounded-full border border-[#16A34A]/20 bg-[#16A34A]/10 px-2 py-1 text-[10px] text-[#16A34A] sm:text-[11px]">
+          <span className="rounded-full border border-[#16A34A]/20 bg-[#16A34A]/10 px-2 py-1 text-[12px] text-[#16A34A]">
             <Glyph e="⚡" /> Fast Reply
           </span>
-          <span className="rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-2 py-1 text-[10px] text-[#2563EB] sm:text-[11px]">
+          <span className="rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-2 py-1 text-[12px] text-[#2563EB]">
             <Glyph e="🧵" /> Expert Team
           </span>
-          <span className="rounded-full border border-[#F97316]/20 bg-[#F97316]/10 px-2 py-1 text-[10px] text-[#F97316] sm:text-[11px]">
+          <span className="rounded-full border border-[#F97316]/20 bg-[#F97316]/10 px-2 py-1 text-[12px] text-[#F97316]">
             <Glyph e="🔒" /> Secure
           </span>
         </div>
@@ -234,7 +234,7 @@ export function ContactForm() {
 
         {/* File Upload */}
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-[var(--txt2)]">
+          <label className="mb-1.5 block text-[12px] font-medium text-[var(--txt2)]">
             Upload Artwork *
           </label>
 
@@ -242,8 +242,8 @@ export function ContactForm() {
             <div className="flex items-center gap-3 rounded-xl border border-[var(--border2)] bg-[var(--bg)] p-3">
               <FileText size={18} className="flex-shrink-0 text-[#2563EB]" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium text-[var(--txt)]">{file.name}</p>
-                <p className="text-[10px] text-[var(--txt3)]">
+                <p className="truncate text-[12px] font-medium text-[var(--txt)]">{file.name}</p>
+                <p className="text-[12px] text-[var(--txt3)]">
                   {(file.size / 1024 / 1024).toFixed(1)} MB
                 </p>
               </div>
@@ -262,8 +262,8 @@ export function ContactForm() {
               className="flex w-full cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-[var(--border2)] bg-[var(--bg)] p-4 text-[var(--txt3)] transition-all hover:border-[#2563EB] hover:bg-[#2563EB]/5 hover:text-[#2563EB]"
             >
               <Upload size={20} />
-              <span className="text-xs font-medium">Click to upload artwork (optional)</span>
-              <span className="text-[10px]">PNG, JPG, WEBP, PDF, AI, PSD — max 20MB</span>
+              <span className="text-[12px] font-medium">Click to upload artwork (optional)</span>
+              <span className="text-[12px]">PNG, JPG, WEBP, PDF, AI, PSD — max 20MB</span>
             </button>
           )}
 
@@ -288,7 +288,7 @@ export function ContactForm() {
             <span className="hidden sm:inline">Send Request — Reply in 1 Hour</span>
           </Button>
 
-          <p className="mt-2 text-center text-[10px] text-[var(--txt3)] sm:mt-3 sm:text-[11px]">
+          <p className="mt-2 text-center text-[12px] text-[var(--txt3)] sm:mt-3">
             Artwork optional • Securely uploaded
           </p>
         </div>

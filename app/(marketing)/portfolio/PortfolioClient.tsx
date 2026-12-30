@@ -49,7 +49,7 @@ function SectionBadge({
 }) {
   return (
     <span
-      className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold uppercase tracking-wider"
+      className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[12px] font-semibold uppercase tracking-wider"
       style={{ background: `${color}12`, color, border: `1px solid ${color}25` }}
     >
       {children}
@@ -61,10 +61,10 @@ function StatPill({ icon: Icon, value, label }: { icon: any; value: string; labe
   return (
     <div className="flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--elevated)] px-2.5 py-1.5 sm:gap-2 sm:px-3">
       <Icon size={13} className="flex-shrink-0 text-[#2563EB]" />
-      <span className="whitespace-nowrap text-[11px] font-semibold text-[var(--txt)] sm:text-xs">
+      <span className="whitespace-nowrap text-[12px] font-semibold text-[var(--txt)]">
         {value}
       </span>
-      <span className="whitespace-nowrap text-[10px] text-[var(--txt3)]">{label}</span>
+      <span className="whitespace-nowrap text-[12px] text-[var(--txt3)]">{label}</span>
     </div>
   );
 }
@@ -176,13 +176,13 @@ function GalleryCard({
         )}
 
         {item.images.length > 1 && (
-          <span className="absolute right-2.5 top-2.5 z-10 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-semibold text-white/90">
+          <span className="absolute right-2.5 top-2.5 z-10 rounded-full bg-black/40 px-2 py-0.5 text-[12px] font-semibold text-white/90">
             +{item.images.length - 1}
           </span>
         )}
 
         {item.images.some((i: any) => i.isSewout) && (
-          <span className="absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-[#16A34A]/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white backdrop-blur-sm">
+          <span className="absolute left-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-[#16A34A]/90 px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide text-white backdrop-blur-sm">
             <BadgeCheck size={10} />
             Sew-out
           </span>
@@ -196,14 +196,14 @@ function GalleryCard({
         </h3>
 
         {item.description ? (
-          <p className="line-clamp-2 h-[3em] overflow-hidden text-[11px] leading-[1.5] text-[var(--txt2)] sm:text-xs">
+          <p className="line-clamp-2 h-[3em] overflow-hidden text-[12px] leading-[1.5] text-[var(--txt2)]">
             {item.description}
           </p>
         ) : null}
 
         <div className="mt-auto flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden whitespace-nowrap pt-1">
           {category && (
-            <span className="rounded-full border border-[var(--border)] bg-[var(--elevated)] px-2 py-px text-[9px] font-medium text-[var(--txt3)] sm:px-2.5 sm:py-1 sm:text-[11px]">
+            <span className="rounded-full border border-[var(--border)] bg-[var(--elevated)] px-2 py-px text-[12px] font-medium text-[var(--txt3)] sm:px-2.5 sm:py-1">
               <Glyph e={category.emoji} /> {category.name}
             </span>
           )}
@@ -211,13 +211,13 @@ function GalleryCard({
             item.tags.slice(0, 3).map((tag: string) => (
               <span
                 key={tag}
-                className="rounded-full border border-[var(--border)] bg-[var(--elevated)] px-2 py-px text-[9px] font-medium text-[var(--txt3)] sm:px-2.5 sm:py-1 sm:text-[11px]"
+                className="rounded-full border border-[var(--border)] bg-[var(--elevated)] px-2 py-px text-[12px] font-medium text-[var(--txt3)] sm:px-2.5 sm:py-1"
               >
                 {tag}
               </span>
             ))}
           {item.tags && item.tags.length > 3 && (
-            <span className="text-[9px] text-[var(--txt3)] sm:text-[11px]">
+            <span className="text-[12px] text-[var(--txt3)]">
               +{item.tags.length - 3}
             </span>
           )}
@@ -257,7 +257,7 @@ function BeforeAfterCard({ item, onClick }: { item: PortfolioItem; onClick: () =
             sizes="50vw"
           />
           <span
-            className="absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+            className="absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wider"
             style={{ background: "#DC262615", color: "#DC2626", border: "1px solid #DC262630" }}
           >
             Before
@@ -274,7 +274,7 @@ function BeforeAfterCard({ item, onClick }: { item: PortfolioItem; onClick: () =
             sizes="50vw"
           />
           <span
-            className="absolute right-2 top-2 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+            className="absolute right-2 top-2 rounded-full px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wider"
             style={{ background: "#16A34A15", color: "#16A34A", border: "1px solid #16A34A30" }}
           >
             After
@@ -286,11 +286,11 @@ function BeforeAfterCard({ item, onClick }: { item: PortfolioItem; onClick: () =
       <div className="flex items-center justify-between gap-3 p-3">
         <div>
           <h4 className="font-syne text-sm font-bold text-[var(--txt)]">{item.title}</h4>
-          <p className="mt-0.5 text-[10px] text-[var(--txt3)]">
+          <p className="mt-0.5 text-[12px] text-[var(--txt3)]">
             {item.category?.name} — {item.outputFormat}
           </p>
         </div>
-        <span className="bg-[#16A34A]/[0.08] inline-flex flex-shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-[#16A34A]">
+        <span className="bg-[#16A34A]/[0.08] inline-flex flex-shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-semibold text-[#16A34A]">
           <Check size={10} />
           View Details
         </span>
@@ -340,10 +340,10 @@ function ClientResultCard({ item }: { item: PortfolioItem }) {
             <Star key={i} size={10} className="fill-[#EAB308] text-[#EAB308]" />
           ))}
         </div>
-        <p className="mb-2 line-clamp-2 text-xs leading-relaxed text-[var(--txt2)]">
+        <p className="mb-2 line-clamp-2 text-[12px] leading-relaxed text-[var(--txt2)]">
           &ldquo;{item.description}&rdquo;
         </p>
-        <div className="flex items-center gap-3 text-[10px] text-[var(--txt3)]">
+        <div className="flex items-center gap-3 text-[12px] text-[var(--txt3)]">
           {item.clientName && (
             <span className="font-semibold text-[var(--txt)]">{item.clientName}</span>
           )}
@@ -396,7 +396,7 @@ function SewoutTile({
           style={{ transform: hovered ? "scale(1.07)" : "scale(1)" }}
         />
         {/* Sew-out proof badge */}
-        <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-[#16A34A]/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white backdrop-blur-sm sm:text-[10px]">
+        <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-[#16A34A]/90 px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide text-white backdrop-blur-sm">
           <BadgeCheck size={10} />
           Sew-out
         </span>
@@ -406,10 +406,10 @@ function SewoutTile({
           style={{ background: "linear-gradient(180deg, transparent 45%, rgba(0,0,0,0.72) 100%)" }}
         >
           <div className="w-full">
-            <p className="line-clamp-1 text-[11px] font-semibold text-white sm:text-xs">
+            <p className="line-clamp-1 text-[12px] font-semibold text-white">
               {item.title}
             </p>
-            <p className="mt-0.5 flex items-center gap-1 text-[9px] text-white/70 sm:text-[10px]">
+            <p className="mt-0.5 flex items-center gap-1 text-[12px] text-white/70">
               {item.category?.name}
               {item.stitches ? ` · ${(item.stitches / 1000).toFixed(1)}k stitches` : ""}
               <ArrowUpRight size={10} />
@@ -467,7 +467,7 @@ function SewoutSection({
             </div>
 
             {/* Proof strip */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[var(--txt3)] sm:mt-8 sm:text-xs">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] text-[var(--txt3)] sm:mt-8">
               <span className="inline-flex items-center gap-1.5">
                 <BadgeCheck size={13} className="text-[#16A34A]" />
                 {entries.length} sew-out{entries.length !== 1 ? "s" : ""} photographed
@@ -569,7 +569,7 @@ export function PortfolioClient() {
         <GradientOrb color="#F97316" size={220} className="opacity-[0.08] right-[3%] top-[15%]" />
 
         <span
-          className="mb-5 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]" data-anim="fade-up"
+          className="mb-5 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-[12px] font-semibold uppercase tracking-wider text-[#2563EB]" data-anim="fade-up"
         >
           Our Portfolio
         </span>
@@ -665,7 +665,7 @@ export function PortfolioClient() {
                     {/* "All" reset button */}
                     <button
                       onClick={() => setActiveSub(null)}
-                      className="flex-shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-[12px] font-semibold transition-all duration-200 sm:px-3.5 sm:py-1.5 sm:text-[11px]"
+                      className="flex-shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-[12px] font-semibold transition-all duration-200 sm:px-3.5 sm:py-1.5"
                       style={{
                         background: !activeSub ? "#2563EB" : "var(--surface)",
                         color: !activeSub ? "#fff" : "var(--txt2)",
@@ -680,7 +680,7 @@ export function PortfolioClient() {
                         <button
                           key={sub}
                           onClick={() => setActiveSub(isSel ? null : sub)}
-                          className="flex-shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-[12px] font-medium transition-all duration-200 sm:px-3.5 sm:py-1.5 sm:text-[11px]"
+                          className="flex-shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-[12px] font-medium transition-all duration-200 sm:px-3.5 sm:py-1.5"
                           style={{
                             background: isSel ? "#F97316" : "var(--surface)",
                             color: isSel ? "#fff" : "var(--txt2)",
@@ -699,7 +699,7 @@ export function PortfolioClient() {
 
           {/* Count */}
           <div className="mx-auto mt-2 max-w-[1400px] text-center">
-            <p className="text-xs text-[var(--txt3)]">
+            <p className="text-[12px] text-[var(--txt3)]">
               Showing <strong className="text-[var(--txt)]">{filtered.length}</strong> projects
               {activeSub && (
                 <span>
@@ -730,7 +730,7 @@ export function PortfolioClient() {
               </p>
               <button
                 onClick={() => window.location.reload()}
-                className="text-xs text-[#2563EB] hover:underline"
+                className="text-[12px] text-[#2563EB] hover:underline"
               >
                 Refresh page
               </button>
@@ -743,7 +743,7 @@ export function PortfolioClient() {
               <p className="text-sm font-semibold text-[var(--txt)]">
                 No projects in this category yet
               </p>
-              <p className="max-w-sm text-center text-xs text-[var(--txt3)]">
+              <p className="max-w-sm text-center text-[12px] text-[var(--txt3)]">
                 We're working on adding more portfolio items. Check back soon or contact us to see
                 relevant samples.
               </p>
@@ -808,7 +808,7 @@ export function PortfolioClient() {
                     </Button>
                   </Link>
                 </div>
-                <p className="mt-3 text-[10px] text-[var(--txt3)]">
+                <p className="mt-3 text-[12px] text-[var(--txt3)]">
                   Free revisions &bull; All formats &bull; 3–24h delivery &bull; Pay
                   when satisfied
                 </p>

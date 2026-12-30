@@ -34,7 +34,7 @@ export function PortfolioFilters({ active, onChange, counts, categories }: Portf
           <button
             key={cat.slug}
             onClick={() => onChange(cat.slug)}
-            className={`relative inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[10px] font-semibold transition-all duration-200 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm ${
+            className={`relative inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[12px] font-semibold transition-all duration-200 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm ${
               isActive
                 ? "text-white shadow-lg"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--txt2)] hover:border-[var(--border3)] hover:text-[var(--txt)]"
@@ -49,7 +49,7 @@ export function PortfolioFilters({ active, onChange, counts, categories }: Portf
                 : {}
             }
           >
-            <span className="flex-shrink-0 text-[11px] leading-none sm:text-base"><Glyph e={cat.emoji} /></span>
+            <span className="flex-shrink-0 text-[12px] leading-none sm:text-base"><Glyph e={cat.emoji} /></span>
             <span className="whitespace-nowrap">{cat.name}</span>
             {count > 0 && (
               <span
