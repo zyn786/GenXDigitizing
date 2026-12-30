@@ -1,7 +1,9 @@
 // @ts-nocheck
 "use client";
 import { Glyph } from "@/components/ui/Glyph";
-import { useState, useTransition } from "react";
+import { StatRow } from "@/components/portals/Dash";
+import { groupTasks } from "@/lib/designer-tasks";
+import { Fragment, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -10,14 +12,8 @@ import {
   ChevronDown,
   ChevronUp,
   Trash2,
-  Clock,
-  AlertTriangle,
-  CheckCircle2,
-  ClipboardList,
   Star,
-  DollarSign,
-  RotateCcw,
-  ChevronRight,
+  Play,
   Upload,
   FileText,
   X,
@@ -88,37 +84,6 @@ function SLABadge({ deadline, turnaround }: { deadline: string; turnaround: stri
     </span>
   );
 }
-
-const STAT_COLORS = [
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.20)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#10B981",
-    bgSoft: "rgba(16,185,129,0.08)",
-    border: "rgba(16,185,129,0.20)",
-    icon: "#059669",
-    text: "#047857",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.20)",
-    icon: "#EA580C",
-    text: "#C2410C",
-  },
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.20)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-];
 
 export function DesignerTasksClient({
   tasks,
@@ -264,11 +229,11 @@ export function DesignerTasksClient({
     }
   }
 
-  const PRIORITY_ORDER = { urgent: 0, rush: 1, standard: 2 };
-  const sorted = [...tasks].sort(
-    (a, b) => (PRIORITY_ORDER[a.turnaround] ?? 2) - (PRIORITY_ORDER[b.turnaround] ?? 2)
-  );
+  // Yours to work on first (soonest deadline on top), then what we are checking.
+  const { todo, waiting } = groupTasks(tasks);
+  const sorted = [...todo, ...waiting];
   const filtered = filter === "all" ? sorted : sorted.filter((t) => t.turnaround === filter);
+  const firstWaiting = filtered.find((t) => t.status === "review")?.id;
   const counts = {
     all: tasks.length,
     urgent: tasks.filter((t) => t.turnaround === "urgent").length,
@@ -276,159 +241,58 @@ export function DesignerTasksClient({
     standard: tasks.filter((t) => t.turnaround === "standard").length,
   };
 
+  // Filters only earn their space once there is a list worth narrowing.
+  const kinds = [counts.urgent, counts.rush, counts.standard].filter(Boolean).length;
+  const showFilters = filter !== "all" || (tasks.length > 4 && kinds > 1);
+
   return (
     <div
       className="flex-1 overflow-y-auto px-3 py-4 sm:px-4 sm:py-5 md:px-6"
       style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}
     >
-      {/* ── Profile strip (top) ── */}
-      <div
-        className="mb-5 rounded-xl px-4 py-3"
-        style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-      >
-        <div className="flex items-center gap-3">
-          <div
-            className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white"
-            style={{ background: "#2563EB" }}
-          >
-            {designerAvatar ? (
-              <img
-                src={designerAvatar}
-                alt={designerName}
-                className="h-full w-full rounded-full object-cover"
-              />
-            ) : (
-              designerName?.charAt(0)?.toUpperCase() || "D"
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <span className="font-syne text-[14px] font-bold" style={{ color: txt }}>
-              {designerName}
-            </span>
-            <span className="ml-2 text-[11px]" style={{ color: txt3 }}>
-              Designer
-            </span>
-          </div>
-          {stats.avgRating > 0 && (
-            <span
-              className="inline-flex items-center gap-1 text-[12px] font-semibold"
-              style={{ color: "#D97706" }}
-            >
-              <Star size={13} fill="#D97706" /> {stats.avgRating.toFixed(1)}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <p className="mb-5 text-[12px] font-medium" style={{ color: txt3 }}>
-        {tasks.length} active · {counts.urgent} urgent · {counts.rush} rush · {stats.completed}{" "}
-        completed
-      </p>
-
-      {/* ── Stats grid ── */}
-      <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
-        {[
-          {
-            label: "Active Tasks",
-            val: stats.active,
-            sub: `${stats.urgent} urgent`,
-            icon: <ClipboardList size={15} />,
-            ci: 0,
-          },
-          {
-            label: "Completed",
-            val: stats.completed,
-            sub: `${stats.totalOrders} total`,
-            icon: <CheckCircle2 size={15} />,
-            ci: 1,
-          },
-          {
-            label: "Revision Rate",
-            val: `${stats.revisionRate}%`,
-            sub: null,
-            icon: <RotateCcw size={15} />,
-            ci: 3,
-          },
-        ].map((s) => {
-          const c = STAT_COLORS[s.ci];
-          return (
-            <div
-              key={s.label}
-              className="rounded-xl p-3 transition-all hover:translate-y-[-2px] sm:p-3.5"
-              style={{
-                background: c.bgSoft,
-                border: `1px solid ${c.border}`,
-                boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
-              }}
-            >
-              <div className="mb-2 flex items-center gap-2">
-                <div
-                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
-                  style={{ background: c.bgSoft, color: c.icon }}
-                >
-                  <Glyph e={s.icon} />
-                </div>
-                <span
-                  className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
-                  style={{ color: txt3 }}
-                >
-                  {s.label}
-                </span>
-              </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: c.text }}>
-                {s.val}
-              </div>
-              {s.sub && (
-                <div className="mt-0.5 text-[10px]" style={{ color: txt3 }}>
-                  {s.sub}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
       {/* ── Filter tabs ── */}
-      <div
-        className="scrollbar-none -mx-0.5 mb-5 flex flex-nowrap gap-2 overflow-x-auto px-0.5 pb-1"
-        style={{ WebkitOverflowScrolling: "touch" }}
-      >
-        <button
-          onClick={() => setFilter("all")}
-          className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
-          style={{
-            background: filter === "all" ? "#2563EB" : "var(--elevated)",
-            color: filter === "all" ? "#fff" : txt2,
-            borderColor: filter === "all" ? "transparent" : "var(--border2)",
-            boxShadow: filter === "all" ? "0 2px 12px rgba(37,99,235,0.20)" : "none",
-          }}
+      {showFilters && (
+        <div
+          className="scrollbar-none -mx-0.5 mb-5 flex flex-nowrap gap-2 overflow-x-auto px-0.5 pb-1"
+          style={{ WebkitOverflowScrolling: "touch" }}
         >
-          <Glyph e="📋" /> All <span className="text-[10px] opacity-75">({counts.all})</span>
-        </button>
-        {[
-          { key: "urgent", label: "Urgent", icon: "🔥", c: PC.urgent },
-          { key: "rush", label: "Rush", icon: "⚡", c: PC.rush },
-          { key: "standard", label: "Standard", icon: "🕐", c: PC.standard },
-        ].map((tab) => {
-          const isActive = filter === tab.key;
-          return (
-            <button
-              key={tab.key}
-              onClick={() => setFilter(isActive ? "all" : tab.key)}
-              className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
-              style={{
-                background: isActive ? tab.c.bg : tab.c.bgSoft,
-                color: isActive ? "#fff" : tab.c.text,
-                borderColor: isActive ? tab.c.bg : tab.c.border,
-                boxShadow: isActive ? `0 2px 12px ${tab.c.glow}` : "none",
-              }}
-            >
-              <Glyph e={tab.icon} /> {tab.label}{" "}
-              <span className="text-[10px] opacity-80">({counts[tab.key]})</span>
-            </button>
-          );
-        })}
-      </div>
+          <button
+            onClick={() => setFilter("all")}
+            className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
+            style={{
+              background: filter === "all" ? "#2563EB" : "var(--elevated)",
+              color: filter === "all" ? "#fff" : txt2,
+              borderColor: filter === "all" ? "transparent" : "var(--border2)",
+              boxShadow: filter === "all" ? "0 2px 12px rgba(37,99,235,0.20)" : "none",
+            }}
+          >
+            <Glyph e="📋" /> All <span className="text-[10px] opacity-75">({counts.all})</span>
+          </button>
+          {[
+            { key: "urgent", label: "Urgent", icon: "🔥", c: PC.urgent },
+            { key: "rush", label: "Rush", icon: "⚡", c: PC.rush },
+            { key: "standard", label: "Standard", icon: "🕐", c: PC.standard },
+          ].map((tab) => {
+            const isActive = filter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                onClick={() => setFilter(isActive ? "all" : tab.key)}
+                className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
+                style={{
+                  background: isActive ? tab.c.bg : tab.c.bgSoft,
+                  color: isActive ? "#fff" : tab.c.text,
+                  borderColor: isActive ? tab.c.bg : tab.c.border,
+                  boxShadow: isActive ? `0 2px 12px ${tab.c.glow}` : "none",
+                }}
+              >
+                <Glyph e={tab.icon} /> {tab.label}{" "}
+                <span className="text-[10px] opacity-80">({counts[tab.key]})</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* ── Active task list ── */}
       {tasks.length === 0 ? (
@@ -463,279 +327,223 @@ export function DesignerTasksClient({
         </div>
       ) : (
         <div className="mb-5 flex flex-col gap-2.5">
-          {filtered.map((o) => {
+          {filtered.map((o, i) => {
             const artwork = (o.order_files ?? []).filter((f: any) => f.file_type === "artwork");
             const isOpen = expanded.has(o.id);
             const isUpd = updating === o.id;
             const pr = PC[o.turnaround] ?? PC.standard;
 
-            return (
-              <div
-                key={o.id}
-                className="overflow-hidden rounded-xl transition-all"
-                style={{
-                  background: "var(--surface)",
-                  border: `1px solid var(--border)`,
-                  borderLeft: `3px solid ${pr.bg}`,
-                  boxShadow: isOpen ? "0 2px 8px rgba(0,0,0,0.04)" : "none",
-                  opacity: isUpd ? 0.6 : 1,
-                }}
-              >
-                {/* Header */}
-                <div
-                  className="cursor-pointer select-none px-4 py-3.5 sm:px-5 sm:py-4"
-                  style={{ WebkitTapHighlightColor: "transparent" }}
-                  onClick={() => toggle(o.id)}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <span
-                          className="font-mono text-[13px] font-bold tracking-tight sm:text-[14px]"
-                          style={{
-                            background: "#2563EB",
-                            WebkitBackgroundClip: "text",
-                            WebkitTextFillColor: "transparent",
-                          }}
-                        >
-                          {o.order_number}
-                        </span>
-                        <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                          style={{
-                            background: pr.bgSoft,
-                            color: pr.text,
-                            border: `1px solid ${pr.border}`,
-                          }}
-                        >
-                          {o.turnaround}
-                        </span>
-                        <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-medium"
-                          style={{
-                            background: "var(--elevated)",
-                            color: txt2,
-                            border: "1px solid var(--border2)",
-                          }}
-                        >
-                          {o.status?.replace(/_/g, " ")}
-                        </span>
-                        <SLABadge deadline={o.sla_deadline} turnaround={o.turnaround} />
-                      </div>
-                      <h3
-                        className="mb-1 text-[14px] font-semibold sm:text-[15px]"
-                        style={{ color: txt }}
-                      >
-                        {o.clients?.company_name ?? "—"}
-                      </h3>
-                      <div
-                        className="flex flex-wrap items-center gap-3 text-[12px]"
-                        style={{ color: txt2 }}
-                      >
-                        <span>{o.service_tiers?.label ?? ""}</span>
-                        <span
-                          className="rounded px-1.5 py-0.5 font-mono text-[10px]"
-                          style={{ background: "var(--elevated)", color: txt3 }}
-                        >
-                          {o.output_format}
-                        </span>
-                        {o.design_name && <span className="hidden sm:inline">{o.design_name}</span>}
-                      </div>
-                      {!isOpen && o.placement_notes && (
-                        <p
-                          className="mt-1.5 max-w-[280px] truncate text-[11px]"
-                          style={{ color: txt3 }}
-                        >
-                          <Glyph e="📝" /> {o.placement_notes}
-                        </p>
-                      )}
-                    </div>
-                    <div className="mt-1 flex-shrink-0">
-                      {isOpen ? (
-                        <ChevronUp size={16} style={{ color: txt3 }} />
-                      ) : (
-                        <ChevronDown size={16} style={{ color: txt3 }} />
-                      )}
-                    </div>
-                  </div>
-                </div>
+            const heading =
+              o.id === firstWaiting
+                ? "Being checked by us"
+                : i === 0
+                  ? "Your work, soonest deadline first"
+                  : null;
 
-                {/* Expanded */}
-                {isOpen && (
-                  <div
-                    className="px-4 py-4 sm:px-5"
-                    style={{ borderTop: "1px solid var(--border)" }}
+            return (
+              <Fragment key={o.id}>
+                {heading && (
+                  <h2
+                    className="font-syne text-[15px] font-bold leading-snug"
+                    style={{ color: txt, marginTop: i ? 12 : 0 }}
                   >
-                    {o.placement_notes && (
-                      <div
-                        className="mb-3 rounded-xl p-3 text-[12px]"
-                        style={{ background: "var(--elevated)", color: txt2, lineHeight: 1.5 }}
-                      >
-                        <Glyph e="📝" /> {o.placement_notes}
-                      </div>
-                    )}
-                    <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
-                        <p
-                          className="mb-2 text-[10px] font-semibold uppercase tracking-wider"
-                          style={{ color: txt3 }}
-                        >
-                          Order Details
-                        </p>
-                        {[
-                          ["Service", o.service_tiers?.label],
-                          ["Size", o.service_tiers?.size_desc],
-                          ["Output", o.output_format],
-                          ["Colors", o.color_count ?? "—"],
-                          [
-                            "Assigned",
-                            o.assigned_at ? new Date(o.assigned_at).toLocaleString() : "—",
-                          ],
-                        ].map(([l, v]) => (
-                          <div
-                            key={l}
-                            className="flex justify-between py-1.5 text-[12px]"
-                            style={{ borderBottom: "1px solid var(--border)" }}
+                    {heading}
+                  </h2>
+                )}
+                <div
+                  className="overflow-hidden rounded-xl transition-all"
+                  style={{
+                    background: "var(--surface)",
+                    border: `1px solid var(--border)`,
+                    borderLeft: `3px solid ${pr.bg}`,
+                    boxShadow: isOpen ? "0 2px 8px rgba(0,0,0,0.04)" : "none",
+                    opacity: isUpd ? 0.6 : 1,
+                  }}
+                >
+                  {/* Header */}
+                  <div
+                    className="cursor-pointer select-none px-4 py-3.5 sm:px-5 sm:py-4"
+                    style={{ WebkitTapHighlightColor: "transparent" }}
+                    onClick={() => toggle(o.id)}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex flex-wrap items-center gap-2">
+                          <span
+                            className="font-mono text-[13px] font-bold tracking-tight sm:text-[14px]"
+                            style={{
+                              background: "#2563EB",
+                              WebkitBackgroundClip: "text",
+                              WebkitTextFillColor: "transparent",
+                            }}
                           >
-                            <span style={{ color: txt3 }}>{l}</span>
-                            <span style={{ color: txt }}>{v ?? "—"}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div>
-                        <p
-                          className="mb-2 text-[10px] font-semibold uppercase tracking-wider"
-                          style={{ color: txt3 }}
+                            {o.order_number}
+                          </span>
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                            style={{
+                              background: pr.bgSoft,
+                              color: pr.text,
+                              border: `1px solid ${pr.border}`,
+                            }}
+                          >
+                            {o.turnaround}
+                          </span>
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                            style={{
+                              background: "var(--elevated)",
+                              color: txt2,
+                              border: "1px solid var(--border2)",
+                            }}
+                          >
+                            {o.status?.replace(/_/g, " ")}
+                          </span>
+                          <SLABadge deadline={o.sla_deadline} turnaround={o.turnaround} />
+                        </div>
+                        <h3
+                          className="mb-1 text-[14px] font-semibold sm:text-[15px]"
+                          style={{ color: txt }}
                         >
-                          Artwork Files
-                        </p>
-                        {artwork.length === 0 ? (
-                          <p className="text-[12px]" style={{ color: txt3 }}>
-                            No artwork — client may send via email
+                          {o.clients?.company_name ?? "—"}
+                        </h3>
+                        <div
+                          className="flex flex-wrap items-center gap-3 text-[12px]"
+                          style={{ color: txt2 }}
+                        >
+                          <span>{o.service_tiers?.label ?? ""}</span>
+                          <span
+                            className="rounded px-1.5 py-0.5 font-mono text-[10px]"
+                            style={{ background: "var(--elevated)", color: txt3 }}
+                          >
+                            {o.output_format}
+                          </span>
+                          {o.design_name && (
+                            <span className="hidden sm:inline">{o.design_name}</span>
+                          )}
+                        </div>
+                        {!isOpen && o.placement_notes && (
+                          <p
+                            className="mt-1.5 max-w-[280px] truncate text-[11px]"
+                            style={{ color: txt3 }}
+                          >
+                            <Glyph e="📝" /> {o.placement_notes}
                           </p>
+                        )}
+                      </div>
+                      <div className="mt-1 flex-shrink-0">
+                        {isOpen ? (
+                          <ChevronUp size={16} style={{ color: txt3 }} />
                         ) : (
-                          artwork.map((f: any) => (
-                            <div
-                              key={f.id}
-                              className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl p-3"
-                              style={{
-                                background: "var(--elevated)",
-                                border: "1px solid var(--border)",
-                              }}
-                            >
-                              <div className="flex min-w-0 items-center gap-3">
-                                {previewKind(f.file_name) === "image" ? (
-                                  <button
-                                    type="button"
-                                    className="relative h-10 w-10 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg"
-                                    style={{
-                                      background: "var(--elevated2)",
-                                      padding: 0,
-                                      border: "none",
-                                    }}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      openPreview(f.signed_url || f.file_url, f.file_name, "image");
-                                    }}
-                                  >
-                                    <img
-                                      src={f.signed_url || f.file_url}
-                                      alt={f.file_name}
-                                      className="h-full w-full object-cover"
-                                      loading="lazy"
-                                      onError={(e: any) => {
-                                        e.target.style.display = "none";
-                                      }}
-                                    />
-                                  </button>
-                                ) : (
-                                  <span className="flex-shrink-0" style={{ color: txt2 }}>
-                                    <FileText size={14} />
-                                  </span>
-                                )}
-                                <div className="min-w-0">
-                                  <p
-                                    className="truncate text-[12px] font-medium"
-                                    style={{ color: txt }}
-                                  >
-                                    {f.file_name}
-                                  </p>
-                                  <p className="text-[10px]" style={{ color: txt3 }}>
-                                    Artwork
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="flex flex-shrink-0 items-center gap-1.5">
-                                {previewKind(f.file_name) && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      openPreview(
-                                        f.signed_url || f.file_url,
-                                        f.file_name,
-                                        previewKind(f.file_name) as "image" | "pdf"
-                                      );
-                                    }}
-                                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
-                                    style={{
-                                      background: "var(--surface)",
-                                      border: "1px solid var(--border2)",
-                                      color: txt2,
-                                      cursor: "pointer",
-                                    }}
-                                  >
-                                    Preview
-                                  </button>
-                                )}
-                                <button
-                                  onClick={() =>
-                                    downloadFile(f.signed_url || f.file_url, f.file_name)
-                                  }
-                                  className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
-                                  style={{
-                                    background: "var(--surface)",
-                                    border: "1px solid var(--border2)",
-                                    color: txt2,
-                                    cursor: "pointer",
-                                  }}
-                                >
-                                  <Download size={12} /> Download
-                                </button>
-                              </div>
-                            </div>
-                          ))
+                          <ChevronDown size={16} style={{ color: txt3 }} />
                         )}
                       </div>
                     </div>
+                  </div>
 
-                    {/* Output files */}
-                    {(() => {
-                      const outputs = (o.order_files ?? []).filter(
-                        (f: any) => f.file_type === "output"
-                      );
-                      return (
-                        outputs.length > 0 && (
-                          <div
-                            className="mb-4 pt-3"
-                            style={{ borderTop: "1px solid var(--border)" }}
+                  {/* The one thing to do next, without opening the card */}
+                  {(o.status === "assigned" ||
+                    o.status === "in_progress" ||
+                    o.status === "revision") && (
+                    <div className="px-4 pb-4 sm:px-5">
+                      {o.status === "revision" && (
+                        <p
+                          className="mb-3 rounded-lg p-3 text-[13px] leading-relaxed"
+                          style={{ background: "#FEF2F2", color: "#B91C1C" }}
+                        >
+                          <strong>Changes needed.</strong>{" "}
+                          {o.admin_notes || "Open Messages if you are not sure what to fix."}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        disabled={isUpd}
+                        onClick={() => {
+                          if (o.status === "assigned") return updateStatus(o.id, "in_progress");
+                          setUploadModal({ orderId: o.id, orderNumber: o.order_number });
+                          setUploadFiles([]);
+                        }}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-wait sm:w-auto"
+                      >
+                        {o.status === "assigned" ? (
+                          <>
+                            <Play size={14} aria-hidden="true" /> Start working
+                          </>
+                        ) : (
+                          <>
+                            <Upload size={14} aria-hidden="true" />
+                            {o.status === "revision" ? "Upload fixed file" : "Upload finished file"}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Expanded */}
+                  {isOpen && (
+                    <div
+                      className="px-4 py-4 sm:px-5"
+                      style={{ borderTop: "1px solid var(--border)" }}
+                    >
+                      {o.placement_notes && (
+                        <div
+                          className="mb-3 rounded-xl p-3 text-[12px]"
+                          style={{ background: "var(--elevated)", color: txt2, lineHeight: 1.5 }}
+                        >
+                          <Glyph e="📝" /> {o.placement_notes}
+                        </div>
+                      )}
+                      <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <p
+                            className="mb-2 text-[10px] font-semibold uppercase tracking-wider"
+                            style={{ color: txt3 }}
                           >
-                            <p
-                              className="mb-2 text-[10px] font-semibold uppercase tracking-wider"
-                              style={{ color: txt3 }}
+                            Order Details
+                          </p>
+                          {[
+                            ["Service", o.service_tiers?.label],
+                            ["Size", o.service_tiers?.size_desc],
+                            ["Output", o.output_format],
+                            ["Colors", o.color_count ?? "—"],
+                            [
+                              "Assigned",
+                              o.assigned_at ? new Date(o.assigned_at).toLocaleString() : "—",
+                            ],
+                          ].map(([l, v]) => (
+                            <div
+                              key={l}
+                              className="flex justify-between py-1.5 text-[12px]"
+                              style={{ borderBottom: "1px solid var(--border)" }}
                             >
-                              Your Output Files
+                              <span style={{ color: txt3 }}>{l}</span>
+                              <span style={{ color: txt }}>{v ?? "—"}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <div>
+                          <p
+                            className="mb-2 text-[10px] font-semibold uppercase tracking-wider"
+                            style={{ color: txt3 }}
+                          >
+                            Artwork Files
+                          </p>
+                          {artwork.length === 0 ? (
+                            <p className="text-[12px]" style={{ color: txt3 }}>
+                              No artwork — client may send via email
                             </p>
-                            {outputs.map((f: any) => (
+                          ) : (
+                            artwork.map((f: any) => (
                               <div
                                 key={f.id}
-                                className="mb-1.5 flex flex-wrap items-center justify-between gap-2 rounded-xl p-3"
+                                className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl p-3"
                                 style={{
                                   background: "var(--elevated)",
                                   border: "1px solid var(--border)",
                                 }}
                               >
                                 <div className="flex min-w-0 items-center gap-3">
-                                  {previewKind(f.file_name) === "image" && (
+                                  {previewKind(f.file_name) === "image" ? (
                                     <button
                                       type="button"
                                       className="relative h-10 w-10 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg"
@@ -758,15 +566,14 @@ export function DesignerTasksClient({
                                         alt={f.file_name}
                                         className="h-full w-full object-cover"
                                         loading="lazy"
+                                        onError={(e: any) => {
+                                          e.target.style.display = "none";
+                                        }}
                                       />
                                     </button>
-                                  )}
-                                  {f.format && (
-                                    <span
-                                      className="flex-shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px]"
-                                      style={{ background: "var(--elevated2)", color: txt3 }}
-                                    >
-                                      {f.format}
+                                  ) : (
+                                    <span className="flex-shrink-0" style={{ color: txt2 }}>
+                                      <FileText size={14} />
                                     </span>
                                   )}
                                   <div className="min-w-0">
@@ -777,11 +584,11 @@ export function DesignerTasksClient({
                                       {f.file_name}
                                     </p>
                                     <p className="text-[10px]" style={{ color: txt3 }}>
-                                      Output file
+                                      Artwork
                                     </p>
                                   </div>
                                 </div>
-                                <div className="flex flex-shrink-0 gap-1.5">
+                                <div className="flex flex-shrink-0 items-center gap-1.5">
                                   {previewKind(f.file_name) && (
                                     <button
                                       onClick={(e) => {
@@ -817,179 +624,247 @@ export function DesignerTasksClient({
                                   >
                                     <Download size={12} /> Download
                                   </button>
-                                  <button
-                                    onClick={() => deleteFile(f.id, o.id)}
-                                    disabled={deleting === f.id}
-                                    className="rounded-lg px-3 py-1.5 text-[11px] font-medium"
-                                    style={{
-                                      background: "rgba(220,38,38,0.08)",
-                                      border: "1px solid rgba(220,38,38,0.20)",
-                                      color: "#B91C1C",
-                                      cursor: deleting === f.id ? "not-allowed" : "pointer",
-                                    }}
-                                  >
-                                    <Trash2 size={12} />
-                                  </button>
                                 </div>
                               </div>
-                            ))}
-                          </div>
-                        )
-                      );
-                    })()}
+                            ))
+                          )}
+                        </div>
+                      </div>
 
-                    {/* Status actions */}
-                    <div className="flex flex-col gap-2">
-                      {o.status === "assigned" && (
-                        <button
-                          onClick={() => updateStatus(o.id, "in_progress")}
-                          disabled={isUpd}
-                          className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-none px-4 py-2.5 text-[12px] font-semibold text-white transition-all active:scale-[0.98] sm:text-[13px]"
-                          style={{
-                            background: "#06B6D4",
-                            width: "fit-content",
-                          }}
-                        >
-                          ▶ Start Working
-                        </button>
-                      )}
-                      {o.status === "in_progress" && (
-                        <button
-                          onClick={() => {
-                            setUploadModal({ orderId: o.id, orderNumber: o.order_number });
-                            setUploadFiles([]);
-                          }}
-                          className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-none px-4 py-2.5 text-[12px] font-semibold text-white transition-all active:scale-[0.98] sm:text-[13px]"
-                          style={{ background: "#2563EB" }}
-                        >
-                          ⬆ Upload Completed File
-                        </button>
-                      )}
-                      {o.status === "review" && (
-                        <div
-                          className="flex items-start gap-3 rounded-xl p-3.5"
-                          style={{
-                            background: "rgba(245,158,11,0.08)",
-                            border: "1px solid rgba(245,158,11,0.20)",
-                          }}
-                        >
-                          <span className="flex-shrink-0 text-lg">
-                            <Glyph e="🔍" />
-                          </span>
-                          <div>
+                      {/* Output files */}
+                      {(() => {
+                        const outputs = (o.order_files ?? []).filter(
+                          (f: any) => f.file_type === "output"
+                        );
+                        return (
+                          outputs.length > 0 && (
                             <div
-                              className="mb-1 text-[13px] font-semibold"
-                              style={{ color: "#92400E" }}
+                              className="mb-4 pt-3"
+                              style={{ borderTop: "1px solid var(--border)" }}
                             >
-                              QA Review — Pending
+                              <p
+                                className="mb-2 text-[10px] font-semibold uppercase tracking-wider"
+                                style={{ color: txt3 }}
+                              >
+                                Your Output Files
+                              </p>
+                              {outputs.map((f: any) => (
+                                <div
+                                  key={f.id}
+                                  className="mb-1.5 flex flex-wrap items-center justify-between gap-2 rounded-xl p-3"
+                                  style={{
+                                    background: "var(--elevated)",
+                                    border: "1px solid var(--border)",
+                                  }}
+                                >
+                                  <div className="flex min-w-0 items-center gap-3">
+                                    {previewKind(f.file_name) === "image" && (
+                                      <button
+                                        type="button"
+                                        className="relative h-10 w-10 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg"
+                                        style={{
+                                          background: "var(--elevated2)",
+                                          padding: 0,
+                                          border: "none",
+                                        }}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          openPreview(
+                                            f.signed_url || f.file_url,
+                                            f.file_name,
+                                            "image"
+                                          );
+                                        }}
+                                      >
+                                        <img
+                                          src={f.signed_url || f.file_url}
+                                          alt={f.file_name}
+                                          className="h-full w-full object-cover"
+                                          loading="lazy"
+                                        />
+                                      </button>
+                                    )}
+                                    {f.format && (
+                                      <span
+                                        className="flex-shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px]"
+                                        style={{ background: "var(--elevated2)", color: txt3 }}
+                                      >
+                                        {f.format}
+                                      </span>
+                                    )}
+                                    <div className="min-w-0">
+                                      <p
+                                        className="truncate text-[12px] font-medium"
+                                        style={{ color: txt }}
+                                      >
+                                        {f.file_name}
+                                      </p>
+                                      <p className="text-[10px]" style={{ color: txt3 }}>
+                                        Output file
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="flex flex-shrink-0 gap-1.5">
+                                    {previewKind(f.file_name) && (
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          openPreview(
+                                            f.signed_url || f.file_url,
+                                            f.file_name,
+                                            previewKind(f.file_name) as "image" | "pdf"
+                                          );
+                                        }}
+                                        className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                        style={{
+                                          background: "var(--surface)",
+                                          border: "1px solid var(--border2)",
+                                          color: txt2,
+                                          cursor: "pointer",
+                                        }}
+                                      >
+                                        Preview
+                                      </button>
+                                    )}
+                                    <button
+                                      onClick={() =>
+                                        downloadFile(f.signed_url || f.file_url, f.file_name)
+                                      }
+                                      className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                      style={{
+                                        background: "var(--surface)",
+                                        border: "1px solid var(--border2)",
+                                        color: txt2,
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      <Download size={12} /> Download
+                                    </button>
+                                    <button
+                                      onClick={() => deleteFile(f.id, o.id)}
+                                      disabled={deleting === f.id}
+                                      className="rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                      style={{
+                                        background: "rgba(220,38,38,0.08)",
+                                        border: "1px solid rgba(220,38,38,0.20)",
+                                        color: "#B91C1C",
+                                        cursor: deleting === f.id ? "not-allowed" : "pointer",
+                                      }}
+                                    >
+                                      <Trash2 size={12} />
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
                             </div>
-                            <div className="text-[11px]" style={{ color: "#92400E", opacity: 0.8 }}>
-                              Admin is reviewing your work.
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                      {o.status === "approved" && (
-                        <div
-                          className="flex items-start gap-3 rounded-xl p-3.5"
-                          style={{
-                            background: "rgba(6,182,212,0.08)",
-                            border: "1px solid rgba(6,182,212,0.20)",
-                          }}
-                        >
-                          <span className="flex-shrink-0 text-lg">
-                            <Glyph e="✅" />
-                          </span>
-                          <div>
-                            <div
-                              className="mb-1 text-[13px] font-semibold"
-                              style={{ color: "#0E7490" }}
-                            >
-                              Design Approved
-                            </div>
-                            <div className="text-[11px]" style={{ color: "#0E7490", opacity: 0.8 }}>
-                              Pending client release by admin.
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                      {o.status === "revision" && (
-                        <div
-                          className="flex flex-col gap-3 rounded-xl p-3.5"
-                          style={{
-                            background: "rgba(220,38,38,0.06)",
-                            border: "1px solid rgba(220,38,38,0.18)",
-                          }}
-                        >
-                          <div className="flex items-start gap-3">
+                          )
+                        );
+                      })()}
+
+                      {/* Status actions */}
+                      <div className="flex flex-col gap-2">
+                        {o.status === "review" && (
+                          <div
+                            className="flex items-start gap-3 rounded-xl p-3.5"
+                            style={{
+                              background: "rgba(245,158,11,0.08)",
+                              border: "1px solid rgba(245,158,11,0.20)",
+                            }}
+                          >
                             <span className="flex-shrink-0 text-lg">
-                              <Glyph e="↩️" />
+                              <Glyph e="🔍" />
                             </span>
                             <div>
                               <div
                                 className="mb-1 text-[13px] font-semibold"
-                                style={{ color: "#B91C1C" }}
+                                style={{ color: "#92400E" }}
                               >
-                                Revision Requested
+                                QA Review — Pending
                               </div>
-                              {o.admin_notes && (
-                                <div
-                                  className="mt-2 rounded-lg p-2.5 text-[11px]"
-                                  style={{
-                                    background: "rgba(220,38,38,0.06)",
-                                    color: "#B91C1C",
-                                    lineHeight: 1.5,
-                                  }}
-                                >
-                                  <Glyph e="📝" /> {o.admin_notes}
-                                </div>
-                              )}
+                              <div
+                                className="text-[11px]"
+                                style={{ color: "#92400E", opacity: 0.8 }}
+                              >
+                                Admin is reviewing your work.
+                              </div>
                             </div>
                           </div>
-                          <button
-                            onClick={() => {
-                              setUploadModal({ orderId: o.id, orderNumber: o.order_number });
-                              setUploadFiles([]);
+                        )}
+                        {o.status === "approved" && (
+                          <div
+                            className="flex items-start gap-3 rounded-xl p-3.5"
+                            style={{
+                              background: "rgba(6,182,212,0.08)",
+                              border: "1px solid rgba(6,182,212,0.20)",
                             }}
-                            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-none px-4 py-2.5 text-[12px] font-semibold text-white transition-all active:scale-[0.98]"
-                            style={{ background: "#E76F2E" }}
                           >
-                            ⬆ Re-upload Fixed File
-                          </button>
-                        </div>
-                      )}
-                      {o.status === "delivered" && (
-                        <div
-                          className="flex items-start gap-3 rounded-xl p-3.5"
-                          style={{
-                            background: "rgba(16,185,129,0.08)",
-                            border: "1px solid rgba(16,185,129,0.20)",
-                          }}
-                        >
-                          <span className="flex-shrink-0 text-lg">
-                            <Glyph e="🚀" />
-                          </span>
-                          <div>
-                            <div
-                              className="mb-1 text-[13px] font-semibold"
-                              style={{ color: "#047857" }}
-                            >
-                              Released to Client
-                            </div>
-                            <div className="text-[11px]" style={{ color: "#047857", opacity: 0.8 }}>
-                              Your work has been delivered.
+                            <span className="flex-shrink-0 text-lg">
+                              <Glyph e="✅" />
+                            </span>
+                            <div>
+                              <div
+                                className="mb-1 text-[13px] font-semibold"
+                                style={{ color: "#0E7490" }}
+                              >
+                                Design Approved
+                              </div>
+                              <div
+                                className="text-[11px]"
+                                style={{ color: "#0E7490", opacity: 0.8 }}
+                              >
+                                Pending client release by admin.
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        )}
+                        {o.status === "delivered" && (
+                          <div
+                            className="flex items-start gap-3 rounded-xl p-3.5"
+                            style={{
+                              background: "rgba(16,185,129,0.08)",
+                              border: "1px solid rgba(16,185,129,0.20)",
+                            }}
+                          >
+                            <span className="flex-shrink-0 text-lg">
+                              <Glyph e="🚀" />
+                            </span>
+                            <div>
+                              <div
+                                className="mb-1 text-[13px] font-semibold"
+                                style={{ color: "#047857" }}
+                              >
+                                Released to Client
+                              </div>
+                              <div
+                                className="text-[11px]"
+                                style={{ color: "#047857", opacity: 0.8 }}
+                              >
+                                Your work has been delivered.
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              </Fragment>
             );
           })}
         </div>
       )}
+
+      <StatRow
+        className="mb-5"
+        stats={[
+          { label: "Completed", value: String(stats.completed), href: "/designer/completed" },
+          {
+            label: "Rating",
+            value: stats.avgRating > 0 ? `${stats.avgRating.toFixed(1)} / 5` : "None yet",
+          },
+          { label: "Sent back", value: `${stats.revisionRate}%` },
+        ]}
+      />
 
       {/* ── Completed Orders ── */}
       {completedOrders && completedOrders.length > 0 && (
@@ -1014,7 +889,7 @@ export function DesignerTasksClient({
           </div>
 
           <div className="flex flex-col gap-2">
-            {(showCompleted ? completedOrders : completedOrders.slice(0, 5)).map((o: any) => (
+            {(showCompleted ? completedOrders : completedOrders.slice(0, 3)).map((o: any) => (
               <div
                 key={o.id}
                 className="cursor-pointer overflow-hidden rounded-xl transition-all hover:shadow-sm active:scale-[0.99]"
@@ -1085,7 +960,7 @@ export function DesignerTasksClient({
             ))}
           </div>
 
-          {completedOrders.length > 5 && (
+          {completedOrders.length > 3 && (
             <button
               onClick={() => setShowCompleted(!showCompleted)}
               className="mt-3 w-full rounded-xl py-2.5 text-[12px] font-semibold transition-all active:scale-[0.99]"

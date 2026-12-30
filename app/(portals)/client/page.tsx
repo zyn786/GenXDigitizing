@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Glyph } from "@/components/ui/Glyph";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { getClientDashboard, getServiceTiers } from "@/lib/supabase/client-queries";
+import { PORTAL_HOME } from "@/lib/navigation";
 import { Topbar } from "@/components/portals/Topbar";
 import { ClientDashboard } from "./ClientDashboard";
 
@@ -33,11 +34,7 @@ export default async function ClientDashPage() {
               : "Your customer profile isn't set up yet. Message us and we'll fix it right away."}
           </p>
           <Link
-            href={
-              isStaff
-                ? `/${user.role === "crm" ? "crm" : user.role === "designer" ? "designer" : "admin"}`
-                : "/contact"
-            }
+            href={isStaff ? (PORTAL_HOME[user.role] ?? "/admin") : "/contact"}
             className="mt-1 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-[#1D4ED8]"
           >
             {isStaff ? "Back to your portal" : "Contact support"}

@@ -1698,7 +1698,7 @@ function ContactLeadModal({ lead, onClose }: { lead: any; onClose: () => void })
   );
 }
 
-export function CRMLeadsUI({
+export function LeadsUI({
   leads: initial,
   userId,
   fetchError,

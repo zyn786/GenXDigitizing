@@ -301,7 +301,7 @@ export async function handleInboundMessage(
           payload: {
             title,
             body: preview,
-            actionUrl: "/crm/leads",
+            actionUrl: "/admin/leads",
             notifType: "message",
           },
         },
@@ -378,7 +378,7 @@ export async function alertWebhookFailure(
         payload: {
           title: `${input.channel} message not saved`,
           body,
-          actionUrl: "/crm/leads",
+          actionUrl: "/admin/leads",
           notifType: "system",
         },
       },

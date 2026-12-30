@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/utils";
 import { useBadges } from "@/hooks/BadgeProvider";
-import { NAV_SECTIONS, PORTAL_COLORS, PORTAL_LABELS, isActiveRoute } from "@/lib/navigation";
+import { NAV_SECTIONS, PORTAL_COLORS, PORTAL_HOME, PORTAL_LABELS } from "@/lib/navigation";
 import type { AuthUser } from "@/types";
 import * as Icons from "lucide-react";
 
@@ -48,7 +48,7 @@ export function Sidebar({ user, badgeCounts = {}, subscriptionStatus }: SidebarP
     <aside className="portal-sidebar">
       {/* Logo */}
       <div className="px-4 pb-3 pt-4">
-        <Link href={`/${user.role}`} className="mb-3 flex items-center gap-2.5">
+        <Link href={PORTAL_HOME[user.role]} className="mb-3 flex items-center gap-2.5">
           <Image
             src="/images/black_logo.png"
             alt="genxdigitizing"

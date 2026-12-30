@@ -91,7 +91,7 @@ export function UnifiedSearch() {
           recipientId: user.id,
           recipientRole: (user.role as Conversation["recipientRole"]) ?? "client",
           sectionLabel:
-            user.role === "designer" ? "Designers" : user.role === "crm" ? "CRM Team" : "Clients",
+            user.role === "designer" ? "Designers" : user.role === "crm" ? "Sales Team" : "Clients",
           category: "general",
           priority: "normal",
           unreadCount: 0,

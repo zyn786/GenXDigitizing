@@ -8,21 +8,18 @@ import { toast } from "sonner";
 import {
   ArrowUpRight,
   Camera,
-  CheckCircle2,
   ChevronRight,
-  ClipboardList,
   Clock,
   Crown,
   CreditCard,
   Loader2,
-  Package,
   Plus,
   Sparkles,
   Star,
-  Wallet,
 } from "lucide-react";
 import { Glyph } from "@/components/ui/Glyph";
 import { createClient } from "@/lib/supabase/client";
+import { Panel } from "@/components/portals/Dash";
 import { formatCurrency, formatRelative } from "@/lib/utils";
 import { getCreditCost, PLAN_CONFIG } from "@/lib/plans";
 import { ORDER_STEPS, etaLabel, orderProgress } from "@/lib/order-progress";
@@ -36,7 +33,11 @@ const CATEGORIES: Record<string, { label: string; emoji: string; tint: string }>
   sewout: { label: "Patch Design", emoji: "🪡", tint: "#059669" },
 };
 
-const PERKS = ["Free format conversion", "Unlimited revisions", "Rush 6h free", "Urgent 3h free"];
+const FIRST_STEPS = [
+  { title: "Upload your artwork", body: "A photo, logo or sketch is fine." },
+  { title: "We digitize it", body: "You can follow each step here." },
+  { title: "Download your files", body: "Ask for changes any time, free." },
+];
 
 export function ClientDashboard({
   user,
@@ -120,38 +121,19 @@ export function ClientDashboard({
 
   const summary =
     stats.total === 0
-      ? "Place your first order: free revisions, every format, and your design back fast."
-      : stats.active > 0
-        ? `${stats.active} order${stats.active === 1 ? "" : "s"} in progress`
-        : "All caught up. Ready for your next design?";
+      ? "Send us your first design to get started."
+      : [
+          stats.active > 0
+            ? `${stats.active} order${stats.active === 1 ? "" : "s"} in progress`
+            : "No orders in progress",
+          `${stats.delivered} delivered`,
+        ].join(", ");
 
   const grouped: Record<string, any[]> = {};
   for (const t of tiers) (grouped[t.category] ??= []).push(t);
 
   const activeSub = subscription?.status === "active" ? subscription : null;
   const unpaidTotal = unpaidInvoices.reduce((s: number, i: any) => s + Number(i.amount), 0);
-
-  const tiles = [
-    {
-      label: "In progress",
-      value: String(stats.active),
-      icon: <Clock size={16} />,
-      tint: "#F97316",
-    },
-    {
-      label: "Delivered",
-      value: String(stats.delivered),
-      icon: <CheckCircle2 size={16} />,
-      tint: "#16A34A",
-    },
-    { label: "Total orders", value: String(stats.total), icon: <Package size={16} />, tint: BLUE },
-    {
-      label: "Total paid",
-      value: formatCurrency(stats.totalSpent, "USD", stats.totalSpent >= 10_000),
-      icon: <Wallet size={16} />,
-      tint: "#0891B2",
-    },
-  ];
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
@@ -211,22 +193,12 @@ export function ClientDashboard({
               </p>
             </div>
           </div>
-          <div className="flex gap-2 sm:flex-shrink-0">
-            <Link
-              href="/client/new-order"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-[13px] font-semibold text-white no-underline transition-colors hover:bg-[#1D4ED8] sm:flex-none"
-              style={{ background: BLUE }}
-            >
-              <Plus size={15} /> New order
-            </Link>
-            <Link
-              href="/client/my-orders"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-4 py-2.5 text-[13px] font-semibold no-underline transition-colors hover:bg-black/[0.03] sm:flex-none"
-              style={{ borderColor: "var(--border)", color: "var(--txt)" }}
-            >
-              <ClipboardList size={15} /> My orders
-            </Link>
-          </div>
+          <Link
+            href="/client/new-order"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-6 py-3 text-[15px] font-semibold text-white no-underline transition-colors hover:bg-[#1D4ED8] sm:flex-shrink-0"
+          >
+            <Plus size={18} aria-hidden="true" /> New order
+          </Link>
         </div>
 
         {/* Plan strip */}
@@ -276,68 +248,31 @@ export function ClientDashboard({
         </section>
       )}
 
-      {/* ── Key numbers ── */}
-      <div className="mb-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-        {tiles.map((t) => (
-          <div key={t.label} className="rounded-xl p-3.5 sm:p-4" style={card}>
-            <div className="mb-2 flex items-center gap-2">
-              <span
-                className="flex h-8 w-8 items-center justify-center rounded-lg"
-                style={{ background: `${t.tint}14`, color: t.tint }}
-              >
-                {t.icon}
-              </span>
-              <span className="text-[12px] font-medium" style={{ color: "var(--txt2)" }}>
-                {t.label}
-              </span>
-            </div>
-            <div className="font-syne text-2xl font-bold" style={{ color: "var(--txt)" }}>
-              {t.value}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-5">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
         {/* ── Orders ── */}
-        <section className="overflow-hidden rounded-xl lg:col-span-3" style={card}>
-          <div className="flex items-center justify-between px-4 pb-3 pt-4 sm:px-5">
-            <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
-              Your orders
-            </h3>
-            {recentOrders.length > 0 && (
-              <Link
-                href="/client/my-orders"
-                className="inline-flex items-center gap-1 text-[12px] font-semibold no-underline hover:underline"
-                style={{ color: BLUE }}
-              >
-                View all <ArrowUpRight size={12} />
-              </Link>
-            )}
-          </div>
-
+        <Panel
+          title={recentOrders.length === 0 ? "How it works" : "Your orders"}
+          link={
+            recentOrders.length === 0 ? undefined : { label: "View all", href: "/client/my-orders" }
+          }
+          className="lg:col-span-2"
+        >
           {recentOrders.length === 0 ? (
-            <div className="px-5 pb-8 pt-4 text-center">
-              <span
-                className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl"
-                style={{ background: `${BLUE}14`, color: BLUE }}
-              >
-                <Package size={20} />
-              </span>
-              <p className="text-sm font-semibold" style={{ color: "var(--txt)" }}>
-                No orders yet
-              </p>
-              <p className="mb-4 mt-1 text-[13px]" style={{ color: "var(--txt3)" }}>
-                Upload your artwork and we&apos;ll turn it into a stitch-ready file.
-              </p>
-              <Link
-                href="/client/new-order"
-                className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[13px] font-semibold text-white no-underline hover:bg-[#1D4ED8]"
-                style={{ background: BLUE }}
-              >
-                <Plus size={14} /> Place your first order
-              </Link>
-            </div>
+            <ol className="grid gap-4 border-t border-[var(--border)] p-4 sm:grid-cols-3 sm:p-5">
+              {FIRST_STEPS.map((s, i) => (
+                <li key={s.title} className="flex gap-3 sm:flex-col">
+                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#EFF3FF] font-syne text-[14px] font-bold text-[#1D4ED8]">
+                    {i + 1}
+                  </span>
+                  <span>
+                    <span className="block text-[14px] font-semibold text-[var(--txt)]">
+                      {s.title}
+                    </span>
+                    <span className="mt-0.5 block text-[13px] text-[var(--txt2)]">{s.body}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           ) : (
             <ul>
               {recentOrders.map((o: any) => (
@@ -345,95 +280,61 @@ export function ClientDashboard({
               ))}
             </ul>
           )}
-        </section>
+        </Panel>
 
-        {/* ── Pricing ── */}
-        <section className="rounded-xl p-4 sm:p-5 lg:col-span-2" style={card}>
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
-              {activeSub ? "Credits per design" : "Prices"}
-            </h3>
-            <Link
-              href="/client/new-order"
-              className="inline-flex items-center gap-1 text-[12px] font-semibold no-underline hover:underline"
-              style={{ color: BLUE }}
-            >
-              Order now <ArrowUpRight size={12} />
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {Object.entries(grouped).map(([cat, list]) => {
-              const meta = CATEGORIES[cat] ?? { label: cat, emoji: "📋", tint: BLUE };
-              return (
-                <div key={cat}>
-                  <div
-                    className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide"
-                    style={{ color: meta.tint }}
-                  >
-                    <Glyph e={meta.emoji} /> {meta.label}
-                  </div>
-                  <ul
-                    className="overflow-hidden rounded-lg border"
-                    style={{ borderColor: "var(--border)" }}
-                  >
-                    {list.map((t: any, i: number) => {
-                      const credits = activeSub
-                        ? getCreditCost(activeSub.plan, !!t.is_big_design, t.credit_cost)
-                        : null;
-                      return (
-                        <li
-                          key={t.id}
-                          className="flex items-center gap-2 px-3 py-2 text-[12.5px]"
-                          style={{ borderTop: i ? "1px solid var(--border)" : undefined }}
-                        >
-                          <span className="min-w-0 flex-1">
-                            <span className="font-medium" style={{ color: "var(--txt)" }}>
-                              {t.label}
-                            </span>
-                            {t.size_desc && (
-                              <span className="ml-1.5 text-[11px]" style={{ color: "var(--txt3)" }}>
-                                {t.size_desc}
-                              </span>
-                            )}
+        {/* ── Pricing: one line per service, sizes on request ── */}
+        <Panel title={activeSub ? "Credits per design" : "Prices"}>
+          {Object.entries(grouped).map(([cat, list]) => {
+            const meta = CATEGORIES[cat] ?? { label: cat, emoji: "📋", tint: BLUE };
+            const cost = (t: any) =>
+              activeSub
+                ? getCreditCost(activeSub.plan, !!t.is_big_design, t.credit_cost)
+                : Number(t.price);
+            const show = (n: number) =>
+              activeSub ? `${n} credit${n === 1 ? "" : "s"}` : formatCurrency(n);
+            return (
+              <details key={cat} className="group border-t border-[var(--border)]">
+                <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 text-[13.5px] transition-colors hover:bg-[var(--elevated)] sm:px-5 [&::-webkit-details-marker]:hidden">
+                  <span className="text-[16px]" style={{ color: meta.tint }}>
+                    <Glyph e={meta.emoji} />
+                  </span>
+                  <span className="min-w-0 flex-1 font-medium text-[var(--txt)]">{meta.label}</span>
+                  <span className="flex-shrink-0 text-[13px] text-[var(--txt2)]">
+                    from {show(Math.min(...list.map(cost)))}
+                  </span>
+                  <ChevronRight
+                    size={15}
+                    aria-hidden="true"
+                    className="flex-shrink-0 text-[var(--txt3)] transition-transform group-open:rotate-90"
+                  />
+                </summary>
+                <ul className="pb-2">
+                  {list.map((t: any) => (
+                    <li
+                      key={t.id}
+                      className="flex items-baseline gap-3 px-4 py-1.5 text-[13px] sm:px-5"
+                    >
+                      <span className="min-w-0 flex-1 text-[var(--txt2)]">
+                        {t.label}
+                        {t.size_desc && (
+                          <span className="ml-1.5 text-[12px] text-[var(--txt3)]">
+                            {t.size_desc}
                           </span>
-                          {t.est_hours && (
-                            <span
-                              className="hidden text-[11px] sm:inline"
-                              style={{ color: "var(--txt3)" }}
-                            >
-                              {t.est_hours}
-                            </span>
-                          )}
-                          <span
-                            className="w-16 text-right font-syne text-[13px] font-bold"
-                            style={{ color: credits && credits > 1 ? "#EA580C" : "var(--txt)" }}
-                          >
-                            {credits
-                              ? `${credits} credit${credits === 1 ? "" : "s"}`
-                              : `$${Number(t.price).toFixed(0)}`}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
-
-          <ul className="mt-4 flex flex-wrap gap-1.5">
-            {PERKS.map((p) => (
-              <li
-                key={p}
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium"
-                style={{ background: "rgba(22,163,74,0.08)", color: "#15803D" }}
-              >
-                <CheckCircle2 size={12} /> {p}
-              </li>
-            ))}
-          </ul>
-        </section>
+                        )}
+                      </span>
+                      <span className="num flex-shrink-0 font-semibold text-[var(--txt)]">
+                        {show(cost(t))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
+          <p className="border-t border-[var(--border)] px-4 py-3 text-[12.5px] text-[var(--txt2)] sm:px-5">
+            Changes, format conversion and faster delivery are free.
+          </p>
+        </Panel>
       </div>
     </div>
   );
@@ -534,7 +435,7 @@ function PlanStrip({ subscription, activeSub, extraCredits, now }: any) {
 
 function ActionRow({ tint, icon, title, body, cta }: any) {
   const ctaClass =
-    "inline-flex flex-shrink-0 items-center gap-1 rounded-lg px-3.5 py-2 text-[12.5px] font-semibold text-white no-underline transition-opacity hover:opacity-90";
+    "inline-flex flex-shrink-0 items-center justify-center gap-1 rounded-lg px-3.5 py-2 text-[12.5px] font-semibold text-white no-underline transition-opacity hover:opacity-90";
   return (
     <div
       className="flex flex-col gap-3 rounded-xl border p-3.5 sm:flex-row sm:items-center sm:p-4"
@@ -581,9 +482,9 @@ function OrderRow({ order: o, now }: any) {
   const eta = active && now ? etaLabel(o.sla_deadline, now) : null;
   const tint =
     p.step === -1
-      ? "#94A3B8"
+      ? "#64748B"
       : p.step === 3
-        ? "#16A34A"
+        ? "#15803D"
         : o.status === "revision"
           ? "#7C3AED"
           : BLUE;
@@ -602,7 +503,7 @@ function OrderRow({ order: o, now }: any) {
                 {o.order_number}
               </span>
               <span
-                className="rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                className="rounded-md px-1.5 py-0.5 text-[11.5px] font-semibold"
                 style={{ background: `${tint}1A`, color: tint }}
               >
                 {p.label}
@@ -613,10 +514,10 @@ function OrderRow({ order: o, now }: any) {
             </span>
           </span>
           <span className="flex-shrink-0 text-right">
-            <span className="block font-syne text-[13px] font-bold" style={{ color: "var(--txt)" }}>
-              ${Number(o.price ?? 0).toFixed(0)}
+            <span className="num block text-[13px] font-bold" style={{ color: "var(--txt)" }}>
+              {p.step === 3 ? "View files" : formatCurrency(Number(o.price ?? 0))}
             </span>
-            <span className="block text-[11px]" style={{ color: eta ? "#C2410C" : "var(--txt3)" }}>
+            <span className="block text-[12px]" style={{ color: eta ? "#C2410C" : "var(--txt3)" }}>
               {eta ?? when ?? "\u00a0"}
             </span>
           </span>
@@ -632,7 +533,7 @@ function OrderRow({ order: o, now }: any) {
                   style={{ background: i <= p.step ? tint : "var(--border)" }}
                 />
                 <div
-                  className="mt-1 hidden text-[10px] sm:block"
+                  className="mt-1 hidden text-[12px] sm:block"
                   style={{
                     color: i === p.step ? tint : "var(--txt3)",
                     fontWeight: i === p.step ? 600 : 400,

@@ -39,6 +39,8 @@ const STATUSES = [
   "cancelled",
 ];
 
+const STATUS_TABS = STATUSES.filter((s) => s !== "refunded" && s !== "cancelled");
+
 // Bright palette matching dashboard
 const CARD_COLORS = [
   {
@@ -219,12 +221,13 @@ export function AdminOrdersClient({
   orders,
   designers,
   unreviewedEdits = {} as Record<string, number>,
+  initialStatus,
 }) {
   const router = useRouter();
   const [, startTx] = useTransition();
 
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(STATUSES.includes(initialStatus) ? initialStatus : "all");
   const [loading, setLoading] = useState<string | null>(null);
   const [checkoutModal, setCheckoutModal] = useState<string | null>(null);
   const [checkoutUrlInput, setCheckoutUrlInput] = useState("");
@@ -410,7 +413,7 @@ export function AdminOrdersClient({
           >
             All
           </button>
-          {["submitted", "in_progress", "review", "approved", "delivered", "revision"].map((s) => {
+          {STATUS_TABS.map((s) => {
             const meta = STATUS_META[s];
             const active = filter === s;
             return (
@@ -444,7 +447,7 @@ export function AdminOrdersClient({
         >
           All
         </button>
-        {["submitted", "assigned", "in_progress", "review", "approved", "delivered"].map((s) => {
+        {STATUS_TABS.map((s) => {
           const meta = STATUS_META[s];
           const active = filter === s;
           return (

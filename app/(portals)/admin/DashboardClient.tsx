@@ -1,21 +1,8 @@
-// @ts-nocheck
-"use client";
-
 import Link from "next/link";
-import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import {
-  TrendingUp,
-  TrendingDown,
-  ArrowUpRight,
-  Package,
-  DollarSign,
-  Star,
-  Clock,
-  Users,
-  ShoppingCart,
-  Activity,
-} from "lucide-react";
-import { formatCurrency, STATUS_CLASS, STATUS_LABEL, TURNAROUND_OPTIONS } from "@/lib/utils";
+import { ChevronRight } from "lucide-react";
+import { Panel, StatRow, StatusPill } from "@/components/portals/Dash";
+import { formatCurrency } from "@/lib/utils";
+import type { LeadSummary } from "@/lib/lead-stages";
 import type { AttentionReport } from "@/lib/supabase/attention";
 import { AttentionPanel } from "./AttentionPanel";
 
@@ -25,7 +12,7 @@ interface Stats {
   revenue_mtd: number;
   revenue_prev: number;
   active_clients: number;
-  active_orders: number;
+  open_by_status: Record<string, number>;
   avg_rating: number;
   total_reviews: number;
   weekly: { day: string; orders: number }[];
@@ -33,529 +20,269 @@ interface Stats {
 
 interface Props {
   stats: Stats;
+  /** Null when leads could not be loaded. */
+  leads: LeadSummary | null;
   recentOrders: any[];
   breakdown: { label: string; count: number; pct: number }[];
   attention: AttentionReport;
 }
+
+/** The path an order takes, in order, named by what staff do at each step. */
+const STEPS = [
+  { status: "submitted", label: "New", hint: "Assign a designer", yours: true },
+  { status: "assigned", label: "Assigned", hint: "Not started yet", yours: false },
+  { status: "in_progress", label: "Being made", hint: "With the designer", yours: false },
+  { status: "review", label: "To check", hint: "Check the file", yours: true },
+  { status: "revision", label: "Changes", hint: "Designer is fixing", yours: false },
+  { status: "approved", label: "Ready", hint: "Send to customer", yours: true },
+] as const;
 
 function pctDelta(curr: number, prev: number) {
   if (!prev) return null;
   return Math.round(((curr - prev) / prev) * 100);
 }
 
-// Bright, visually distinct stat card palette
-const CARD_COLORS = [
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#10B981",
-    bgSoft: "rgba(16,185,129,0.08)",
-    border: "rgba(16,185,129,0.25)",
-    icon: "#059669",
-    text: "#047857",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#C2410C",
-  },
-  {
-    bg: "#06B6D4",
-    bgSoft: "rgba(6,182,212,0.08)",
-    border: "rgba(6,182,212,0.25)",
-    icon: "#0891B2",
-    text: "#0E7490",
-  },
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#BE185D",
-  },
-];
-
-export function AdminDashClient({ stats, recentOrders, breakdown, attention }: Props) {
-  const revDelta = pctDelta(stats.revenue_mtd, stats.revenue_prev);
-  const ordersDelta = pctDelta(stats.orders_mtd, stats.orders_prev);
-
-  const statCards = [
-    {
-      label: "Revenue MTD",
-      value: formatCurrency(stats.revenue_mtd, "USD", true),
-      delta: revDelta !== null ? `${revDelta > 0 ? "+" : ""}${revDelta}%` : null,
-      up: (revDelta ?? 0) >= 0,
-      sub: "collected this month",
-      icon: <DollarSign size={18} />,
-      ci: 0,
-    },
-    {
-      label: "Orders MTD",
-      value: stats.orders_mtd.toLocaleString(),
-      delta: ordersDelta !== null ? `${ordersDelta > 0 ? "+" : ""}${ordersDelta}%` : null,
-      up: (ordersDelta ?? 0) >= 0,
-      sub: "vs last month",
-      icon: <ShoppingCart size={18} />,
-      ci: 1,
-    },
-    {
-      label: "Active Orders",
-      value: stats.active_orders.toString(),
-      delta: null,
-      up: true,
-      sub: "in progress now",
-      icon: <Activity size={18} />,
-      ci: 2,
-    },
-    {
-      // stats.active_clients is the total client count (admin-queries.ts),
-      // not clients with an open order — label it as what it is.
-      label: "Clients",
-      value: stats.active_clients.toString(),
-      delta: null,
-      up: true,
-      sub: "registered",
-      icon: <Users size={18} />,
-      ci: 3,
-    },
-    {
-      label: "Avg Rating",
-      value: stats.avg_rating > 0 ? `${stats.avg_rating} ⭐` : "—",
-      delta: null,
-      up: true,
-      sub: `${stats.total_reviews} total reviews`,
-      icon: <Star size={18} />,
-      ci: 4,
-    },
-    {
-      label: "Pending",
-      value: recentOrders.filter((o: any) => o.status === "pending").length.toString(),
-      delta: null,
-      up: false,
-      sub: "needs attention",
-      icon: <Clock size={18} />,
-      ci: 5,
-    },
-  ];
-
+function OrderSteps({ counts }: { counts: Record<string, number> }) {
   return (
-    <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* What needs attention, before the totals. A number that tells you the
-          month is fine does not tell you a lead has been waiting 40 minutes. */}
-      <AttentionPanel report={attention} />
-
-      {/* Stat cards — 3-col everywhere */}
-      <div className="mb-5 grid grid-cols-3 gap-2.5 sm:gap-3">
-        {statCards.map((s) => {
-          const clr = CARD_COLORS[s.ci];
+    <Panel
+      title="Orders by step"
+      link={{ label: "All orders", href: "/admin/orders" }}
+      className="mb-5"
+    >
+      <ol className="grid grid-cols-2 gap-px border-t border-[var(--border)] bg-[var(--border)] sm:grid-cols-3 xl:grid-cols-6">
+        {STEPS.map((s) => {
+          const n = counts[s.status] ?? 0;
+          const act = s.yours && n > 0;
           return (
-            <div
-              key={s.label}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-card sm:p-4"
-            >
-              <div className="mb-2.5 flex items-center gap-2.5 sm:mb-3">
-                <div
-                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9"
-                  style={{ background: clr.bgSoft, color: clr.icon }}
-                >
-                  {s.icon}
-                </div>
-                <p
-                  className="text-[12px] font-medium leading-tight sm:text-[13px]"
-                  style={{ color: "var(--txt2)" }}
-                >
-                  {s.label}
-                </p>
-              </div>
-              <p
-                className="num mb-1.5 font-syne text-[22px] font-bold leading-tight sm:text-[26px]"
-                style={{ color: "var(--txt)" }}
+            <li key={s.status} className="bg-[var(--surface)]">
+              <Link
+                href={`/admin/orders?status=${s.status}`}
+                className="flex h-full items-center gap-3 px-4 py-3.5 no-underline transition-colors hover:bg-[var(--elevated)] sm:px-5"
               >
-                {s.value}
-              </p>
-              {s.delta !== null ? (
-                <div className="flex items-center gap-1.5">
-                  {s.up ? (
-                    <TrendingUp size={12} color="#059669" />
-                  ) : (
-                    <TrendingDown size={12} color="#DC2626" />
-                  )}
+                <span
+                  className="num min-w-[1.5rem] text-2xl font-bold leading-none"
+                  style={{ color: act ? "#C2410C" : n ? "var(--txt)" : "var(--txt3)" }}
+                >
+                  {n}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[13px] font-semibold text-[var(--txt)]">
+                    {s.label}
+                  </span>
                   <span
-                    className="text-[11px] font-bold"
-                    style={{ color: s.up ? "#059669" : "#DC2626" }}
+                    className="block text-[12px] leading-snug"
+                    style={{ color: act ? "#C2410C" : "var(--txt3)" }}
                   >
-                    {s.delta}
+                    {s.hint}
                   </span>
-                  <span className="text-[11px]" style={{ color: "var(--txt3)" }}>
-                    {s.sub}
-                  </span>
-                </div>
-              ) : (
-                <p className="text-[11px]" style={{ color: "var(--txt3)" }}>
-                  {s.sub}
-                </p>
-              )}
-            </div>
+                </span>
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ol>
+    </Panel>
+  );
+}
 
-      {/* Charts section — stack on mobile */}
-      <div className="mb-5 grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {/* Weekly volume */}
-        <div
-          className="rounded-xl p-4 sm:p-5"
-          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-        >
-          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
-              Weekly Volume
-            </h3>
-            <span
-              className="self-start rounded-full px-2.5 py-1 text-[10px] font-semibold sm:self-auto"
-              style={{
-                background: CARD_COLORS[0].bgSoft,
-                color: CARD_COLORS[0].text,
-                border: `1px solid ${CARD_COLORS[0].border}`,
-              }}
-            >
-              Last 7 days
-            </span>
-          </div>
-          {/* Mobile: horizontal bars */}
-          <div className="sm:hidden">
-            <div className="flex h-[80px] items-end gap-1.5">
-              {stats.weekly.map((d, i) => {
-                const max = Math.max(...stats.weekly.map((x) => x.orders), 1);
-                const h = Math.max(10, (d.orders / max) * 80);
-                const isToday = i === stats.weekly.length - 1;
-                return (
-                  <div key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                    <span className="text-[10px] font-bold" style={{ color: CARD_COLORS[0].text }}>
-                      {d.orders}
-                    </span>
-                    <div
-                      className="w-full rounded-sm transition-all"
-                      style={{
-                        height: `${h}px`,
-                        background: isToday ? "#3B82F6" : "#D1D5DB",
-                      }}
-                    />
-                    <span className="text-[9px]" style={{ color: "var(--txt3)" }}>
-                      {d.day}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          {/* Desktop: chart */}
-          <div className="hidden sm:block">
-            <ResponsiveContainer width="100%" height={120}>
-              <BarChart data={stats.weekly} barSize={24}>
-                <XAxis
-                  dataKey="day"
-                  tick={{ fill: "var(--txt3)", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
+function RecentOrders({ orders }: { orders: any[] }) {
+  return (
+    <Panel
+      title="Latest orders"
+      link={{ label: "View all", href: "/admin/orders" }}
+      className="lg:col-span-2"
+    >
+      {orders.length === 0 ? (
+        <p className="border-t border-[var(--border)] px-5 py-10 text-center text-[13px] text-[var(--txt3)]">
+          No orders yet. New orders appear here as soon as they come in.
+        </p>
+      ) : (
+        <ul>
+          {orders.map((o) => (
+            <li key={o.id} className="border-t border-[var(--border)]">
+              <Link
+                href={`/admin/orders/${o.id}`}
+                className="flex items-center gap-3 px-4 py-3 no-underline transition-colors hover:bg-[var(--elevated)] sm:px-5"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13.5px] font-semibold text-[var(--txt)]">
+                    {o.clients?.company_name || o.clients?.users?.full_name || "Unnamed customer"}
+                  </span>
+                  <span className="block truncate text-[12px] text-[var(--txt3)]">
+                    {[o.order_number, o.service_tiers?.label].filter(Boolean).join(" · ")}
+                    {(o.turnaround === "rush" || o.turnaround === "urgent") && (
+                      <span className="font-semibold text-[#C2410C]">
+                        {o.turnaround === "urgent" ? " · Urgent" : " · Rush"}
+                      </span>
+                    )}
+                  </span>
+                </span>
+                <StatusPill status={o.status} />
+                <span className="num hidden w-16 flex-shrink-0 text-right text-[13px] font-semibold text-[var(--txt)] sm:block">
+                  {formatCurrency(Number(o.price ?? 0))}
+                </span>
+                <ChevronRight
+                  size={15}
+                  aria-hidden="true"
+                  className="flex-shrink-0 text-[var(--txt3)]"
                 />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 12,
-                    fontSize: 12,
-                    color: "var(--txt)",
-                    boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
-                  }}
-                  labelStyle={{ color: "var(--txt)", fontWeight: 600 }}
-                  cursor={{ fill: "var(--border)" }}
-                />
-                <Bar dataKey="orders" radius={[6, 6, 0, 0]}>
-                  {stats.weekly.map((_, i) => (
-                    <Cell
-                      key={i}
-                      fill={i === stats.weekly.length - 1 ? "url(#todayGrad)" : "#D1D5DB"}
-                    />
-                  ))}
-                </Bar>
-                <defs>
-                  <linearGradient id="todayGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#3B82F6" />
-                    <stop offset="100%" stopColor="#3B82F6" />
-                  </linearGradient>
-                </defs>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
 
-        {/* Service mix */}
-        <div
-          className="rounded-xl p-4 sm:p-5"
-          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-        >
-          <h3 className="mb-4 font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
-            Service Mix (30 days)
-          </h3>
-          {breakdown.length === 0 ? (
-            <p className="pt-5 text-center text-sm" style={{ color: "var(--txt3)" }}>
-              No orders in the last 30 days
-            </p>
-          ) : (
-            breakdown.map((s, i) => {
-              const clr = CARD_COLORS[i % CARD_COLORS.length];
-              return (
-                <div key={s.label} className="mb-4 last:mb-0">
-                  <div className="mb-1.5 flex justify-between">
-                    <span className="text-[13px] font-medium" style={{ color: "var(--txt)" }}>
-                      {s.label}
-                    </span>
-                    <span className="text-[13px] font-bold" style={{ color: clr.text }}>
-                      {s.pct}%
-                    </span>
-                  </div>
-                  <div
-                    className="h-2.5 overflow-hidden rounded-full"
-                    style={{ background: "#E5E7EB" }}
-                  >
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{
-                        width: `${s.pct}%`,
-                        background: `${clr.bg}`,
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
+const STAGES = [
+  { key: "lead", label: "New" },
+  { key: "contacted", label: "Contacted" },
+  { key: "quote_sent", label: "Quote sent" },
+  { key: "negotiation", label: "Negotiating" },
+] as const;
 
-      {/* Recent orders */}
-      <div
-        className="overflow-hidden rounded-xl"
-        style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-      >
-        <div
-          className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
-          style={{ borderBottom: "1px solid var(--border)" }}
-        >
-          <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
-            Recent Orders
-          </h3>
-          <Link
-            href="/admin/orders"
-            className="inline-flex items-center gap-1.5 self-start rounded-xl border px-3.5 py-2 text-[11px] font-semibold no-underline transition-all duration-200 hover:translate-x-0.5 sm:self-auto"
-            style={{
-              color: CARD_COLORS[0].text,
-              background: CARD_COLORS[0].bgSoft,
-              borderColor: CARD_COLORS[0].border,
-            }}
-          >
-            View all <ArrowUpRight size={12} />
-          </Link>
-        </div>
-
-        {recentOrders.length === 0 ? (
-          <div className="py-14 text-center text-sm" style={{ color: "var(--txt3)" }}>
-            No orders yet
-          </div>
+function LeadsPanel({ leads }: { leads: LeadSummary | null }) {
+  const max = Math.max(1, ...STAGES.map((s) => leads?.byStage[s.key] ?? 0));
+  return (
+    <Panel title="Open leads" link={{ label: "Open board", href: "/admin/leads" }}>
+      <div className="px-4 pb-4 sm:px-5">
+        {!leads ? (
+          <p className="text-[13px] text-[var(--txt3)]">
+            Leads could not be loaded. Refresh to try again.
+          </p>
         ) : (
           <>
-            {/* Mobile cards */}
-            <div className="flex flex-col gap-2 p-3 lg:hidden">
-              {recentOrders.slice(0, 8).map((o: any) => {
-                const t = TURNAROUND_OPTIONS[o.turnaround as keyof typeof TURNAROUND_OPTIONS];
-                return (
-                  <Link key={o.id} href={`/admin/orders/${o.id}`} className="no-underline">
-                    <div
-                      className="rounded-xl p-4 transition-all active:opacity-80"
-                      style={{ background: "var(--bg)", border: "1px solid var(--border)" }}
-                    >
-                      <div className="mb-3 flex items-center justify-between">
-                        <span
-                          className="font-mono text-[14px] font-bold"
-                          style={{ color: "var(--txt)" }}
-                        >
-                          {o.order_number}
-                        </span>
-                        <span
-                          className={STATUS_CLASS[o.status]}
-                          style={{
-                            padding: "4px 10px",
-                            borderRadius: 20,
-                            fontSize: 10,
-                            fontWeight: 600,
-                            border: "1px solid",
-                          }}
-                        >
-                          {STATUS_LABEL[o.status]}
-                        </span>
-                      </div>
-                      <div
-                        className="mb-3 flex flex-wrap items-center gap-2 text-[13px]"
-                        style={{ color: "var(--txt2)" }}
-                      >
-                        <span className="font-medium">
-                          {o.clients?.company_name || o.clients?.users?.full_name || "—"}
-                        </span>
-                        <span
-                          className="h-1 w-1 rounded-full"
-                          style={{ background: "var(--txt3)" }}
-                        />
-                        <span>{o.service_tiers?.label ?? "—"}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="font-syne text-lg font-bold" style={{ color: "#059669" }}>
-                          ${o.price}
-                        </span>
-                        <span
-                          style={{
-                            padding: "4px 10px",
-                            borderRadius: 20,
-                            fontSize: 11,
-                            fontWeight: 500,
-                            background: `${t.color}18`,
-                            color: t.color,
-                            border: `1px solid ${t.color}30`,
-                          }}
-                        >
-                          {t.icon} {t.label}
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* Desktop table */}
-            <div
-              className="hidden overflow-x-auto lg:block"
-              style={{ WebkitOverflowScrolling: "touch" }}
-            >
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr style={{ background: "rgba(0,0,0,0.02)" }}>
-                    {["Order", "Client", "Service", "Format", "Price", "Turnaround", "Status"].map(
-                      (h) => (
-                        <th
-                          key={h}
-                          className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider"
-                          style={{ color: "var(--txt3)", borderBottom: "1px solid var(--border)" }}
-                        >
-                          {h}
-                        </th>
-                      )
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentOrders.map((o: any) => {
-                    const t = TURNAROUND_OPTIONS[o.turnaround as keyof typeof TURNAROUND_OPTIONS];
-                    return (
-                      <tr
-                        key={o.id}
-                        className="transition-colors"
-                        style={{ borderBottom: "1px solid var(--border)" }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = "var(--elevated)";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = "transparent";
-                        }}
-                      >
-                        <td className="px-4 py-3">
-                          <Link href={`/admin/orders/${o.id}`} className="no-underline">
-                            <span
-                              className="font-mono text-xs font-bold"
-                              style={{ color: CARD_COLORS[0].text }}
-                            >
-                              {o.order_number}
-                            </span>
-                          </Link>
-                        </td>
-                        <td
-                          className="px-4 py-3 text-[13px] font-medium"
-                          style={{ color: "var(--txt)" }}
-                        >
-                          {o.clients?.company_name || o.clients?.users?.full_name || "—"}
-                        </td>
-                        <td className="px-4 py-3 text-[13px]" style={{ color: "var(--txt2)" }}>
-                          {o.service_tiers?.label ?? "—"}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span
-                            className="rounded-md border px-2 py-0.5 font-mono text-[11px]"
-                            style={{
-                              background: "var(--elevated)",
-                              color: "var(--txt2)",
-                              borderColor: "var(--border2)",
-                            }}
-                          >
-                            {o.output_format}
-                          </span>
-                        </td>
-                        <td
-                          className="px-4 py-3 font-syne text-[13px] font-bold"
-                          style={{ color: "#059669" }}
-                        >
-                          ${o.price}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span
-                            style={{
-                              padding: "4px 10px",
-                              borderRadius: 20,
-                              fontSize: 10,
-                              fontWeight: 500,
-                              background: `${t.color}15`,
-                              color: t.color,
-                              border: `1px solid ${t.color}25`,
-                            }}
-                          >
-                            {t.icon} {t.label}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span
-                            className={STATUS_CLASS[o.status]}
-                            style={{
-                              padding: "4px 10px",
-                              borderRadius: 20,
-                              fontSize: 10,
-                              fontWeight: 600,
-                              border: "1px solid",
-                            }}
-                          >
-                            {STATUS_LABEL[o.status]}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <p className="mb-3 text-[12.5px] text-[var(--txt2)]">
+              {[
+                `${leads.open} open`,
+                leads.openValue > 0 && `worth ${formatCurrency(leads.openValue)}`,
+                `${leads.newThisWeek} new this week`,
+                leads.winRate !== null && `${leads.winRate}% won`,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+            <ul className="space-y-3">
+              {STAGES.map((s) => (
+                <Bar
+                  key={s.key}
+                  label={s.label}
+                  value={leads.byStage[s.key] ?? 0}
+                  pct={((leads.byStage[s.key] ?? 0) / max) * 100}
+                />
+              ))}
+            </ul>
           </>
         )}
+      </div>
+    </Panel>
+  );
+}
+
+function Bar({ label, value, pct }: { label: string; value: number; pct: number }) {
+  return (
+    <li>
+      <div className="mb-1 flex justify-between gap-3 text-[13px]">
+        <span className="truncate text-[var(--txt2)]">{label}</span>
+        <span className="num font-semibold text-[var(--txt)]">{value}</span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--elevated2)]">
+        <div className="h-full rounded-full bg-[#2563EB]" style={{ width: `${pct}%` }} />
+      </div>
+    </li>
+  );
+}
+
+function WeekChart({ weekly }: { weekly: Stats["weekly"] }) {
+  const max = Math.max(...weekly.map((d) => d.orders), 1);
+  const total = weekly.reduce((s, d) => s + d.orders, 0);
+  return (
+    <Panel title="Orders this week">
+      <div className="px-4 pb-4 sm:px-5">
+        <p className="mb-3 text-[12.5px] text-[var(--txt2)]">{total} in the last 7 days</p>
+        <ul className="flex items-end gap-2">
+          {weekly.map((d, i) => {
+            const today = i === weekly.length - 1;
+            return (
+              <li key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                <span className="num text-[12px] font-semibold text-[var(--txt2)]">{d.orders}</span>
+                <span
+                  aria-hidden="true"
+                  className="w-full rounded-sm"
+                  style={{
+                    height: Math.max(3, Math.round((d.orders / max) * 72)),
+                    background: today ? "#2563EB" : "var(--elevated2)",
+                  }}
+                />
+                <span className="text-[12px] text-[var(--txt3)]">{today ? "Today" : d.day}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Panel>
+  );
+}
+
+export function AdminDashClient({ stats, leads, recentOrders, breakdown, attention }: Props) {
+  return (
+    <div className="portal-content bg-[var(--bg)]">
+      {/* What to do, then where every order is, then how the month is going. */}
+      <AttentionPanel report={attention} />
+      <OrderSteps counts={stats.open_by_status} />
+
+      <StatRow
+        className="mb-5"
+        stats={[
+          {
+            label: "Paid this month",
+            value: formatCurrency(stats.revenue_mtd, "USD", true),
+            delta: pctDelta(stats.revenue_mtd, stats.revenue_prev),
+            sub: `${formatCurrency(stats.revenue_prev, "USD", true)} last month`,
+            href: "/admin/invoices",
+          },
+          {
+            label: "Orders this month",
+            value: stats.orders_mtd.toLocaleString("en-US"),
+            delta: pctDelta(stats.orders_mtd, stats.orders_prev),
+            sub: `${stats.orders_prev.toLocaleString("en-US")} last month`,
+            href: "/admin/orders",
+          },
+          {
+            label: "Customers",
+            value: stats.active_clients.toLocaleString("en-US"),
+            sub: "registered",
+            href: "/admin/clients",
+          },
+          {
+            label: "Rating",
+            value: stats.avg_rating > 0 ? `${stats.avg_rating} / 5` : "None yet",
+            sub: `${stats.total_reviews} review${stats.total_reviews === 1 ? "" : "s"}`,
+            href: "/admin/reviews",
+          },
+        ]}
+      />
+
+      <div className="grid items-start gap-5 lg:grid-cols-3">
+        <RecentOrders orders={recentOrders} />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+          <LeadsPanel leads={leads} />
+          <WeekChart weekly={stats.weekly} />
+          <Panel title="Popular services" link={{ label: "Reports", href: "/admin/reports" }}>
+            <div className="px-4 pb-4 sm:px-5">
+              {breakdown.length === 0 ? (
+                <p className="text-[13px] text-[var(--txt3)]">No orders in the last 30 days.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {breakdown.map((s) => (
+                    <Bar key={s.label} label={s.label} value={s.count} pct={s.pct} />
+                  ))}
+                </ul>
+              )}
+            </div>
+          </Panel>
+        </div>
       </div>
     </div>
   );

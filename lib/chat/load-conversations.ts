@@ -111,7 +111,7 @@ export async function loadChatConversations(
           otherParty.role === "designer"
             ? "Designers"
             : otherParty.role === "crm"
-              ? "CRM Team"
+              ? "Sales Team"
               : "Clients",
         category: "order",
         priority: "normal",
