@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/utils";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { addOnsFor, reorderHref, type TierLike } from "@/lib/upsell";
@@ -58,7 +59,7 @@ export function OrderAddOns({
               </span>
               {r.from !== null && (
                 <span className="num flex-shrink-0 text-[13px] font-semibold text-[var(--txt)]">
-                  from ${r.from}
+                  from {formatCurrency(Number(r.from))}
                 </span>
               )}
               <ArrowRight

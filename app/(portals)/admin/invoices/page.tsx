@@ -35,11 +35,7 @@ export default async function AdminInvoicesPage() {
 
   return (
     <>
-      <Topbar
-        title="Invoices"
-        subtitle={`$${totalRevenue.toFixed(0)} collected · $${totalPending.toFixed(0)} pending`}
-        user={user}
-      />
+      <Topbar title="Invoices" subtitle="Record payments and send receipts" user={user} />
       <AdminInvoicesUI invoices={invoices ?? []} paypalAuto={isPayPalConfigured()} />
     </>
   );

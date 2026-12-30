@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { formatCurrency } from "@/lib/utils";
 import { ArrowRight, ArrowLeft, X } from "lucide-react";
 import { CouponInput } from "@/components/marketing/CouponInput";
 import { bestPlan } from "@/lib/upsell";
@@ -100,7 +101,7 @@ export function Step4Confirm({
         className="mb-4 rounded-xl p-3.5"
         style={{ background: "var(--elevated)", border: "1px solid var(--border)" }}
       >
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-wider" style={{ color: txt3 }}>
+        <p className="mb-2 text-[12px] font-bold" style={{ color: txt3 }}>
           Order Summary
         </p>
         <Row k="Service" v={serviceName || sel?.label} />
@@ -115,7 +116,7 @@ export function Step4Confirm({
         {stitchCount && <Row k="Stitch count" v={stitchCount} />}
         {instructions && <Row k="Instructions" v={instructions} />}
         {qty > 1 && (
-          <Row k="Unit Price" v={"$" + Number(sel?.price || 0).toFixed(0) + " × " + qty} />
+          <Row k="Unit Price" v={formatCurrency(Number(sel?.price || 0)) + " × " + qty} />
         )}
         {appliedCoupon && discount > 0 && (
           <Row
@@ -138,7 +139,7 @@ export function Step4Confirm({
             </span>
             <button
               onClick={() => abortRef?.current?.abort()}
-              className="flex cursor-pointer items-center gap-1 rounded-lg border-none bg-transparent px-2 py-1 text-[11px] font-semibold transition-colors"
+              className="flex cursor-pointer items-center gap-1 rounded-lg border-none bg-transparent px-2 py-1 text-[12px] font-semibold transition-colors"
               style={{ color: "#B91C1C" }}
             >
               <X size={12} /> Cancel
@@ -168,12 +169,12 @@ export function Step4Confirm({
             Total{qty > 1 ? " (" + qty + " items)" : " "}
           </span>
           <br />
-          <span className="text-[10px]" style={{ color: txt3 }}>
+          <span className="text-[12px]" style={{ color: txt3 }}>
             All turnaround speeds free · Unlimited revisions
           </span>
         </div>
         <span className="font-syne text-2xl font-bold" style={{ color: GREEN.text }}>
-          ${effectiveTotal.toFixed(0)}
+          {formatCurrency(effectiveTotal)}
         </span>
       </div>
       {planBeatsTotal && !busy && (
@@ -218,7 +219,7 @@ export function Step4Confirm({
             ? "Placing Order…"
             : busy
               ? "Uploading…"
-              : "Place Order — $" + effectiveTotal.toFixed(0)}
+              : "Place order for " + formatCurrency(effectiveTotal)}
         </button>
       </div>
     </div>

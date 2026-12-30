@@ -1,65 +1,26 @@
 // @ts-nocheck
 "use client";
 
-import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowLeft, ChevronRight, Plus, Star, TrendingUp, CheckCircle, Users } from "lucide-react";
+import { ArrowLeft, ChevronRight, Plus } from "lucide-react";
+import { Panel, StatusPill } from "@/components/portals/Dash";
+import { BTN, BTN_PRIMARY, EmptyNote, Tag } from "@/components/portals/ListTools";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate, getInitials } from "@/lib/utils";
 
-// Bright palette matching dashboard
-const CARD_COLORS = [
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#10B981",
-    bgSoft: "rgba(16,185,129,0.08)",
-    border: "rgba(16,185,129,0.25)",
-    icon: "#059669",
-    text: "#047857",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#C2410C",
-  },
-  {
-    bg: "#06B6D4",
-    bgSoft: "rgba(6,182,212,0.08)",
-    border: "rgba(6,182,212,0.25)",
-    icon: "#0891B2",
-    text: "#0E7490",
-  },
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#BE185D",
-  },
-];
+const rating = (d) =>
+  Number(d.avg_rating) > 0 ? `${Number(d.avg_rating).toFixed(1)} of 5` : "not yet";
 
 export function AdminDesignersClient({ designers }: { designers: any[] }) {
   const router = useRouter();
   const supabase = createClient();
   const [, startTx] = useTransition();
-  const [detail, setDetail] = useState<any | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  // Read from the list, so a change made here shows as soon as it is saved.
+  const detail = designers.find((d) => d.id === detailId) ?? null;
   const [dOrders, setDOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -70,7 +31,8 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
   const [adding, setAdding] = useState(false);
 
   async function openDetail(d: any) {
-    setDetail(d);
+    setDetailId(d.id);
+    setDOrders([]);
     setLoading(true);
     const { data } = await supabase
       .from("orders")
@@ -135,537 +97,270 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
     }
   }
 
-  const stars = (n: number) =>
-    Array.from({ length: 5 }, (_, i) => (
-      <span key={i} style={{ color: i < Math.round(n) ? "#F59E0B" : "#D1D5DB", fontSize: 13 }}>
-        ★
-      </span>
-    ));
-
-  const inpStyle: React.CSSProperties = {
-    width: "100%",
-    background: "var(--elevated)",
-    border: "1px solid var(--border2)",
-    borderRadius: 10,
-    padding: "9px 13px",
-    color: "var(--txt)",
-    fontSize: 13,
-    outline: "none",
-    boxSizing: "border-box",
-  };
-
-  // Stats
-  const totalActive = designers.filter((d) => d.users?.is_active).length;
-  const avgRating =
-    designers.length > 0
-      ? designers.reduce((s, d) => s + Number(d.avg_rating ?? 0), 0) / designers.length
-      : 0;
-  const totalCompleted = designers.reduce((s, d) => s + (d.completed_orders ?? 0), 0);
-
-  /* ── Payout Form ─────────────────────────────────────── */
-  function PayoutForm({ designerId, designerName }: { designerId: string; designerName: string }) {
-    const [amount, setAmount] = useState("");
-    const [desc, setDesc] = useState("");
-    const [paying, setPaying] = useState(false);
-
-    async function send() {
-      if (!amount || parseFloat(amount) <= 0) {
-        toast.error("Enter a valid amount");
-        return;
-      }
-      setPaying(true);
-      try {
-        const res = await fetch(`/api/designers/${designerId}/payout`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            amount: parseFloat(amount),
-            currency: "USD",
-            description: desc || `Payout to ${designerName}`,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          toast.error(data.error ?? "Payout failed");
-          return;
-        }
-        toast.success(`$${amount} sent to ${designerName} via Payoneer`);
-        setAmount("");
-        setDesc("");
-      } catch {
-        toast.error("Network error");
-      } finally {
-        setPaying(false);
-      }
-    }
-
-    return (
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            type="number"
-            min="1"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="Amount (USD)"
-            style={{ ...inpStyle, flex: 1 }}
-          />
-          <input
-            value={desc}
-            onChange={(e) => setDesc(e.target.value)}
-            placeholder="Description (optional)"
-            style={{ ...inpStyle, flex: 2 }}
-          />
-        </div>
-        <button
-          onClick={send}
-          disabled={paying || !amount}
-          className="cursor-pointer rounded-xl border-none py-2.5 text-xs font-semibold text-white transition-all active:scale-95"
-          style={{
-            background: paying || !amount ? "var(--border2)" : `${CARD_COLORS[1].bg}`,
-            cursor: paying || !amount ? "not-allowed" : "pointer",
-          }}
-        >
-          {paying ? "Sending…" : "Send Payout via Payoneer →"}
-        </button>
-      </div>
-    );
-  }
-
   /* ── Detail view ──────────────────────────────────────────── */
   if (detail) {
     const u = detail.users;
-    const isActive = u?.is_active;
+    const facts = [
+      ["Email", u?.email || "—"],
+      ["Joined", formatDate(u?.created_at)],
+      ["Working on", detail.active_orders ?? 0],
+      ["Completed", detail.completed_orders ?? 0],
+      ["Rating", rating(detail)],
+      ["Average time", `${Number(detail.avg_turnaround_h ?? 0).toFixed(1)} hours`],
+      ["Orders sent back", `${Number(detail.revision_rate ?? 0).toFixed(0)}%`],
+      ["Skills", detail.specialties?.length ? detail.specialties.join(", ") : "—"],
+    ];
     return (
       <div className="portal-content" style={{ background: "var(--bg)" }}>
-        <div className="mb-5 flex flex-wrap items-center gap-2 sm:gap-3">
-          <button
-            onClick={() => setDetail(null)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all active:scale-95"
-            style={{
-              background: "var(--elevated)",
-              borderColor: "var(--border2)",
-              color: "var(--txt2)",
-            }}
-          >
-            <ArrowLeft size={12} /> Back
-          </button>
-          <h2 className="font-syne text-base font-bold sm:text-lg" style={{ color: "var(--txt)" }}>
-            {u?.full_name}
-          </h2>
-          <span
-            className="rounded-full px-2.5 py-1 text-[10px] font-semibold"
-            style={{
-              background: isActive ? CARD_COLORS[1].bgSoft : CARD_COLORS[5].bgSoft,
-              color: isActive ? CARD_COLORS[1].text : CARD_COLORS[5].text,
-              border: `1px solid ${isActive ? CARD_COLORS[1].border : CARD_COLORS[5].border}`,
-            }}
-          >
-            {isActive ? "Active" : "Inactive"}
-          </span>
+        <button type="button" onClick={() => setDetailId(null)} className={BTN}>
+          <ArrowLeft size={15} aria-hidden="true" /> All designers
+        </button>
+        <div className="mb-5 mt-4 flex flex-wrap items-center gap-2.5">
+          <h2 className="font-syne text-xl font-bold text-[var(--txt)]">{u?.full_name}</h2>
+          {!u?.is_active && <Tag tone="red">Deactivated</Tag>}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:gap-3.5 lg:grid-cols-2">
-          {/* Profile card */}
-          <div
-            className="rounded-xl p-4 sm:p-5"
-            style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-          >
-            <div className="mb-4 flex items-center gap-3">
-              <div
-                className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-lg font-bold text-white"
-                style={{
-                  background: `${CARD_COLORS[2].bg}`,
-                  width: 52,
-                  height: 52,
-                }}
-              >
-                {getInitials(u?.full_name ?? "")}
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <div className="space-y-4">
+            <Panel title="Details">
+              <dl className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+                {facts.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex justify-between gap-4 px-4 py-2.5 text-sm sm:px-5"
+                  >
+                    <dt className="flex-shrink-0 text-[var(--txt2)]">{label}</dt>
+                    <dd className="min-w-0 break-words text-right font-medium text-[var(--txt)]">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="border-t border-[var(--border)] px-4 py-3.5 sm:px-5">
+                <button type="button" onClick={() => toggleActive(detail)} className={BTN}>
+                  {u?.is_active ? "Deactivate account" : "Activate account"}
+                </button>
               </div>
-              <div>
-                <div className="font-syne text-base font-bold" style={{ color: "var(--txt)" }}>
-                  {u?.full_name}
-                </div>
-                <div className="mt-0.5 text-xs" style={{ color: CARD_COLORS[3].text }}>
-                  {u?.email}
-                </div>
-                <div className="mt-1 flex items-center gap-1">
-                  {stars(detail.avg_rating)}
-                  <span className="ml-1 text-xs" style={{ color: "var(--txt2)" }}>
-                    {Number(detail.avg_rating).toFixed(1)}
-                  </span>
-                </div>
+            </Panel>
+            <Panel title="Send a payout">
+              <div className="px-4 pb-4 sm:px-5">
+                {!detail.payoneer_id && (
+                  <p className="mb-3 text-sm text-[#C2410C]">
+                    This designer has no Payoneer ID yet.
+                  </p>
+                )}
+                <PayoutForm
+                  key={detail.id}
+                  designerId={detail.id}
+                  designerName={u?.full_name ?? ""}
+                />
               </div>
-            </div>
-
-            <div className="pt-3" style={{ borderTop: "1px solid var(--border)" }}>
-              {[
-                ["Joined", formatDate(u?.created_at)],
-                ["Total Orders", detail.total_orders],
-                ["Completed", detail.completed_orders],
-                ["Active Now", detail.active_orders],
-                ["Avg Turnaround", `${Number(detail.avg_turnaround_h).toFixed(1)}h`],
-                ["Revision Rate", `${Number(detail.revision_rate).toFixed(1)}%`],
-                ["Rating", `${Number(detail.avg_rating).toFixed(2)} ⭐`],
-              ].map(([l, v]) => (
-                <div
-                  key={l}
-                  className="flex justify-between py-1.5 text-[13px]"
-                  style={{ borderBottom: "1px solid var(--border)" }}
-                >
-                  <span style={{ color: "var(--txt2)" }}>{l}</span>
-                  <span className="font-medium" style={{ color: "var(--txt)" }}>
-                    {String(v)}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {detail.specialties?.length > 0 && (
-              <div className="mt-3">
-                <div
-                  className="mb-2 text-[10px] font-semibold uppercase tracking-wider"
-                  style={{ color: "var(--txt3)" }}
-                >
-                  Specialties
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {detail.specialties.map((s: string) => (
-                    <span
-                      key={s}
-                      className="rounded-full px-2.5 py-1 text-[11px] font-medium"
-                      style={{
-                        background: CARD_COLORS[4].bgSoft,
-                        color: CARD_COLORS[4].text,
-                        border: `1px solid ${CARD_COLORS[4].border}`,
-                      }}
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <button
-              onClick={() => toggleActive(detail)}
-              className="mt-4 w-full cursor-pointer rounded-xl border-none py-2.5 text-sm font-semibold transition-all active:scale-95"
-              style={{
-                background: isActive ? CARD_COLORS[5].bgSoft : CARD_COLORS[1].bgSoft,
-                color: isActive ? CARD_COLORS[5].text : CARD_COLORS[1].text,
-              }}
-            >
-              {isActive ? "Deactivate Account" : "Activate Account"}
-            </button>
-
-            {/* Payout */}
-            <div className="mt-4 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
-              <div
-                className="mb-3 text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "var(--txt3)" }}
-              >
-                Send Payout (Payoneer)
-              </div>
-              {!detail.payoneer_id && (
-                <p className="mb-2 text-[11px] font-medium" style={{ color: CARD_COLORS[2].text }}>
-                  <Glyph e="⚠️" /> No Payoneer ID set for this designer yet.
-                </p>
-              )}
-              <PayoutForm designerId={detail.id} designerName={u?.full_name ?? ""} />
-            </div>
+            </Panel>
           </div>
 
-          {/* Recent jobs */}
-          <div
-            className="rounded-xl p-4 sm:p-5"
-            style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-          >
-            <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
-              Recent Jobs
-            </h3>
-            {loading ? (
-              <p className="py-5 text-center text-sm" style={{ color: "var(--txt3)" }}>
-                Loading…
-              </p>
-            ) : dOrders.length === 0 ? (
-              <p className="py-5 text-center text-sm" style={{ color: "var(--txt3)" }}>
-                No orders assigned yet
+          <Panel title="Latest jobs">
+            {loading || dOrders.length === 0 ? (
+              <p className="border-t border-[var(--border)] px-4 py-8 text-center text-sm text-[var(--txt2)]">
+                {loading ? "Loading" : "No jobs yet"}
               </p>
             ) : (
-              dOrders.map((o) => (
-                <div
-                  key={o.id}
-                  className="flex items-center justify-between py-2"
-                  style={{ borderBottom: "1px solid var(--border)" }}
-                >
-                  <div>
-                    <div
-                      className="font-mono text-[11px] font-bold"
-                      style={{ color: CARD_COLORS[0].text }}
+              <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+                {dOrders.map((o) => (
+                  <li key={o.id}>
+                    <Link
+                      href={`/admin/orders/${o.id}`}
+                      className="flex items-center gap-3 px-4 py-3 no-underline hover:bg-[var(--elevated)] sm:px-5"
                     >
-                      {o.order_number}
-                    </div>
-                    <div className="mt-0.5 text-xs" style={{ color: "var(--txt2)" }}>
-                      {(o.clients as any)?.company_name} · {(o.service_tiers as any)?.label}
-                    </div>
-                  </div>
-                  <span
-                    className="rounded-full px-2.5 py-1 text-[11px] font-medium"
-                    style={{
-                      background: "var(--elevated)",
-                      color: "var(--txt2)",
-                      border: "1px solid var(--border2)",
-                    }}
-                  >
-                    {o.status?.replace("_", " ")}
-                  </span>
-                </div>
-              ))
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-[var(--txt)]">
+                          {o.order_number}
+                        </span>
+                        <span className="block truncate text-[13px] text-[var(--txt2)]">
+                          {[o.clients?.company_name, o.service_tiers?.label]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </span>
+                      <StatusPill status={o.status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             )}
-          </div>
+          </Panel>
         </div>
       </div>
     );
   }
 
-  /* ── Grid view ────────────────────────────────────────── */
+  /* ── List view ────────────────────────────────────────── */
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Stat cards */}
-      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-        {[
-          { label: "Designers", val: designers.length, icon: <Users size={16} />, ci: 0 },
-          { label: "Active", val: totalActive, icon: <CheckCircle size={16} />, ci: 1 },
-          {
-            label: "Avg Rating",
-            val: avgRating > 0 ? `${avgRating.toFixed(1)} ⭐` : "—",
-            icon: <Star size={16} />,
-            ci: 2,
-          },
-          { label: "Completed", val: totalCompleted, icon: <TrendingUp size={16} />, ci: 3 },
-        ].map((s) => {
-          const clr = CARD_COLORS[s.ci];
-          return (
-            <div
-              key={s.label}
-              className="rounded-xl p-3 sm:p-3.5"
-              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-            >
-              <div className="mb-2 flex items-center gap-2">
-                <div
-                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
-                  style={{ background: clr.bgSoft, color: clr.icon }}
-                >
-                  <Glyph e={s.icon} />
-                </div>
-                <div
-                  className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
-                  style={{ color: "var(--txt2)" }}
-                >
-                  {s.label}
-                </div>
-              </div>
-              <div
-                className="font-syne text-lg font-bold sm:text-xl"
-                style={{ color: "var(--txt)" }}
-              >
-                {s.val}
-              </div>
-            </div>
-          );
-        })}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <p className="text-sm text-[var(--txt2)]">
+          {designers.length} designer{designers.length === 1 ? "" : "s"}
+        </p>
+        {!showAddForm && (
+          <button type="button" onClick={() => setShowAddForm(true)} className={BTN_PRIMARY}>
+            <Plus size={15} aria-hidden="true" /> Add designer
+          </button>
+        )}
       </div>
 
-      {/* Add button */}
-      <div className="mb-4 flex justify-end">
-        <button
-          onClick={() => setShowAddForm(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-none px-4 py-2.5 text-xs font-semibold text-white transition-all active:scale-95"
-          style={{
-            background: `${CARD_COLORS[4].bg}`,
-          }}
-        >
-          <Plus size={13} /> Add Designer
-        </button>
-      </div>
-
-      {/* Add Designer Modal */}
       {showAddForm && (
-        <div
-          className="mb-4 rounded-xl p-5"
-          style={{ background: "var(--surface)", border: `1px solid ${CARD_COLORS[4].border}` }}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            addDesigner();
+          }}
+          className="mb-4 rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-4 sm:p-5"
         >
-          <h3 className="mb-4 font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
-            Add New Designer
-          </h3>
-          <div className="flex flex-col gap-2.5">
-            <input
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder="Full name"
-              style={inpStyle}
-            />
-            <input
-              value={newEmail}
-              onChange={(e) => setNewEmail(e.target.value)}
-              placeholder="Email address"
-              type="email"
-              style={inpStyle}
-            />
-            <input
-              value={newPass}
-              onChange={(e) => setNewPass(e.target.value)}
-              placeholder="Password (min 6 characters)"
-              type="password"
-              style={inpStyle}
-            />
-            <div className="mt-1 flex gap-2">
-              <button
-                onClick={() => {
-                  setShowAddForm(false);
-                  setNewEmail("");
-                  setNewName("");
-                  setNewPass("");
-                }}
-                className="flex-1 cursor-pointer rounded-xl border py-2.5 text-sm font-medium transition-all active:scale-95"
-                style={{
-                  background: "var(--elevated)",
-                  borderColor: "var(--border2)",
-                  color: "var(--txt2)",
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={addDesigner}
-                disabled={adding}
-                className="flex-1 cursor-pointer rounded-xl border-none py-2.5 text-sm font-semibold text-white transition-all active:scale-95"
-                style={{
-                  background: adding ? "var(--border2)" : `${CARD_COLORS[4].bg}`,
-                  cursor: adding ? "not-allowed" : "pointer",
-                }}
-              >
-                {adding ? "Creating…" : "Create Designer"}
-              </button>
-            </div>
+          <h2 className="mb-3 font-syne text-base font-bold text-[var(--txt)]">Add a designer</h2>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              ["Full name", newName, setNewName, "text", "name"],
+              ["Email", newEmail, setNewEmail, "email", "off"],
+              ["Password, 6 or more characters", newPass, setNewPass, "password", "new-password"],
+            ].map(([label, value, set, type, auto]) => (
+              <label key={label} className="text-[13px] font-medium text-[var(--txt2)]">
+                {label}
+                <input
+                  type={type}
+                  value={value}
+                  autoComplete={auto}
+                  onChange={(e) => set(e.target.value)}
+                  className="input mt-1 w-full"
+                />
+              </label>
+            ))}
           </div>
-        </div>
+          <div className="mt-4 flex gap-2">
+            <button type="submit" disabled={adding} className={BTN_PRIMARY}>
+              {adding ? "Adding" : "Add designer"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowAddForm(false);
+                setNewEmail("");
+                setNewName("");
+                setNewPass("");
+              }}
+              className={BTN}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       )}
 
-      {/* Designer grid */}
       {designers.length === 0 ? (
-        <div className="py-16 text-center">
-          <p className="mb-2 text-[40px]">
-            <Glyph e="🎨" />
-          </p>
-          <p className="font-syne text-base font-bold" style={{ color: "var(--txt)" }}>
-            No designers yet
-          </p>
-          <p className="mt-1.5 text-sm" style={{ color: "var(--txt3)" }}>
-            Add your first designer to start assigning orders
-          </p>
-        </div>
+        <EmptyNote title="No designers yet" body="Add one to start assigning orders." />
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-3">
-          {designers.map((d) => {
-            const u = d.users;
-            return (
-              <div
-                key={d.id}
+        <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          {designers.map((d) => (
+            <li key={d.id}>
+              <button
+                type="button"
                 onClick={() => openDetail(d)}
-                className="cursor-pointer rounded-xl p-4 transition-all duration-200 hover:translate-y-[-2px] sm:p-5"
-                style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = CARD_COLORS[4].border;
-                  (e.currentTarget as HTMLElement).style.boxShadow =
-                    `0 4px 16px ${CARD_COLORS[4].bgSoft}`;
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "var(--border)";
-                  (e.currentTarget as HTMLElement).style.boxShadow = "none";
-                }}
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--elevated)] sm:px-5"
               >
-                {/* Top: avatar + name + stars */}
-                <div className="mb-3 flex items-center gap-2.5">
-                  <div
-                    className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-                    style={{
-                      background: `${CARD_COLORS[2].bg}`,
-                    }}
-                  >
-                    {getInitials(u?.full_name ?? "")}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold" style={{ color: "var(--txt)" }}>
-                      {u?.full_name ?? "—"}
-                    </div>
-                    <div className="mt-0.5 flex items-center gap-0.5">
-                      {stars(d.avg_rating)}
-                      <span className="ml-1 text-[11px]" style={{ color: "var(--txt2)" }}>
-                        {Number(d.avg_rating).toFixed(1)}
-                      </span>
-                    </div>
-                  </div>
-                  <ChevronRight size={14} style={{ color: "var(--txt3)" }} />
-                </div>
-
-                {/* Stats grid */}
-                <div className="pt-3" style={{ borderTop: "1px solid var(--border)" }}>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      ["Done", d.completed_orders, 1],
-                      ["Active", d.active_orders, 0],
-                      ["Avg Turn", `${Number(d.avg_turnaround_h ?? 0).toFixed(1)}h`, 4],
-                      ["Rev %", `${Number(d.revision_rate ?? 0).toFixed(0)}%`, 2],
-                    ].map(([l, v, ci]) => {
-                      const clr = CARD_COLORS[ci as number];
-                      return (
-                        <div
-                          key={l as string}
-                          className="rounded-xl p-2.5"
-                          style={{ background: "var(--elevated)" }}
-                        >
-                          <div
-                            className="text-[10px] font-semibold"
-                            style={{ color: "var(--txt3)" }}
-                          >
-                            {l}
-                          </div>
-                          <div
-                            className="mt-0.5 font-syne text-lg font-bold"
-                            style={{ color: clr.text }}
-                          >
-                            {v}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Specialties */}
-                {d.specialties?.length > 0 && (
-                  <div className="mt-2.5 flex flex-wrap gap-1">
-                    {d.specialties.slice(0, 3).map((s: string) => (
-                      <span
-                        key={s}
-                        className="rounded-full px-2 py-0.5 text-[10px] font-medium"
-                        style={{
-                          background: "var(--elevated)",
-                          color: "var(--txt2)",
-                          border: "1px solid var(--border2)",
-                        }}
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#EFF4FF] text-[13px] font-bold text-[#1D4ED8]"
+                >
+                  {getInitials(d.users?.full_name ?? "")}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="truncate text-[15px] font-semibold text-[var(--txt)]">
+                      {d.users?.full_name ?? "—"}
+                    </span>
+                    {!d.users?.is_active && <Tag tone="red">Deactivated</Tag>}
+                  </span>
+                  <span className="block truncate text-[13px] text-[var(--txt2)]">
+                    {d.completed_orders ?? 0} completed · rated {rating(d)}
+                  </span>
+                </span>
+                <span className="flex-shrink-0 text-right">
+                  <span className="num block text-[15px] font-bold text-[var(--txt)]">
+                    {d.active_orders ?? 0}
+                  </span>
+                  <span className="block text-[13px] text-[var(--txt2)]">working on</span>
+                </span>
+                <ChevronRight
+                  size={16}
+                  aria-hidden="true"
+                  className="hidden flex-shrink-0 text-[var(--txt3)] sm:block"
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
+    </div>
+  );
+}
+
+function PayoutForm({ designerId, designerName }: { designerId: string; designerName: string }) {
+  const [amount, setAmount] = useState("");
+  const [desc, setDesc] = useState("");
+  const [paying, setPaying] = useState(false);
+
+  async function send() {
+    if (!amount || parseFloat(amount) <= 0) {
+      toast.error("Enter a valid amount");
+      return;
+    }
+    setPaying(true);
+    try {
+      const res = await fetch(`/api/designers/${designerId}/payout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: parseFloat(amount),
+          currency: "USD",
+          description: desc || `Payout to ${designerName}`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error ?? "Payout failed");
+        return;
+      }
+      toast.success(`$${amount} sent to ${designerName} via Payoneer`);
+      setAmount("");
+      setDesc("");
+    } catch {
+      toast.error("Network error");
+    } finally {
+      setPaying(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input
+          type="number"
+          min="1"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          aria-label="Amount in USD"
+          placeholder="Amount (USD)"
+          className="input sm:w-40"
+        />
+        <input
+          value={desc}
+          onChange={(e) => setDesc(e.target.value)}
+          aria-label="Description"
+          placeholder="Description (optional)"
+          className="input flex-1"
+        />
+      </div>
+      <button type="button" onClick={send} disabled={paying || !amount} className={BTN_PRIMARY}>
+        {paying ? "Sending" : "Send with Payoneer"}
+      </button>
     </div>
   );
 }

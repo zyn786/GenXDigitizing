@@ -1,5 +1,6 @@
 // @ts-nocheck
 "use client";
+import { formatCurrency } from "@/lib/utils";
 import { useState, useRef, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { readReorder } from "@/lib/upsell";
@@ -86,7 +87,7 @@ function DoneScreen({
           <Row k="Service" v={serviceName} />
           <Row
             k="Price"
-            v={"$" + totalPrice.toFixed(0) + (qty > 1 ? " (" + qty + "x)" : "")}
+            v={formatCurrency(totalPrice) + (qty > 1 ? " (" + qty + "x)" : "")}
             c={GREEN.text}
           />
           <Row k="Turnaround" v={selTurn?.icon + " " + selTurn?.label} />

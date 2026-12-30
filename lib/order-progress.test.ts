@@ -6,8 +6,8 @@ describe("orderProgress", () => {
     expect(orderProgress("submitted").step).toBe(0);
     expect(orderProgress("assigned")).toEqual({ step: 1, label: "Designing" });
     expect(orderProgress("in_progress")).toEqual({ step: 1, label: "Designing" });
-    expect(orderProgress("review")).toEqual({ step: 2, label: "Quality check" });
-    expect(orderProgress("approved")).toEqual({ step: 2, label: "Quality check" });
+    expect(orderProgress("review")).toEqual({ step: 2, label: "Checking" });
+    expect(orderProgress("approved")).toEqual({ step: 2, label: "Checking" });
     expect(orderProgress("delivered")).toEqual({ step: 3, label: "Delivered" });
   });
 
