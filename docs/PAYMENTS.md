@@ -11,6 +11,13 @@ Customers pay on one page, `/client/invoices`. Every "Pay" button leads there.
 Once an invoice is paid, files unlock, credits are added, a pending plan starts
 and the customer is emailed a receipt. All of it runs from `lib/payments/settle.ts`.
 
+## Refunds
+
+Refund in PayPal and the site follows. Once the whole payment is refunded, in one go
+or in parts, the invoice becomes refunded, unused credits from that pack are taken
+back, and the plan it paid for ends unless a later month is paid. A partial refund
+changes nothing except that you get an alert.
+
 ## Turn on PayPal
 
 1. At developer.paypal.com, open **Apps & Credentials** and create an app. Start with **Sandbox**.

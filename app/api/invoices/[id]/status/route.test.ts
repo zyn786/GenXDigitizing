@@ -5,7 +5,14 @@ const state = vi.hoisted(() => ({ invoice: null as null | { id: string; status: 
 vi.mock("@/lib/supabase/get-user", () => ({
   getAdminUser: async () => ({ id: "staff", role: "crm" }),
 }));
-vi.mock("@/lib/payments/settle", () => ({ settleInvoice: vi.fn(async () => "paid") }));
+vi.mock("@/lib/payments/settle", () => ({
+  settleInvoice: vi.fn(async () => "paid"),
+  refundInvoice: vi.fn(async () => {
+    if (state.invoice?.status !== "paid") return { result: "not_refundable", changes: [] };
+    state.invoice.status = "refunded";
+    return { result: "refunded", changes: ["The plan has ended."] };
+  }),
+}));
 vi.mock("@/lib/supabase/server", () => ({
   createAdminClient: () => ({
     from: (table: string) => {

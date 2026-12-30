@@ -18,6 +18,8 @@ const db = {
       update: (p: Row) => ((patch = p), b),
       eq: (k: string, v: any) => (f.push((r) => r[k] === v), b),
       in: (k: string, v: any[]) => (f.push((r) => v.includes(r[k])), b),
+      gt: (k: string, v: any) => (f.push((r) => r[k] > v), b),
+      lte: (k: string, v: any) => (f.push((r) => r[k] <= v), b),
       limit: () => b,
       maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
       then: (ok: any, no: any) => Promise.resolve({ data: run(), error: null }).then(ok, no),
@@ -45,8 +47,14 @@ vi.mock("./paypal", () => ({
   getPayPalOrder: (...a: any[]) => paypal.getPayPalOrder(...a),
   capturePayPalOrder: (...a: any[]) => paypal.capturePayPalOrder(...a),
 }));
-const { completePayPalOrder, creditsFromNotes, planFromNotes, settleInvoice, settlePayPalCapture } =
-  await import("./settle");
+const {
+  completePayPalOrder,
+  creditsFromNotes,
+  planFromNotes,
+  settleInvoice,
+  settlePayPalCapture,
+  refundInvoice,
+} = await import("./settle");
 
 const invoice = (over: Row = {}): Row => ({
   id: "i1",
@@ -225,5 +233,92 @@ describe("PayPal", () => {
     paypal.getPayPalOrder.mockResolvedValue({ ...approved, status: "PAYER_ACTION_REQUIRED" });
     expect(await completePayPalOrder(db, "ORDER")).toBe("failed");
     expect(paypal.capturePayPalOrder).not.toHaveBeenCalled();
+  });
+});
+
+describe("refundInvoice", () => {
+  const pack = (over: Row = {}) =>
+    invoice({
+      orders: null,
+      order_id: null,
+      status: "paid",
+      payoneer_ref: "paypal:CAP1",
+      notes: "Extra credits: 5 design credits",
+      created_at: "2026-01-10",
+      ...over,
+    });
+  const plan = (over: Row = {}) =>
+    pack({ amount: "59.00", notes: "Subscription: starter plan (10 designs/mo)", ...over });
+  const sub = (over: Row = {}): Row => ({
+    id: "s1",
+    client_id: "c1",
+    plan: "starter",
+    status: "active",
+    created_at: "2026-01-09",
+    ...over,
+  });
+
+  it("takes the credits and the money back once, however many times it arrives", async () => {
+    tables.invoices = [pack()];
+    tables.clients = [{ id: "c1", ltv: 60, credit_balance: 12 }];
+    const results = await Promise.all([1, 2, 3].map(() => refundInvoice(db, "i1")));
+    expect(results.map((r) => r.result).sort()).toEqual([
+      "already_refunded",
+      "already_refunded",
+      "refunded",
+    ]);
+    expect(tables.clients[0]).toMatchObject({ ltv: 35, credit_balance: 7, tier: "new" });
+    expect(tables.invoices[0].status).toBe("refunded");
+  });
+
+  it("takes only unused credits, and says how many were used", async () => {
+    tables.invoices = [pack()];
+    tables.clients = [{ id: "c1", ltv: 25, credit_balance: 2 }];
+    const { changes } = await refundInvoice(db, "i1");
+    expect(tables.clients[0]).toMatchObject({ ltv: 0, credit_balance: 0 });
+    expect(changes).toEqual(["2 of 5 credits taken back.", "3 were already used."]);
+  });
+
+  it("leaves the balance alone when nothing shows the payment was counted", async () => {
+    tables.invoices = [pack({ payoneer_ref: null })];
+    const { changes } = await refundInvoice(db, "i1");
+    expect(tables.clients[0]).toMatchObject({ ltv: 10, credit_balance: 2 });
+    expect(changes.join()).toContain("Check the credits");
+  });
+
+  it("ends the plan it paid for, and no other", async () => {
+    tables.invoices = [plan()];
+    tables.client_subscriptions = [
+      sub(),
+      sub({ id: "s2", plan: "pro" }),
+      sub({ id: "s3", client_id: "c2" }),
+      sub({ id: "s4", created_at: "2026-02-01" }),
+      sub({ id: "s5", status: "pending" }),
+    ];
+    await refundInvoice(db, "i1");
+    expect(tables.client_subscriptions.map((s) => s.status)).toEqual([
+      "cancelled",
+      "active",
+      "active",
+      "active",
+      "pending",
+    ]);
+  });
+
+  it("keeps a plan whose later month is paid, and ends it when that month is refunded", async () => {
+    const renewal = "Subscription renewal: starter plan (10 designs/mo)";
+    tables.invoices = [plan(), plan({ id: "i2", created_at: "2026-02-10", notes: renewal })];
+    tables.client_subscriptions = [sub()];
+    await refundInvoice(db, "i1");
+    expect(tables.client_subscriptions[0].status).toBe("active");
+    await refundInvoice(db, "i2");
+    expect(tables.client_subscriptions[0].status).toBe("cancelled");
+  });
+
+  it("does not refund an unpaid or missing invoice", async () => {
+    tables.invoices = [pack({ status: "pending" })];
+    expect((await refundInvoice(db, "i1")).result).toBe("not_refundable");
+    expect((await refundInvoice(db, "nope")).result).toBe("not_found");
+    expect(tables.clients[0].credit_balance).toBe(2);
   });
 });
