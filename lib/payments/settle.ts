@@ -107,15 +107,47 @@ export async function settleInvoice(
 
   await step("update the customer balance", async () => {
     if (!client?.id) return;
-    const ltv = Number(client.ltv ?? 0) + amount;
-    const update: Record<string, unknown> = {
-      ltv,
-      tier: ltv >= 500 ? "vip" : ltv >= 50 ? "active" : "new",
-    };
-    if (credits) update.credit_balance = Number(client.credit_balance ?? 0) + credits;
-    const { error } = await db.from("clients").update(update).eq("id", client.id);
-    if (error) throw new Error(error.message);
+    // Compare-and-set on a fresh read, retried. The customer may be spending
+    // credits, or paying another invoice, at this very moment, and writing back
+    // the balance read above would undo that.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const { data: row, error: rowErr } = await db
+        .from("clients")
+        .select("ltv, credit_balance")
+        .eq("id", client.id)
+        .maybeSingle();
+      if (rowErr) throw new Error(rowErr.message);
+      if (!row) throw new Error("customer record not found");
+      const ltv = Number(row.ltv ?? 0) + amount;
+      const update: Record<string, unknown> = {
+        ltv,
+        tier: ltv >= 500 ? "vip" : ltv >= 50 ? "active" : "new",
+      };
+      if (credits) update.credit_balance = Number(row.credit_balance ?? 0) + credits;
+      const { data: saved, error } = await db
+        .from("clients")
+        .update(update)
+        .eq("id", client.id)
+        .eq("ltv", row.ltv)
+        .eq("credit_balance", row.credit_balance)
+        .select("id");
+      if (error) throw new Error(error.message);
+      if (saved?.length) return;
+    }
+    throw new Error("the balance kept changing");
   });
+
+  // Paid, but the price no longer matches the plan or pack on sale. Someone has
+  // to decide what the customer gets, so say so instead of granting nothing.
+  const first = before.notes ?? "";
+  if (
+    (/^Extra credits:/i.test(first) && !credits) ||
+    (/^Subscription:/i.test(first) && !(plan && amount >= PLAN_CONFIG[plan].price))
+  ) {
+    await step("grant what was bought", async () => {
+      throw new Error("the invoice does not match a current plan or credit pack");
+    });
+  }
 
   if (plan && amount >= PLAN_CONFIG[plan].price) {
     await step("activate the plan", async () => {

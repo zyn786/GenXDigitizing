@@ -84,6 +84,28 @@ describe("settleInvoice", () => {
     expect(tables.clients[0].credit_balance).toBe(7);
   });
 
+  it("keeps credits the customer spent while the payment was settling", async () => {
+    tables.invoices = [invoice({ orders: null, notes: "Extra credits: 5 design credits — $25 one-time" })];
+    // The invoice was read with a balance of 2; one credit has been used since.
+    tables.clients = [{ id: "c1", ltv: 10, credit_balance: 1 }];
+    await settleInvoice(db, { invoiceId: "i1", method: "bank" });
+    expect(tables.clients[0].credit_balance).toBe(6);
+  });
+
+  it("counts two invoices paid at the same moment", async () => {
+    tables.invoices = [invoice(), invoice({ id: "i2", invoice_number: "INV-2" })];
+    await Promise.all(["i1", "i2"].map((invoiceId) => settleInvoice(db, { invoiceId, method: "bank" })));
+    expect(tables.clients[0].ltv).toBe(60);
+  });
+
+  it("warns the owner when a paid pack or plan cannot be granted", async () => {
+    for (const notes of ["Extra credits: 5 design credits — $1 one-time", "Subscription: starter plan (10 designs/mo)"]) {
+      owner.mockClear();
+      tables.invoices = [invoice({ orders: null, amount: "1.00", notes })];
+      expect(await settleInvoice(db, { invoiceId: "i1", method: "bank" })).toBe("paid");
+      expect(owner).toHaveBeenCalledWith(expect.objectContaining({ title: "Check invoice INV-1" }));
+    }
+  });
   it("starts the pending plan, and only that one", async () => {
     tables.invoices = [invoice({ orders: null, amount: 59, notes: "Subscription: starter plan (10 designs/mo) — $59/month" })];
     tables.client_subscriptions = [
