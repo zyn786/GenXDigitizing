@@ -503,7 +503,7 @@ function OrderRow({ order: o, now }: any) {
                 {o.order_number}
               </span>
               <span
-                className="rounded-md px-1.5 py-0.5 text-[11.5px] font-semibold"
+                className="rounded-md px-1.5 py-0.5 text-[12px] font-semibold"
                 style={{ background: `${tint}1A`, color: tint }}
               >
                 {p.label}

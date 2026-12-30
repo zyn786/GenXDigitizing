@@ -113,7 +113,7 @@ export function StatusPill({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex flex-shrink-0 items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[11.5px] font-semibold",
+        "inline-flex flex-shrink-0 items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[12px] font-semibold",
         STATUS_CLASS[status] ?? STATUS_CLASS.refunded
       )}
     >

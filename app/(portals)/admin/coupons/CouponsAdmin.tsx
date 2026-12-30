@@ -164,7 +164,7 @@ export function CouponsAdmin({ coupons: initialCoupons, redemptions, clients }) 
             <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label
-                  className="mb-1 block text-[11px] font-semibold"
+                  className="mb-1 block text-[12px] font-semibold"
                   style={{ color: "var(--txt2)" }}
                 >
                   Code
@@ -183,7 +183,7 @@ export function CouponsAdmin({ coupons: initialCoupons, redemptions, clients }) 
               </div>
               <div>
                 <label
-                  className="mb-1 block text-[11px] font-semibold"
+                  className="mb-1 block text-[12px] font-semibold"
                   style={{ color: "var(--txt2)" }}
                 >
                   Discount
@@ -218,7 +218,7 @@ export function CouponsAdmin({ coupons: initialCoupons, redemptions, clients }) 
               </div>
               <div>
                 <label
-                  className="mb-1 block text-[11px] font-semibold"
+                  className="mb-1 block text-[12px] font-semibold"
                   style={{ color: "var(--txt2)" }}
                 >
                   Min Files
@@ -302,7 +302,7 @@ export function CouponsAdmin({ coupons: initialCoupons, redemptions, clients }) 
                       {c.code}
                     </span>
                     <span
-                      className="rounded px-1.5 py-0.5 text-[10px] font-bold"
+                      className="rounded px-1.5 py-0.5 text-[12px] font-bold"
                       style={{
                         background:
                           c.discount_type === "percentage"
@@ -315,26 +315,26 @@ export function CouponsAdmin({ coupons: initialCoupons, redemptions, clients }) 
                       {c.discount_type === "percentage" ? "%" : "$"} off
                     </span>
                     {c.status !== "active" && (
-                      <span className="rounded bg-[#DC2626]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#DC2626]">
+                      <span className="rounded bg-[#DC2626]/10 px-1.5 py-0.5 text-[12px] font-bold uppercase text-[#DC2626]">
                         {c.status === "disabled" ? "Disabled" : c.status}
                       </span>
                     )}
                     {c.is_first_order_only && (
-                      <span className="rounded bg-[#F97316]/10 px-1 py-0.5 text-[9px] font-bold text-[#F97316]">
+                      <span className="rounded bg-[#F97316]/10 px-1 py-0.5 text-[12px] font-bold text-[#F97316]">
                         1st only
                       </span>
                     )}
                     {c.min_file_count > 0 && (
-                      <span className="rounded bg-gray-100 px-1 py-0.5 text-[9px] font-bold text-gray-500">
+                      <span className="rounded bg-gray-100 px-1 py-0.5 text-[12px] font-bold text-gray-500">
                         ≥{c.min_file_count} files
                       </span>
                     )}
-                    <span className="text-[10px]" style={{ color: "var(--txt3)" }}>
+                    <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
                       {redemptionCounts[c.id] || 0} used
                     </span>
                   </div>
                   {c.description && (
-                    <p className="mt-0.5 text-[11px]" style={{ color: "var(--txt2)" }}>
+                    <p className="mt-0.5 text-[12px]" style={{ color: "var(--txt2)" }}>
                       {c.description}
                     </p>
                   )}
@@ -375,7 +375,7 @@ export function CouponsAdmin({ coupons: initialCoupons, redemptions, clients }) 
               {showSend === c.id && (
                 <div className="w-full border-t pt-3" style={{ borderColor: "var(--border)" }}>
                   <p
-                    className="mb-2 flex items-center gap-1 text-[11px] font-semibold"
+                    className="mb-2 flex items-center gap-1 text-[12px] font-semibold"
                     style={{ color: "var(--txt2)" }}
                   >
                     <Users size={12} /> Send to client
@@ -386,7 +386,7 @@ export function CouponsAdmin({ coupons: initialCoupons, redemptions, clients }) 
                         key={client.id}
                         onClick={() => sendCoupon(c, client.id, client.userId)}
                         disabled={loading === "send-" + c.id}
-                        className="truncate rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition-all hover:bg-[var(--elevated)] disabled:opacity-50"
+                        className="truncate rounded-lg border px-2.5 py-1.5 text-left text-[12px] transition-all hover:bg-[var(--elevated)] disabled:opacity-50"
                         style={{ borderColor: "var(--border2)", color: "var(--txt2)" }}
                       >
                         {loading === "send-" + c.id ? (

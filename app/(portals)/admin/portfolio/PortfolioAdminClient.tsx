@@ -483,7 +483,7 @@ export function PortfolioAdminClient() {
           <p className="mt-4 text-xs" style={{ color: txt3 }}>
             Manual: Open Supabase SQL Editor → paste{" "}
             <code
-              className="rounded px-1.5 py-0.5 text-[11px]"
+              className="rounded px-1.5 py-0.5 text-[12px]"
               style={{ background: "var(--elevated)", color: txt2 }}
             >
               supabase/migrations/007_portfolio.sql
@@ -599,7 +599,7 @@ export function PortfolioAdminClient() {
                     <span>Client: {p.clientName}</span>
                   </>
                 )}
-                {!p.visible && <Badge className="text-[10px]">Hidden</Badge>}
+                {!p.visible && <Badge className="text-[12px]">Hidden</Badge>}
               </div>
             </div>
 
@@ -856,7 +856,7 @@ export function PortfolioAdminClient() {
                     {parseKeywords(keywordsText).map((kw) => (
                       <span
                         key={kw}
-                        className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                        className="rounded-full px-2 py-0.5 text-[12px] font-medium"
                         style={{
                           background: clr[0].bgSoft,
                           color: clr[0].text,
@@ -946,7 +946,7 @@ export function PortfolioAdminClient() {
                           <span className="text-xs font-medium" style={{ color: txt2 }}>
                             Drop or click to upload
                           </span>
-                          <span className="text-[10px]" style={{ color: txt3 }}>
+                          <span className="text-[12px]" style={{ color: txt3 }}>
                             PNG/JPG/WebP · max 4MB
                           </span>
                         </>
@@ -981,7 +981,7 @@ export function PortfolioAdminClient() {
                       <span className="text-xs font-medium" style={{ color: txt2 }}>
                         Drop or click to upload gallery images
                       </span>
-                      <span className="text-[10px]" style={{ color: txt3 }}>
+                      <span className="text-[12px]" style={{ color: txt3 }}>
                         PNG/JPG/WebP · up to 16MB each · multiple files OK
                       </span>
                     </div>
@@ -1047,7 +1047,7 @@ export function PortfolioAdminClient() {
                               </button>
                             </div>
                             <span
-                              className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[9px] font-semibold"
+                              className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[12px] font-semibold"
                               style={{
                                 background: img.isSewout
                                   ? "rgba(22,163,74,0.9)"

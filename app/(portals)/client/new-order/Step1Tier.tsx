@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { formatCurrency } from "@/lib/utils";
 import { Glyph } from "@/components/ui/Glyph";
 import { CheckCircle, ArrowRight } from "lucide-react";
 
@@ -85,7 +86,7 @@ export function Step1Tier({
     >
       <div className="mb-4">
         <label
-          className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider sm:text-[11px]"
+          className="mb-1.5 block text-[12px] font-semibold sm:text-[12px]"
           style={{ color: txt3 }}
         >
           Design name *
@@ -101,7 +102,7 @@ export function Step1Tier({
         <h3 className="mb-1 font-syne text-[15px] font-bold sm:text-sm" style={{ color: txt }}>
           Choose service & tier
         </h3>
-        <p className="mb-3 text-[12px] sm:text-[11px]" style={{ color: txt3 }}>
+        <p className="mb-3 text-[12px]" style={{ color: txt3 }}>
           Select a category and tier to continue
         </p>
         <div className="flex flex-col gap-2.5">
@@ -120,10 +121,7 @@ export function Step1Tier({
                   <span className="text-sm">
                     <Glyph e={m.emoji} />
                   </span>
-                  <span
-                    className="text-xs font-bold uppercase tracking-wider"
-                    style={{ color: m.text }}
-                  >
+                  <span className="text-xs font-bold" style={{ color: m.text }}>
                     {m.label}
                   </span>
                 </div>
@@ -150,22 +148,22 @@ export function Step1Tier({
                           </div>
                         )}
                         <div
-                          className="mb-0.5 pr-4 text-[11px] font-semibold leading-tight sm:text-[13px]"
+                          className="mb-0.5 pr-4 text-[12px] font-semibold leading-tight sm:text-[13px]"
                           style={{ color: s ? m.text : txt }}
                         >
                           {t.label}
                         </div>
-                        <div className="mb-1 text-[9px] sm:text-[10px]" style={{ color: txt3 }}>
+                        <div className="mb-1 text-[12px]" style={{ color: txt3 }}>
                           {t.size_desc}
                         </div>
                         <div
                           className="font-syne text-base font-bold sm:text-lg"
                           style={{ color: m.text }}
                         >
-                          ${Number(t.price).toFixed(0)}
+                          {formatCurrency(Number(t.price))}
                         </div>
                         <div
-                          className="mt-0.5 flex items-center gap-1 text-[9px] sm:text-[10px]"
+                          className="mt-0.5 flex items-center gap-1 text-[12px]"
                           style={{ color: txt3 }}
                         >
                           <span>{t.est_hours}</span>
@@ -189,7 +187,7 @@ export function Step1Tier({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label
-              className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider sm:text-[11px]"
+              className="mb-1.5 block text-[12px] font-semibold sm:text-[12px]"
               style={{ color: txt3 }}
             >
               Primary Format
@@ -206,7 +204,7 @@ export function Step1Tier({
           </div>
           <div>
             <label
-              className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider sm:text-[11px]"
+              className="mb-1.5 block text-[12px] font-semibold sm:text-[12px]"
               style={{ color: txt3 }}
             >
               Extra Formats <span style={{ color: GREEN.text }}>FREE</span>
@@ -229,7 +227,7 @@ export function Step1Tier({
                 {extras.map((f: any) => (
                   <span
                     key={f}
-                    className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px]"
+                    className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[12px]"
                     style={{
                       background: GREEN.bgSoft,
                       color: GREEN.text,
@@ -260,12 +258,12 @@ export function Step1Tier({
             {qty > 1 ? " × " + qty : ""}
           </span>
           <span className="font-syne text-xl font-bold" style={{ color: GREEN.text }}>
-            ${totalPrice.toFixed(0)}
+            {formatCurrency(totalPrice)}
           </span>
         </div>
       )}
       {(!designName.trim() || !sel) && (
-        <p className="mt-3 text-center text-[11px]" style={{ color: "#C2410C" }}>
+        <p className="mt-3 text-center text-[12px]" style={{ color: "#C2410C" }}>
           {!designName.trim() ? "Enter a design name" : !sel ? "Select a service tier" : ""}
         </p>
       )}
@@ -278,7 +276,7 @@ export function Step1Tier({
           cursor: sel && designName.trim() ? "pointer" : "not-allowed",
         }}
       >
-        Continue {sel && designName.trim() ? "— $" + totalPrice.toFixed(0) : ""}{" "}
+        Continue {sel && designName.trim() ? "for " + formatCurrency(totalPrice) : ""}{" "}
         <ArrowRight size={15} className="ml-1 inline" />
       </button>
     </div>

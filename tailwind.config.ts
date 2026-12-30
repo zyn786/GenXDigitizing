@@ -85,8 +85,8 @@ const config: Config = {
       // ── Typography Scale ──────────────────────────────────
       // Strict 10-step scale. Use these, not arbitrary text-[Npx].
       fontSize: {
-        "2xs": ["0.625rem", { lineHeight: "0.875rem", letterSpacing: "0.02em" }], // 10px — captions, overlines
-        xs: ["0.6875rem", { lineHeight: "1rem", letterSpacing: "0.01em" }], // 11px — small labels
+        "2xs": ["0.75rem", { lineHeight: "1rem" }], // 12px — captions, overlines
+        xs: ["0.75rem", { lineHeight: "1rem" }], // 12px — small labels
         sm: ["0.75rem", { lineHeight: "1.125rem" }], // 12px — small body
         base: ["0.8125rem", { lineHeight: "1.375rem" }], // 13px — body
         md: ["0.875rem", { lineHeight: "1.5rem" }], // 14px — large body

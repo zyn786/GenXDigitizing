@@ -5,6 +5,7 @@ import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { BTN_PRIMARY, FilterTabs, TH } from "@/components/portals/ListTools";
 import { createClient } from "@/lib/supabase/client";
 import {
   Plus,
@@ -128,7 +129,7 @@ function LeadCard({ lead, onClick }: { lead: any; onClick: () => void }) {
       <div className="mb-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div
-            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
+            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
             style={{ background: sc.bgSoft, color: sc.text, border: `1px solid ${sc.border}` }}
           >
             {getInitials(lead.contact_name)}
@@ -137,7 +138,7 @@ function LeadCard({ lead, onClick }: { lead: any; onClick: () => void }) {
             <div className="text-sm font-semibold" style={{ color: txt }}>
               {lead.contact_name}
             </div>
-            <div className="text-[11px]" style={{ color: txt2 }}>
+            <div className="text-[12px]" style={{ color: txt2 }}>
               {lead.company ?? lead.email}
             </div>
           </div>
@@ -155,19 +156,19 @@ function LeadCard({ lead, onClick }: { lead: any; onClick: () => void }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span
-            className="rounded-md border px-2 py-0.5 text-[10px] font-semibold"
+            className="rounded-md border px-2 py-0.5 text-[12px] font-semibold"
             style={{ background: sc.bgSoft, color: sc.text, borderColor: sc.border }}
           >
             <Glyph e={stage.icon} /> {stage.label}
           </span>
-          <span className="text-[10px] capitalize" style={{ color: txt2 }}>
+          <span className="text-[12px] capitalize" style={{ color: txt2 }}>
             {lead.source?.replace("_", " ")}
           </span>
           {/* An open lead with no owner is the one that goes unanswered. Flag it
               on the card so it is visible without opening anything. */}
           {!lead.assigned_to && lead.stage !== "lost" && lead.stage !== "won" && (
             <span
-              className="rounded-md border px-1.5 py-0.5 text-[9px] font-semibold"
+              className="rounded-md border px-1.5 py-0.5 text-[12px] font-semibold"
               style={{
                 background: clr[5].bgSoft,
                 color: clr[5].text,
@@ -246,10 +247,7 @@ function AddLeadModal({
           ["Deal Value ($)", "deal_value", "number", "250"],
         ].map(([label, key, type, placeholder]) => (
           <div key={key as string} className="mb-3">
-            <label
-              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-              style={{ color: txt2 }}
-            >
+            <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
               {label as string}
             </label>
             <input
@@ -263,10 +261,7 @@ function AddLeadModal({
         ))}
         <div className="mb-3 grid grid-cols-2 gap-2.5">
           <div>
-            <label
-              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-              style={{ color: txt2 }}
-            >
+            <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
               Source
             </label>
             <select
@@ -282,10 +277,7 @@ function AddLeadModal({
             </select>
           </div>
           <div>
-            <label
-              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-              style={{ color: txt2 }}
-            >
+            <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
               Stage
             </label>
             <select
@@ -302,10 +294,7 @@ function AddLeadModal({
           </div>
         </div>
         <div className="mb-4">
-          <label
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: txt2 }}
-          >
+          <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
             Notes
           </label>
           <textarea
@@ -390,7 +379,7 @@ function LostReasonModal({
               key={p}
               type="button"
               onClick={() => setReason(p)}
-              className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-all"
+              className="cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-all"
               style={{
                 background: reason === p ? clr[4].bgSoft : "var(--elevated)",
                 color: reason === p ? clr[4].text : txt2,
@@ -535,15 +524,15 @@ function LeadDetailModal({
               </h2>
               <div className="flex flex-wrap items-center gap-2.5">
                 <span
-                  className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold"
+                  className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-semibold"
                   style={{ background: sc.bgSoft, color: sc.text, borderColor: sc.border }}
                 >
                   <Glyph e={stage?.icon} /> {stage?.label}
                 </span>
-                <span className="text-[11px] font-medium capitalize" style={{ color: txt2 }}>
+                <span className="text-[12px] font-medium capitalize" style={{ color: txt2 }}>
                   {lead.source?.replace("_", " ") || "Unknown source"}
                 </span>
-                <span className="text-[11px]" style={{ color: txt2 }}>
+                <span className="text-[12px]" style={{ color: txt2 }}>
                   {formatDate(lead.created_at, { month: "long", day: "numeric", year: "numeric" })}
                 </span>
               </div>
@@ -552,13 +541,13 @@ function LeadDetailModal({
                   the one that goes unanswered. */}
               <div className="mt-3 flex items-center gap-2">
                 <UserCircle size={15} style={{ color: txt3, flexShrink: 0 }} />
-                <label className="text-[11px] font-semibold" style={{ color: txt3 }}>
+                <label className="text-[12px] font-semibold" style={{ color: txt3 }}>
                   Owner
                 </label>
                 <select
                   value={lead.assigned_to ?? ""}
                   onChange={(e) => onAssign(e.target.value)}
-                  className="cursor-pointer rounded-lg border px-2 py-1 text-[11px] font-medium outline-none"
+                  className="cursor-pointer rounded-lg border px-2 py-1 text-[12px] font-medium outline-none"
                   style={{
                     background: "var(--elevated)",
                     color: txt,
@@ -588,9 +577,7 @@ function LeadDetailModal({
                 color: clr[5].text,
               }}
             >
-              <div className="mb-0.5 text-[10px] font-bold uppercase tracking-wider">
-                Lost reason
-              </div>
+              <div className="mb-0.5 text-[12px] font-bold">Lost reason</div>
               <div className="text-[12px] font-medium">{lead.lost_reason}</div>
             </div>
           )}
@@ -602,10 +589,7 @@ function LeadDetailModal({
             >
               <Mail size={16} style={{ color: clr[0].icon, flexShrink: 0 }} />
               <div className="min-w-0">
-                <div
-                  className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
+                <div className="mb-0.5 text-[12px] font-semibold" style={{ color: txt3 }}>
                   Email
                 </div>
                 <a
@@ -624,10 +608,7 @@ function LeadDetailModal({
               >
                 <Building2 size={16} style={{ color: clr[4].icon, flexShrink: 0 }} />
                 <div className="min-w-0">
-                  <div
-                    className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider"
-                    style={{ color: txt3 }}
-                  >
+                  <div className="mb-0.5 text-[12px] font-semibold" style={{ color: txt3 }}>
                     Company
                   </div>
                   <div className="text-[12px] font-medium" style={{ color: txt }}>
@@ -643,10 +624,7 @@ function LeadDetailModal({
               >
                 <Globe size={16} style={{ color: clr[1].icon, flexShrink: 0 }} />
                 <div className="min-w-0">
-                  <div
-                    className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider"
-                    style={{ color: txt3 }}
-                  >
+                  <div className="mb-0.5 text-[12px] font-semibold" style={{ color: txt3 }}>
                     Country
                   </div>
                   <div className="text-[12px] font-medium" style={{ color: txt }}>
@@ -661,10 +639,7 @@ function LeadDetailModal({
             >
               <Calendar size={16} style={{ color: clr[2].icon, flexShrink: 0 }} />
               <div className="min-w-0">
-                <div
-                  className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
+                <div className="mb-0.5 text-[12px] font-semibold" style={{ color: txt3 }}>
                   Created
                 </div>
                 <div className="text-[12px] font-medium" style={{ color: txt }}>
@@ -691,10 +666,7 @@ function LeadDetailModal({
             >
               <div className="mb-2 flex items-center gap-1.5">
                 <FileText size={14} style={{ color: txt3 }} />
-                <span
-                  className="text-[11px] font-bold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
+                <span className="text-[12px] font-bold" style={{ color: txt3 }}>
                   Request Details
                 </span>
               </div>
@@ -724,10 +696,7 @@ function LeadDetailModal({
             <div className="mb-5">
               <div className="mb-2 flex items-center gap-1.5">
                 <Image size={14} style={{ color: txt3 }} />
-                <span
-                  className="text-[11px] font-bold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
+                <span className="text-[12px] font-bold" style={{ color: txt3 }}>
                   Artwork Preview
                 </span>
               </div>
@@ -779,10 +748,7 @@ function LeadDetailModal({
             <div className="mb-4">
               <div className="mb-2 flex items-center gap-1.5">
                 <FileText size={14} style={{ color: txt3 }} />
-                <span
-                  className="text-[11px] font-bold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
+                <span className="text-[12px] font-bold" style={{ color: txt3 }}>
                   Message
                 </span>
               </div>
@@ -802,10 +768,7 @@ function LeadDetailModal({
             <div className="mb-5">
               <div className="mb-2 flex items-center gap-1.5">
                 <Calendar size={14} style={{ color: txt3 }} />
-                <span
-                  className="text-[11px] font-bold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
+                <span className="text-[12px] font-bold" style={{ color: txt3 }}>
                   Timeline
                 </span>
               </div>
@@ -825,7 +788,7 @@ function LeadDetailModal({
                   return (
                     <div
                       key={ev.id}
-                      className="flex items-start gap-2.5 px-3.5 py-2.5 text-[11px]"
+                      className="flex items-start gap-2.5 px-3.5 py-2.5 text-[12px]"
                       style={{
                         borderBottom: i < events.length - 1 ? "1px solid var(--border)" : "none",
                       }}
@@ -839,7 +802,7 @@ function LeadDetailModal({
                         {ev.actor_label && <span style={{ color: txt3 }}> — {ev.actor_label}</span>}
                       </div>
                       <span
-                        className="flex-shrink-0 whitespace-nowrap text-[10px]"
+                        className="flex-shrink-0 whitespace-nowrap text-[12px]"
                         style={{ color: txt3 }}
                       >
                         {formatDate(ev.created_at, { month: "short", day: "numeric" })}
@@ -855,10 +818,7 @@ function LeadDetailModal({
             <div className="mb-5">
               <div className="mb-2 flex items-center gap-1.5">
                 <Calendar size={14} style={{ color: txt3 }} />
-                <span
-                  className="text-[11px] font-bold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
+                <span className="text-[12px] font-bold" style={{ color: txt3 }}>
                   Activity Log
                 </span>
               </div>
@@ -878,7 +838,7 @@ function LeadDetailModal({
                   return (
                     <div
                       key={i}
-                      className="flex items-center gap-2.5 px-3.5 py-2.5 text-[11px]"
+                      className="flex items-center gap-2.5 px-3.5 py-2.5 text-[12px]"
                       style={{
                         borderBottom:
                           i < activityLines.length - 1 ? "1px solid var(--border)" : "none",
@@ -893,7 +853,7 @@ function LeadDetailModal({
                       </span>
                       {date && (
                         <span
-                          className="flex-shrink-0 whitespace-nowrap text-[10px]"
+                          className="flex-shrink-0 whitespace-nowrap text-[12px]"
                           style={{ color: txt3 }}
                         >
                           {date.toLocaleDateString("en-US", { month: "short", day: "numeric" })} ·{" "}
@@ -911,10 +871,7 @@ function LeadDetailModal({
             <div className="mb-5">
               <div className="mb-2 flex items-center gap-1.5">
                 <FileText size={14} style={{ color: txt3 }} />
-                <span
-                  className="text-[11px] font-bold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
+                <span className="text-[12px] font-bold" style={{ color: txt3 }}>
                   Orders ({orders.length})
                 </span>
               </div>
@@ -925,7 +882,7 @@ function LeadDetailModal({
                 {orders.map((o, i) => (
                   <div
                     key={o.id}
-                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-[11px]"
+                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-[12px]"
                     style={{
                       borderBottom: i < orders.length - 1 ? "1px solid var(--border)" : "none",
                     }}
@@ -934,7 +891,7 @@ function LeadDetailModal({
                       <div className="font-semibold" style={{ color: txt }}>
                         {o.orderNumber}
                       </div>
-                      <div className="text-[10px]" style={{ color: txt2 }}>
+                      <div className="text-[12px]" style={{ color: txt2 }}>
                         {o.service}
                         {o.designName ? ` · ${o.designName}` : ""}
                       </div>
@@ -944,7 +901,7 @@ function LeadDetailModal({
                         ${o.price}
                       </span>
                       <span
-                        className="rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase"
+                        className="rounded border px-1.5 py-0.5 text-[12px] font-semibold uppercase"
                         style={{
                           background: "var(--elevated)",
                           color: txt2,
@@ -1099,7 +1056,7 @@ function SummaryItem({ label, value }: { label: string; value?: string }) {
   if (!value) return null;
   return (
     <div className="min-w-0">
-      <div className="text-[9px] font-bold uppercase tracking-wider" style={{ color: txt3 }}>
+      <div className="text-[12px] font-bold" style={{ color: txt3 }}>
         {label}
       </div>
       <div className="truncate text-[12px] font-medium" style={{ color: txt }} title={value}>
@@ -1211,14 +1168,14 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
           className="mb-4 rounded-xl p-3"
           style={{ background: clr[1].bgSoft, border: `1px solid ${clr[1].border}` }}
         >
-          <div className="text-[11px] font-semibold" style={{ color: clr[1].text }}>
+          <div className="text-[12px] font-semibold" style={{ color: clr[1].text }}>
             {lead.contact_name}
           </div>
-          <div className="text-[11px]" style={{ color: txt2 }}>
+          <div className="text-[12px]" style={{ color: txt2 }}>
             {lead.email} {lead.company ? `· ${lead.company}` : ""}
           </div>
           {parsedService && (
-            <div className="mt-0.5 text-[11px]" style={{ color: txt3 }}>
+            <div className="mt-0.5 text-[12px]" style={{ color: txt3 }}>
               Requested: {parsedService}
             </div>
           )}
@@ -1262,7 +1219,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
               <p className="truncate text-[12px] font-semibold" style={{ color: txt }}>
                 {artworkInfo?.name || "Artwork"}
               </p>
-              <p className="text-[10px]" style={{ color: txt3 }}>
+              <p className="text-[12px]" style={{ color: txt3 }}>
                 Attached to the order automatically
               </p>
             </div>
@@ -1285,10 +1242,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
         ) : (
           <div className="flex flex-col gap-3">
             <div>
-              <label
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: txt2 }}
-              >
+              <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
                 Service Tier *
               </label>
               <select
@@ -1318,17 +1272,14 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
                 ))}
               </select>
               {selectedTier && (
-                <div className="mt-1 text-[10px]" style={{ color: txt3 }}>
+                <div className="mt-1 text-[12px]" style={{ color: txt3 }}>
                   {selectedTier.size_desc} · {selectedTier.est_hours} est.
                 </div>
               )}
             </div>
 
             <div>
-              <label
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: txt2 }}
-              >
+              <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
                 Design Name *
               </label>
               <input
@@ -1343,10 +1294,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label
-                  className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt2 }}
-                >
+                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
                   Price ($) *
                 </label>
                 <input
@@ -1364,10 +1312,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
                 />
               </div>
               <div>
-                <label
-                  className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt2 }}
-                >
+                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
                   Turnaround
                 </label>
                 <select
@@ -1389,10 +1334,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label
-                  className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt2 }}
-                >
+                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
                   Width (in)
                 </label>
                 <input
@@ -1410,10 +1352,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
                 />
               </div>
               <div>
-                <label
-                  className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt2 }}
-                >
+                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
                   Height (in)
                 </label>
                 <input
@@ -1431,10 +1370,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
                 />
               </div>
               <div>
-                <label
-                  className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt2 }}
-                >
+                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
                   Colors
                 </label>
                 <input
@@ -1453,10 +1389,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
             </div>
 
             <div>
-              <label
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: txt2 }}
-              >
+              <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
                 Output Format
               </label>
               <select
@@ -1600,7 +1533,7 @@ function ContactLeadModal({ lead, onClose }: { lead: any; onClose: () => void })
             <h3 className="mb-0.5 font-syne text-lg font-bold" style={{ color: txt }}>
               Contact {lead.contact_name}
             </h3>
-            <p className="m-0 text-[11px]" style={{ color: txt2 }}>
+            <p className="m-0 text-[12px]" style={{ color: txt2 }}>
               {lead.email}
             </p>
           </div>
@@ -1613,10 +1546,7 @@ function ContactLeadModal({ lead, onClose }: { lead: any; onClose: () => void })
           </button>
         </div>
         <div className="mb-3.5">
-          <label
-            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
-            style={{ color: txt2 }}
-          >
+          <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: txt2 }}>
             Subject
           </label>
           <input
@@ -1627,17 +1557,14 @@ function ContactLeadModal({ lead, onClose }: { lead: any; onClose: () => void })
         </div>
         <div className="mb-4">
           <div className="mb-1.5 flex items-center justify-between">
-            <label
-              className="block text-[11px] font-semibold uppercase tracking-wider"
-              style={{ color: txt2 }}
-            >
+            <label className="block text-[12px] font-semibold" style={{ color: txt2 }}>
               Message
             </label>
             <button
               onClick={handleDraft}
               disabled={drafting || sending}
               type="button"
-              className="flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all active:scale-95 disabled:opacity-50"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-semibold transition-all active:scale-95 disabled:opacity-50"
               style={{
                 background: "var(--surface)",
                 borderColor: "var(--border2)",
@@ -1929,92 +1856,29 @@ export function LeadsUI({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Stat row + Add button */}
-      <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1 sm:gap-3 sm:pb-0">
-          {[
-            { label: "Total Leads", val: leads.length, icon: <Target size={14} />, ci: 0 },
-            {
-              label: "Active Pipeline",
-              val: leads.filter((l) => !["won", "lost"].includes(l.stage)).length,
-              icon: <TrendingUp size={14} />,
-              ci: 3,
-            },
-            {
-              label: "Won",
-              val: leads.filter((l) => l.stage === "won").length,
-              icon: <Trophy size={14} />,
-              ci: 1,
-            },
-          ].map((s) => {
-            const c = clr[s.ci];
-            return (
-              <div
-                key={s.label}
-                className="flex flex-shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5"
-                style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-              >
-                <span style={{ color: c.icon }}>
-                  <Glyph e={s.icon} />
-                </span>
-                <div>
-                  <div
-                    className="text-[9px] font-semibold uppercase tracking-wider"
-                    style={{ color: txt2 }}
-                  >
-                    {s.label}
-                  </div>
-                  <div className="font-syne text-base font-bold" style={{ color: "var(--txt)" }}>
-                    {s.val}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+      <div className="mb-4 flex flex-col-reverse gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <FilterTabs
+            label="Filter leads by stage"
+            value={stageFilter}
+            onChange={setStageFilter}
+            tabs={[
+              { key: "all", label: "All", count: leads.length },
+              ...STAGES.map((s) => ({
+                key: s.id,
+                label: s.label,
+                count: leads.filter((l) => l.stage === s.id).length,
+              })),
+            ]}
+          />
         </div>
         <button
+          type="button"
           onClick={() => setShowAdd(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 self-start rounded-xl border-none px-4 py-2.5 text-[13px] font-semibold text-white transition-all active:scale-95 sm:self-auto"
-          style={{ background: `${clr[4].bg}` }}
+          className={`${BTN_PRIMARY} self-start lg:self-auto`}
         >
-          <Plus size={14} /> Add Lead
+          <Plus size={15} aria-hidden="true" /> Add lead
         </button>
-      </div>
-
-      {/* Stage filter tabs */}
-      <div className="scrollbar-none mb-4 flex gap-1.5 overflow-x-auto pb-1">
-        {[{ id: "all", label: "All Leads", ci: 0 } as any, ...STAGES].map((f) => {
-          const fc = f.id === "all" ? clr[0] : clr[STAGES.find((s) => s.id === f.id)!.ci];
-          const isActive = stageFilter === f.id;
-          const count =
-            f.id === "all" ? leads.length : leads.filter((l) => l.stage === f.id).length;
-          return (
-            <button
-              key={f.id}
-              onClick={() => setStageFilter(f.id)}
-              className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[11px] font-semibold transition-all active:scale-95"
-              style={{
-                background: isActive ? fc.bgSoft : "var(--elevated)",
-                borderColor: isActive ? fc.border : "var(--border2)",
-                color: isActive ? fc.text : txt2,
-              }}
-            >
-              <span className="text-xs">
-                <Glyph e={f.icon || "📋"} />
-              </span>
-              <span>{f.label}</span>
-              <span
-                className="rounded-full px-1.5 py-0.5 text-[10px] font-bold"
-                style={{
-                  background: isActive ? fc.bgSoft : "var(--elevated)",
-                  color: isActive ? fc.text : txt3,
-                }}
-              >
-                {count}
-              </span>
-            </button>
-          );
-        })}
       </div>
 
       {/* Mobile: cards */}
@@ -2030,118 +1894,79 @@ export function LeadsUI({
         )}
       </div>
 
-      {/* Desktop: table */}
-      <div
-        className="hidden overflow-hidden rounded-xl sm:block"
-        style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-      >
-        <div
-          className="grid border-b px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider"
-          style={{
-            gridTemplateColumns: "minmax(160px,2fr) minmax(160px,1fr) 90px 110px 130px",
-            gap: 8,
-            background: "var(--elevated)",
-            color: txt3,
-            borderColor: "var(--border)",
-          }}
-        >
-          <span>Name</span>
-          <span>Company / Email</span>
-          <span>Source</span>
-          <span>Stage</span>
-          <span className="text-right">Actions</span>
-        </div>
-
+      <div className="hidden overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] sm:block">
         {filteredLeads.length === 0 ? (
-          <div className="py-16 text-center text-sm font-medium" style={{ color: txt3 }}>
+          <p className="py-16 text-center text-sm text-[var(--txt2)]">
             {stageFilter === "all"
-              ? "No leads yet. New contact form submissions will appear here."
+              ? "No leads yet. Messages from the contact form appear here."
               : "No leads in this stage."}
-          </div>
+          </p>
         ) : (
-          filteredLeads.map((lead) => {
-            const stage = STAGES.find((s) => s.id === lead.stage);
-            const sc = clr[stage?.ci ?? 4];
-            return (
-              <div
-                key={lead.id}
-                onClick={() => setSelectedLead(lead)}
-                className="grid cursor-pointer items-center transition-colors"
-                style={{
-                  gridTemplateColumns: "minmax(160px,2fr) minmax(160px,1fr) 90px 110px 130px",
-                  gap: 8,
-                  padding: "12px 16px",
-                  fontSize: 12,
-                  borderBottom: "1px solid var(--border)",
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "var(--elevated)")}
-                onMouseLeave={(e) => (e.currentTarget.style.background = "")}
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <div
-                    className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
-                    style={{
-                      background: sc.bgSoft,
-                      color: sc.text,
-                      border: `1px solid ${sc.border}`,
-                    }}
+          <table className="w-full border-collapse">
+            <thead>
+              <tr>
+                {["Name", "Company", "Added", "Owner", "Stage"].map((h) => (
+                  <th key={h} className={TH}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border)]">
+              {filteredLeads.map((lead) => {
+                const owner = staff.find((p) => p.id === lead.assigned_to);
+                return (
+                  <tr
+                    key={lead.id}
+                    onClick={() => setSelectedLead(lead)}
+                    className="cursor-pointer transition-colors hover:bg-[var(--elevated)]"
                   >
-                    {getInitials(lead.contact_name)}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate font-semibold" style={{ color: txt }}>
-                      {lead.contact_name}
-                    </div>
-                    {lead.notes && (
-                      <div className="max-w-[200px] truncate text-[10px]" style={{ color: txt3 }}>
-                        {lead.notes.slice(0, 60)}
-                        {lead.notes.length > 60 ? "…" : ""}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="min-w-0">
-                  <div className="truncate font-medium" style={{ color: txt2 }}>
-                    {lead.company || "—"}
-                  </div>
-                  <div className="truncate text-[10px]" style={{ color: txt3 }}>
-                    {lead.email || "—"}
-                  </div>
-                </div>
-                <span className="text-[11px] font-medium capitalize" style={{ color: txt2 }}>
-                  {lead.source?.replace("_", " ") || "—"}
-                </span>
-                <span
-                  className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-semibold"
-                  style={{ background: sc.bgSoft, color: sc.text, borderColor: sc.border }}
-                >
-                  <Glyph e={stage?.icon} /> {stage?.label}
-                </span>
-                <div className="flex items-center justify-end gap-1">
-                  <select
-                    value={lead.stage}
-                    onClick={(e) => e.stopPropagation()}
-                    onChange={(e) => moveLead(lead.id, e.target.value)}
-                    className="max-w-[110px] cursor-pointer rounded-md border px-1.5 py-1 text-[10px] font-medium outline-none"
-                    style={{
-                      background: "var(--elevated)",
-                      color: txt2,
-                      borderColor: "var(--border2)",
-                    }}
-                  >
-                    {STAGES.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="whitespace-nowrap text-[9px]" style={{ color: txt3 }}>
-                    {formatDate(lead.created_at, { month: "short", day: "numeric" })}
-                  </span>
-                </div>
-              </div>
-            );
-          })
+                    <td className="max-w-[260px] px-4 py-3">
+                      <button
+                        type="button"
+                        className="block max-w-full truncate text-left text-sm font-semibold text-[var(--txt)]"
+                      >
+                        {lead.contact_name || lead.email || "No name"}
+                      </button>
+                      <span className="block truncate text-[13px] text-[var(--txt2)]">
+                        {lead.email || "—"}
+                      </span>
+                    </td>
+                    <td className="max-w-[220px] truncate px-4 py-3 text-sm text-[var(--txt2)]">
+                      {lead.company || "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-sm text-[var(--txt2)]">
+                      {formatDate(lead.created_at, { month: "short", day: "numeric" })}
+                      <span className="block text-[13px] capitalize">
+                        {lead.source?.replace(/_/g, " ")}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-[var(--txt2)]">
+                      {owner
+                        ? owner.full_name || owner.email
+                        : lead.assigned_to
+                          ? "Assigned"
+                          : "Nobody"}
+                    </td>
+                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                      <select
+                        value={lead.stage}
+                        onChange={(e) => moveLead(lead.id, e.target.value)}
+                        aria-label={`Stage of ${lead.contact_name || lead.email || "lead"}`}
+                        className="min-h-[40px] w-[150px] cursor-pointer rounded-lg border border-[var(--border2)] bg-[var(--surface)] px-2.5 text-[13px] text-[var(--txt)]"
+                      >
+                        {STAGES.map((st) => (
+                          <option key={st.id} value={st.id}>
+                            {st.label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
       </div>
 

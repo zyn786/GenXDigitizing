@@ -72,7 +72,7 @@ function SLABadge({ deadline, turnaround }: { deadline: string; turnaround: stri
       style={{
         padding: "2px 10px",
         borderRadius: 20,
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: 600,
         background: `${col}18`,
         color: col,
@@ -258,7 +258,7 @@ export function DesignerTasksClient({
         >
           <button
             onClick={() => setFilter("all")}
-            className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
+            className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[12px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
             style={{
               background: filter === "all" ? "#2563EB" : "var(--elevated)",
               color: filter === "all" ? "#fff" : txt2,
@@ -266,7 +266,7 @@ export function DesignerTasksClient({
               boxShadow: filter === "all" ? "0 2px 12px rgba(37,99,235,0.20)" : "none",
             }}
           >
-            <Glyph e="📋" /> All <span className="text-[10px] opacity-75">({counts.all})</span>
+            <Glyph e="📋" /> All <span className="text-[12px] opacity-75">({counts.all})</span>
           </button>
           {[
             { key: "urgent", label: "Urgent", icon: "🔥", c: PC.urgent },
@@ -278,7 +278,7 @@ export function DesignerTasksClient({
               <button
                 key={tab.key}
                 onClick={() => setFilter(isActive ? "all" : tab.key)}
-                className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
+                className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[12px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
                 style={{
                   background: isActive ? tab.c.bg : tab.c.bgSoft,
                   color: isActive ? "#fff" : tab.c.text,
@@ -287,7 +287,7 @@ export function DesignerTasksClient({
                 }}
               >
                 <Glyph e={tab.icon} /> {tab.label}{" "}
-                <span className="text-[10px] opacity-80">({counts[tab.key]})</span>
+                <span className="text-[12px] opacity-80">({counts[tab.key]})</span>
               </button>
             );
           })}
@@ -380,7 +380,7 @@ export function DesignerTasksClient({
                             {o.order_number}
                           </span>
                           <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                            className="rounded-full px-2 py-0.5 text-[12px] font-semibold"
                             style={{
                               background: pr.bgSoft,
                               color: pr.text,
@@ -390,7 +390,7 @@ export function DesignerTasksClient({
                             {o.turnaround}
                           </span>
                           <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                            className="rounded-full px-2 py-0.5 text-[12px] font-medium"
                             style={{
                               background: "var(--elevated)",
                               color: txt2,
@@ -413,7 +413,7 @@ export function DesignerTasksClient({
                         >
                           <span>{o.service_tiers?.label ?? ""}</span>
                           <span
-                            className="rounded px-1.5 py-0.5 font-mono text-[10px]"
+                            className="rounded px-1.5 py-0.5 font-mono text-[12px]"
                             style={{ background: "var(--elevated)", color: txt3 }}
                           >
                             {o.output_format}
@@ -424,7 +424,7 @@ export function DesignerTasksClient({
                         </div>
                         {!isOpen && o.placement_notes && (
                           <p
-                            className="mt-1.5 max-w-[280px] truncate text-[11px]"
+                            className="mt-1.5 max-w-[280px] truncate text-[12px]"
                             style={{ color: txt3 }}
                           >
                             <Glyph e="📝" /> {o.placement_notes}
@@ -495,10 +495,7 @@ export function DesignerTasksClient({
                       )}
                       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                          <p
-                            className="mb-2 text-[10px] font-semibold uppercase tracking-wider"
-                            style={{ color: txt3 }}
-                          >
+                          <p className="mb-2 text-[12px] font-semibold" style={{ color: txt3 }}>
                             Order Details
                           </p>
                           {[
@@ -522,10 +519,7 @@ export function DesignerTasksClient({
                           ))}
                         </div>
                         <div>
-                          <p
-                            className="mb-2 text-[10px] font-semibold uppercase tracking-wider"
-                            style={{ color: txt3 }}
-                          >
+                          <p className="mb-2 text-[12px] font-semibold" style={{ color: txt3 }}>
                             Artwork Files
                           </p>
                           {artwork.length === 0 ? (
@@ -583,7 +577,7 @@ export function DesignerTasksClient({
                                     >
                                       {f.file_name}
                                     </p>
-                                    <p className="text-[10px]" style={{ color: txt3 }}>
+                                    <p className="text-[12px]" style={{ color: txt3 }}>
                                       Artwork
                                     </p>
                                   </div>
@@ -599,7 +593,7 @@ export function DesignerTasksClient({
                                           previewKind(f.file_name) as "image" | "pdf"
                                         );
                                       }}
-                                      className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                      className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium"
                                       style={{
                                         background: "var(--surface)",
                                         border: "1px solid var(--border2)",
@@ -614,7 +608,7 @@ export function DesignerTasksClient({
                                     onClick={() =>
                                       downloadFile(f.signed_url || f.file_url, f.file_name)
                                     }
-                                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium"
                                     style={{
                                       background: "var(--surface)",
                                       border: "1px solid var(--border2)",
@@ -642,10 +636,7 @@ export function DesignerTasksClient({
                               className="mb-4 pt-3"
                               style={{ borderTop: "1px solid var(--border)" }}
                             >
-                              <p
-                                className="mb-2 text-[10px] font-semibold uppercase tracking-wider"
-                                style={{ color: txt3 }}
-                              >
+                              <p className="mb-2 text-[12px] font-semibold" style={{ color: txt3 }}>
                                 Your Output Files
                               </p>
                               {outputs.map((f: any) => (
@@ -686,7 +677,7 @@ export function DesignerTasksClient({
                                     )}
                                     {f.format && (
                                       <span
-                                        className="flex-shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px]"
+                                        className="flex-shrink-0 rounded px-1.5 py-0.5 font-mono text-[12px]"
                                         style={{ background: "var(--elevated2)", color: txt3 }}
                                       >
                                         {f.format}
@@ -699,7 +690,7 @@ export function DesignerTasksClient({
                                       >
                                         {f.file_name}
                                       </p>
-                                      <p className="text-[10px]" style={{ color: txt3 }}>
+                                      <p className="text-[12px]" style={{ color: txt3 }}>
                                         Output file
                                       </p>
                                     </div>
@@ -715,7 +706,7 @@ export function DesignerTasksClient({
                                             previewKind(f.file_name) as "image" | "pdf"
                                           );
                                         }}
-                                        className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                        className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium"
                                         style={{
                                           background: "var(--surface)",
                                           border: "1px solid var(--border2)",
@@ -730,7 +721,7 @@ export function DesignerTasksClient({
                                       onClick={() =>
                                         downloadFile(f.signed_url || f.file_url, f.file_name)
                                       }
-                                      className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                      className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium"
                                       style={{
                                         background: "var(--surface)",
                                         border: "1px solid var(--border2)",
@@ -743,7 +734,7 @@ export function DesignerTasksClient({
                                     <button
                                       onClick={() => deleteFile(f.id, o.id)}
                                       disabled={deleting === f.id}
-                                      className="rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                      className="rounded-lg px-3 py-1.5 text-[12px] font-medium"
                                       style={{
                                         background: "rgba(220,38,38,0.08)",
                                         border: "1px solid rgba(220,38,38,0.20)",
@@ -782,7 +773,7 @@ export function DesignerTasksClient({
                                 QA Review — Pending
                               </div>
                               <div
-                                className="text-[11px]"
+                                className="text-[12px]"
                                 style={{ color: "#92400E", opacity: 0.8 }}
                               >
                                 Admin is reviewing your work.
@@ -809,7 +800,7 @@ export function DesignerTasksClient({
                                 Design Approved
                               </div>
                               <div
-                                className="text-[11px]"
+                                className="text-[12px]"
                                 style={{ color: "#0E7490", opacity: 0.8 }}
                               >
                                 Pending client release by admin.
@@ -836,7 +827,7 @@ export function DesignerTasksClient({
                                 Released to Client
                               </div>
                               <div
-                                className="text-[11px]"
+                                className="text-[12px]"
                                 style={{ color: "#047857", opacity: 0.8 }}
                               >
                                 Your work has been delivered.
@@ -877,7 +868,7 @@ export function DesignerTasksClient({
               Completed Orders
             </span>
             <span
-              className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+              className="rounded-full px-2 py-0.5 text-[12px] font-semibold"
               style={{
                 background: "rgba(16,185,129,0.10)",
                 color: "#047857",
@@ -915,7 +906,7 @@ export function DesignerTasksClient({
                           {o.order_number}
                         </span>
                         <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                          className="rounded-full px-2 py-0.5 text-[12px] font-semibold"
                           style={{
                             background: "rgba(16,185,129,0.10)",
                             color: "#047857",
@@ -934,14 +925,14 @@ export function DesignerTasksClient({
                       >
                         <span>{o.service_tiers?.label ?? ""}</span>
                         <span
-                          className="rounded px-1.5 py-0.5 font-mono text-[10px]"
+                          className="rounded px-1.5 py-0.5 font-mono text-[12px]"
                           style={{ background: "var(--elevated)", color: txt3 }}
                         >
                           {o.output_format}
                         </span>
                         {o.reviews?.length > 0 && (
                           <span
-                            className="inline-flex items-center gap-1 text-[11px]"
+                            className="inline-flex items-center gap-1 text-[12px]"
                             style={{ color: "#D97706" }}
                           >
                             <Star size={10} fill="#D97706" /> {o.reviews[0]?.stars || "—"}
@@ -949,7 +940,7 @@ export function DesignerTasksClient({
                         )}
                       </div>
                     </div>
-                    <span className="flex-shrink-0 text-[10px]" style={{ color: txt3 }}>
+                    <span className="flex-shrink-0 text-[12px]" style={{ color: txt3 }}>
                       {o.delivered_at
                         ? formatDate(o.delivered_at, { month: "short", day: "numeric" })
                         : ""}
@@ -1014,7 +1005,7 @@ export function DesignerTasksClient({
                     </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <span
-                        className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                        className="rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
                         style={{
                           background: "rgba(16,185,129,0.10)",
                           color: "#047857",
@@ -1029,7 +1020,7 @@ export function DesignerTasksClient({
                           TURNAROUND_OPTIONS.standard;
                         return (
                           <span
-                            className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                            className="rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
                             style={{
                               background: `${tt.color}18`,
                               color: tt.color,
@@ -1041,7 +1032,7 @@ export function DesignerTasksClient({
                         );
                       })()}
                       {completedModal.delivered_at && (
-                        <span className="text-[10px]" style={{ color: txt3 }}>
+                        <span className="text-[12px]" style={{ color: txt3 }}>
                           {formatDate(completedModal.delivered_at, {
                             month: "short",
                             day: "numeric",
@@ -1072,10 +1063,7 @@ export function DesignerTasksClient({
                   className="rounded-xl p-4"
                   style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
                 >
-                  <p
-                    className="mb-3 text-[10px] font-semibold uppercase tracking-wider"
-                    style={{ color: txt3 }}
-                  >
+                  <p className="mb-3 text-[12px] font-semibold" style={{ color: txt3 }}>
                     Order Details
                   </p>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-2">
@@ -1088,7 +1076,7 @@ export function DesignerTasksClient({
                       ["Design Name", completedModal.design_name ?? "—"],
                     ].map(([l, v]) => (
                       <div key={l}>
-                        <p className="text-[10px]" style={{ color: txt3 }}>
+                        <p className="text-[12px]" style={{ color: txt3 }}>
                           {l}
                         </p>
                         <p className="text-[13px] font-medium" style={{ color: txt }}>
@@ -1110,15 +1098,12 @@ export function DesignerTasksClient({
                       className="rounded-xl p-4"
                       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
                     >
-                      <p
-                        className="mb-3 text-[10px] font-semibold uppercase tracking-wider"
-                        style={{ color: txt3 }}
-                      >
+                      <p className="mb-3 text-[12px] font-semibold" style={{ color: txt3 }}>
                         Files ({allFiles.length})
                       </p>
                       {artwork.length > 0 && (
                         <div className="mb-3">
-                          <p className="mb-1.5 text-[10px] font-semibold" style={{ color: txt3 }}>
+                          <p className="mb-1.5 text-[12px] font-semibold" style={{ color: txt3 }}>
                             Artwork
                           </p>
                           {artwork.map((f: any) => (
@@ -1176,7 +1161,7 @@ export function DesignerTasksClient({
                                         previewKind(f.file_name) as "image" | "pdf"
                                       )
                                     }
-                                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium"
                                     style={{
                                       background: "var(--surface)",
                                       border: "1px solid var(--border2)",
@@ -1191,7 +1176,7 @@ export function DesignerTasksClient({
                                   onClick={() =>
                                     downloadFile(f.signed_url || f.file_url, f.file_name)
                                   }
-                                  className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                  className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium"
                                   style={{
                                     background: "var(--surface)",
                                     border: "1px solid var(--border2)",
@@ -1208,7 +1193,7 @@ export function DesignerTasksClient({
                       )}
                       {outputs.length > 0 && (
                         <div>
-                          <p className="mb-1.5 text-[10px] font-semibold" style={{ color: txt3 }}>
+                          <p className="mb-1.5 text-[12px] font-semibold" style={{ color: txt3 }}>
                             Output Files
                           </p>
                           {outputs.map((f: any) => (
@@ -1244,7 +1229,7 @@ export function DesignerTasksClient({
                                 )}
                                 {f.format && (
                                   <span
-                                    className="flex-shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px]"
+                                    className="flex-shrink-0 rounded px-1.5 py-0.5 font-mono text-[12px]"
                                     style={{ background: "var(--elevated2)", color: txt3 }}
                                   >
                                     {f.format}
@@ -1267,7 +1252,7 @@ export function DesignerTasksClient({
                                         previewKind(f.file_name) as "image" | "pdf"
                                       )
                                     }
-                                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium"
                                     style={{
                                       background: "var(--surface)",
                                       border: "1px solid var(--border2)",
@@ -1282,7 +1267,7 @@ export function DesignerTasksClient({
                                   onClick={() =>
                                     downloadFile(f.signed_url || f.file_url, f.file_name)
                                   }
-                                  className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium"
+                                  className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium"
                                   style={{
                                     background: "var(--surface)",
                                     border: "1px solid var(--border2)",
@@ -1307,10 +1292,7 @@ export function DesignerTasksClient({
                     className="rounded-xl p-4"
                     style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
                   >
-                    <p
-                      className="mb-3 text-[10px] font-semibold uppercase tracking-wider"
-                      style={{ color: txt3 }}
-                    >
+                    <p className="mb-3 text-[12px] font-semibold" style={{ color: txt3 }}>
                       Client Review
                     </p>
                     <div className="mb-2 flex items-center gap-1.5">
@@ -1340,7 +1322,7 @@ export function DesignerTasksClient({
                       </p>
                     )}
                     {completedModal.reviews[0]?.created_at && (
-                      <p className="mt-2 text-[10px]" style={{ color: txt3 }}>
+                      <p className="mt-2 text-[12px]" style={{ color: txt3 }}>
                         Reviewed{" "}
                         {formatDate(completedModal.reviews[0].created_at, {
                           month: "long",
@@ -1375,7 +1357,7 @@ export function DesignerTasksClient({
             >
               {previewFile.kind === "pdf" && (
                 <span
-                  className="rounded px-1.5 py-0.5 text-[9px] font-extrabold text-white"
+                  className="rounded px-1.5 py-0.5 text-[12px] font-extrabold text-white"
                   style={{ background: "#DC2626", letterSpacing: "0.04em" }}
                 >
                   PDF
@@ -1390,7 +1372,7 @@ export function DesignerTasksClient({
               </span>
               <button
                 onClick={() => saveFile(previewFile.url, previewFile.name)}
-                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-semibold"
+                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-semibold"
                 style={{
                   background: "var(--elevated)",
                   borderColor: "var(--border2)",
@@ -1470,7 +1452,7 @@ export function DesignerTasksClient({
                 <h3 className="font-syne text-lg font-bold" style={{ color: txt }}>
                   Upload Files
                 </h3>
-                <p className="mt-0.5 text-[11px]" style={{ color: txt3 }}>
+                <p className="mt-0.5 text-[12px]" style={{ color: txt3 }}>
                   Order {uploadModal.orderNumber}
                 </p>
               </div>
@@ -1528,7 +1510,7 @@ export function DesignerTasksClient({
                   ? `${uploadFiles.length} file(s) selected`
                   : "Click or drag & drop"}
               </p>
-              <p className="text-[11px]" style={{ color: txt3 }}>
+              <p className="text-[12px]" style={{ color: txt3 }}>
                 All image & digitizing formats
               </p>
             </div>
@@ -1549,7 +1531,7 @@ export function DesignerTasksClient({
                     >
                       {f.file.name}
                     </span>
-                    <span className="flex-shrink-0 text-[10px]" style={{ color: txt3 }}>
+                    <span className="flex-shrink-0 text-[12px]" style={{ color: txt3 }}>
                       {(f.file.size / 1024).toFixed(0)}KB
                     </span>
                     <select
@@ -1559,13 +1541,13 @@ export function DesignerTasksClient({
                           prev.map((x) => (x.id === f.id ? { ...x, format: e.target.value } : x))
                         );
                       }}
-                      className="flex-shrink-0 rounded-lg px-2 py-1 text-[11px] font-semibold"
+                      className="flex-shrink-0 rounded-lg px-2 py-1 text-[12px] font-semibold"
                       style={{
                         background: "var(--surface)",
                         border: "1px solid var(--border2)",
                         color: txt,
                         cursor: "pointer",
-                        fontSize: 11,
+                        fontSize: 12,
                       }}
                     >
                       {OUTPUT_FORMATS.map((fmt) => (
