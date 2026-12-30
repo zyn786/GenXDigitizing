@@ -18,6 +18,9 @@ or in parts, the invoice becomes refunded, unused credits from that pack are tak
 back, and the plan it paid for ends unless a later month is paid. A partial refund
 changes nothing except that you get an alert.
 
+For bank, Wise, Payoneer or cash, send the money back yourself, then use
+**Mark refunded** in admin Invoices. The button sends no money.
+
 ## Turn on PayPal
 
 1. At developer.paypal.com, open **Apps & Credentials** and create an app. Start with **Sandbox**.
