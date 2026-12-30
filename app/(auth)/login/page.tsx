@@ -29,14 +29,14 @@ function Logo() {
         height={40}
         className="w-auto"
       />
-      <div className="text-[12px] text-[var(--txt3)]">Sign in to your portal</div>
+      <div className="text-[11px] text-[var(--txt3)]">Sign in to your portal</div>
     </div>
   );
 }
 
 function RegisterLink() {
   return (
-    <p className="mt-4 text-center text-[12px] text-[var(--txt3)]">
+    <p className="mt-4 text-center text-xs text-[var(--txt3)]">
       New client?{" "}
       <Link href="/register" className="text-[#2563EB] hover:underline">
         Create a free account
@@ -270,12 +270,12 @@ function LoginForm() {
           {!magicMode && (
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <label className="block text-[12px] font-medium uppercase tracking-[0.04em] text-[var(--txt3)]">
+                <label className="block text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--txt3)]">
                   Password
                 </label>
                 <Link
                   href="/forgot-password"
-                  className="text-[12px] text-[#2563EB] hover:underline"
+                  className="text-[11px] text-[#2563EB] hover:underline"
                 >
                   Forgot?
                 </Link>
@@ -304,7 +304,7 @@ function LoginForm() {
                 </button>
               </div>
               {fieldErr.password && (
-                <p className="mt-1 text-[12px] text-[#FB7185]">{fieldErr.password}</p>
+                <p className="mt-1 text-[11px] text-[#FB7185]">{fieldErr.password}</p>
               )}
             </div>
           )}
@@ -315,7 +315,7 @@ function LoginForm() {
 
           <div className="my-0.5 flex items-center gap-2.5">
             <div className="h-px flex-1 bg-[var(--border2)]" />
-            <span className="text-[12px] text-[var(--txt3)]">or</span>
+            <span className="text-[11px] text-[var(--txt3)]">or</span>
             <div className="h-px flex-1 bg-[var(--border2)]" />
           </div>
 

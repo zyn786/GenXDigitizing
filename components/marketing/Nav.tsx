@@ -9,7 +9,6 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { SITE_INFO, SITE_CLAIMS } from "@/lib/site-config";
-import { LinkButton } from "@/components/ui/LinkButton";
 import { useMaybeSignedIn } from "@/hooks/useMaybeSignedIn";
 import dynamic from "next/dynamic";
 import {
@@ -79,9 +78,18 @@ const NavAccount = dynamic(() => import("./NavAccount").then((m) => m.NavAccount
 
 function GuestLinks() {
   return (
-    <LinkButton href="/login" variant="outline" className="min-h-[38px] px-4 text-[13px]">
-      Sign in
-    </LinkButton>
+    <>
+      <Link href="/login" className="no-underline">
+        <Button variant="ghost" size="sm" leftIcon={<LogIn size={14} />}>
+          Sign In
+        </Button>
+      </Link>
+      <Link href="/register" className="no-underline">
+        <Button variant="ghost" size="sm" leftIcon={<UserPlus size={14} />}>
+          Register
+        </Button>
+      </Link>
+    </>
   );
 }
 
@@ -197,7 +205,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
           </a>
           <AuthButtons />
           <Link href="/upload">
-            <Button variant="grad" size="sm" className="text-[12px]">
+            <Button variant="grad" size="sm">
               Get a Free Quote
             </Button>
           </Link>
@@ -226,7 +234,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
         <div className="hidden items-center gap-1.5 md:flex lg:hidden">
           <AuthButtons />
           <Link href="/upload">
-            <Button variant="grad" size="sm" className="px-3 text-[12px]">
+            <Button variant="grad" size="sm" className="px-3 text-[11px]">
               Order
             </Button>
           </Link>
@@ -424,7 +432,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                   >
                     <UserPlus size={16} />
                     Register
-                    <span className="ml-auto rounded-full bg-[#2563EB]/10 px-2 py-0.5 text-[12px] font-semibold text-[#2563EB]">
+                    <span className="ml-auto rounded-full bg-[#2563EB]/10 px-2 py-0.5 text-[10px] font-semibold text-[#2563EB]">
                       Start Free
                     </span>
                   </Link>
@@ -435,48 +443,48 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                       <div className="flex items-center gap-2.5 rounded-xl bg-white/50 p-2">
                         <Star size={16} className="flex-shrink-0 fill-[#F59E0B] text-[#F59E0B]" />
                         <div>
-                          <p className="text-[12px] font-bold text-[var(--txt)]">
+                          <p className="text-xs font-bold text-[var(--txt)]">
                             {SITE_CLAIMS.price.value}
                           </p>
-                          <p className="text-[12px] text-[var(--txt3)]">Standard designs</p>
+                          <p className="text-[10px] text-[var(--txt3)]">Standard designs</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2.5 rounded-xl bg-white/50 p-2">
                         <Clock size={16} className="flex-shrink-0 text-[#2563EB]" />
                         <div>
-                          <p className="text-[12px] font-bold text-[var(--txt)]">
+                          <p className="text-xs font-bold text-[var(--txt)]">
                             {SITE_CLAIMS.turnaround.value}
                           </p>
-                          <p className="text-[12px] text-[var(--txt3)]">Turnaround</p>
+                          <p className="text-[10px] text-[var(--txt3)]">Turnaround</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2.5 rounded-xl bg-white/50 p-2">
                         <ShieldCheck size={16} className="flex-shrink-0 text-[#16A34A]" />
                         <div>
-                          <p className="text-[12px] font-bold text-[var(--txt)]">
+                          <p className="text-xs font-bold text-[var(--txt)]">
                             {SITE_CLAIMS.formats.value}
                           </p>
-                          <p className="text-[12px] text-[var(--txt3)]">Machine formats</p>
+                          <p className="text-[10px] text-[var(--txt3)]">Machine formats</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2.5 rounded-xl bg-white/50 p-2">
                         <RefreshCw size={16} className="flex-shrink-0 text-[#2563EB]" />
                         <div>
-                          <p className="text-[12px] font-bold text-[var(--txt)]">Unlimited</p>
-                          <p className="text-[12px] text-[var(--txt3)]">Free revisions</p>
+                          <p className="text-xs font-bold text-[var(--txt)]">Unlimited</p>
+                          <p className="text-[10px] text-[var(--txt3)]">Free revisions</p>
                         </div>
                       </div>
                     </div>
                     <div className="mt-2.5 flex items-center justify-center gap-3 border-t border-[var(--border)] pt-2.5">
                       <div className="flex items-center gap-1">
                         <Shield size={12} className="text-[#16A34A]" />
-                        <span className="text-[12px] font-medium text-[#16A34A]">
+                        <span className="text-[10px] font-medium text-[#16A34A]">
                           Private upload
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
                         <Shield size={12} className="text-[#16A34A]" />
-                        <span className="text-[12px] font-medium text-[#16A34A]">
+                        <span className="text-[10px] font-medium text-[#16A34A]">
                           SSL Encrypted
                         </span>
                       </div>

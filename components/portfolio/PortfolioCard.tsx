@@ -85,14 +85,14 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
               >
                 <Glyph e={emoji} />
               </span>
-              <span className="text-[12px] font-medium text-[var(--txt3)]">No preview</span>
+              <span className="text-[10px] font-medium text-[var(--txt3)]">No preview</span>
             </div>
           </div>
         )}
 
         {/* Image count badge */}
         {item.images.length > 1 && (
-          <span className="absolute right-3 top-3 z-[3] rounded-full border border-white/10 bg-black/50 px-2.5 py-1 text-[12px] font-semibold text-white/90">
+          <span className="absolute right-3 top-3 z-[3] rounded-full border border-white/10 bg-black/50 px-2.5 py-1 text-[10px] font-semibold text-white/90">
             +{item.images.length - 1}
           </span>
         )}
@@ -105,7 +105,7 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
         </h3>
 
         {item.description ? (
-          <p className="line-clamp-2 h-[3em] overflow-hidden text-[12px] leading-[1.5] text-[var(--txt2)]">
+          <p className="line-clamp-2 h-[3em] overflow-hidden text-[11px] leading-[1.5] text-[var(--txt2)] sm:text-xs">
             {item.description}
           </p>
         ) : null}
@@ -113,7 +113,7 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
         <div className="mt-auto flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden whitespace-nowrap pt-1">
           {category && (
             <span
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-semibold"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold sm:text-[11px]"
               style={{ background: `${accent}10`, color: accent, border: `1px solid ${accent}20` }}
             >
               <Glyph e={category.emoji} /> {category.name}
@@ -123,13 +123,13 @@ export function PortfolioCard({ item, index, onClick, onCategoryClick }: Portfol
             item.tags.slice(0, 2).map((tag: string) => (
               <span
                 key={tag}
-                className="rounded-md border border-[var(--border)] bg-[var(--elevated)] px-2 py-1 text-[12px] font-medium text-[var(--txt2)]"
+                className="rounded-md border border-[var(--border)] bg-[var(--elevated)] px-2 py-1 text-[10px] font-medium text-[var(--txt2)] sm:text-[11px]"
               >
                 {tag}
               </span>
             ))}
           {item.tags && item.tags.length > 2 && (
-            <span className="text-[12px] font-medium text-[var(--txt3)]">
+            <span className="text-[9px] font-medium text-[var(--txt3)] sm:text-[10px]">
               +{item.tags.length - 2}
             </span>
           )}
