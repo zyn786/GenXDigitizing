@@ -606,16 +606,22 @@ export function AdminSettingsUI({
                         ? paypalEnv.live
                           ? "On, taking real payments"
                           : "On, sandbox test mode"
-                        : "Off: PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET are not set",
-                      paypalEnv?.ready,
+                        : paypalEnv?.link
+                          ? `Payment link, confirmed by you: ${paypalEnv.link}`
+                          : "Off: PAYPAL_PAYMENT_LINK is not a PayPal link",
+                      paypalEnv?.ready || paypalEnv?.link,
                     ],
-                    [
-                      "PayPal webhook",
-                      paypalEnv?.webhook
-                        ? "Set"
-                        : "Not set: refunds and held payments will not update",
-                      paypalEnv?.webhook,
-                    ],
+                    ...(paypalEnv?.ready
+                      ? [
+                          [
+                            "PayPal webhook",
+                            paypalEnv?.webhook
+                              ? "Set"
+                              : "Not set: refunds and held payments will not update",
+                            paypalEnv?.webhook,
+                          ],
+                        ]
+                      : []),
                     [
                       "Transfer details",
                       paypalEnv?.manual

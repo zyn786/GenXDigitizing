@@ -84,7 +84,7 @@ export function toInvoiceData(inv: any): InvoiceData {
     currency: inv.currency ?? "USD",
     payment: decodePayment(inv.payoneer_ref),
     payUrl: `${app}/client/invoices?pay=${inv.id}`,
-    acceptsPayPal: options.paypal,
+    acceptsPayPal: options.paypal || Boolean(options.paypalLink),
     manualDetails: options.manual,
     companyName: process.env.COMPANY_NAME ?? "GenX Digitizing",
     companyEmail: process.env.COMPANY_EMAIL ?? "support@genxdigitizing.com",

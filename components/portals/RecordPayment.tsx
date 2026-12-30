@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { MANUAL_METHODS, PAYMENT_METHODS } from "@/lib/payments/method";
 
-/** Staff dialog for a payment that arrived outside PayPal. */
+/** Staff dialog for a payment that arrived outside PayPal checkout. */
 export function RecordPayment({
   invoice,
   reported,

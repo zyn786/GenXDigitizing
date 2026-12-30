@@ -78,7 +78,13 @@ async function adjustClient(db: any, clientId: string, amount: number, credits: 
 
 export async function settleInvoice(
   db: any,
-  input: { invoiceId: string; method: PaymentMethod; reference?: string | null; paidAt?: string }
+  input: {
+    invoiceId: string;
+    method: PaymentMethod;
+    reference?: string | null;
+    paidAt?: string;
+    byStaff?: boolean;
+  }
 ): Promise<SettleResult> {
   const { data: before, error: readErr } = await db
     .from("invoices")
@@ -235,7 +241,7 @@ export async function settleInvoice(
         })
       : null,
     // Whoever records a manual payment already knows about it.
-    input.method === "paypal"
+    input.method === "paypal" && !input.byStaff
       ? alertOwner({
           title: `PayPal payment ${label}`,
           lines: [`$${amount.toFixed(2)}`, `Client: ${person?.full_name ?? "Client"}`],
