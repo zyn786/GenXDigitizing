@@ -60,7 +60,7 @@ export async function getAdminStats() {
     { data: revMTD },
     { data: revPrev },
     { count: totalClients },
-    { count: activeOrders },
+    { data: openOrders },
     { data: ratingData },
     { data: weeklyData },
   ] = await Promise.all([
@@ -80,8 +80,8 @@ export async function getAdminStats() {
     supabase.from("clients").select("*", { count: "exact", head: true }),
     supabase
       .from("orders")
-      .select("*", { count: "exact", head: true })
-      .in("status", ["submitted", "assigned", "in_progress", "review", "approved"]),
+      .select("status")
+      .in("status", ["submitted", "assigned", "in_progress", "review", "revision", "approved"]),
     supabase.from("reviews").select("stars"),
     supabase
       .from("orders")
@@ -94,6 +94,11 @@ export async function getAdminStats() {
   const avg_rating = ratingData?.length
     ? ratingData.reduce((s, r) => s + r.stars, 0) / ratingData.length
     : 0;
+
+  const open_by_status: Record<string, number> = {};
+  for (const o of openOrders ?? []) {
+    open_by_status[o.status] = (open_by_status[o.status] ?? 0) + 1;
+  }
 
   // Build weekly bar data (last 7 days)
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -112,7 +117,7 @@ export async function getAdminStats() {
     revenue_mtd,
     revenue_prev,
     active_clients: totalClients ?? 0,
-    active_orders: activeOrders ?? 0,
+    open_by_status,
     avg_rating: Math.round(avg_rating * 10) / 10,
     total_reviews: ratingData?.length ?? 0,
     weekly,

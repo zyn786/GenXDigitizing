@@ -12,7 +12,7 @@ const PORTAL_HOME: Record<string, string> = {
   admin: "/admin",
   client: "/client",
   designer: "/designer",
-  crm: "/crm",
+  crm: "/admin/leads",
 };
 
 function NotifIcon({ name }: { name: string }) {

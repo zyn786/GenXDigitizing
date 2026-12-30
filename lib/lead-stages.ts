@@ -60,3 +60,35 @@ export function summariseStageChange(
   if (from === to) return `Stage unchanged (${toLabel})`;
   return `Stage changed: ${leadStageLabel(from)} → ${toLabel}`;
 }
+
+export interface LeadSummary {
+  byStage: Record<string, number>;
+  newThisWeek: number;
+  open: number;
+  openValue: number;
+  /** Percent of closed leads that were won; null until one has closed. */
+  winRate: number | null;
+}
+
+export function summariseLeads(
+  leads: { stage: string; deal_value?: number | string | null; created_at: string }[],
+  now = Date.now()
+): LeadSummary {
+  const byStage: Record<string, number> = {};
+  let newThisWeek = 0;
+  let openValue = 0;
+  for (const l of leads) {
+    byStage[l.stage] = (byStage[l.stage] ?? 0) + 1;
+    if (now - new Date(l.created_at).getTime() <= 7 * 86_400_000) newThisWeek++;
+    if (l.stage !== "won" && l.stage !== "lost") openValue += Number(l.deal_value ?? 0);
+  }
+  const won = byStage.won ?? 0;
+  const closed = won + (byStage.lost ?? 0);
+  return {
+    byStage,
+    newThisWeek,
+    open: leads.length - closed,
+    openValue,
+    winRate: closed ? Math.round((won / closed) * 100) : null,
+  };
+}

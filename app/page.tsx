@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const PORTAL: Record<string, string> = {
   admin: "/admin",
-  crm: "/crm",
+  crm: "/admin/leads",
   client: "/client",
   designer: "/designer",
 };

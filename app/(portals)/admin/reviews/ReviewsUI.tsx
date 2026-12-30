@@ -64,9 +64,18 @@ interface Props {
   total: number;
   fiveStarPct: number;
   fourPlusPct: number;
+  /** Only admins publish or hide a review; sales staff can read them. */
+  canModerate: boolean;
 }
 
-export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlusPct }: Props) {
+export function AdminReviewsUI({
+  reviews,
+  avgRating,
+  total,
+  fiveStarPct,
+  fourPlusPct,
+  canModerate,
+}: Props) {
   const router = useRouter();
   const supabase = createClient();
   const [, startTx] = useTransition();
@@ -237,17 +246,19 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
                   </div>
                   <div className="flex items-center gap-2 self-start sm:gap-3 sm:self-auto">
                     <Stars n={r.stars} size={15} />
-                    <button
-                      onClick={() => togglePublished(r.id, isPublished)}
-                      className="cursor-pointer rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition-all active:scale-95"
-                      style={{
-                        background: isPublished ? clr[1].bgSoft : clr[5].bgSoft,
-                        color: isPublished ? clr[1].text : clr[5].text,
-                        borderColor: isPublished ? clr[1].border : clr[5].border,
-                      }}
-                    >
-                      {isPublished ? "Published" : "Hidden"}
-                    </button>
+                    {canModerate && (
+                      <button
+                        onClick={() => togglePublished(r.id, isPublished)}
+                        className="cursor-pointer rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition-all active:scale-95"
+                        style={{
+                          background: isPublished ? clr[1].bgSoft : clr[5].bgSoft,
+                          color: isPublished ? clr[1].text : clr[5].text,
+                          borderColor: isPublished ? clr[1].border : clr[5].border,
+                        }}
+                      >
+                        {isPublished ? "Published" : "Hidden"}
+                      </button>
+                    )}
                   </div>
                 </div>
                 {/* Review text */}

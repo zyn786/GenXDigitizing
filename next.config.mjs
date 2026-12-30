@@ -91,9 +91,18 @@ const nextConfig = {
   // (ERR_TOO_MANY_REDIRECTS) whenever a stale `sb-*` cookie is present.
   // Canonical URL is declared by metadata in app/(marketing)/home/page.tsx.
 
-  // The unified Inbox was removed; old notifications still link to it.
+  // The CRM portal is now part of the admin panel. Saved links, emails and old
+  // notifications still point at /crm/...
   async redirects() {
-    return [{ source: "/crm/inbox", destination: "/crm/leads", permanent: false }];
+    return [
+      { source: "/crm/contacts", destination: "/admin/clients", permanent: false },
+      {
+        source: "/crm/:page(messages|reviews|notifications)",
+        destination: "/admin/:page",
+        permanent: false,
+      },
+      { source: "/crm/:path*", destination: "/admin/leads", permanent: false },
+    ];
   },
 };
 

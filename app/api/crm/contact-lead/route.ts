@@ -185,7 +185,7 @@ export async function POST(req: NextRequest) {
             type: "message",
             title: `Email sent — ${leadName || "Lead"}`,
             body: `Subject: "${subject}". Lead moved to Contacted.`,
-            action_url: "/crm/leads",
+            action_url: "/admin/leads",
           });
         }
       } catch (e) {

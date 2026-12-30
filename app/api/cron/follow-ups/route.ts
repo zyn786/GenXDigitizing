@@ -228,7 +228,7 @@ export async function GET(req: NextRequest) {
         type: "system",
         title: `${handedOver.length} lead(s) need a person`,
         body: "Automated follow-ups are exhausted with no reply. These leads have stopped being chased by the system.",
-        action_url: "/crm/leads",
+        action_url: "/admin/leads",
       });
     }
 

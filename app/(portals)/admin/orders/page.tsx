@@ -19,7 +19,8 @@ const ORDER_COLUMNS = `
   invoices ( id, invoice_number, status, amount, payoneer_checkout_url, pdf_url )
 `;
 
-export default async function AdminOrdersPage() {
+export default async function AdminOrdersPage({ searchParams }) {
+  const { status } = await searchParams;
   const supabase = createClient();
   const user = await getAdminUser();
 
@@ -88,6 +89,8 @@ export default async function AdminOrdersPage() {
         user={user}
       />
       <AdminOrdersClient
+        key={status ?? "all"}
+        initialStatus={status}
         orders={orders}
         designers={designers ?? []}
         unreviewedEdits={unreviewedEdits}

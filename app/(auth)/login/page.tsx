@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/Button";
 
 const PORTAL_HOME: Record<string, string> = {
   admin: "/admin",
-  crm: "/crm",
+  crm: "/admin/leads",
   client: "/client",
   designer: "/designer",
 };

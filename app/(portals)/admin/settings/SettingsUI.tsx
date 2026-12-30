@@ -959,7 +959,7 @@ export function AdminSettingsUI({
                     perms: designerAccess,
                     setPerms: setDesignerAccess,
                   },
-                  { role: "CRM", emoji: "📊", ci: 3, perms: crmAccess, setPerms: setCRMAccess },
+                  { role: "Sales", emoji: "📊", ci: 3, perms: crmAccess, setPerms: setCRMAccess },
                   {
                     role: "Client",
                     emoji: "👤",
