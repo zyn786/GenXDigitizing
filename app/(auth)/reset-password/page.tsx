@@ -82,7 +82,7 @@ export default function ResetPasswordPage() {
               alt="GENX DIGITIZING"
               width={150}
               height={40}
-              className="mx-auto w-auto"
+              className="mx-auto h-12 w-auto"
             />
           </Link>
         </div>

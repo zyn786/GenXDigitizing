@@ -27,7 +27,7 @@ function Logo() {
         alt="GENX DIGITIZING"
         width={150}
         height={40}
-        className="w-auto"
+        className="h-12 w-auto"
       />
       <div className="text-[11px] text-[var(--txt3)]">Sign in to your portal</div>
     </div>
@@ -220,7 +220,7 @@ function LoginForm() {
               alt="GENX DIGITIZING"
               width={120}
               height={32}
-              className="w-auto animate-pulse"
+              className="h-9 w-auto animate-pulse"
             />
             <div className="h-7 w-7 animate-spin rounded-full border-[3px] border-[#2563EB] border-t-transparent" />
             <div className="text-center">
