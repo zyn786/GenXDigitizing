@@ -219,7 +219,7 @@ export default function RegisterPage() {
           alt="GENX DIGITIZING"
           width={150}
           height={40}
-          className="w-auto"
+          className="h-12 w-auto"
         />
         <div className="text-[11px] text-[var(--txt3)]">Create your client account</div>
       </div>
