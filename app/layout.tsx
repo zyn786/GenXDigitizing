@@ -12,12 +12,8 @@ import "./globals.css";
 // ("Cannot read properties of null (reading '1')") when Google returns a font
 // URL without a file extension; that failed Amplify builds. Local files make
 // the build independent of fonts.googleapis.com.
-// Display face: Archivo, slightly widened. It reads like a garment label and,
-// unlike Syne, its numerals sit level, which matters on a site full of prices.
-// The CSS variable and the `font-syne` class keep their names because several
-// hundred components use them.
 const syne = localFont({
-  src: "./fonts/archivo-latin-variable.woff2",
+  src: "./fonts/syne-latin-variable.woff2",
   weight: "400 800",
   variable: "--font-syne",
   display: "swap",

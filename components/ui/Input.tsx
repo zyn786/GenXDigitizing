@@ -23,7 +23,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.5px] text-[var(--txt3)]"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.5px] text-[var(--txt3)]"
           >
             {label}
           </label>
@@ -60,8 +60,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               <span className="absolute right-3 text-[var(--txt3)]">{rightIcon}</span>
             ))}
         </div>
-        {error && <p className="mt-1 text-[12px] text-[#F43F5E]">{error}</p>}
-        {hint && !error && <p className="mt-1 text-[12px] text-[var(--txt3)]">{hint}</p>}
+        {error && <p className="mt-1 text-[11px] text-[#F43F5E]">{error}</p>}
+        {hint && !error && <p className="mt-1 text-[11px] text-[var(--txt3)]">{hint}</p>}
       </div>
     );
   }
@@ -81,7 +81,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label
             htmlFor={textareaId}
-            className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.5px] text-[var(--txt3)]"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.5px] text-[var(--txt3)]"
           >
             {label}
           </label>
@@ -99,7 +99,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           )}
           {...props}
         />
-        {error && <p className="mt-1 text-[12px] text-[#F43F5E]">{error}</p>}
+        {error && <p className="mt-1 text-[11px] text-[#F43F5E]">{error}</p>}
       </div>
     );
   }
@@ -120,7 +120,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.5px] text-[var(--txt3)]"
+            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.5px] text-[var(--txt3)]"
           >
             {label}
           </label>
@@ -145,7 +145,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               ))
             : children}
         </select>
-        {error && <p className="mt-1 text-[12px] text-[#F43F5E]">{error}</p>}
+        {error && <p className="mt-1 text-[11px] text-[#F43F5E]">{error}</p>}
       </div>
     );
   }

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/server";
 import { FAQSchema, BreadcrumbSchema, VideoObjectSchema } from "@/components/shared/StructuredData";
 import { SITE_OG_IMAGE } from "@/lib/site-config";
-import { LandingPage } from "./LandingPage";
+import { LandingClient } from "./LandingClient";
 
 async function getLiveStats() {
   // Fail soft. This runs during `next build` (and in CI, where the Supabase env
@@ -88,6 +88,65 @@ export const metadata: Metadata = {
   },
 };
 
+const SERVICE_META = {
+  digitizing: {
+    emoji: "🧵",
+    title: "Embroidery Digitizing",
+    desc: "Production-ready digitizing for caps, jackets, polos, left chest logos, small text, and high-detail commercial embroidery.",
+    tags: ["Left Chest", "Cap / Hat", "3D Puff", "Jacket Back"],
+    color: "#2563EB",
+    grad: "#2563EB",
+  },
+  vector: {
+    emoji: "✏️",
+    title: "Vector Art Conversion",
+    desc: "Clean, scalable logo rebuilds for apparel decoration, print workflows, signage, and brand asset systems.",
+    tags: ["JPG to Vector", "Logo Redraw", "Print-Ready", "DTF / DTG"],
+    color: "#F97316",
+    grad: "#F97316",
+  },
+  sewout: {
+    emoji: "🏷️",
+    title: "Patch Design",
+    desc: "Structured patch planning for embroidered, woven, PVC, leather, and specialty patch production.",
+    // Earlier revisions invented "500+ patches" and "Bulk 50% Off", then
+    // softened to "Bulk discounts from 20%" on the belief that migration 013
+    // had seeded BULK20 (5+ designs) and BULK30 (10+ designs). It had not: the
+    // live coupons table holds exactly one row — GENX10, 10%, first order only,
+    // is_bulk_discount false. No bulk discount exists to advertise.
+    tags: ["Embroidered", "Chenille", "PVC / Woven", "Leather", "Merrow Borders"],
+    color: "#16A34A",
+    grad: "#16A34A",
+  },
+};
+
+const PROCESS = [
+  {
+    n: "01",
+    title: "Upload Design",
+    desc: "Send your logo or artwork with size and placement details.",
+    icon: "📤",
+  },
+  {
+    n: "02",
+    title: "Proof Ready",
+    desc: "We digitize your design and send a proof for approval.",
+    icon: "✅",
+  },
+  {
+    n: "03",
+    title: "Approve Changes",
+    desc: "Request edits or approve the final embroidery proof.",
+    icon: "🔄",
+  },
+  {
+    n: "04",
+    title: "Download Files",
+    desc: "Receive DST, PES, EMB and production-ready files.",
+    icon: "📥",
+  },
+];
+
 // REMOVED: a six-entry TESTIMONIALS array that was invented wholesale — named
 // people, companies, countries and star ratings for customers who never existed.
 // The reviews table has always held zero rows and the orders table zero orders.
@@ -155,6 +214,13 @@ async function getTiers() {
 export default async function HomePage() {
   const [tiers, liveStats] = await Promise.all([getTiers(), getLiveStats()]);
 
+  const services = (["digitizing", "vector", "sewout"] as const).map((category) => ({
+    ...SERVICE_META[category],
+    tiers: tiers
+      .filter((t: any) => t.category === category)
+      .map((t: any) => ({ size: t.size_desc, price: `$${t.price}` })),
+  }));
+
   return (
     <>
       <FAQSchema faqs={FAQS} />
@@ -166,7 +232,7 @@ export default async function HomePage() {
         thumbnailUrl="https://res.cloudinary.com/djoixgojj/video/upload/q_auto:low,so_0,w_1200/v1781040748/hero-bg-desktop_ogydtd.jpg"
         uploadDate="2025-06-01T00:00:00+00:00"
       />
-      <LandingPage tiers={tiers} liveStats={liveStats} faqs={FAQS} />
+      <LandingClient liveStats={liveStats} services={services} process={PROCESS} faqs={FAQS} />
     </>
   );
 }

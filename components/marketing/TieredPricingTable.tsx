@@ -42,7 +42,7 @@ export function TieredPricingTable({ fileCount }: TieredPricingTableProps) {
               Volume pricing — save up to 30%
             </p>
             {fileCount > 1 && currentTier.save && (
-              <p className="text-[12px] font-medium text-[#16A34A]">
+              <p className="text-[11px] font-medium text-[#16A34A]">
                 {fileCount} designs → ${currentTier.price}/design (save {currentTier.save})
               </p>
             )}
@@ -96,7 +96,7 @@ export function TieredPricingTable({ fileCount }: TieredPricingTableProps) {
                     </span>
                     {tier.save && (
                       <span
-                        className={`rounded-md px-1.5 py-0.5 text-[12px] font-bold ${
+                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold sm:text-[11px] ${
                           isCurrent ? "bg-[#2563EB] text-white" : "bg-[#16A34A]/10 text-[#16A34A]"
                         }`}
                       >
@@ -108,7 +108,7 @@ export function TieredPricingTable({ fileCount }: TieredPricingTableProps) {
               );
             })}
           </div>
-          <p className="mt-3 text-center text-[12px] text-[var(--txt3)]">
+          <p className="mt-3 text-center text-[10px] text-[var(--txt3)] sm:text-[11px]">
             Prices shown per design. Exact quote after file review.
           </p>
         </div>

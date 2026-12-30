@@ -12,7 +12,7 @@ export function SewOutGuarantee({
     return (
       <div className="bg-[#16A34A]/[0.08] inline-flex items-center gap-1.5 rounded-full border border-[#16A34A]/20 px-3 py-1.5">
         <Shield size={12} className="text-[#16A34A]" />
-        <span className="text-[12px] font-semibold text-[#16A34A]">Sew-Out Guaranteed</span>
+        <span className="text-[11px] font-semibold text-[#16A34A]">Sew-Out Guaranteed</span>
       </div>
     );
   }
@@ -27,7 +27,7 @@ export function SewOutGuarantee({
           <p className="text-[12px] font-semibold text-[var(--txt)] sm:text-[13px]">
             Sew-Out Guarantee
           </p>
-          <p className="text-[12px] leading-relaxed text-[var(--txt2)]">
+          <p className="text-[11px] leading-relaxed text-[var(--txt2)] sm:text-[12px]">
             If the file does not sew correctly due to digitizing issues, we revise it free of charge
             — no questions asked.
           </p>

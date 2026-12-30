@@ -42,7 +42,7 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 items-start gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
             {/* LEFT SIDE — info */}
             <div className="order-1 space-y-4 text-center sm:space-y-6 sm:text-left">
-              <span className="inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3 py-1 text-[12px] font-semibold uppercase tracking-wider text-[#2563EB]">
+              <span className="inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
                 Get in Touch
               </span>
 
@@ -66,8 +66,8 @@ export default function ContactPage() {
                       <Glyph e={item.emoji} />
                     </div>
                     <div>
-                      <div className="text-[12px] font-semibold sm:text-sm">{item.title}</div>
-                      <div className="text-[12px] text-[var(--txt2)] sm:text-sm">{item.desc}</div>
+                      <div className="text-xs font-semibold sm:text-sm">{item.title}</div>
+                      <div className="text-xs text-[var(--txt2)] sm:text-sm">{item.desc}</div>
                     </div>
                   </div>
                 ))}
@@ -112,15 +112,15 @@ export default function ContactPage() {
 
               {/* client box */}
               <div className="rounded-xl border border-[#16A34A]/15 bg-[#16A34A]/5 p-3 sm:p-4">
-                <div className="mb-1 font-syne text-[12px] font-bold text-[#16A34A] sm:mb-1.5 sm:text-sm">
+                <div className="mb-1 font-syne text-xs font-bold text-[#16A34A] sm:mb-1.5 sm:text-sm">
                   Already a client?
                 </div>
-                <p className="mb-2 text-[12px] text-[var(--txt2)] sm:text-sm">
+                <p className="mb-2 text-xs text-[var(--txt2)] sm:text-sm">
                   Use the in-portal messaging for order updates and faster replies.
                 </p>
                 <a
                   href="/login"
-                  className="text-[12px] font-semibold text-[#16A34A] hover:underline sm:text-sm"
+                  className="text-xs font-semibold text-[#16A34A] hover:underline sm:text-sm"
                 >
                   Sign in to portal →
                 </a>

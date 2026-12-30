@@ -30,7 +30,7 @@ export function CouponInput({
 }: CouponInputProps) {
   return (
     <div>
-      <label className="mb-1.5 block text-[12px] font-semibold text-[var(--txt2)]">
+      <label className="mb-1.5 block text-[11px] font-semibold text-[var(--txt2)] sm:text-xs">
         Coupon Code
       </label>
 
@@ -48,7 +48,7 @@ export function CouponInput({
                 {appliedCoupon.code} applied
               </p>
               {discount > 0 && (
-                <p className="text-[12px] text-[var(--txt2)]">
+                <p className="text-[11px] text-[var(--txt2)] sm:text-[12px]">
                   {appliedCoupon.discount_type === "percentage"
                     ? `${appliedCoupon.discount_value}% off — save ~$${discount.toFixed(2)}`
                     : `$${discount.toFixed(2)} off`}
@@ -93,14 +93,14 @@ export function CouponInput({
             <>
               {error && (
                 <p
-                  className="mt-1.5 flex items-center gap-1 text-[12px] text-red-500" data-anim="fade-up"
+                  className="mt-1.5 flex items-center gap-1 text-[11px] text-red-500 sm:text-[12px]" data-anim="fade-up"
                 >
                   <X size={11} /> {error}
                 </p>
               )}
             </>
 
-            <p className="mt-1.5 text-[12px] text-[var(--txt3)]">
+            <p className="mt-1.5 text-[10px] text-[var(--txt3)] sm:text-[11px]">
               Try:{" "}
               <button
                 type="button"

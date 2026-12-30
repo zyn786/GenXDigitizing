@@ -25,7 +25,7 @@ export function FreeSampleBanner({ variant = "default", className = "" }: FreeSa
               <p className="font-syne text-sm font-bold leading-tight sm:text-base">
                 New Clients Get One FREE SAMPLE
               </p>
-              <p className="text-[12px] text-white/75">
+              <p className="text-[11px] text-white/70 sm:text-xs">
                 No payment required — try us risk-free
               </p>
             </div>
@@ -35,7 +35,7 @@ export function FreeSampleBanner({ variant = "default", className = "" }: FreeSa
               variant="grad"
               size="sm"
               rightIcon={<ArrowRight size={14} />}
-              className="!rounded-full !bg-white !text-[12px] !font-bold !text-[#2563EB] hover:!bg-[#EFF6FF]"
+              className="!rounded-full !bg-white !font-bold !text-[#2563EB] hover:!bg-[#EFF6FF]"
             >
               Claim Free Sample
             </Button>
@@ -56,7 +56,7 @@ export function FreeSampleBanner({ variant = "default", className = "" }: FreeSa
 
           <div className="relative z-10">
             {/* Badge */}
-            <span className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-wider text-white">
+            <span className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white">
               <Gift size={13} />
               {/* Was "Limited Time Offer". The free sample is a permanent,
                   codified policy (lib/ai/policy.ts — "offered once per
@@ -100,7 +100,7 @@ export function FreeSampleBanner({ variant = "default", className = "" }: FreeSa
               </Link>
             </div>
 
-            <p className="mt-4 text-[12px] text-white/75">
+            <p className="mt-4 text-[11px] text-white/50 sm:text-xs">
               ✓ Free quote in ~1 hour · ✓ No payment required · ✓ Pay only when satisfied
             </p>
           </div>

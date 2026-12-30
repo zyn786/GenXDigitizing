@@ -13,10 +13,10 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <TopBar />
       <Nav topOffset="36px" />
       <ExitIntent />
-      {/* LiveOrderGate is mounted once in app/layout.tsx. It was mounted
+      {/* LiveOrderProvider is mounted once in app/layout.tsx. It was mounted
           here too, so both instances polled independently and every order
           produced two identical toasts. */}
-      <div className="pt-[100px]">{children}</div>
+      <div className="pb-4 pt-[100px] sm:pb-6">{children}</div>
       <Footer />
       <BackToTop />
       <WhatsAppWidget />

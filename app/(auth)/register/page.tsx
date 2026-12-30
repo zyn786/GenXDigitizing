@@ -221,7 +221,7 @@ export default function RegisterPage() {
           height={40}
           className="w-auto"
         />
-        <div className="text-[12px] text-[var(--txt3)]">Create your client account</div>
+        <div className="text-[11px] text-[var(--txt3)]">Create your client account</div>
       </div>
 
       {/* Pricing teaser */}
@@ -229,7 +229,7 @@ export default function RegisterPage() {
         {PRICING_SUMMARY.map((p) => (
           <div
             key={p.label}
-            className="flex items-center gap-1.5 rounded-full border border-[var(--border2)] bg-[var(--elevated)] px-2.5 py-1 text-[12px] text-[var(--txt2)]"
+            className="flex items-center gap-1.5 rounded-full border border-[var(--border2)] bg-[var(--elevated)] px-2.5 py-1 text-[11px] text-[var(--txt2)]"
           >
             <span><Glyph e={p.emoji} /></span>
             <span className="font-medium text-[var(--txt)]">{p.label}</span>
@@ -249,7 +249,7 @@ export default function RegisterPage() {
               <div key={s.num} className="flex items-center gap-0">
                 <div className="flex flex-col items-center">
                   <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-bold transition-all duration-300 ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-all duration-300 ${
                       isDone
                         ? "bg-[#16A34A] text-white"
                         : isActive
@@ -260,7 +260,7 @@ export default function RegisterPage() {
                     {isDone ? <Check size={14} /> : <Icon size={14} />}
                   </div>
                   <span
-                    className={`mt-1.5 text-[12px] font-semibold transition-colors ${
+                    className={`mt-1.5 text-[10px] font-semibold transition-colors ${
                       isActive ? "text-[#2563EB]" : isDone ? "text-[#16A34A]" : "text-[var(--txt3)]"
                     }`}
                   >
@@ -289,7 +289,7 @@ export default function RegisterPage() {
                 <h2 className="mb-1 font-syne text-[17px] font-bold text-[var(--txt)]">
                   Create your account
                 </h2>
-                <p className="mb-5 text-[12px] text-[var(--txt3)]">
+                <p className="mb-5 text-xs text-[var(--txt3)]">
                   Track orders, proofs and revisions in one place — free to create.
                 </p>
 
@@ -332,7 +332,7 @@ export default function RegisterPage() {
                             />
                           ))}
                         </div>
-                        <span className="text-[12px] font-medium" style={{ color: strength.color }}>
+                        <span className="text-[11px] font-medium" style={{ color: strength.color }}>
                           {strength.label}
                         </span>
                       </div>
@@ -356,11 +356,11 @@ export default function RegisterPage() {
                 <div className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-3.5">
                   <div className="mb-2 flex items-center gap-2">
                     <ShieldCheck size={14} className="text-[#16A34A]" />
-                    <span className="text-[12px] font-semibold text-[var(--txt)]">
+                    <span className="text-[11px] font-semibold text-[var(--txt)]">
                       Your data is safe with us
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[var(--txt3)]">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-[var(--txt3)]">
                     <span className="flex items-center gap-1">
                       <Check size={10} className="text-[#16A34A]" /> 256-bit SSL encryption
                     </span>
@@ -383,7 +383,7 @@ export default function RegisterPage() {
                 <h2 className="mb-1 font-syne text-[17px] font-bold text-[var(--txt)]">
                   Tell us about yourself
                 </h2>
-                <p className="mb-5 text-[12px] text-[var(--txt3)]">
+                <p className="mb-5 text-xs text-[var(--txt3)]">
                   So we can personalize your experience and make ordering effortless.
                 </p>
 
@@ -410,7 +410,7 @@ export default function RegisterPage() {
 
                   {/* Country */}
                   <div>
-                    <label className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.04em] text-[var(--txt3)]">
+                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--txt3)]">
                       Country
                     </label>
                     <div className="relative">
@@ -431,7 +431,7 @@ export default function RegisterPage() {
                       </select>
                     </div>
                     {errors.country && (
-                      <p className="mt-1 text-[12px] text-[#FB7185]">{errors.country.message}</p>
+                      <p className="mt-1 text-[11px] text-[#FB7185]">{errors.country.message}</p>
                     )}
                   </div>
                 </div>
@@ -440,7 +440,7 @@ export default function RegisterPage() {
                 <div className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-3.5">
                   <div className="mb-2 flex items-center gap-2">
                     <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
-                    <span className="text-[12px] font-semibold text-[var(--txt)]">
+                    <span className="text-[11px] font-semibold text-[var(--txt)]">
                       Trusted worldwide
                     </span>
                   </div>
@@ -448,35 +448,35 @@ export default function RegisterPage() {
                     <div className="flex items-center gap-2 rounded-lg bg-white/50 p-2">
                       <Star size={14} className="flex-shrink-0 fill-[#F59E0B] text-[#F59E0B]" />
                       <div>
-                        <p className="text-[12px] font-bold text-[var(--txt)]">
+                        <p className="text-xs font-bold text-[var(--txt)]">
                           {SITE_CLAIMS.price.value}
                         </p>
-                        <p className="text-[12px] text-[var(--txt3)]">Standard designs</p>
+                        <p className="text-[10px] text-[var(--txt3)]">Standard designs</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 rounded-lg bg-white/50 p-2">
                       <Users size={14} className="flex-shrink-0 text-[#2563EB]" />
                       <div>
-                        <p className="text-[12px] font-bold text-[var(--txt)]">
+                        <p className="text-xs font-bold text-[var(--txt)]">
                           {SITE_CLAIMS.formats.value}
                         </p>
-                        <p className="text-[12px] text-[var(--txt3)]">Machine formats</p>
+                        <p className="text-[10px] text-[var(--txt3)]">Machine formats</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 rounded-lg bg-white/50 p-2">
                       <Clock size={14} className="flex-shrink-0 text-[#2563EB]" />
                       <div>
-                        <p className="text-[12px] font-bold text-[var(--txt)]">
+                        <p className="text-xs font-bold text-[var(--txt)]">
                           {SITE_CLAIMS.turnaround.value}
                         </p>
-                        <p className="text-[12px] text-[var(--txt3)]">Turnaround</p>
+                        <p className="text-[10px] text-[var(--txt3)]">Turnaround</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 rounded-lg bg-white/50 p-2">
                       <RefreshCw size={14} className="flex-shrink-0 text-[#16A34A]" />
                       <div>
-                        <p className="text-[12px] font-bold text-[var(--txt)]">Unlimited</p>
-                        <p className="text-[12px] text-[var(--txt3)]">Free revisions</p>
+                        <p className="text-xs font-bold text-[var(--txt)]">Unlimited</p>
+                        <p className="text-[10px] text-[var(--txt3)]">Free revisions</p>
                       </div>
                     </div>
                   </div>
@@ -492,7 +492,7 @@ export default function RegisterPage() {
                 <h2 className="mb-1 font-syne text-[17px] font-bold text-[var(--txt)]">
                   Review your details
                 </h2>
-                <p className="mb-5 text-[12px] text-[var(--txt3)]">
+                <p className="mb-5 text-xs text-[var(--txt3)]">
                   Almost done! Double-check and accept the terms to finish.
                 </p>
 
@@ -505,8 +505,8 @@ export default function RegisterPage() {
                         i < summaryRows.length - 1 ? "border-b border-[var(--border)]" : ""
                       }`}
                     >
-                      <span className="text-[12px] text-[var(--txt3)]">{row.label}</span>
-                      <span className="max-w-[60%] truncate text-right text-[12px] font-medium text-[var(--txt)]">
+                      <span className="text-xs text-[var(--txt3)]">{row.label}</span>
+                      <span className="max-w-[60%] truncate text-right text-xs font-medium text-[var(--txt)]">
                         {row.value || <span className="italic text-[var(--txt3)]">—</span>}
                       </span>
                     </div>
@@ -517,11 +517,11 @@ export default function RegisterPage() {
                 <div className="from-[#16A34A]/[0.08] to-[#2563EB]/[0.08] mb-5 rounded-xl border border-[#16A34A]/15 bg-gradient-to-r p-3.5">
                   <div className="mb-1.5 flex items-center gap-2">
                     <Shield size={14} className="text-[#16A34A]" />
-                    <span className="text-[12px] font-semibold text-[#16A34A]">
+                    <span className="text-[11px] font-semibold text-[#16A34A]">
                       GenX Satisfaction Guarantee
                     </span>
                   </div>
-                  <p className="text-[12px] leading-relaxed text-[var(--txt2)]">
+                  <p className="text-[11px] leading-relaxed text-[var(--txt2)]">
                     Not happy with your design? We'll revise it until you are —{" "}
                     <span className="font-semibold text-[var(--txt)]">
                       unlimited free revisions, no questions asked.
@@ -540,7 +540,7 @@ export default function RegisterPage() {
                   />
                   <label
                     htmlFor="agreed_terms"
-                    className="cursor-pointer text-[12px] leading-snug text-[var(--txt2)]"
+                    className="cursor-pointer text-xs leading-snug text-[var(--txt2)]"
                   >
                     I agree to the{" "}
                     <Link href="/terms-and-conditions" className="text-[#2563EB] hover:underline">
@@ -553,7 +553,7 @@ export default function RegisterPage() {
                   </label>
                 </div>
                 {errors.agreed_terms && (
-                  <p className="mt-1.5 text-[12px] text-[#FB7185]">{errors.agreed_terms.message}</p>
+                  <p className="mt-1.5 text-[11px] text-[#FB7185]">{errors.agreed_terms.message}</p>
                 )}
               </div>
             )}
@@ -597,7 +597,7 @@ export default function RegisterPage() {
         </form>
       </div>
 
-      <p className="mt-4 text-center text-[12px] text-[var(--txt3)]">
+      <p className="mt-4 text-center text-xs text-[var(--txt3)]">
         Already have an account?{" "}
         <Link href="/login" className="text-[#2563EB] hover:underline">
           Sign in
