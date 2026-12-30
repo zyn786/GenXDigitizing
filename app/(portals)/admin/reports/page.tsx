@@ -4,10 +4,7 @@ import { getAdminUser } from "@/lib/supabase/get-user";
 import { Topbar } from "@/components/portals/Topbar";
 import { AdminReportsUI } from "./ReportsUI";
 import { buildFunnelReport } from "@/lib/analytics";
-import {
-  getDesignerRevisionRates,
-  getDesignerTurnaroundHours,
-} from "@/lib/supabase/admin-queries";
+import { getDesignerRevisionRates, getDesignerTurnaroundHours } from "@/lib/supabase/admin-queries";
 
 export const dynamic = "force-dynamic";
 

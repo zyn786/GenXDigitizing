@@ -609,15 +609,18 @@ function PreviewModal({
   item: { href: string; filename: string; size?: number; kind: "image" | "pdf" };
   onClose: () => void;
 }) {
-  useEffect(function () {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return function () {
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
+  useEffect(
+    function () {
+      function onKey(e: KeyboardEvent) {
+        if (e.key === "Escape") onClose();
+      }
+      window.addEventListener("keydown", onKey);
+      return function () {
+        window.removeEventListener("keydown", onKey);
+      };
+    },
+    [onClose]
+  );
 
   return (
     <div
@@ -692,9 +695,7 @@ function PreviewModal({
             {item.filename}
           </span>
           {item.size ? (
-            <span style={{ fontSize: 11, color: cTxt3, flexShrink: 0 }}>
-              {fmtSize(item.size)}
-            </span>
+            <span style={{ fontSize: 11, color: cTxt3, flexShrink: 0 }}>{fmtSize(item.size)}</span>
           ) : null}
           <a
             href={withParam(item.href, "download=1")}
@@ -1259,7 +1260,10 @@ export function EmailComposer({
      `body_deferred`) instead of every body inline. Fetched bodies are cached
      here, outside state, so a re-seed from props (realtime refresh) re-applies
      them instead of fetching again. */
-  var bodyCache = useRef<{ in: Record<string, any>; out: Record<string, any> }>({ in: {}, out: {} });
+  var bodyCache = useRef<{ in: Record<string, any>; out: Record<string, any> }>({
+    in: {},
+    out: {},
+  });
   var bodyPending = useRef<Record<string, boolean>>({});
 
   function applyBodies() {
@@ -2243,10 +2247,7 @@ export function EmailComposer({
               padding: "10px 16px",
               borderRadius: 12,
               border: "none",
-              background:
-                folder === "compose"
-                  ? "#1D4ED8"
-                  : "#2563EB",
+              background: folder === "compose" ? "#1D4ED8" : "#2563EB",
               color: "#fff",
               fontSize: 13,
               fontWeight: 700,
@@ -2661,9 +2662,7 @@ export function EmailComposer({
                         padding: "10px 28px",
                         borderRadius: 10,
                         border: "none",
-                        background: sending
-                          ? "#94A3B8"
-                          : "#2563EB",
+                        background: sending ? "#94A3B8" : "#2563EB",
                         color: "#fff",
                         fontSize: 13,
                         fontWeight: 700,
@@ -3127,7 +3126,10 @@ export function EmailComposer({
                             whiteSpace: "nowrap",
                           }}
                         >
-                          {trunc((email.body_deferred ? email.search_text : stripTags(email.body)) || "", 70)}
+                          {trunc(
+                            (email.body_deferred ? email.search_text : stripTags(email.body)) || "",
+                            70
+                          )}
                         </div>
                       </div>
                     );
@@ -3400,7 +3402,15 @@ function ThreadDetail({
                     style={{ fontSize: 14, color: cTxt, lineHeight: 1.75 }}
                   >
                     {m.body_deferred ? (
-                      <p style={{ color: cTxt3, fontSize: 13, display: "flex", alignItems: "center", gap: 6 }}>
+                      <p
+                        style={{
+                          color: cTxt3,
+                          fontSize: 13,
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 6,
+                        }}
+                      >
                         <Loader2 size={13} className="animate-spin" /> Loading message…
                       </p>
                     ) : isOut ? (
@@ -3663,8 +3673,7 @@ function InlineReply({
               fontSize: 12,
               fontWeight: 700,
               cursor: sending || !text.trim() ? "not-allowed" : "pointer",
-              background:
-                sending || !text.trim() ? "#94A3B8" : "#2563EB",
+              background: sending || !text.trim() ? "#94A3B8" : "#2563EB",
               fontFamily: "Inter, sans-serif",
             }}
           >
@@ -3753,7 +3762,9 @@ function SentDetail({ email, onBack }: { email: any; onBack: () => void }) {
         </div>
         <div className="email-body" style={{ fontSize: 14, color: cTxt, lineHeight: 1.75 }}>
           {email.body_deferred ? (
-            <p style={{ fontSize: 13, opacity: 0.6, display: "flex", alignItems: "center", gap: 6 }}>
+            <p
+              style={{ fontSize: 13, opacity: 0.6, display: "flex", alignItems: "center", gap: 6 }}
+            >
               <Loader2 size={13} className="animate-spin" /> Loading message…
             </p>
           ) : looksLikeHtml(email.body) ? (

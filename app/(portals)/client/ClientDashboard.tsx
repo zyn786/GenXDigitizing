@@ -132,8 +132,18 @@ export function ClientDashboard({
   const unpaidTotal = unpaidInvoices.reduce((s: number, i: any) => s + Number(i.amount), 0);
 
   const tiles = [
-    { label: "In progress", value: String(stats.active), icon: <Clock size={16} />, tint: "#F97316" },
-    { label: "Delivered", value: String(stats.delivered), icon: <CheckCircle2 size={16} />, tint: "#16A34A" },
+    {
+      label: "In progress",
+      value: String(stats.active),
+      icon: <Clock size={16} />,
+      tint: "#F97316",
+    },
+    {
+      label: "Delivered",
+      value: String(stats.delivered),
+      icon: <CheckCircle2 size={16} />,
+      tint: "#16A34A",
+    },
     { label: "Total orders", value: String(stats.total), icon: <Package size={16} />, tint: BLUE },
     {
       label: "Total paid",
@@ -170,7 +180,9 @@ export function ClientDashboard({
               )}
               <span
                 className={`absolute inset-0 flex items-center justify-center bg-black/45 transition-opacity ${
-                  uploading ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  uploading
+                    ? "opacity-100"
+                    : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
                 }`}
               >
                 {uploading ? (
@@ -219,7 +231,12 @@ export function ClientDashboard({
 
         {/* Plan strip */}
         <div className="mt-4 border-t pt-3.5" style={{ borderColor: "var(--border)" }}>
-          <PlanStrip subscription={subscription} activeSub={activeSub} extraCredits={extraCredits} now={now} />
+          <PlanStrip
+            subscription={subscription}
+            activeSub={activeSub}
+            extraCredits={extraCredits}
+            now={now}
+          />
         </div>
       </section>
 
@@ -356,7 +373,10 @@ export function ClientDashboard({
                   >
                     <Glyph e={meta.emoji} /> {meta.label}
                   </div>
-                  <ul className="overflow-hidden rounded-lg border" style={{ borderColor: "var(--border)" }}>
+                  <ul
+                    className="overflow-hidden rounded-lg border"
+                    style={{ borderColor: "var(--border)" }}
+                  >
                     {list.map((t: any, i: number) => {
                       const credits = activeSub
                         ? getCreditCost(activeSub.plan, !!t.is_big_design, t.credit_cost)
@@ -378,7 +398,10 @@ export function ClientDashboard({
                             )}
                           </span>
                           {t.est_hours && (
-                            <span className="hidden text-[11px] sm:inline" style={{ color: "var(--txt3)" }}>
+                            <span
+                              className="hidden text-[11px] sm:inline"
+                              style={{ color: "var(--txt3)" }}
+                            >
                               {t.est_hours}
                             </span>
                           )}
@@ -460,13 +483,18 @@ function PlanStrip({ subscription, activeSub, extraCredits, now }: any) {
   }
 
   const total =
-    Number(activeSub.designs_total) + Number(activeSub.designs_rolled_over || 0) + Number(extraCredits || 0);
+    Number(activeSub.designs_total) +
+    Number(activeSub.designs_rolled_over || 0) +
+    Number(extraCredits || 0);
   const left = Math.max(0, total - Number(activeSub.designs_used));
   const pctLeft = total > 0 ? Math.round((left / total) * 100) : 0;
   const low = left <= Math.max(1, Math.round(total * 0.2));
   const renews =
     now && activeSub.current_period_end
-      ? new Date(activeSub.current_period_end).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+      ? new Date(activeSub.current_period_end).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+        })
       : null;
 
   return (
@@ -477,13 +505,19 @@ function PlanStrip({ subscription, activeSub, extraCredits, now }: any) {
         {renews && <span style={{ color: "var(--txt3)" }}>· renews {renews}</span>}
       </div>
       <div className="flex flex-1 items-center gap-3">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: "var(--border)" }}>
+        <div
+          className="h-1.5 flex-1 overflow-hidden rounded-full"
+          style={{ background: "var(--border)" }}
+        >
           <div
             className="h-full rounded-full"
             style={{ width: `${pctLeft}%`, background: low ? "#EA580C" : "#16A34A" }}
           />
         </div>
-        <span className="flex-shrink-0 text-[12.5px] font-semibold" style={{ color: low ? "#C2410C" : "var(--txt)" }}>
+        <span
+          className="flex-shrink-0 text-[12.5px] font-semibold"
+          style={{ color: low ? "#C2410C" : "var(--txt)" }}
+        >
           {left} of {total} credits left
         </span>
         <Link
@@ -523,7 +557,13 @@ function ActionRow({ tint, icon, title, body, cta }: any) {
         </div>
       </div>
       {cta.external ? (
-        <a href={cta.href} target="_blank" rel="noreferrer" className={ctaClass} style={{ background: tint }}>
+        <a
+          href={cta.href}
+          target="_blank"
+          rel="noreferrer"
+          className={ctaClass}
+          style={{ background: tint }}
+        >
           {cta.label} <ArrowUpRight size={13} />
         </a>
       ) : (
@@ -540,7 +580,13 @@ function OrderRow({ order: o, now }: any) {
   const active = p.step >= 0 && p.step < 3;
   const eta = active && now ? etaLabel(o.sla_deadline, now) : null;
   const tint =
-    p.step === -1 ? "#94A3B8" : p.step === 3 ? "#16A34A" : o.status === "revision" ? "#7C3AED" : BLUE;
+    p.step === -1
+      ? "#94A3B8"
+      : p.step === 3
+        ? "#16A34A"
+        : o.status === "revision"
+          ? "#7C3AED"
+          : BLUE;
   const when = now ? formatRelative(o.delivered_at ?? o.created_at) : null;
 
   return (
@@ -587,7 +633,10 @@ function OrderRow({ order: o, now }: any) {
                 />
                 <div
                   className="mt-1 hidden text-[10px] sm:block"
-                  style={{ color: i === p.step ? tint : "var(--txt3)", fontWeight: i === p.step ? 600 : 400 }}
+                  style={{
+                    color: i === p.step ? tint : "var(--txt3)",
+                    fontWeight: i === p.step ? 600 : 400,
+                  }}
                 >
                   {s}
                 </div>

@@ -67,9 +67,9 @@ describe("bodyTextOf", () => {
   });
 
   it("uses the excerpt while the full body has not been fetched", () => {
-    expect(
-      bodyTextOf({ direction: "in", body_deferred: true, search_text: "excerpt only" })
-    ).toBe("excerpt only");
+    expect(bodyTextOf({ direction: "in", body_deferred: true, search_text: "excerpt only" })).toBe(
+      "excerpt only"
+    );
     expect(bodyTextOf({ direction: "out", body_deferred: true, search_text: "sent excerpt" })).toBe(
       "sent excerpt"
     );

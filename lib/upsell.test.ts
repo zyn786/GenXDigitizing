@@ -16,7 +16,12 @@ describe("bestPlan", () => {
   });
 
   it("counts designs over the allowance instead of hiding them", () => {
-    expect(bestPlan(20, 7)).toMatchObject({ id: "starter", extra: 10, monthlyCost: 129, saving: 11 });
+    expect(bestPlan(20, 7)).toMatchObject({
+      id: "starter",
+      extra: 10,
+      monthlyCost: 129,
+      saving: 11,
+    });
   });
 
   it("never picks a dearer option than any single plan", () => {
@@ -37,7 +42,9 @@ describe("addOnsFor", () => {
     { category: "vector", price: 8 },
   ];
   it("offers other services at their lowest live price, never one that is off sale", () => {
-    expect(addOnsFor("digitizing", tiers).map((a) => [a.category, a.from])).toEqual([["vector", 8]]);
+    expect(addOnsFor("digitizing", tiers).map((a) => [a.category, a.from])).toEqual([
+      ["vector", 8],
+    ]);
     expect(addOnsFor("vector", [])).toEqual([]);
   });
 });

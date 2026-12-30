@@ -512,7 +512,6 @@ export function PortfolioAdminClient() {
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-
       {/* Toolbar */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <button

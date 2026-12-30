@@ -243,9 +243,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
               onClick={() => setSection(tab.key as any)}
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-5 py-2.5 text-[12px] font-semibold transition-all active:scale-95 sm:flex-none sm:text-[13px]"
               style={{
-                background: isActive
-                  ? "#2563EB"
-                  : "var(--elevated)",
+                background: isActive ? "#2563EB" : "var(--elevated)",
                 color: isActive ? "#fff" : txt2,
                 borderColor: isActive ? "transparent" : "var(--border2)",
                 boxShadow: isActive ? "0 2px 12px rgba(37,99,235,0.20)" : "none",
@@ -360,9 +358,7 @@ export function DesignerSettingsUI({ user, profile }: any) {
             disabled={saving}
             className="mt-5 w-full cursor-pointer rounded-xl border-none py-3 text-[13px] font-semibold text-white transition-all active:scale-[0.98]"
             style={{
-              background: saving
-                ? "#2563EB"
-                : "#2563EB",
+              background: saving ? "#2563EB" : "#2563EB",
               opacity: saving ? 0.7 : 1,
             }}
           >
@@ -437,7 +433,9 @@ export function DesignerSettingsUI({ user, profile }: any) {
                     style={{ borderBottom: "1px solid var(--border)" }}
                   >
                     <div className="flex items-center gap-2" style={{ color: txt2 }}>
-                      <span style={{ color: c }}><Glyph e={icon} /></span>
+                      <span style={{ color: c }}>
+                        <Glyph e={icon} />
+                      </span>
                       <span>{l}</span>
                     </div>
                     <span className="font-syne text-[15px] font-bold" style={{ color: c }}>
@@ -452,7 +450,9 @@ export function DesignerSettingsUI({ user, profile }: any) {
               className="rounded-xl py-12 text-center"
               style={{ background: "var(--elevated)", border: "1px solid var(--border)" }}
             >
-              <p className="mb-2 text-3xl"><Glyph e="📊" /></p>
+              <p className="mb-2 text-3xl">
+                <Glyph e="📊" />
+              </p>
               <p className="text-[13px]" style={{ color: txt3 }}>
                 No performance data yet
               </p>
@@ -469,7 +469,9 @@ export function DesignerSettingsUI({ user, profile }: any) {
               border: "1px solid rgba(16,185,129,0.18)",
             }}
           >
-            <span className="mt-0.5 flex-shrink-0 text-lg"><Glyph e="♾️" /></span>
+            <span className="mt-0.5 flex-shrink-0 text-lg">
+              <Glyph e="♾️" />
+            </span>
             <div>
               <p className="mb-0.5 text-[13px] font-semibold" style={{ color: "#047857" }}>
                 Free Revisions

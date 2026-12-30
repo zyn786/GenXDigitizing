@@ -341,7 +341,9 @@ export function DesignerUploadUI({
               maxWidth: 400,
             }}
           >
-            <p className="mb-3 text-4xl"><Glyph e="📭" /></p>
+            <p className="mb-3 text-4xl">
+              <Glyph e="📭" />
+            </p>
             <p className="font-syne text-lg font-bold" style={{ color: txt }}>
               No tasks to upload
             </p>
@@ -859,10 +861,7 @@ export function DesignerUploadUI({
           disabled={uploading || entries.length === 0}
           className="w-full cursor-pointer rounded-xl border-none py-3 text-[13px] font-semibold transition-all active:scale-[0.98]"
           style={{
-            background:
-              uploading || entries.length === 0
-                ? "var(--elevated)"
-                : "#2563EB",
+            background: uploading || entries.length === 0 ? "var(--elevated)" : "#2563EB",
             color: entries.length === 0 ? txt3 : "#fff",
             cursor: entries.length === 0 ? "not-allowed" : "pointer",
           }}

@@ -47,9 +47,7 @@ export async function uploadOutputFiles(
 
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      throw new Error(
-        body.error || `Upload failed for "${files[i].file.name}" (${res.status})`
-      );
+      throw new Error(body.error || `Upload failed for "${files[i].file.name}" (${res.status})`);
     }
 
     opts?.onProgress?.(i + 1, total);
@@ -62,8 +60,6 @@ export async function uploadOutputFiles(
   const res = await fetch("/api/upload/output", { method: "POST", body: fd });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(
-      body.error || "Files uploaded, but the QA submission could not be completed"
-    );
+    throw new Error(body.error || "Files uploaded, but the QA submission could not be completed");
   }
 }

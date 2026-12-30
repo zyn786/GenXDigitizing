@@ -208,7 +208,9 @@ function ContactDetail({ contact, onClose }: { contact: any; onClose: () => void
                   fontSize: 13,
                 }}
               >
-                <span style={{ color: "var(--txt3)", flexShrink: 0 }}><Glyph e={icon} /></span>
+                <span style={{ color: "var(--txt3)", flexShrink: 0 }}>
+                  <Glyph e={icon} />
+                </span>
                 <span style={{ color: "var(--txt3)", flexShrink: 0, minWidth: 56 }}>{label}</span>
                 <span
                   style={{ color: "var(--txt2)", overflow: "hidden", textOverflow: "ellipsis" }}
@@ -558,7 +560,11 @@ export function CRMContactsUI({ contacts }: { contacts: any[] }) {
                   </td>
                   <td style={{ padding: "10px 14px", fontSize: 11, color: "var(--txt3)" }}>
                     {c.last_order?.[0]?.created_at
-                      ? formatDate(c.last_order[0].created_at, { month: "short", day: "numeric", year: "numeric" })
+                      ? formatDate(c.last_order[0].created_at, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })
                       : "—"}
                   </td>
                   <td style={{ padding: "10px 14px" }}>

@@ -31,10 +31,13 @@ export function PlanPlanner({
           Order every month? Check if a plan is cheaper.
         </h3>
         <p className="mb-7 max-w-[44ch] text-sm leading-relaxed text-white/70">
-          Slide to your usual monthly volume. Prices are for standard designs. Large designs use more
-          plan credits.
+          Slide to your usual monthly volume. Prices are for standard designs. Large designs use
+          more plan credits.
         </p>
-        <label htmlFor="planner-designs" className="mb-1 flex items-baseline justify-between text-sm">
+        <label
+          htmlFor="planner-designs"
+          className="mb-1 flex items-baseline justify-between text-sm"
+        >
           <span className="text-white/80">Designs a month</span>
           <output htmlFor="planner-designs" className="num font-syne text-3xl font-bold">
             {designs}

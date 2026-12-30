@@ -232,12 +232,16 @@ const CRM_EQUIVALENT: [prefix: string, target: string][] = [
   ["/admin/notifications", "/crm/notifications"],
 ];
 
-export function notificationHref(url: string | null | undefined, role: string | undefined): string | null {
+export function notificationHref(
+  url: string | null | undefined,
+  role: string | undefined
+): string | null {
   if (!url) return null;
   if (role !== "crm" || !url.startsWith("/")) return url;
   if (url.startsWith("/crm")) return url;
   for (const [prefix, target] of CRM_EQUIVALENT) {
-    if (url === prefix || url.startsWith(prefix + "/") || url.startsWith(prefix + "?")) return target;
+    if (url === prefix || url.startsWith(prefix + "/") || url.startsWith(prefix + "?"))
+      return target;
   }
   // Other portals' pages (/admin/orders, /client/..., /designer/...) are not
   // reachable for crm; anything else (/, marketing pages) is fine as is.

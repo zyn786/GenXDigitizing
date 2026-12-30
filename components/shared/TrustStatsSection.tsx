@@ -148,7 +148,9 @@ export function TrustStatsSection({ stats }: { stats?: LiveStats }) {
                   key={s.label}
                   className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"
                 >
-                  <span className="flex-shrink-0 text-lg"><Glyph e={s.icon} /></span>
+                  <span className="flex-shrink-0 text-lg">
+                    <Glyph e={s.icon} />
+                  </span>
                   <div className="min-w-0">
                     <div className="truncate text-xs font-semibold text-white/90">{s.label}</div>
                     <div className="text-[10px] text-white/50">{s.sub}</div>

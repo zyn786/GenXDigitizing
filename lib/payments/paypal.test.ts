@@ -35,7 +35,14 @@ const input = {
 };
 
 it("creates an order for the invoice amount and returns the approval link", async () => {
-  answer = () => json({ id: "O", links: [{ rel: "self", href: "no" }, { rel: "payer-action", href: "https://paypal/go" }] });
+  answer = () =>
+    json({
+      id: "O",
+      links: [
+        { rel: "self", href: "no" },
+        { rel: "payer-action", href: "https://paypal/go" },
+      ],
+    });
   expect(await createPayPalOrder(input)).toBe("https://paypal/go");
   expect(seen[0].url).toBe("https://api-m.sandbox.paypal.com/v2/checkout/orders");
   expect(seen[0].body.purchase_units[0]).toMatchObject({
@@ -55,17 +62,28 @@ it("reads the existing capture when another request got there first", async () =
   const order = {
     status: "COMPLETED",
     purchase_units: [
-      { custom_id: "i1", payments: { captures: [{ id: "C", status: "COMPLETED", amount: { value: "7.00", currency_code: "USD" } }] } },
+      {
+        custom_id: "i1",
+        payments: {
+          captures: [
+            { id: "C", status: "COMPLETED", amount: { value: "7.00", currency_code: "USD" } },
+          ],
+        },
+      },
     ],
   };
   answer = (url) =>
-    url.endsWith("/capture") ? json({ details: [{ issue: "ORDER_ALREADY_CAPTURED" }] }, 422) : json(order);
+    url.endsWith("/capture")
+      ? json({ details: [{ issue: "ORDER_ALREADY_CAPTURED" }] }, 422)
+      : json(order);
   expect(await capturePayPalOrder("O")).toMatchObject({ id: "C", invoiceId: "i1", amount: "7.00" });
 });
 
 describe("webhook signature", () => {
   const headers = new Headers(
-    ["auth-algo", "cert-url", "transmission-id", "transmission-sig", "transmission-time"].map((h): [string, string] => [`paypal-${h}`, "v"])
+    ["auth-algo", "cert-url", "transmission-id", "transmission-sig", "transmission-time"].map(
+      (h): [string, string] => [`paypal-${h}`, "v"]
+    )
   );
   it("trusts PayPal's answer only", async () => {
     answer = () => json({ verification_status: "SUCCESS" });

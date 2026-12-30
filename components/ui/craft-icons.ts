@@ -44,7 +44,15 @@ export const Patch = createLucideIcon("patch", [
   ["rect", { x: "3", y: "4", width: "18", height: "16", rx: "4", key: "badge" }],
   [
     "rect",
-    { x: "6.5", y: "7.5", width: "11", height: "9", rx: "1.5", strokeDasharray: "2 2", key: "stitch" },
+    {
+      x: "6.5",
+      y: "7.5",
+      width: "11",
+      height: "9",
+      rx: "1.5",
+      strokeDasharray: "2 2",
+      key: "stitch",
+    },
   ],
 ]);
 

@@ -612,7 +612,9 @@ export function UploadWizard() {
                 key={i}
                 className="flex items-center gap-3 border-b border-[var(--border)] py-2 last:border-0 sm:py-2.5"
               >
-                <span className="text-base sm:text-lg"><Glyph e={icon} /></span>
+                <span className="text-base sm:text-lg">
+                  <Glyph e={icon} />
+                </span>
                 <span className="flex-1 text-[12px] text-[var(--txt)] sm:text-[13px]">{text}</span>
                 <span className="text-[12px] text-[var(--txt3)]">{time}</span>
               </div>
@@ -681,7 +683,8 @@ export function UploadWizard() {
 
           {showPostSubmit && (
             <div
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-center sm:p-5" data-anim="fade-up"
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-center sm:p-5"
+              data-anim="fade-up"
             >
               <p className="mb-3 font-syne text-[14px] font-bold text-[var(--txt)] sm:text-[15px]">
                 Need another design digitized?
@@ -789,8 +792,8 @@ export function UploadWizard() {
             dragOver
               ? "scale-[1.02] border-[#2563EB] bg-[#2563EB]/5 shadow-[0_0_48px_rgba(37,99,235,0.12)]"
               : files.length > 0
-                ? "bg-[#16A34A]/[0.03] border-[#16A34A]/30"
-                : "hover:bg-[#2563EB]/[0.02] border-[#2563EB]/25 hover:border-[#2563EB]/50"
+                ? "border-[#16A34A]/30 bg-[#16A34A]/[0.03]"
+                : "border-[#2563EB]/25 hover:border-[#2563EB]/50 hover:bg-[#2563EB]/[0.02]"
           }`}
         >
           <div className={`transition-transform duration-200 ${dragOver ? "scale-110" : ""}`}>
@@ -941,7 +944,9 @@ export function UploadWizard() {
                     : "border-[var(--border2)] hover:border-[var(--border3)] hover:bg-[var(--surface)]"
                 }`}
               >
-                <span className="text-xl sm:text-3xl"><Glyph e={g.emoji} /></span>
+                <span className="text-xl sm:text-3xl">
+                  <Glyph e={g.emoji} />
+                </span>
                 <span
                   className={`text-center text-[12px] font-semibold leading-tight ${garment === g.id ? "text-[#2563EB]" : "text-[var(--txt)]"}`}
                 >
@@ -969,7 +974,9 @@ export function UploadWizard() {
                     : "border-[var(--border2)] hover:border-[var(--border3)]"
                 }`}
               >
-                <span className="text-lg sm:text-xl"><Glyph e={f.icon} /></span>
+                <span className="text-lg sm:text-xl">
+                  <Glyph e={f.icon} />
+                </span>
                 <span
                   className={`text-[12px] font-semibold ${fabric === f.id ? "text-[#2563EB]" : "text-[var(--txt)]"}`}
                 >
@@ -1006,9 +1013,7 @@ export function UploadWizard() {
                     >
                       {info.label}
                     </span>
-                    <span className="text-[12px] text-[var(--txt3)]">
-                      {info.desc}
-                    </span>
+                    <span className="text-[12px] text-[var(--txt3)]">{info.desc}</span>
                   </button>
                 );
               })}
@@ -1151,7 +1156,7 @@ export function UploadWizard() {
                 onClick={() => setSpeed(s.id)}
                 className={`relative flex w-full items-center gap-3 rounded-xl border-2 p-3.5 text-left transition-all sm:gap-4 sm:p-4 ${
                   speed === s.id
-                    ? "bg-[#2563EB]/[0.03] border-[#2563EB] shadow-[0_0_0_3px_rgba(37,99,235,0.15)]"
+                    ? "border-[#2563EB] bg-[#2563EB]/[0.03] shadow-[0_0_0_3px_rgba(37,99,235,0.15)]"
                     : "border-[var(--border2)] hover:border-[var(--border3)] hover:bg-[var(--surface)]"
                 }`}
               >
@@ -1160,7 +1165,9 @@ export function UploadWizard() {
                     {s.badge}
                   </span>
                 )}
-                <span className="text-xl sm:text-2xl"><Glyph e={s.icon} /></span>
+                <span className="text-xl sm:text-2xl">
+                  <Glyph e={s.icon} />
+                </span>
                 <div className="flex-1">
                   <div className="font-syne text-[14px] font-bold text-[var(--txt)] sm:text-[15px]">
                     {s.label}
@@ -1199,15 +1206,9 @@ export function UploadWizard() {
           <div className="space-y-0">
             {[
               ["Design", designName || "—"],
-              [
-                "Garment",
-                GARMENTS.find((g) => g.id === garment)?.label || "—",
-              ],
+              ["Garment", GARMENTS.find((g) => g.id === garment)?.label || "—"],
               ["Placement", PLACEMENT_LABELS[placement]?.label || "—"],
-              [
-                "Fabric",
-                (FABRICS.find((f) => f.id === fabric)?.label || "—"),
-              ],
+              ["Fabric", FABRICS.find((f) => f.id === fabric)?.label || "—"],
               sizeLabel && ["Size", sizeLabel],
               colors && ["Thread Colors", colors],
               ["Output Format", format],
@@ -1220,9 +1221,7 @@ export function UploadWizard() {
                   key={k as string}
                   className="flex items-center justify-between border-b border-[var(--border)] py-2 last:border-0"
                 >
-                  <span className="mr-2 flex-shrink-0 text-[12px] text-[var(--txt3)]">
-                    {k}
-                  </span>
+                  <span className="mr-2 flex-shrink-0 text-[12px] text-[var(--txt3)]">{k}</span>
                   <span className="text-right text-[12px] font-semibold leading-tight text-[var(--txt)]">
                     {v}
                   </span>
@@ -1233,7 +1232,7 @@ export function UploadWizard() {
 
         {/* B2B banner */}
         {isB2B && (
-          <div className="from-[#2563EB]/[0.08] to-[#2563EB]/[0.08] rounded-xl border border-[#2563EB]/20 bg-gradient-to-r p-3 sm:p-4">
+          <div className="rounded-xl border border-[#2563EB]/20 bg-gradient-to-r from-[#2563EB]/[0.08] to-[#2563EB]/[0.08] p-3 sm:p-4">
             <div className="mb-1.5 flex items-center gap-2">
               <Building2 size={14} className="text-[#2563EB]" />
               <span className="font-syne text-[13px] font-bold text-[#2563EB] sm:text-[14px]">
@@ -1288,10 +1287,12 @@ export function UploadWizard() {
               >
                 <input
                   type="checkbox"
-                  className="h-4 w-4 !min-h-0 accent-[#2563EB]"
+                  className="h-4 !min-h-0 w-4 accent-[#2563EB]"
                   checked={addOns.includes(a)}
                   onChange={(e) =>
-                    setAddOns((prev) => (e.target.checked ? [...prev, a] : prev.filter((x) => x !== a)))
+                    setAddOns((prev) =>
+                      e.target.checked ? [...prev, a] : prev.filter((x) => x !== a)
+                    )
                   }
                 />
                 {a}
@@ -1300,7 +1301,11 @@ export function UploadWizard() {
           </div>
           <label className="mt-3 block text-[13px] font-medium text-[var(--txt)]">
             Designs you order in a month
-            <select value={volume} onChange={(e) => setVolume(e.target.value)} className={`${inputCls} mt-1.5`}>
+            <select
+              value={volume}
+              onChange={(e) => setVolume(e.target.value)}
+              className={`${inputCls} mt-1.5`}
+            >
               <option value="">Not sure yet</option>
               {GUEST_VOLUMES.map((v) => (
                 <option key={v} value={v}>
@@ -1576,7 +1581,7 @@ export function UploadWizard() {
       </div>
 
       {/* ═══ STICKY NAV (mobile) ══════════════ */}
-      <div className="bg-[rgb(var(--bg-rgb)/0.95)] fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] px-4 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[rgb(var(--bg-rgb)/0.95)] px-4 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 sm:hidden">
         <div className="mx-auto max-w-[600px]">
           {NavButtons()}
           {step === 4 && (
@@ -1616,9 +1621,7 @@ function StepperField({
   };
   return (
     <div>
-      <label className="mb-1 block text-[12px] font-semibold text-[var(--txt2)]">
-        {label}
-      </label>
+      <label className="mb-1 block text-[12px] font-semibold text-[var(--txt2)]">{label}</label>
       <div className="flex overflow-hidden rounded-xl border border-[var(--border2)] bg-[var(--surface)] transition-all focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/10">
         <button
           type="button"

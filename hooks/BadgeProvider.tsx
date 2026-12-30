@@ -51,35 +51,28 @@ export function BadgeProvider({
 
   const fetchCounts = useCallback(async () => {
     if (!userId) return;
-    const [
-      { count: pendingOrders },
-      { count: unreadMsgs },
-      { count: pendingInvoices },
-    ] = await Promise.all([
-      supabase.current
-        .from("orders")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "submitted"),
-      supabase.current
-        .from("messages")
-        .select("*", { count: "exact", head: true })
-        .eq("is_read", false)
-        .neq("from_user", userId),
-      supabase.current
-        .from("invoices")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "pending"),
-    ]);
+    const [{ count: pendingOrders }, { count: unreadMsgs }, { count: pendingInvoices }] =
+      await Promise.all([
+        supabase.current
+          .from("orders")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "submitted"),
+        supabase.current
+          .from("messages")
+          .select("*", { count: "exact", head: true })
+          .eq("is_read", false)
+          .neq("from_user", userId),
+        supabase.current
+          .from("invoices")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "pending"),
+      ]);
     setBadges((p) => ({
       orders: pendingOrders ?? 0,
       invoices: pendingInvoices ?? 0,
       messages: unreadMsgs ?? 0,
       notifications: p.notifications,
-      total:
-        (pendingOrders ?? 0) +
-        (pendingInvoices ?? 0) +
-        (unreadMsgs ?? 0) +
-        p.notifications,
+      total: (pendingOrders ?? 0) + (pendingInvoices ?? 0) + (unreadMsgs ?? 0) + p.notifications,
     }));
   }, [userId]);
 

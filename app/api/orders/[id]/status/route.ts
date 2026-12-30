@@ -397,7 +397,8 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
           body: "Your work has been approved by admin. Pending client release.",
           action_url: `/designer/tasks`,
         });
-        if (notifyError) console.error("[status] Approve notification failed:", notifyError.message);
+        if (notifyError)
+          console.error("[status] Approve notification failed:", notifyError.message);
       }
       // Notify admins that order is ready for client release
       const { data: admins } = await supabase

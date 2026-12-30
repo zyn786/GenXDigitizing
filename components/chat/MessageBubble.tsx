@@ -343,7 +343,8 @@ export function MessageBubble({ message, isOwn }: { message: Message; isOwn: boo
   return (
     <div
       id={`msg-${message.id}`}
-      className={`mb-1.5 flex gap-2 ${isOwn ? "flex-row-reverse" : "flex-row"}`} data-anim="fade-up"
+      className={`mb-1.5 flex gap-2 ${isOwn ? "flex-row-reverse" : "flex-row"}`}
+      data-anim="fade-up"
     >
       {/* Avatar — incoming only */}
       {!isOwn && (

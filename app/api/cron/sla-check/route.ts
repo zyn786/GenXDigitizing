@@ -162,7 +162,10 @@ export async function GET(req: NextRequest) {
       if (stage !== "warning" || !designer) {
         await alertOwner({
           title: `${stage === "overdue" ? "LATE" : "Due soon"} ${order.order_number}`,
-          lines: [body, designer ? `Designer: ${designer.full_name ?? "assigned"}` : "NOT ASSIGNED"],
+          lines: [
+            body,
+            designer ? `Designer: ${designer.full_name ?? "assigned"}` : "NOT ASSIGNED",
+          ],
           path: `/admin/orders/${order.id}`,
         });
       }

@@ -124,7 +124,6 @@ export function AdminReportsUI({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-
       {/* Sales funnel — the lead-flow question, above the revenue charts
           because a lead that goes cold never becomes revenue. */}
       <div
@@ -216,7 +215,10 @@ export function AdminReportsUI({
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
+              <div
+                className="font-syne text-lg font-bold sm:text-xl"
+                style={{ color: "var(--txt)" }}
+              >
                 {s.val}
               </div>
             </div>
@@ -462,10 +464,7 @@ export function AdminReportsUI({
                       <div
                         className="flex h-5 w-5 items-center justify-center rounded-full text-[8px] font-bold text-white"
                         style={{
-                          background:
-                            i === 0
-                              ? "#F59E0B"
-                              : "#2563EB",
+                          background: i === 0 ? "#F59E0B" : "#2563EB",
                         }}
                       >
                         {getInitials(clientName(c))}
@@ -473,7 +472,11 @@ export function AdminReportsUI({
                       <span className="text-xs font-medium" style={{ color: txt }}>
                         {clientName(c)}
                       </span>
-                      {c.tier === "vip" && <span className="text-[10px]"><Glyph e="👑" /></span>}
+                      {c.tier === "vip" && (
+                        <span className="text-[10px]">
+                          <Glyph e="👑" />
+                        </span>
+                      )}
                     </div>
                     <span className="font-syne text-[13px] font-bold" style={{ color: "#34D399" }}>
                       {formatCurrency(c.ltv)}
@@ -487,10 +490,7 @@ export function AdminReportsUI({
                       className="h-full rounded-full transition-all"
                       style={{
                         width: `${pct}%`,
-                        background:
-                          i === 0
-                            ? "#F59E0B"
-                            : "#2563EB",
+                        background: i === 0 ? "#F59E0B" : "#2563EB",
                       }}
                     />
                   </div>

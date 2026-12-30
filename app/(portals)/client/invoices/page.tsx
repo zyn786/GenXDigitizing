@@ -33,7 +33,11 @@ export default async function InvoicesPage(props) {
       {/* A payment confirmed elsewhere shows up without a reload. */}
       <RealtimeRefresher
         configs={[
-          { table: "invoices", filter: `client_id=eq.${user.client_id}`, events: ["INSERT", "UPDATE"] },
+          {
+            table: "invoices",
+            filter: `client_id=eq.${user.client_id}`,
+            events: ["INSERT", "UPDATE"],
+          },
         ]}
       />
     </>

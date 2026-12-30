@@ -33,10 +33,12 @@ export function TieredPricingTable({ fileCount }: TieredPricingTableProps) {
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
-        className="hover:bg-[rgb(var(--elevated-rgb)/0.5)] flex w-full items-center justify-between gap-3 p-3 text-left transition-colors sm:p-4"
+        className="flex w-full items-center justify-between gap-3 p-3 text-left transition-colors hover:bg-[rgb(var(--elevated-rgb)/0.5)] sm:p-4"
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm"><Glyph e="📊" /></span>
+          <span className="text-sm">
+            <Glyph e="📊" />
+          </span>
           <div>
             <p className="text-[12px] font-semibold text-[var(--txt)] sm:text-[13px]">
               Volume pricing — save up to 30%
@@ -68,7 +70,7 @@ export function TieredPricingTable({ fileCount }: TieredPricingTableProps) {
                   key={tier.count}
                   className={`flex items-center justify-between rounded-lg px-3 py-2 text-[12px] transition-all sm:text-[13px] ${
                     isCurrent
-                      ? "bg-[#2563EB]/[0.08] border border-[#2563EB]/15 font-semibold"
+                      ? "border border-[#2563EB]/15 bg-[#2563EB]/[0.08] font-semibold"
                       : isReached
                         ? "bg-[#16A34A]/5"
                         : ""

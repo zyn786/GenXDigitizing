@@ -20,12 +20,11 @@ export default function GlobalError({
     <html>
       <body className="bg-[var(--bg)] text-[var(--txt)]">
         <div className="flex min-h-screen items-center justify-center px-4">
-          <div
-            className="fixed inset-x-0 top-0 h-[2px]"
-            style={{ background: "#F97316" }}
-          />
+          <div className="fixed inset-x-0 top-0 h-[2px]" style={{ background: "#F97316" }} />
           <div className="max-w-sm text-center">
-            <div className="mb-5 text-5xl"><Glyph e="⚡" /></div>
+            <div className="mb-5 text-5xl">
+              <Glyph e="⚡" />
+            </div>
             <h1 className="mb-2 font-syne text-xl font-bold text-[var(--txt)]">
               Something went wrong
             </h1>

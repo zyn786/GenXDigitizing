@@ -1118,8 +1118,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
   const [tiersLoaded, setTiersLoaded] = useState(false);
   const [form, setForm] = useState({
     service_tier_id: "",
-    design_name:
-      req.design || (lead.company ? `${lead.company} Logo` : lead.contact_name || ""),
+    design_name: req.design || (lead.company ? `${lead.company} Logo` : lead.contact_name || ""),
     price: lead.deal_value || "",
     turnaround: req.speed.includes("urgent")
       ? "urgent"
@@ -1241,9 +1240,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
             <SummaryItem label="Fabric" value={req.fabric} />
             <SummaryItem
               label="Size"
-              value={
-                req.width && req.height ? `${req.width}" × ${req.height}"` : undefined
-              }
+              value={req.width && req.height ? `${req.width}" × ${req.height}"` : undefined}
             />
             <SummaryItem label="Colors" value={req.colors} />
             <SummaryItem label="Format" value={req.format} />
@@ -1313,7 +1310,9 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
                 <option value="">Select tier…</option>
                 {tiers.map((t: any) => (
                   <option key={t.id} value={t.id}>
-                    <Glyph e={t.category === "digitizing" ? "🧵" : t.category === "vector" ? "✏️" : "🏷️"} />{" "}
+                    <Glyph
+                      e={t.category === "digitizing" ? "🧵" : t.category === "vector" ? "✏️" : "🏷️"}
+                    />{" "}
                     {t.label} — ${t.price}
                   </option>
                 ))}
@@ -1489,9 +1488,7 @@ function ConvertToOrderModal({ lead, onClose }: { lead: any; onClose: (order?: a
             disabled={busy || !tiersLoaded}
             className="flex flex-[2] cursor-pointer items-center justify-center gap-2 rounded-xl border-none py-2.5 text-[13px] font-semibold text-white transition-all active:scale-95"
             style={{
-              background: busy
-                ? "var(--border2)"
-                : `${clr[1].bg}`,
+              background: busy ? "var(--border2)" : `${clr[1].bg}`,
               cursor: busy ? "not-allowed" : "pointer",
             }}
           >
@@ -1758,7 +1755,9 @@ export function CRMLeadsUI({
     return (
       <div className="portal-content" style={{ background: "var(--bg)" }}>
         <div className="px-4 py-16 text-center">
-          <div className="mb-4 text-5xl"><Glyph e="⚠️" /></div>
+          <div className="mb-4 text-5xl">
+            <Glyph e="⚠️" />
+          </div>
           <h3 className="mb-2 font-syne text-lg font-bold" style={{ color: txt }}>
             Failed to load leads
           </h3>
@@ -1930,7 +1929,6 @@ export function CRMLeadsUI({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-
       {/* Stat row + Add button */}
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1 sm:gap-3 sm:pb-0">
@@ -1956,7 +1954,9 @@ export function CRMLeadsUI({
                 className="flex flex-shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
-                <span style={{ color: c.icon }}><Glyph e={s.icon} /></span>
+                <span style={{ color: c.icon }}>
+                  <Glyph e={s.icon} />
+                </span>
                 <div>
                   <div
                     className="text-[9px] font-semibold uppercase tracking-wider"
@@ -1999,7 +1999,9 @@ export function CRMLeadsUI({
                 color: isActive ? fc.text : txt2,
               }}
             >
-              <span className="text-xs"><Glyph e={f.icon || "📋"} /></span>
+              <span className="text-xs">
+                <Glyph e={f.icon || "📋"} />
+              </span>
               <span>{f.label}</span>
               <span
                 className="rounded-full px-1.5 py-0.5 text-[10px] font-bold"

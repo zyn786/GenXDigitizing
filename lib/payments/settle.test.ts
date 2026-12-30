@@ -30,14 +30,23 @@ const email = vi.fn(async (_: any) => ({ success: true }));
 const owner = vi.fn(async (_: any) => ({ sent: 1, failed: 0 }));
 const paypal = { getPayPalOrder: vi.fn(), capturePayPalOrder: vi.fn() };
 vi.mock("@/lib/email", () => ({ emailPaymentConfirmed: (p: any) => email(p) }));
-vi.mock("@/lib/notify-helpers", () => ({ notifyUser: vi.fn(async () => {}), notifyRole: vi.fn(async () => {}) }));
-vi.mock("@/lib/whatsapp/alerts", () => ({ alertOwner: (a: any) => owner(a), alertCustomer: vi.fn(async () => "sent") }));
-vi.mock("@/lib/pdf/invoice-data", () => ({ buildInvoicePdf: vi.fn(async () => ({ buffer: Buffer.from("x") })) }));
+vi.mock("@/lib/notify-helpers", () => ({
+  notifyUser: vi.fn(async () => {}),
+  notifyRole: vi.fn(async () => {}),
+}));
+vi.mock("@/lib/whatsapp/alerts", () => ({
+  alertOwner: (a: any) => owner(a),
+  alertCustomer: vi.fn(async () => "sent"),
+}));
+vi.mock("@/lib/pdf/invoice-data", () => ({
+  buildInvoicePdf: vi.fn(async () => ({ buffer: Buffer.from("x") })),
+}));
 vi.mock("./paypal", () => ({
   getPayPalOrder: (...a: any[]) => paypal.getPayPalOrder(...a),
   capturePayPalOrder: (...a: any[]) => paypal.capturePayPalOrder(...a),
 }));
-const { completePayPalOrder, creditsFromNotes, planFromNotes, settleInvoice, settlePayPalCapture } = await import("./settle");
+const { completePayPalOrder, creditsFromNotes, planFromNotes, settleInvoice, settlePayPalCapture } =
+  await import("./settle");
 
 const invoice = (over: Row = {}): Row => ({
   id: "i1",
@@ -50,10 +59,22 @@ const invoice = (over: Row = {}): Row => ({
   client_id: "c1",
   order_id: "o1",
   orders: { id: "o1", order_number: "GX-1", status: "delivered" },
-  clients: { id: "c1", ltv: 10, credit_balance: 2, users: { id: "u1", full_name: "Ayesha", email: "a@b.co" } },
+  clients: {
+    id: "c1",
+    ltv: 10,
+    credit_balance: 2,
+    users: { id: "u1", full_name: "Ayesha", email: "a@b.co" },
+  },
   ...over,
 });
-const capture = (over: Row = {}) => ({ id: "CAP1", status: "COMPLETED", invoiceId: "i1", amount: "25.00", currency: "USD", ...over });
+const capture = (over: Row = {}) => ({
+  id: "CAP1",
+  status: "COMPLETED",
+  invoiceId: "i1",
+  amount: "25.00",
+  currency: "USD",
+  ...over,
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -65,7 +86,9 @@ beforeEach(() => {
 
 describe("settleInvoice", () => {
   it("counts a payment once, however many times it arrives", async () => {
-    const results = await Promise.all([1, 2, 3].map(() => settleInvoice(db, { invoiceId: "i1", method: "bank", reference: "TX9" })));
+    const results = await Promise.all(
+      [1, 2, 3].map(() => settleInvoice(db, { invoiceId: "i1", method: "bank", reference: "TX9" }))
+    );
     expect(results.sort()).toEqual(["already_paid", "already_paid", "paid"]);
     expect(tables.clients[0].ltv).toBe(35);
     expect(email).toHaveBeenCalledTimes(1);
@@ -79,13 +102,17 @@ describe("settleInvoice", () => {
   });
 
   it("adds a credit pack that was paid in full", async () => {
-    tables.invoices = [invoice({ orders: null, notes: "Extra credits: 5 design credits — $25 one-time" })];
+    tables.invoices = [
+      invoice({ orders: null, notes: "Extra credits: 5 design credits — $25 one-time" }),
+    ];
     await settleInvoice(db, { invoiceId: "i1", method: "paypal", reference: "C" });
     expect(tables.clients[0].credit_balance).toBe(7);
   });
 
   it("keeps credits the customer spent while the payment was settling", async () => {
-    tables.invoices = [invoice({ orders: null, notes: "Extra credits: 5 design credits — $25 one-time" })];
+    tables.invoices = [
+      invoice({ orders: null, notes: "Extra credits: 5 design credits — $25 one-time" }),
+    ];
     // The invoice was read with a balance of 2; one credit has been used since.
     tables.clients = [{ id: "c1", ltv: 10, credit_balance: 1 }];
     await settleInvoice(db, { invoiceId: "i1", method: "bank" });
@@ -94,12 +121,17 @@ describe("settleInvoice", () => {
 
   it("counts two invoices paid at the same moment", async () => {
     tables.invoices = [invoice(), invoice({ id: "i2", invoice_number: "INV-2" })];
-    await Promise.all(["i1", "i2"].map((invoiceId) => settleInvoice(db, { invoiceId, method: "bank" })));
+    await Promise.all(
+      ["i1", "i2"].map((invoiceId) => settleInvoice(db, { invoiceId, method: "bank" }))
+    );
     expect(tables.clients[0].ltv).toBe(60);
   });
 
   it("warns the owner when a paid pack or plan cannot be granted", async () => {
-    for (const notes of ["Extra credits: 5 design credits — $1 one-time", "Subscription: starter plan (10 designs/mo)"]) {
+    for (const notes of [
+      "Extra credits: 5 design credits — $1 one-time",
+      "Subscription: starter plan (10 designs/mo)",
+    ]) {
       owner.mockClear();
       tables.invoices = [invoice({ orders: null, amount: "1.00", notes })];
       expect(await settleInvoice(db, { invoiceId: "i1", method: "bank" })).toBe("paid");
@@ -107,7 +139,13 @@ describe("settleInvoice", () => {
     }
   });
   it("starts the pending plan, and only that one", async () => {
-    tables.invoices = [invoice({ orders: null, amount: 59, notes: "Subscription: starter plan (10 designs/mo) — $59/month" })];
+    tables.invoices = [
+      invoice({
+        orders: null,
+        amount: 59,
+        notes: "Subscription: starter plan (10 designs/mo) — $59/month",
+      }),
+    ];
     tables.client_subscriptions = [
       { id: "s1", client_id: "c1", plan: "starter", status: "pending" },
       { id: "s2", client_id: "c1", plan: "pro", status: "cancelled" },
@@ -125,7 +163,9 @@ describe("settleInvoice", () => {
 
 describe("what an invoice is for", () => {
   it("never grants credits from text a customer added, or below the pack price", () => {
-    expect(creditsFromNotes("Customer reports payment sent - x\nExtra credits: 25 design credits", 99)).toBeNull();
+    expect(
+      creditsFromNotes("Customer reports payment sent - x\nExtra credits: 25 design credits", 99)
+    ).toBeNull();
     expect(creditsFromNotes("Extra credits: 25 design credits", 1)).toBeNull();
     expect(creditsFromNotes("Extra credits: 1000 design credits", 9999)).toBeNull();
   });
@@ -157,7 +197,13 @@ describe("PayPal", () => {
     expect(owner.mock.calls[0][0].lines[0]).toMatch(/second payment/);
   });
 
-  const approved = { status: "APPROVED", invoiceId: "i1", amount: "25.00", currency: "USD", capture: null };
+  const approved = {
+    status: "APPROVED",
+    invoiceId: "i1",
+    amount: "25.00",
+    currency: "USD",
+    capture: null,
+  };
 
   it("takes the money and settles", async () => {
     paypal.getPayPalOrder.mockResolvedValue(approved);

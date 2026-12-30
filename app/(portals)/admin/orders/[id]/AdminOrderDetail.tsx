@@ -146,7 +146,9 @@ function Section({
       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
     >
       <div className="mb-3 flex items-center gap-2.5">
-        <span style={{ color: clr.icon }}><Glyph e={icon} /></span>
+        <span style={{ color: clr.icon }}>
+          <Glyph e={icon} />
+        </span>
         <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)", margin: 0 }}>
           {title}
         </h3>
@@ -946,12 +948,7 @@ export function AdminOrderDetail({
           <Section title="Artwork Files" icon={<ImageIcon size={15} />} colorIdx={0}>
             {artworkFiles.length > 0 ? (
               artworkFiles.map((f: any) => (
-                <FileCard
-                  key={f.id}
-                  file={f}
-                  onPreview={openPreview}
-                  onDelete={handleDeleteFile}
-                />
+                <FileCard key={f.id} file={f} onPreview={openPreview} onDelete={handleDeleteFile} />
               ))
             ) : (
               <div className="py-5 text-center">
@@ -966,12 +963,7 @@ export function AdminOrderDetail({
           <Section title="Output Files" icon={<FileText size={15} />} colorIdx={1}>
             {outputFiles.length > 0 ? (
               outputFiles.map((f: any) => (
-                <FileCard
-                  key={f.id}
-                  file={f}
-                  onPreview={openPreview}
-                  onDelete={handleDeleteFile}
-                />
+                <FileCard key={f.id} file={f} onPreview={openPreview} onDelete={handleDeleteFile} />
               ))
             ) : (
               <div className="py-5 text-center">
@@ -1050,7 +1042,9 @@ export function AdminOrderDetail({
               style={{ background: "var(--surface)", border: `1px solid ${CARD_COLORS[2].border}` }}
             >
               <div className="mb-3 flex items-center gap-2">
-                <span className="text-lg"><Glyph e="🔍" /></span>
+                <span className="text-lg">
+                  <Glyph e="🔍" />
+                </span>
                 <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
                   Designer QA
                 </h3>
@@ -1153,7 +1147,9 @@ export function AdminOrderDetail({
               style={{ background: "var(--surface)", border: `1px solid ${CARD_COLORS[5].border}` }}
             >
               <div className="mb-3 flex items-center gap-2">
-                <span className="text-lg"><Glyph e="🔄" /></span>
+                <span className="text-lg">
+                  <Glyph e="🔄" />
+                </span>
                 <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
                   Client Revision Requested
                 </h3>
@@ -1197,9 +1193,7 @@ export function AdminOrderDetail({
                 disabled={designerLoading}
                 className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-none py-2.5 text-xs font-semibold text-white transition-all active:scale-95"
                 style={{
-                  background: designerLoading
-                    ? "var(--border2)"
-                    : `${CARD_COLORS[5].bg}`,
+                  background: designerLoading ? "var(--border2)" : `${CARD_COLORS[5].bg}`,
                   cursor: designerLoading ? "not-allowed" : "pointer",
                 }}
               >
@@ -1215,7 +1209,9 @@ export function AdminOrderDetail({
               style={{ background: "var(--surface)", border: `1px solid ${CARD_COLORS[3].border}` }}
             >
               <div className="mb-3 flex items-center gap-2">
-                <span className="text-lg"><Glyph e="📦" /></span>
+                <span className="text-lg">
+                  <Glyph e="📦" />
+                </span>
                 <h3 className="font-syne text-sm font-bold" style={{ color: "var(--txt)" }}>
                   Release to Client
                 </h3>
@@ -1486,9 +1482,7 @@ export function AdminOrderDetail({
                       className="absolute -left-[18px] top-1 h-3 w-3 rounded-full"
                       style={{
                         background:
-                          i === timeline.length - 1
-                            ? `${CARD_COLORS[4].bg}`
-                            : "var(--border2)",
+                          i === timeline.length - 1 ? `${CARD_COLORS[4].bg}` : "var(--border2)",
                         border:
                           i === timeline.length - 1
                             ? `2px solid ${CARD_COLORS[4].border}`

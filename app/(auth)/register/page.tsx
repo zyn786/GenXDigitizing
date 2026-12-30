@@ -231,7 +231,9 @@ export default function RegisterPage() {
             key={p.label}
             className="flex items-center gap-1.5 rounded-full border border-[var(--border2)] bg-[var(--elevated)] px-2.5 py-1 text-[11px] text-[var(--txt2)]"
           >
-            <span><Glyph e={p.emoji} /></span>
+            <span>
+              <Glyph e={p.emoji} />
+            </span>
             <span className="font-medium text-[var(--txt)]">{p.label}</span>
             <span>from ${p.from}</span>
           </div>
@@ -283,9 +285,7 @@ export default function RegisterPage() {
           <>
             {/* ── Step 1: Account ─────────────────────────────────── */}
             {step === 1 && (
-              <div
-                key="step1" data-anim="fade"
-              >
+              <div key="step1" data-anim="fade">
                 <h2 className="mb-1 font-syne text-[17px] font-bold text-[var(--txt)]">
                   Create your account
                 </h2>
@@ -377,9 +377,7 @@ export default function RegisterPage() {
 
             {/* ── Step 2: Profile ────────────────────────────────── */}
             {step === 2 && (
-              <div
-                key="step2" data-anim="fade"
-              >
+              <div key="step2" data-anim="fade">
                 <h2 className="mb-1 font-syne text-[17px] font-bold text-[var(--txt)]">
                   Tell us about yourself
                 </h2>
@@ -486,9 +484,7 @@ export default function RegisterPage() {
 
             {/* ── Step 3: Confirm ─────────────────────────────────── */}
             {step === 3 && (
-              <div
-                key="step3" data-anim="fade"
-              >
+              <div key="step3" data-anim="fade">
                 <h2 className="mb-1 font-syne text-[17px] font-bold text-[var(--txt)]">
                   Review your details
                 </h2>
@@ -514,7 +510,7 @@ export default function RegisterPage() {
                 </div>
 
                 {/* Guarantee badge — Step 3 */}
-                <div className="from-[#16A34A]/[0.08] to-[#2563EB]/[0.08] mb-5 rounded-xl border border-[#16A34A]/15 bg-gradient-to-r p-3.5">
+                <div className="mb-5 rounded-xl border border-[#16A34A]/15 bg-gradient-to-r from-[#16A34A]/[0.08] to-[#2563EB]/[0.08] p-3.5">
                   <div className="mb-1.5 flex items-center gap-2">
                     <Shield size={14} className="text-[#16A34A]" />
                     <span className="text-[11px] font-semibold text-[#16A34A]">

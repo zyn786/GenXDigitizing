@@ -444,11 +444,7 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
                   className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-white"
                   style={{
                     background:
-                      step > i + 1
-                        ? GREEN.bg
-                        : step === i + 1
-                          ? PURPLE.bg
-                          : "var(--border2)",
+                      step > i + 1 ? GREEN.bg : step === i + 1 ? PURPLE.bg : "var(--border2)",
                   }}
                 >
                   {step > i + 1 ? <CheckCircle size={15} /> : i + 1}

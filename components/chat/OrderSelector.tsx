@@ -69,7 +69,8 @@ export function OrderSelector({ orders }: OrderSelectorProps) {
         {isOpen && (
           <div
             ref={dropdownRef}
-            className="absolute bottom-full left-0 z-50 mb-2 max-h-[320px] w-72 overflow-hidden overflow-y-auto rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-xl" data-anim="fade-up"
+            className="absolute bottom-full left-0 z-50 mb-2 max-h-[320px] w-72 overflow-hidden overflow-y-auto rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-xl"
+            data-anim="fade-up"
           >
             <div className="border-b border-[var(--border)] px-3 py-2">
               <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--txt3)]">

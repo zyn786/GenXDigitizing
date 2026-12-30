@@ -52,26 +52,26 @@ Service categories (`service_cat`): `digitizing`, `vector`, `sewout` (shown as
 
 ## 2. Tech stack
 
-| Layer | Choice |
-|---|---|
-| Framework | Next.js 15.5.31 (App Router), React 18.3.1, TypeScript |
-| Styling | Tailwind CSS 3, CSS variables in `app/globals.css`, tokens in `lib/design-tokens.ts` |
-| Fonts | Syne (headings) and Inter (body), self-hosted variable woff2 via `next/font/local` |
-| Icons | lucide-react 0.446 plus custom `components/ui/Glyph` |
-| Forms | react-hook-form + zod 4 |
-| Charts | recharts |
-| Toasts | sonner |
-| Database / auth / storage / realtime | Supabase (`@supabase/ssr` 0.5, `supabase-js` 2) |
-| Email | Resend 6 (send, inbound, events) |
-| Payments | Payoneer checkout links + signed webhook |
-| PDFs | pdfkit (invoice PDFs) |
-| Push | web-push (VAPID) |
-| Media | Cloudinary, AWS S3 SDK (presigned uploads) |
-| AI | Anthropic SDK (CRM AI drafts, sales agent) |
-| Messaging | WhatsApp Cloud API, Meta (Instagram/Messenger) webhooks |
-| Tests | Vitest 5 (548 tests) |
-| Lint | ESLint 8 + eslint-config-next |
-| Hosting | AWS Amplify Gen 3, region ap-southeast-2 (moved from Vercel) |
+| Layer                                | Choice                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| Framework                            | Next.js 15.5.31 (App Router), React 18.3.1, TypeScript                               |
+| Styling                              | Tailwind CSS 3, CSS variables in `app/globals.css`, tokens in `lib/design-tokens.ts` |
+| Fonts                                | Syne (headings) and Inter (body), self-hosted variable woff2 via `next/font/local`   |
+| Icons                                | lucide-react 0.446 plus custom `components/ui/Glyph`                                 |
+| Forms                                | react-hook-form + zod 4                                                              |
+| Charts                               | recharts                                                                             |
+| Toasts                               | sonner                                                                               |
+| Database / auth / storage / realtime | Supabase (`@supabase/ssr` 0.5, `supabase-js` 2)                                      |
+| Email                                | Resend 6 (send, inbound, events)                                                     |
+| Payments                             | Payoneer checkout links + signed webhook                                             |
+| PDFs                                 | pdfkit (invoice PDFs)                                                                |
+| Push                                 | web-push (VAPID)                                                                     |
+| Media                                | Cloudinary, AWS S3 SDK (presigned uploads)                                           |
+| AI                                   | Anthropic SDK (CRM AI drafts, sales agent)                                           |
+| Messaging                            | WhatsApp Cloud API, Meta (Instagram/Messenger) webhooks                              |
+| Tests                                | Vitest 5 (548 tests)                                                                 |
+| Lint                                 | ESLint 8 + eslint-config-next                                                        |
+| Hosting                              | AWS Amplify Gen 3, region ap-southeast-2 (moved from Vercel)                         |
 
 ---
 
@@ -106,12 +106,12 @@ Two Supabase clients (`lib/supabase/server.ts`):
 
 ## 4. Roles and access
 
-| Role | Portal | Home | Accent colour |
-|---|---|---|---|
-| admin | `/admin` | Dashboard | blue `#3B82F6` |
-| crm | `/crm` | Dashboard | indigo `#6366F1` |
-| client | `/client` | Dashboard | sky `#0EA5E9` |
-| designer | `/designer` | My Tasks | emerald `#10B981` |
+| Role     | Portal      | Home      | Accent colour     |
+| -------- | ----------- | --------- | ----------------- |
+| admin    | `/admin`    | Dashboard | blue `#3B82F6`    |
+| crm      | `/crm`      | Dashboard | indigo `#6366F1`  |
+| client   | `/client`   | Dashboard | sky `#0EA5E9`     |
+| designer | `/designer` | My Tasks  | emerald `#10B981` |
 
 Middleware rules:
 
@@ -139,18 +139,18 @@ Middleware rules:
 
 ### 5.2 Colour
 
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | `#FAFAF9` | page background |
-| `--surface` | `#FFFFFF` | cards |
-| `--elevated` / `--elevated2` | `#F4F4F5` / `#E4E4E7` | raised areas, tracks |
-| `--txt` / `--txt2` / `--txt3` | `#050816` / `#374151` / `#6B7280` | text levels |
-| `--border` / `2` / `3` | near-black at 8 / 14 / 22 % | dividers, outlines |
-| `--blue` | `#2563EB` | primary brand, links, primary buttons |
-| `--orange` | `#F97316` | secondary brand, highlights, urgency |
-| `--success` | `#16A34A` | paid, delivered, positive |
-| `--red` | `#DC2626` | errors, destructive |
-| gradient-brand | `135deg, #2563EB → #F97316` | brand accents |
+| Token                         | Value                             | Use                                   |
+| ----------------------------- | --------------------------------- | ------------------------------------- |
+| `--bg`                        | `#FAFAF9`                         | page background                       |
+| `--surface`                   | `#FFFFFF`                         | cards                                 |
+| `--elevated` / `--elevated2`  | `#F4F4F5` / `#E4E4E7`             | raised areas, tracks                  |
+| `--txt` / `--txt2` / `--txt3` | `#050816` / `#374151` / `#6B7280` | text levels                           |
+| `--border` / `2` / `3`        | near-black at 8 / 14 / 22 %       | dividers, outlines                    |
+| `--blue`                      | `#2563EB`                         | primary brand, links, primary buttons |
+| `--orange`                    | `#F97316`                         | secondary brand, highlights, urgency  |
+| `--success`                   | `#16A34A`                         | paid, delivered, positive             |
+| `--red`                       | `#DC2626`                         | errors, destructive                   |
+| gradient-brand                | `135deg, #2563EB → #F97316`       | brand accents                         |
 
 Each colour has `-light` (tinted background) and `-text` (accessible text)
 variants for chips and badges.
@@ -173,17 +173,17 @@ variants for chips and badges.
 
 ### 5.5 Components
 
-| Folder | Components |
-|---|---|
-| `ui` | Avatar, Badge, Button, Glyph, Input, Layout, Skeleton |
-| `marketing` | Nav, TopBar, Footer, OfferBanner, FreeSampleBanner, MobileCtaBar, MobileHeroScroll, ServicePageTemplate, TieredPricingTable, CouponInput, SewOutGuarantee, WhatsAppWidget |
-| `shared` | AnimatedSection, SectionHeading, TrustStatsSection, GradientOrb, BackToTop, ExitIntent, StructuredData |
-| `portfolio` | PortfolioCard, PortfolioFilters, PortfolioModal, PortfolioPreview |
-| `blog` | BlogContent, BlogComments |
-| `portals` | PortalLayout, Sidebar, Topbar, MobileBottomNav, NotificationsPage, PortalError, PortalClientWrapper |
-| `chat` | ChatProvider, ChatSystem, ChatSidebar, ChatWindow, MessageBubble, MessageInput, NewChatSearch, OrderSelector |
-| `social-proof` | LiveOrderProvider, LiveOrderToast |
-| root | RealtimeRefresher, file-preview |
+| Folder         | Components                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui`           | Avatar, Badge, Button, Glyph, Input, Layout, Skeleton                                                                                                                     |
+| `marketing`    | Nav, TopBar, Footer, OfferBanner, FreeSampleBanner, MobileCtaBar, MobileHeroScroll, ServicePageTemplate, TieredPricingTable, CouponInput, SewOutGuarantee, WhatsAppWidget |
+| `shared`       | AnimatedSection, SectionHeading, TrustStatsSection, GradientOrb, BackToTop, ExitIntent, StructuredData                                                                    |
+| `portfolio`    | PortfolioCard, PortfolioFilters, PortfolioModal, PortfolioPreview                                                                                                         |
+| `blog`         | BlogContent, BlogComments                                                                                                                                                 |
+| `portals`      | PortalLayout, Sidebar, Topbar, MobileBottomNav, NotificationsPage, PortalError, PortalClientWrapper                                                                       |
+| `chat`         | ChatProvider, ChatSystem, ChatSidebar, ChatWindow, MessageBubble, MessageInput, NewChatSearch, OrderSelector                                                              |
+| `social-proof` | LiveOrderProvider, LiveOrderToast                                                                                                                                         |
+| root           | RealtimeRefresher, file-preview                                                                                                                                           |
 
 ### 5.6 Portal UX patterns
 
@@ -215,19 +215,19 @@ variants for chips and badges.
 
 ### 6.1 Pages
 
-| Path | Purpose |
-|---|---|
-| `/home` (served at `/`) | Landing page |
-| `/services` + 14 service pages | Service hub and SEO pages (3D puff, applique, bags, beanies, caps, corporate apparel, custom patches, embroidery, jacket back, left chest, logo, sportswear, towels, uniforms, vector art) |
-| `/pricing` | Tiered price table, plans |
-| `/portfolio` | Filterable gallery with modal |
-| `/blog`, `/blog/[slug]` | Articles (ISR, 60 s), comments (moderated) |
-| `/upload` | Guest order: upload artwork without an account |
-| `/subscribe` | Plan sign-up entry |
-| `/contact` | Contact form |
-| `/about` | Company page |
-| `/login`, `/register`, `/forgot-password`, `/reset-password` | Auth |
-| `/privacy-policy`, `/refund-policy`, `/terms-and-conditions` | Legal |
+| Path                                                         | Purpose                                                                                                                                                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/home` (served at `/`)                                      | Landing page                                                                                                                                                                               |
+| `/services` + 14 service pages                               | Service hub and SEO pages (3D puff, applique, bags, beanies, caps, corporate apparel, custom patches, embroidery, jacket back, left chest, logo, sportswear, towels, uniforms, vector art) |
+| `/pricing`                                                   | Tiered price table, plans                                                                                                                                                                  |
+| `/portfolio`                                                 | Filterable gallery with modal                                                                                                                                                              |
+| `/blog`, `/blog/[slug]`                                      | Articles (ISR, 60 s), comments (moderated)                                                                                                                                                 |
+| `/upload`                                                    | Guest order: upload artwork without an account                                                                                                                                             |
+| `/subscribe`                                                 | Plan sign-up entry                                                                                                                                                                         |
+| `/contact`                                                   | Contact form                                                                                                                                                                               |
+| `/about`                                                     | Company page                                                                                                                                                                               |
+| `/login`, `/register`, `/forgot-password`, `/reset-password` | Auth                                                                                                                                                                                       |
+| `/privacy-policy`, `/refund-policy`, `/terms-and-conditions` | Legal                                                                                                                                                                                      |
 
 ### 6.2 Landing page sections (in order)
 
@@ -265,17 +265,17 @@ toasts, back-to-top.
 Navigation: Dashboard · New Order · My Orders · Invoices · My Reviews ·
 Messages · Notifications · Plans & Billing.
 
-| Page | What it does |
-|---|---|
-| **Dashboard** `/client` | Welcome card (avatar upload, first name, summary, New order / My orders). Plan strip: "X of Y credits left" bar, renewal date, pending or cancellation states. Action row: unpaid invoices (Pay now) and orders awaiting a review. Tiles: In progress, Delivered, Total orders, Total paid. "Your orders" list with the 4-step progress bar and ETA. Prices and credits per design by category. Live via Realtime. |
-| **New Order** `/client/new-order` | Step wizard: service, size, colours, placement, formats, stitch count, instructions, artwork upload, coupon, pay by credits or invoice. Server prices it (`/api/orders/create`); retries are idempotent. |
-| **My Orders** `/client/my-orders` | Every order with status timeline, pay link for unpaid, download once paid, request revision, leave review. |
-| **Order detail** `/client/my-orders/[id]` | Full spec, files, timeline, deadline chip ("Nh left", "finishing up"), edit spec while editable, revision request, review. |
-| **Invoices** `/client/invoices` | Unpaid first, status "Unpaid/Paid/Failed/Refunded", Pay link, PDF, live updates. |
-| **My Reviews** | Reviews given, average rating. |
-| **Messages** | Chat with staff, attachments, per-order threads. |
-| **Plans & Billing** `/client/subscribe` | Choose or change plan, cancellation with reason, history, buy credit packs. |
-| **Notifications** | In-app list; web push optional. |
+| Page                                      | What it does                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Dashboard** `/client`                   | Welcome card (avatar upload, first name, summary, New order / My orders). Plan strip: "X of Y credits left" bar, renewal date, pending or cancellation states. Action row: unpaid invoices (Pay now) and orders awaiting a review. Tiles: In progress, Delivered, Total orders, Total paid. "Your orders" list with the 4-step progress bar and ETA. Prices and credits per design by category. Live via Realtime. |
+| **New Order** `/client/new-order`         | Step wizard: service, size, colours, placement, formats, stitch count, instructions, artwork upload, coupon, pay by credits or invoice. Server prices it (`/api/orders/create`); retries are idempotent.                                                                                                                                                                                                           |
+| **My Orders** `/client/my-orders`         | Every order with status timeline, pay link for unpaid, download once paid, request revision, leave review.                                                                                                                                                                                                                                                                                                         |
+| **Order detail** `/client/my-orders/[id]` | Full spec, files, timeline, deadline chip ("Nh left", "finishing up"), edit spec while editable, revision request, review.                                                                                                                                                                                                                                                                                         |
+| **Invoices** `/client/invoices`           | Unpaid first, status "Unpaid/Paid/Failed/Refunded", Pay link, PDF, live updates.                                                                                                                                                                                                                                                                                                                                   |
+| **My Reviews**                            | Reviews given, average rating.                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Messages**                              | Chat with staff, attachments, per-order threads.                                                                                                                                                                                                                                                                                                                                                                   |
+| **Plans & Billing** `/client/subscribe`   | Choose or change plan, cancellation with reason, history, buy credit packs.                                                                                                                                                                                                                                                                                                                                        |
+| **Notifications**                         | In-app list; web push optional.                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ---
 
@@ -283,12 +283,12 @@ Messages · Notifications · Plans & Billing.
 
 Navigation: My Tasks · Completed · Messages · Notifications · Settings.
 
-| Page | What it does |
-|---|---|
-| **My Tasks** | Assigned orders, artwork downloads, mark In Progress, move to Review. |
-| **Upload** | Upload output files (versions for revisions); counts "in progress · need revision". |
-| **Completed** | Delivered work and reviews received. |
-| **Settings** | Name and specialties. |
+| Page          | What it does                                                                        |
+| ------------- | ----------------------------------------------------------------------------------- |
+| **My Tasks**  | Assigned orders, artwork downloads, mark In Progress, move to Review.               |
+| **Upload**    | Upload output files (versions for revisions); counts "in progress · need revision". |
+| **Completed** | Delivered work and reviews received.                                                |
+| **Settings**  | Name and specialties.                                                               |
 
 Designers can change only an order's status (enforced in the database by
 migration 069 once applied).
@@ -300,14 +300,14 @@ migration 069 once applied).
 Navigation: Dashboard · Pipeline · Contacts · Messages · Reviews ·
 Notifications · Settings.
 
-| Page | What it does |
-|---|---|
-| **Dashboard** `/crm` | Pipeline totals, follow-ups due, recent activity, attention panel. |
+| Page                      | What it does                                                                                                                                              |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dashboard** `/crm`      | Pipeline totals, follow-ups due, recent activity, attention panel.                                                                                        |
 | **Pipeline** `/crm/leads` | Lead stages (lead → contacted → quote sent → negotiation → won/lost), lead timeline (`lead_events`), follow-ups, convert lead to order, AI draft replies. |
-| **Contacts** | Customers with tier, activity, activate/deactivate. |
-| **Messages** | Real-time chat with customers (the separate "Inbox" was removed). |
-| **Reviews** | Read reviews; publish/hide only for admins. |
-| **Settings** | Profile name. |
+| **Contacts**              | Customers with tier, activity, activate/deactivate.                                                                                                       |
+| **Messages**              | Real-time chat with customers (the separate "Inbox" was removed).                                                                                         |
+| **Reviews**               | Read reviews; publish/hide only for admins.                                                                                                               |
+| **Settings**              | Profile name.                                                                                                                                             |
 
 ---
 
@@ -317,20 +317,20 @@ Navigation: Dashboard · Reports · Orders · Clients · Designers · Invoices �
 Subscriptions · Coupons · Blog · Portfolio · Pricing · Support Inbox (Messages,
 Send Email) · Reviews · Leads · Notifications · Settings.
 
-| Page | What it does |
-|---|---|
-| **Dashboard** | KPIs, attention items (unpaid, late, unassigned). |
-| **Reports** | Revenue, orders, designer performance (live revision rate). |
-| **Orders / order detail** | Assign designer, change status, pending-payment counts, files, edit log. |
-| **Clients** | Tier, active toggle, last sign-in (from Supabase Auth), credits. |
-| **Designers** | Create designer accounts, stats, live revision rate, payouts. |
-| **Invoices** | Mark paid, payment links, PDFs, extra-credit invoices. |
-| **Subscriptions** | Approve, pause, resume, cancel, universal payment link. |
-| **Coupons** | Create, disable (DISABLED badge), redemption counts. |
-| **Blog / Portfolio** | Content management, ordering, categories. |
-| **Pricing** | Service tiers and prices. |
-| **Messages / Send Email** | Chat; compose email, synced inbox (Resend). |
-| **Reviews / Leads / Settings** | Moderation, pipeline view, platform settings. |
+| Page                           | What it does                                                             |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| **Dashboard**                  | KPIs, attention items (unpaid, late, unassigned).                        |
+| **Reports**                    | Revenue, orders, designer performance (live revision rate).              |
+| **Orders / order detail**      | Assign designer, change status, pending-payment counts, files, edit log. |
+| **Clients**                    | Tier, active toggle, last sign-in (from Supabase Auth), credits.         |
+| **Designers**                  | Create designer accounts, stats, live revision rate, payouts.            |
+| **Invoices**                   | Mark paid, payment links, PDFs, extra-credit invoices.                   |
+| **Subscriptions**              | Approve, pause, resume, cancel, universal payment link.                  |
+| **Coupons**                    | Create, disable (DISABLED badge), redemption counts.                     |
+| **Blog / Portfolio**           | Content management, ordering, categories.                                |
+| **Pricing**                    | Service tiers and prices.                                                |
+| **Messages / Send Email**      | Chat; compose email, synced inbox (Resend).                              |
+| **Reviews / Leads / Settings** | Moderation, pipeline view, platform settings.                            |
 
 ---
 
@@ -373,12 +373,12 @@ submitted --assign--> assigned --designer starts--> in_progress
 
 ### 12.2 Plans (`lib/plans.ts`)
 
-| Plan | Designs / month | Price | Per design |
-|---|---|---|---|
-| Starter | 10 | $59 | $5.90 |
-| Business | 30 | $169 | $5.63 |
-| Pro | 50 | $289 | $5.78 |
-| Pro Max | 80 | $489 | $6.11 |
+| Plan     | Designs / month | Price | Per design |
+| -------- | --------------- | ----- | ---------- |
+| Starter  | 10              | $59   | $5.90      |
+| Business | 30              | $169  | $5.63      |
+| Pro      | 50              | $289  | $5.78      |
+| Pro Max  | 80              | $489  | $6.11      |
 
 Note: Pro and Pro Max cost more per design than Business (open question).
 Big designs cost more credits per plan. Unused designs can roll over.
@@ -430,19 +430,19 @@ recorded per order; admin can disable.
 71 route handlers. Auth: S = signed in, A = admin, C = admin or crm, W =
 webhook signature, K = cron secret, P = public (rate-limited where noted).
 
-| Group | Routes |
-|---|---|
-| Orders | `orders/create` S · `orders/[id]/status` C · `orders/[id]/edit` S(owner) · `orders/[id]/edit-log` S · `orders/[id]/artwork-failed` S · `orders/revision` S · `orders/tiers` P |
-| Uploads | `upload/artwork` S · `upload/output` S(designer/admin) · `upload/output/delete` S · `upload/guest-order` P(5/h) · `chat/upload` S · `client/avatar` S |
-| Invoices | `invoices/[id]/checkout` S · `invoices/[id]/pdf` S · `invoices/[id]/status` A |
-| Subscriptions | `subscriptions/checkout` S · `subscriptions/cancel` S · `subscriptions/cancel-review` A · `subscriptions/extra-credits` S |
-| Messaging | `message-notify` S · `review-notify` S(owner) · `notifications` S · `push-subscribe` S |
-| Public | `contact` P · `subscribe` P · `coupons/validate` P · `portfolio` P · `blog/[slug]/comments` P · `health` P |
-| CRM | `crm/ai-draft` · `crm/contact-lead` · `crm/convert-to-order` · `crm/lead-orders` (all C) |
-| Admin | `admin/*` (A): audit, blog (+comments, seed), categories, create-designer, credits, email (attachment, bodies, read, sync, upload), files, health, logo, orders/assign-revision, portfolio (+reorder), send-email, setup-portfolio, subscriptions (create, email), upload · `designers/[id]/payout` A |
-| Auth | `auth/auto-confirm` S · `auth/send-welcome` S · `auth/callback` |
-| Webhooks | `webhooks/payoneer` W · `webhooks/resend` W · `admin/email-inbound` W · `webhooks/whatsapp` W · `webhooks/meta` W |
-| Cron | `cron/sla-check` (*/30 min) · `cron/subscription-renewal` (daily 04:05) · `cron/follow-ups` (hourly :20) · `cron/outbox` (*/5 min), all K |
+| Group         | Routes                                                                                                                                                                                                                                                                                                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Orders        | `orders/create` S · `orders/[id]/status` C · `orders/[id]/edit` S(owner) · `orders/[id]/edit-log` S · `orders/[id]/artwork-failed` S · `orders/revision` S · `orders/tiers` P                                                                                                                         |
+| Uploads       | `upload/artwork` S · `upload/output` S(designer/admin) · `upload/output/delete` S · `upload/guest-order` P(5/h) · `chat/upload` S · `client/avatar` S                                                                                                                                                 |
+| Invoices      | `invoices/[id]/checkout` S · `invoices/[id]/pdf` S · `invoices/[id]/status` A                                                                                                                                                                                                                         |
+| Subscriptions | `subscriptions/checkout` S · `subscriptions/cancel` S · `subscriptions/cancel-review` A · `subscriptions/extra-credits` S                                                                                                                                                                             |
+| Messaging     | `message-notify` S · `review-notify` S(owner) · `notifications` S · `push-subscribe` S                                                                                                                                                                                                                |
+| Public        | `contact` P · `subscribe` P · `coupons/validate` P · `portfolio` P · `blog/[slug]/comments` P · `health` P                                                                                                                                                                                            |
+| CRM           | `crm/ai-draft` · `crm/contact-lead` · `crm/convert-to-order` · `crm/lead-orders` (all C)                                                                                                                                                                                                              |
+| Admin         | `admin/*` (A): audit, blog (+comments, seed), categories, create-designer, credits, email (attachment, bodies, read, sync, upload), files, health, logo, orders/assign-revision, portfolio (+reorder), send-email, setup-portfolio, subscriptions (create, email), upload · `designers/[id]/payout` A |
+| Auth          | `auth/auto-confirm` S · `auth/send-welcome` S · `auth/callback`                                                                                                                                                                                                                                       |
+| Webhooks      | `webhooks/payoneer` W · `webhooks/resend` W · `admin/email-inbound` W · `webhooks/whatsapp` W · `webhooks/meta` W                                                                                                                                                                                     |
+| Cron          | `cron/sla-check` (_/30 min) · `cron/subscription-renewal` (daily 04:05) · `cron/follow-ups` (hourly :20) · `cron/outbox` (_/5 min), all K                                                                                                                                                             |
 
 ---
 
@@ -450,16 +450,16 @@ webhook signature, K = cron secret, P = public (rate-limited where noted).
 
 **41 tables**, 69 migrations (`supabase/migrations/001…069`).
 
-| Area | Tables |
-|---|---|
-| People | `users`, `clients`, `designers` |
-| Orders | `orders`, `order_files`, `order_edit_log`, `service_tiers`, `reviews` |
-| Billing | `invoices`, `client_subscriptions`, `coupons`, `coupon_redemptions`, `platform_settings` |
-| CRM | `crm_leads`, `lead_events`, `lead_follow_ups`, `ai_drafts`, `contact_channels`, `conversations`, `conversation_messages`, `conversation_notes` |
-| Messaging | `messages`, `notifications`, `notification_outbox`, `notification_failures`, `user_push_subscriptions` |
-| Email | `sent_emails`, `received_emails`, `email_events`, `email_bounces`, `email_complaints`, `email_failures`, `subscribers` |
-| Content | `blog_posts`, `blog_comments`, `portfolios`, `portfolio_images`, `categories`, `free_designs`, `free_design_images` |
-| Ops | `audit_logs` |
+| Area      | Tables                                                                                                                                         |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| People    | `users`, `clients`, `designers`                                                                                                                |
+| Orders    | `orders`, `order_files`, `order_edit_log`, `service_tiers`, `reviews`                                                                          |
+| Billing   | `invoices`, `client_subscriptions`, `coupons`, `coupon_redemptions`, `platform_settings`                                                       |
+| CRM       | `crm_leads`, `lead_events`, `lead_follow_ups`, `ai_drafts`, `contact_channels`, `conversations`, `conversation_messages`, `conversation_notes` |
+| Messaging | `messages`, `notifications`, `notification_outbox`, `notification_failures`, `user_push_subscriptions`                                         |
+| Email     | `sent_emails`, `received_emails`, `email_events`, `email_bounces`, `email_complaints`, `email_failures`, `subscribers`                         |
+| Content   | `blog_posts`, `blog_comments`, `portfolios`, `portfolio_images`, `categories`, `free_designs`, `free_design_images`                            |
+| Ops       | `audit_logs`                                                                                                                                   |
 
 Storage buckets: `artwork`, `outputs`, `avatars`, `invoices`, `free-designs`.
 
@@ -484,11 +484,11 @@ Database triggers/functions: `handle_new_user` (creates profile on sign-up),
 
 **Written, NOT yet applied to the live database (critical):**
 
-| Migration | Closes |
-|---|---|
-| `067_lock_down_credit_rpcs` | Any signed-in user could add credits (negative `decrement_credit_balance`), reset plan usage, burn others' credits, or approve their own subscription. |
-| `068_close_privilege_escalation` | Sign-up with `role: "admin"` created an admin; users could set their own role, credits, tier, LTV; customers could insert active subscriptions or paid invoices. |
-| `069_limit_designer_and_review_writes` | Designers could change order price or their own stats; reviews on other people's or undelivered orders. |
+| Migration                              | Closes                                                                                                                                                           |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `067_lock_down_credit_rpcs`            | Any signed-in user could add credits (negative `decrement_credit_balance`), reset plan usage, burn others' credits, or approve their own subscription.           |
+| `068_close_privilege_escalation`       | Sign-up with `role: "admin"` created an admin; users could set their own role, credits, tier, LTV; customers could insert active subscriptions or paid invoices. |
+| `069_limit_designer_and_review_writes` | Designers could change order price or their own stats; reviews on other people's or undelivered orders.                                                          |
 
 The code already works with or without these migrations. Until they are
 applied, the holes are open on the live database.
@@ -497,15 +497,15 @@ applied, the holes are open on the live database.
 
 ## 17. Deployment and infrastructure
 
-| Item | Value |
-|---|---|
-| Host | AWS Amplify Gen 3, app `genxdigitizing`, account 269149006088, region ap-southeast-2, CLI profile `genx` |
-| Git | `github.com/zyn786/GenXDigitizing`; `main` → production, other branches → preview |
-| Production | https://genxdigitizing.amplify.app (deployment `qf4x04zdii`, commit `fa9f391`) |
-| Preview | https://preview-lnbx--genxdigitizing.amplify.app (`remediation/production-readiness`) |
-| Supabase project | `dtrkqzlwihwfzeptytvi` |
-| Domain | www.genxdigitizing.com still points at the old Vercel deployment (not moved) |
-| Scheduled jobs | `infra/cron-schedules.yaml` (EventBridge Scheduler → Lambda → `/api/cron/*`), not deployed yet; `vercel.json` crons are the old schedule |
+| Item             | Value                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Host             | AWS Amplify Gen 3, app `genxdigitizing`, account 269149006088, region ap-southeast-2, CLI profile `genx`                                 |
+| Git              | `github.com/zyn786/GenXDigitizing`; `main` → production, other branches → preview                                                        |
+| Production       | https://genxdigitizing.amplify.app (deployment `qf4x04zdii`, commit `fa9f391`)                                                           |
+| Preview          | https://preview-lnbx--genxdigitizing.amplify.app (`remediation/production-readiness`)                                                    |
+| Supabase project | `dtrkqzlwihwfzeptytvi`                                                                                                                   |
+| Domain           | www.genxdigitizing.com still points at the old Vercel deployment (not moved)                                                             |
+| Scheduled jobs   | `infra/cron-schedules.yaml` (EventBridge Scheduler → Lambda → `/api/cron/*`), not deployed yet; `vercel.json` crons are the old schedule |
 
 **Environment variables** (set per environment with `aws amplifygen3 var set`;
 secrets with `--secret`): Supabase URL/anon/service keys, Resend, Anthropic,
@@ -531,18 +531,18 @@ VAPID, WhatsApp/Meta, `FOLLOW_UPS_ENABLED`, `NEXT_PUBLIC_APP_URL`,
 
 ## 19. Project phases (history)
 
-| Phase | Work |
-|---|---|
-| 1. Audit | Weakness review of code, security and infrastructure. |
-| 2. Platform upgrade | Next 14 → 15.5 (async request APIs), zod 4, resend 6, vitest 5; self-hosted fonts; dependency vulnerabilities reduced. |
-| 3. Hosting move | Vercel → AWS Amplify Gen 3 (`amplify.jsonc`, `docs/DEPLOY-AMPLIFY.md`), env vars and secrets, cron design. |
-| 4. Redesign | Whole-site UI refresh (same colours, better layout), removed framer-motion and dead code, hero/stats/glyph/service tiles/portfolio cards. |
-| 5. Admin sweep | Client names, turnaround, email bodies, stat tiles, coupons, portfolio/blog, last sign-in, designer revision rate. |
-| 6. CRM | New dashboard, Inbox removed, real-time Messages, Contacts fixes, Reviews role gating, notification links. |
-| 7. Client portal | New dashboard, My Orders, order detail, invoices, subscription fixes. |
-| 8. Billing correctness | Multiple invoices per order, Payoneer multi-invoice, $0 credit orders unlocked, payment gating helper. |
-| 9. Stress test and hardening | Rate limits, input limits, review-notify, Next 15 cookies, credit race, credit-pack pricing, sign-up role, migrations 067–069. |
-| 10. Release | Commit `55d0c43` → preview (pass) → production; `fa9f391` redeploy. |
+| Phase                        | Work                                                                                                                                      |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Audit                     | Weakness review of code, security and infrastructure.                                                                                     |
+| 2. Platform upgrade          | Next 14 → 15.5 (async request APIs), zod 4, resend 6, vitest 5; self-hosted fonts; dependency vulnerabilities reduced.                    |
+| 3. Hosting move              | Vercel → AWS Amplify Gen 3 (`amplify.jsonc`, `docs/DEPLOY-AMPLIFY.md`), env vars and secrets, cron design.                                |
+| 4. Redesign                  | Whole-site UI refresh (same colours, better layout), removed framer-motion and dead code, hero/stats/glyph/service tiles/portfolio cards. |
+| 5. Admin sweep               | Client names, turnaround, email bodies, stat tiles, coupons, portfolio/blog, last sign-in, designer revision rate.                        |
+| 6. CRM                       | New dashboard, Inbox removed, real-time Messages, Contacts fixes, Reviews role gating, notification links.                                |
+| 7. Client portal             | New dashboard, My Orders, order detail, invoices, subscription fixes.                                                                     |
+| 8. Billing correctness       | Multiple invoices per order, Payoneer multi-invoice, $0 credit orders unlocked, payment gating helper.                                    |
+| 9. Stress test and hardening | Rate limits, input limits, review-notify, Next 15 cookies, credit race, credit-pack pricing, sign-up role, migrations 067–069.            |
+| 10. Release                  | Commit `55d0c43` → preview (pass) → production; `fa9f391` redeploy.                                                                       |
 
 ---
 

@@ -464,7 +464,6 @@ export default function AdminBlogPage() {
   // ── Render ─────────────────────────────────────────────────────
   return (
     <div className="mx-auto max-w-[1300px] p-4 sm:p-6 md:p-8">
-
       {/* Stat cards */}
       <div className="mb-5 grid grid-cols-4 gap-2 sm:gap-3">
         {[
@@ -1099,11 +1098,14 @@ export default function AdminBlogPage() {
                                 }
                                 className={`flex cursor-pointer items-center gap-1.5 rounded-lg border bg-transparent px-3 py-2 text-[11px] font-semibold transition-all ${
                                   (s.layout || "text-only") === tpl.value
-                                    ? "bg-[#2563EB]/[0.08] border-[#2563EB] text-[#2563EB]"
+                                    ? "border-[#2563EB] bg-[#2563EB]/[0.08] text-[#2563EB]"
                                     : "border-[var(--border)] text-[var(--txt3)] hover:border-[var(--border3)] hover:text-[var(--txt)]"
                                 }`}
                               >
-                                <span className="text-sm"><Glyph e={tpl.icon} /></span> {tpl.label}
+                                <span className="text-sm">
+                                  <Glyph e={tpl.icon} />
+                                </span>{" "}
+                                {tpl.label}
                               </button>
                             ))}
                           </div>

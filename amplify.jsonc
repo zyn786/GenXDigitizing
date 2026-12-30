@@ -10,10 +10,10 @@
     // The Next.js adapter runs `npm run build` (next build) itself and packages
     // the output for Amplify. Keep package.json's build script as plain `next build`.
     "build": "npx @aws-amplifygen3/adapter-nextjs",
-    "output_directory": ".amplify"
+    "output_directory": ".amplify",
   },
   "env": {
     "preview": {},
-    "production": {}
-  }
+    "production": {},
+  },
 }

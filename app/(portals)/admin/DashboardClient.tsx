@@ -252,9 +252,7 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
                       className="w-full rounded-sm transition-all"
                       style={{
                         height: `${h}px`,
-                        background: isToday
-                          ? "#3B82F6"
-                          : "#D1D5DB",
+                        background: isToday ? "#3B82F6" : "#D1D5DB",
                       }}
                     />
                     <span className="text-[9px]" style={{ color: "var(--txt3)" }}>
@@ -415,7 +413,9 @@ export function AdminDashClient({ stats, recentOrders, breakdown, attention }: P
                         className="mb-3 flex flex-wrap items-center gap-2 text-[13px]"
                         style={{ color: "var(--txt2)" }}
                       >
-                        <span className="font-medium">{o.clients?.company_name || o.clients?.users?.full_name || "—"}</span>
+                        <span className="font-medium">
+                          {o.clients?.company_name || o.clients?.users?.full_name || "—"}
+                        </span>
                         <span
                           className="h-1 w-1 rounded-full"
                           style={{ background: "var(--txt3)" }}

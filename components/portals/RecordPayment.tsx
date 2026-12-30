@@ -18,7 +18,9 @@ export function RecordPayment({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [method, setMethod] = useState<string>(MANUAL_METHODS[0]);
-  const [reference, setReference] = useState(reported && reported !== "no reference given" ? reported : "");
+  const [reference, setReference] = useState(
+    reported && reported !== "no reference given" ? reported : ""
+  );
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -66,7 +68,12 @@ export function RecordPayment({
         <label className="input-label mt-5" htmlFor="rp-method">
           How they paid
         </label>
-        <select id="rp-method" value={method} onChange={(e) => setMethod(e.target.value)} className="input">
+        <select
+          id="rp-method"
+          value={method}
+          onChange={(e) => setMethod(e.target.value)}
+          className="input"
+        >
           {MANUAL_METHODS.map((m) => (
             <option key={m} value={m}>
               {PAYMENT_METHODS[m]}

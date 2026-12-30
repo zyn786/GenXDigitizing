@@ -58,7 +58,9 @@ export async function POST(req: NextRequest) {
     const visitorId = fd.get("visitor_id") as string;
     // Optional extras from the last step. Both choices are matched against the
     // options the form offers, so nothing free-form reaches the lead.
-    const phone = String(fd.get("phone") ?? "").trim().slice(0, 30);
+    const phone = String(fd.get("phone") ?? "")
+      .trim()
+      .slice(0, 30);
     const addOns = GUEST_ADD_ONS.filter((a) => fd.getAll("add_ons").includes(a));
     const monthlyVolume = GUEST_VOLUMES.find((v) => v === fd.get("monthly_volume")) ?? "";
     const files = fd.getAll("files") as File[];
@@ -75,7 +77,10 @@ export async function POST(req: NextRequest) {
       String(designName).length > 200 ||
       (notes && String(notes).length > 5000)
     ) {
-      return NextResponse.json({ error: "Please check your name, email and notes." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Please check your name, email and notes." },
+        { status: 400 }
+      );
     }
 
     const admin = createAdminClient();

@@ -28,16 +28,23 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   const db = createAdminClient();
 
   if (status === "paid") {
-    const paidAt = paid_at && !Number.isNaN(Date.parse(paid_at)) ? new Date(paid_at).toISOString() : undefined;
+    const paidAt =
+      paid_at && !Number.isNaN(Date.parse(paid_at)) ? new Date(paid_at).toISOString() : undefined;
     const result = await settleInvoice(db, {
       invoiceId: id,
       method: MANUAL_METHODS.includes(method) ? method : "other",
       reference: typeof reference === "string" ? reference : null,
       paidAt,
     });
-    if (result === "not_found") return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
-    if (result === "already_paid") return NextResponse.json({ error: "This invoice is already paid." }, { status: 409 });
-    if (result !== "paid") return NextResponse.json({ error: "This invoice could not be marked paid." }, { status: 409 });
+    if (result === "not_found")
+      return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
+    if (result === "already_paid")
+      return NextResponse.json({ error: "This invoice is already paid." }, { status: 409 });
+    if (result !== "paid")
+      return NextResponse.json(
+        { error: "This invoice could not be marked paid." },
+        { status: 409 }
+      );
   } else {
     const { data, error } = await db
       .from("invoices")

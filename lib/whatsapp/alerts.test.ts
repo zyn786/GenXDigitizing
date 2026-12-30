@@ -37,7 +37,11 @@ describe("owner alerts", () => {
   });
 
   it("drops empty lines and links to the portal", () => {
-    const { text } = formatOwnerAlert({ title: "New order", lines: ["$7", null, false], path: "/admin/orders" });
+    const { text } = formatOwnerAlert({
+      title: "New order",
+      lines: ["$7", null, false],
+      path: "/admin/orders",
+    });
     expect(text).toBe("*New order*\n$7\nhttps://example.test/admin/orders");
   });
 
@@ -51,7 +55,9 @@ describe("owner alerts", () => {
     vi.stubEnv("WHATSAPP_OWNER_TEMPLATE", "owner_alert");
     respond = (b) =>
       b.type === "template"
-        ? new Response(JSON.stringify({ error: { code: 132001, message: "no template" } }), { status: 404 })
+        ? new Response(JSON.stringify({ error: { code: 132001, message: "no template" } }), {
+            status: 404,
+          })
         : new Response("{}");
     expect(await alertOwner({ title: "Hi", lines: ["a", "b"] })).toEqual({ sent: 1, failed: 0 });
     expect(calls.map((c) => c.type)).toEqual(["template", "text"]);
@@ -75,7 +81,12 @@ describe("template parameters", () => {
 });
 
 describe("customer updates", () => {
-  const input = { clientId: "c1", name: "Ayesha Khan", orderNumber: "GX-1", update: "paid" as const };
+  const input = {
+    clientId: "c1",
+    name: "Ayesha Khan",
+    orderNumber: "GX-1",
+    update: "paid" as const,
+  };
 
   it("sends nothing without an approved template", async () => {
     expect(await alertCustomer(dbWith({}), input)).toBe("not_configured");

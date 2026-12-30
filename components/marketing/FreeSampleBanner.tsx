@@ -13,9 +13,7 @@ interface FreeSampleBannerProps {
 export function FreeSampleBanner({ variant = "default", className = "" }: FreeSampleBannerProps) {
   if (variant === "compact") {
     return (
-      <div
-        className={`relative overflow-hidden rounded-xl bg-[#2563EB] p-4 sm:p-5 ${className}`}
-      >
+      <div className={`relative overflow-hidden rounded-xl bg-[#2563EB] p-4 sm:p-5 ${className}`}>
         <div className="relative z-10 flex flex-col items-center justify-between gap-3 sm:flex-row">
           <div className="flex items-center gap-2.5 text-white">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-white/20">
@@ -66,11 +64,7 @@ export function FreeSampleBanner({ variant = "default", className = "" }: FreeSa
             </span>
 
             <h2 className="mb-3 font-syne text-2xl font-bold leading-[1.15] text-white sm:text-3xl md:text-4xl">
-              New Clients Get{" "}
-              <span className="text-[#FBBF24]">
-                One Free Sample
-              </span>{" "}
-              Digitizing
+              New Clients Get <span className="text-[#FBBF24]">One Free Sample</span> Digitizing
             </h2>
 
             <p className="mx-auto mb-6 max-w-lg text-sm leading-relaxed text-white/70 sm:text-base">

@@ -68,8 +68,12 @@ export function brandAccent(color?: string | null): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(color.trim());
   if (!m) return fallback;
   const n = parseInt(m[1], 16);
-  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  const r = (n >> 16) / 255,
+    g = ((n >> 8) & 255) / 255,
+    b = (n & 255) / 255;
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b),
+    d = max - min;
   if (d < 0.08) return `#${m[1]}`; // greys pass through
   let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
   h = (h * 60 + 360) % 360;

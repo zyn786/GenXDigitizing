@@ -222,10 +222,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
           disabled={paying || !amount}
           className="cursor-pointer rounded-xl border-none py-2.5 text-xs font-semibold text-white transition-all active:scale-95"
           style={{
-            background:
-              paying || !amount
-                ? "var(--border2)"
-                : `${CARD_COLORS[1].bg}`,
+            background: paying || !amount ? "var(--border2)" : `${CARD_COLORS[1].bg}`,
             cursor: paying || !amount ? "not-allowed" : "pointer",
           }}
         >
@@ -276,7 +273,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
           >
             <div className="mb-4 flex items-center gap-3">
               <div
-                className="w-12 h-12 flex flex-shrink-0 items-center justify-center rounded-full text-lg font-bold text-white"
+                className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-lg font-bold text-white"
                 style={{
                   background: `${CARD_COLORS[2].bg}`,
                   width: 52,
@@ -434,7 +431,6 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
   /* ── Grid view ────────────────────────────────────────── */
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-
       {/* Stat cards */}
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {[
@@ -469,7 +465,10 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
+              <div
+                className="font-syne text-lg font-bold sm:text-xl"
+                style={{ color: "var(--txt)" }}
+              >
                 {s.val}
               </div>
             </div>
@@ -542,9 +541,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
                 disabled={adding}
                 className="flex-1 cursor-pointer rounded-xl border-none py-2.5 text-sm font-semibold text-white transition-all active:scale-95"
                 style={{
-                  background: adding
-                    ? "var(--border2)"
-                    : `${CARD_COLORS[4].bg}`,
+                  background: adding ? "var(--border2)" : `${CARD_COLORS[4].bg}`,
                   cursor: adding ? "not-allowed" : "pointer",
                 }}
               >
@@ -558,7 +555,9 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
       {/* Designer grid */}
       {designers.length === 0 ? (
         <div className="py-16 text-center">
-          <p className="mb-2 text-[40px]"><Glyph e="🎨" /></p>
+          <p className="mb-2 text-[40px]">
+            <Glyph e="🎨" />
+          </p>
           <p className="font-syne text-base font-bold" style={{ color: "var(--txt)" }}>
             No designers yet
           </p>

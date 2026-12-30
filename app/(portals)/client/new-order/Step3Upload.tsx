@@ -471,9 +471,7 @@ export function Step3Upload({
           onClick={() => setStep(4)}
           className="flex flex-[2] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none py-3 text-[14px] font-semibold text-white sm:text-[13px]"
           style={{
-            background: canGo
-              ? PURPLE.bg
-              : "var(--border2)",
+            background: canGo ? PURPLE.bg : "var(--border2)",
             cursor: canGo ? "pointer" : "not-allowed",
           }}
         >

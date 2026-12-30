@@ -328,7 +328,9 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--txt3)] sm:text-[12px]">{subtitle}</p>
+            <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--txt3)] sm:text-[12px]">
+              {subtitle}
+            </p>
           )}
         </div>
       </div>
@@ -426,7 +428,9 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                 <div className="max-h-80 overflow-y-auto">
                   {notifications.length === 0 ? (
                     <div className="py-10 text-center">
-                      <p className="mb-2 text-2xl"><Glyph e="🔔" /></p>
+                      <p className="mb-2 text-2xl">
+                        <Glyph e="🔔" />
+                      </p>
                       <p className="text-[13px] text-[var(--txt3)]">No notifications yet</p>
                     </div>
                   ) : (

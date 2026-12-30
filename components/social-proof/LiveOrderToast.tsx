@@ -95,7 +95,9 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
 
       {/* Service icon */}
       <div className="flex flex-shrink-0 flex-col items-center gap-1 pt-0.5">
-        <span className="text-lg leading-none sm:text-xl"><Glyph e={emoji} /></span>
+        <span className="text-lg leading-none sm:text-xl">
+          <Glyph e={emoji} />
+        </span>
       </div>
 
       {/* Content */}
@@ -109,10 +111,7 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
             placed an order
           </span>
         </p>
-        <p
-          className="mt-1 text-[12px] leading-snug"
-          style={{ color: "var(--txt2)" }}
-        >
+        <p className="mt-1 text-[12px] leading-snug" style={{ color: "var(--txt2)" }}>
           <span
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-bold"
             style={{

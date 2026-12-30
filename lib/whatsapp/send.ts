@@ -41,7 +41,10 @@ export interface WhatsAppSendResult {
 /** Give up rather than hold an order or webhook response open on Meta. */
 const SEND_TIMEOUT_MS = 6000;
 
-async function postMessage(to: string, message: Record<string, unknown>): Promise<WhatsAppSendResult> {
+async function postMessage(
+  to: string,
+  message: Record<string, unknown>
+): Promise<WhatsAppSendResult> {
   const token = process.env.WHATSAPP_ACCESS_TOKEN;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
 
@@ -96,7 +99,10 @@ export function sendWhatsAppText(to: string, text: string): Promise<WhatsAppSend
  * or more than four consecutive spaces.
  */
 export function templateParam(value: string, max = 600): string {
-  const flat = value.replace(/\s*\n+\s*/g, " · ").replace(/\s+/g, " ").trim();
+  const flat = value
+    .replace(/\s*\n+\s*/g, " · ")
+    .replace(/\s+/g, " ")
+    .trim();
   return (flat.length > max ? `${flat.slice(0, max - 1)}…` : flat) || "-";
 }
 

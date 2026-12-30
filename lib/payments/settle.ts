@@ -16,11 +16,7 @@ import { notifyRole, notifyUser } from "@/lib/notify-helpers";
 import { alertCustomer, alertOwner } from "@/lib/whatsapp/alerts";
 import { buildInvoicePdf } from "@/lib/pdf/invoice-data";
 import { encodePayment, PAYMENT_METHODS, type PaymentMethod } from "./method";
-import {
-  capturePayPalOrder,
-  getPayPalOrder,
-  type PayPalCapture,
-} from "./paypal";
+import { capturePayPalOrder, getPayPalOrder, type PayPalCapture } from "./paypal";
 
 export type SettleResult = "paid" | "already_paid" | "not_payable" | "not_found" | "error";
 
@@ -242,8 +238,12 @@ export async function settleInvoice(
 
 // ── PayPal ──────────────────────────────────────────────────
 
-const sameMoney = (a: { amount: string; currency: string }, inv: { amount: unknown; currency?: string }) =>
-  Number(a.amount).toFixed(2) === Number(inv.amount).toFixed(2) && a.currency === (inv.currency ?? "USD");
+const sameMoney = (
+  a: { amount: string; currency: string },
+  inv: { amount: unknown; currency?: string }
+) =>
+  Number(a.amount).toFixed(2) === Number(inv.amount).toFixed(2) &&
+  a.currency === (inv.currency ?? "USD");
 
 /** Record a finished capture. Used by the return page and by the webhook. */
 export async function settlePayPalCapture(db: any, capture: PayPalCapture): Promise<SettleResult> {
@@ -269,17 +269,26 @@ export async function settlePayPalCapture(db: any, capture: PayPalCapture): Prom
   }
   if (inv.status === "paid") {
     if (inv.payoneer_ref !== encodePayment("paypal", capture.id)) {
-      await flag(`${inv.invoice_number} was already paid. This looks like a second payment to refund.`);
+      await flag(
+        `${inv.invoice_number} was already paid. This looks like a second payment to refund.`
+      );
     }
     return "already_paid";
   }
   if (!sameMoney(capture, inv)) {
-    await flag(`${inv.invoice_number} is for ${inv.amount} ${inv.currency ?? "USD"}. The amounts differ.`);
+    await flag(
+      `${inv.invoice_number} is for ${inv.amount} ${inv.currency ?? "USD"}. The amounts differ.`
+    );
     return "not_payable";
   }
 
-  const result = await settleInvoice(db, { invoiceId: inv.id, method: "paypal", reference: capture.id });
-  if (result === "not_payable") await flag(`${inv.invoice_number} is ${inv.status} and cannot be paid.`);
+  const result = await settleInvoice(db, {
+    invoiceId: inv.id,
+    method: "paypal",
+    reference: capture.id,
+  });
+  if (result === "not_payable")
+    await flag(`${inv.invoice_number} is ${inv.status} and cannot be paid.`);
   return result;
 }
 
@@ -299,7 +308,8 @@ export async function completePayPalOrder(db: any, orderId: string): Promise<Pay
       .maybeSingle();
     // Checked before charging, so a second tab cannot pay the same invoice twice.
     if (inv?.status === "paid") return "success";
-    if (!inv || !["pending", "failed"].includes(inv.status) || !sameMoney(order, inv)) return "failed";
+    if (!inv || !["pending", "failed"].includes(inv.status) || !sameMoney(order, inv))
+      return "failed";
     capture = await capturePayPalOrder(orderId);
   }
 
