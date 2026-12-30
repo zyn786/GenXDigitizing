@@ -15,7 +15,9 @@ import {
   Clock,
   TrendingUp,
   AlertCircle,
+  RotateCcw,
 } from "lucide-react";
+import { MarkRefunded } from "@/components/portals/MarkRefunded";
 import { RecordPayment } from "@/components/portals/RecordPayment";
 import { decodePayment, reportedPayment } from "@/lib/payments/method";
 import { formatDate, formatCurrency, TURNAROUND_OPTIONS, clientName } from "@/lib/utils";
@@ -93,6 +95,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
   const [checkoutModal, setCheckoutModal] = useState<string | null>(null);
   const [checkoutUrlInput, setCheckoutUrlInput] = useState("");
   const [recording, setRecording] = useState<any>(null);
+  const [refunding, setRefunding] = useState<any>(null);
 
   const filtered = invoices.filter((i) => {
     const q = search.toLowerCase();
@@ -162,6 +165,16 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
           onClose={() => setRecording(null)}
           onDone={() => {
             setRecording(null);
+            startTx(() => router.refresh());
+          }}
+        />
+      )}
+      {refunding && (
+        <MarkRefunded
+          invoice={refunding}
+          onClose={() => setRefunding(null)}
+          onDone={() => {
+            setRefunding(null);
             startTx(() => router.refresh());
           }}
         />
@@ -433,6 +446,19 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                         <CheckCircle size={11} /> Record payment
                       </button>
                     )}
+                    {inv.status === "paid" && (
+                      <button
+                        onClick={() => setRefunding(inv)}
+                        className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-medium active:scale-95"
+                        style={{
+                          background: "var(--elevated)",
+                          borderColor: "var(--border2)",
+                          color: txt2,
+                        }}
+                      >
+                        <RotateCcw size={11} /> Mark refunded
+                      </button>
+                    )}
                     <button
                       onClick={() => downloadPDF(inv.id)}
                       className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-medium active:scale-95"
@@ -617,6 +643,19 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                               }}
                             >
                               <CheckCircle size={10} /> Record payment
+                            </button>
+                          )}
+                          {inv.status === "paid" && (
+                            <button
+                              onClick={() => setRefunding(inv)}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-medium active:scale-95"
+                              style={{
+                                background: "var(--elevated)",
+                                borderColor: "var(--border2)",
+                                color: txt2,
+                              }}
+                            >
+                              <RotateCcw size={10} /> Mark refunded
                             </button>
                           )}
                           <button
