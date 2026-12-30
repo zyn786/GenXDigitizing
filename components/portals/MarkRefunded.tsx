@@ -7,6 +7,7 @@ import { decodePayment } from "@/lib/payments/method";
 /** Staff dialog for money that was already sent back outside the site. */
 export function MarkRefunded({
   invoice,
+  paypalAuto,
   onClose,
   onDone,
 }: {
@@ -18,12 +19,14 @@ export function MarkRefunded({
     order_id?: string | null;
     payoneer_ref?: string | null;
   };
+  /** PayPal checkout is on, so refunds made in PayPal arrive by themselves. */
+  paypalAuto: boolean;
   onClose: () => void;
   onDone: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [saving, setSaving] = useState(false);
-  const paypal = decodePayment(invoice.payoneer_ref)?.label === "PayPal";
+  const paypal = paypalAuto && decodePayment(invoice.payoneer_ref)?.label === "PayPal";
   const notes = invoice.notes ?? "";
   const effect = /^Extra credits:/i.test(notes)
     ? "Unused credits from this pack will be removed."

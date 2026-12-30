@@ -86,7 +86,13 @@ const FILTER_TABS = [
   { key: "refunded", label: "Refunded", ci: 5 },
 ];
 
-export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
+export function AdminInvoicesUI({
+  invoices,
+  paypalAuto = false,
+}: {
+  invoices: any[];
+  paypalAuto?: boolean;
+}) {
   const router = useRouter();
   const [, startTx] = useTransition();
   const [search, setSearch] = useState("");
@@ -172,6 +178,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
       {refunding && (
         <MarkRefunded
           invoice={refunding}
+          paypalAuto={paypalAuto}
           onClose={() => setRefunding(null)}
           onDone={() => {
             setRefunding(null);

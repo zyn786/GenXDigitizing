@@ -16,8 +16,15 @@ export const PAYMENT_METHODS = {
 } as const;
 export type PaymentMethod = keyof typeof PAYMENT_METHODS;
 
-/** What an admin can record by hand. PayPal payments record themselves. */
-export const MANUAL_METHODS: PaymentMethod[] = ["bank", "wise", "payoneer", "cash", "other"];
+/** What an admin can record by hand. PayPal checkout records itself; a PayPal link does not. */
+export const MANUAL_METHODS: PaymentMethod[] = [
+  "paypal",
+  "bank",
+  "wise",
+  "payoneer",
+  "cash",
+  "other",
+];
 
 export function encodePayment(method: PaymentMethod, reference?: string | null): string {
   return `${method}:${String(reference ?? "")

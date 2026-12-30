@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
+import { paypalLink } from "@/lib/payments/link";
 import { isPayPalConfigured } from "@/lib/payments/paypal";
 import { Topbar } from "@/components/portals/Topbar";
 import { AdminSettingsUI } from "./SettingsUI";
@@ -36,6 +37,7 @@ export default async function AdminSettingsPage() {
   const paypal = {
     live: process.env.PAYPAL_ENV !== "sandbox",
     ready: isPayPalConfigured(),
+    link: paypalLink(),
     webhook: Boolean(process.env.PAYPAL_WEBHOOK_ID),
     manual: Boolean(process.env.MANUAL_PAYMENT_DETAILS),
   };

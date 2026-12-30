@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Check, Copy, Download, Landmark, Lock, Receipt, X } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { decodePayment, reportedPayment } from "@/lib/payments/method";
+import { linkForAmount } from "@/lib/payments/link";
 import type { PaymentOptions } from "@/lib/payments/options";
 
 export interface ClientInvoice {
@@ -196,7 +197,9 @@ function DueInvoice({
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   const [starting, setStarting] = useState(false);
-  const [showManual, setShowManual] = useState(!options.paypal && !inv.payoneer_checkout_url);
+  const [showManual, setShowManual] = useState(
+    Boolean(options.paypalLink) || (!options.paypal && !inv.payoneer_checkout_url)
+  );
   const [reference, setReference] = useState("");
   const [sending, setSending] = useState(false);
   const reported = reportedPayment(inv.notes);
@@ -259,7 +262,7 @@ function DueInvoice({
 
       {reported !== null ? (
         <p className="mt-5 rounded-xl bg-[var(--blue-light)] p-4 text-sm text-[var(--blue-text)]">
-          <strong>We are checking your transfer.</strong> You will get a receipt by email when it is
+          <strong>We are checking your payment.</strong> You will get a receipt by email when it is
           confirmed.
         </p>
       ) : (
@@ -276,13 +279,23 @@ function DueInvoice({
                 {starting ? "Opening PayPal" : `Pay ${amount} with PayPal`}
               </button>
             )}
+            {options.paypalLink && (
+              <a
+                href={linkForAmount(options.paypalLink, Number(inv.amount), inv.currency)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#FFC439] px-6 text-[15px] font-bold text-[#111827] no-underline hover:bg-[#F5B921] sm:min-w-[260px]"
+              >
+                <Lock size={15} aria-hidden="true" /> Pay {amount} with PayPal
+              </a>
+            )}
             {inv.payoneer_checkout_url && (
               <a
                 href={inv.payoneer_checkout_url}
                 target="_blank"
                 rel="noreferrer"
                 className={`inline-flex min-h-[52px] flex-1 items-center justify-center rounded-lg px-6 text-[15px] font-semibold no-underline ${
-                  options.paypal
+                  options.paypal || options.paypalLink
                     ? "border border-[var(--border2)] text-[var(--txt)] hover:bg-[var(--elevated)]"
                     : "bg-[var(--blue)] text-white hover:bg-[var(--blue-dark)]"
                 }`}
@@ -311,8 +324,39 @@ function DueInvoice({
 
           {showManual && (
             <div className="mt-2 rounded-xl border border-dashed border-[var(--border3)] p-4">
-              {options.manual ? (
+              {options.paypalLink && (
                 <>
+                  <p className="text-sm font-semibold">Paying with PayPal</p>
+                  <ol className="mb-3 mt-1.5 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-[var(--txt2)]">
+                    <li>
+                      Send exactly{" "}
+                      <strong className="text-[var(--txt)]">
+                        {amount} {inv.currency ?? "USD"}
+                      </strong>
+                      .
+                    </li>
+                    <li>
+                      Write <strong className="text-[var(--txt)]">{inv.invoice_number}</strong> in
+                      the PayPal note.
+                    </li>
+                    <li>Come back here and press &quot;I have paid&quot;.</li>
+                  </ol>
+                  <p className="text-[13px] text-[var(--txt2)]">
+                    We confirm each payment by hand, then send your receipt.{" "}
+                    <a
+                      href="/terms-and-conditions#payment"
+                      target="_blank"
+                      className="font-semibold text-[var(--blue)]"
+                    >
+                      Payment rules
+                    </a>
+                  </p>
+                </>
+              )}
+              {options.manual ? (
+                <div
+                  className={options.paypalLink ? "mt-4 border-t border-[var(--border)] pt-4" : ""}
+                >
                   <p className="text-sm font-semibold">Send {amount} to</p>
                   <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-[var(--txt2)]">
                     {options.manual}
@@ -333,8 +377,8 @@ function DueInvoice({
                     Use <strong className="text-[var(--txt)]">{inv.invoice_number}</strong> as the
                     payment reference.
                   </p>
-                </>
-              ) : (
+                </div>
+              ) : options.paypalLink ? null : (
                 <p className="text-sm text-[var(--txt2)]">
                   <a href="/client/messages" className="font-semibold text-[var(--blue)]">
                     Message us
@@ -349,8 +393,16 @@ function DueInvoice({
                 <input
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
-                  aria-label="Transfer reference or sender name"
-                  placeholder="Transfer reference or sender name"
+                  aria-label={
+                    options.paypalLink
+                      ? "PayPal transaction ID"
+                      : "Transfer reference or sender name"
+                  }
+                  placeholder={
+                    options.paypalLink
+                      ? "PayPal transaction ID"
+                      : "Transfer reference or sender name"
+                  }
                   maxLength={80}
                   className="input flex-1"
                 />

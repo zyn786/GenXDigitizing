@@ -36,6 +36,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
       method: MANUAL_METHODS.includes(method) ? method : "other",
       reference: typeof reference === "string" ? reference : null,
       paidAt,
+      byStaff: true,
     });
     if (result === "not_found")
       return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
