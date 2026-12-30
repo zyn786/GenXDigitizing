@@ -46,13 +46,27 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         { status: 409 }
       );
   } else {
+    // A paid invoice can only be refunded. Moving it back to unpaid would let it be
+    // paid again, which grants the credits or plan a second time.
     const { data, error } = await db
       .from("invoices")
       .update({ status, updated_at: new Date().toISOString() })
       .eq("id", id)
+      .in("status", status === "refunded" ? ["paid"] : ["pending", "failed"])
       .select("id");
     if (error) return NextResponse.json({ error: "Update failed" }, { status: 500 });
-    if (!data?.length) return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
+    if (!data?.length) {
+      const { data: current } = await db
+        .from("invoices")
+        .select("status")
+        .eq("id", id)
+        .maybeSingle();
+      if (!current) return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: `This invoice is ${current.status} and cannot be changed to ${status}.` },
+        { status: 409 }
+      );
+    }
   }
 
   const { error: auditErr } = await db.from("audit_logs").insert({
