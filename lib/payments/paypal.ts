@@ -164,6 +164,14 @@ export async function getPayPalOrder(orderId: string) {
   };
 }
 
+/** COMPLETED, PARTIALLY_REFUNDED or REFUNDED. PayPal adds up partial refunds for us. */
+export async function getCaptureStatus(captureId: string): Promise<string> {
+  const capture = await call(`/v2/payments/captures/${encodeURIComponent(captureId)}`, {
+    method: "GET",
+  });
+  return String(capture?.status ?? "");
+}
+
 export async function capturePayPalOrder(orderId: string): Promise<PayPalCapture | null> {
   try {
     const order = await call(`/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`, {

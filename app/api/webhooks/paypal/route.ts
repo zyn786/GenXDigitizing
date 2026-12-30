@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { readCapture, verifyPayPalWebhook } from "@/lib/payments/paypal";
-import { completePayPalOrder, settlePayPalCapture } from "@/lib/payments/settle";
+import { getCaptureStatus, readCapture, verifyPayPalWebhook } from "@/lib/payments/paypal";
+import { completePayPalOrder, refundInvoice, settlePayPalCapture } from "@/lib/payments/settle";
 import { encodePayment } from "@/lib/payments/method";
 import { alertOwner } from "@/lib/whatsapp/alerts";
 
@@ -71,18 +71,20 @@ async function recordRefund(db, resource) {
   const inv = rows?.[0];
 
   const amount = Math.abs(Number(resource.amount?.value));
-  const full = inv && amount >= Number(inv.amount);
+  // Several partial refunds can add up to the whole payment.
+  const full =
+    inv &&
+    (amount >= Number(inv.amount) ||
+      (captureId ? (await getCaptureStatus(captureId)) === "REFUNDED" : false));
+  let changes: string[] = [];
   if (full) {
-    const now = new Date().toISOString();
-    const { error: e1 } = await db
-      .from("invoices")
-      .update({ status: "refunded", updated_at: now })
-      .eq("id", inv.id);
-    if (e1) throw new Error(e1.message);
+    const refund = await refundInvoice(db, inv.id);
+    if (refund.result === "error") throw new Error("could not record the refund");
+    changes = refund.changes;
     if (inv.order_id) {
       const { error: e2 } = await db
         .from("orders")
-        .update({ status: "refunded", updated_at: now })
+        .update({ status: "refunded", updated_at: new Date().toISOString() })
         .eq("id", inv.order_id);
       if (e2) throw new Error(e2.message);
     }
@@ -93,7 +95,8 @@ async function recordRefund(db, resource) {
       `${amount.toFixed(2)} ${resource.amount?.currency_code ?? ""}`,
       !inv && "No matching invoice.",
       inv && !full && "Partial refund. The invoice stays paid.",
-      full && !inv.order_id && "Check the plan or credits on this account.",
+      full && "The invoice is now refunded.",
+      ...changes,
     ],
     path: "/admin/invoices",
   });

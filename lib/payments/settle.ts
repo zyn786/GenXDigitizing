@@ -38,6 +38,44 @@ export function creditsFromNotes(notes: string | null | undefined, amount: numbe
   return pack && amount >= pack.price ? pack.count : null;
 }
 
+/**
+ * Add to (or, for a refund, take from) a customer's lifetime value and credits.
+ * Neither goes below zero. Returns how much the credit balance really moved.
+ *
+ * Compare-and-set on a fresh read, retried. The customer may be spending
+ * credits, or paying another invoice, at this very moment, and writing back a
+ * balance read earlier would undo that.
+ */
+async function adjustClient(db: any, clientId: string, amount: number, credits: number) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data: row, error: rowErr } = await db
+      .from("clients")
+      .select("ltv, credit_balance")
+      .eq("id", clientId)
+      .maybeSingle();
+    if (rowErr) throw new Error(rowErr.message);
+    if (!row) throw new Error("customer record not found");
+    const ltv = Math.max(0, Number(row.ltv ?? 0) + amount);
+    const balance = Number(row.credit_balance ?? 0);
+    const newBalance = Math.max(0, balance + credits);
+    const update: Record<string, unknown> = {
+      ltv,
+      tier: ltv >= 500 ? "vip" : ltv >= 50 ? "active" : "new",
+    };
+    if (credits) update.credit_balance = newBalance;
+    const { data: saved, error } = await db
+      .from("clients")
+      .update(update)
+      .eq("id", clientId)
+      .eq("ltv", row.ltv)
+      .eq("credit_balance", row.credit_balance)
+      .select("id");
+    if (error) throw new Error(error.message);
+    if (saved?.length) return newBalance - balance;
+  }
+  throw new Error("the balance kept changing");
+}
+
 export async function settleInvoice(
   db: any,
   input: { invoiceId: string; method: PaymentMethod; reference?: string | null; paidAt?: string }
@@ -103,34 +141,7 @@ export async function settleInvoice(
 
   await step("update the customer balance", async () => {
     if (!client?.id) return;
-    // Compare-and-set on a fresh read, retried. The customer may be spending
-    // credits, or paying another invoice, at this very moment, and writing back
-    // the balance read above would undo that.
-    for (let attempt = 0; attempt < 5; attempt++) {
-      const { data: row, error: rowErr } = await db
-        .from("clients")
-        .select("ltv, credit_balance")
-        .eq("id", client.id)
-        .maybeSingle();
-      if (rowErr) throw new Error(rowErr.message);
-      if (!row) throw new Error("customer record not found");
-      const ltv = Number(row.ltv ?? 0) + amount;
-      const update: Record<string, unknown> = {
-        ltv,
-        tier: ltv >= 500 ? "vip" : ltv >= 50 ? "active" : "new",
-      };
-      if (credits) update.credit_balance = Number(row.credit_balance ?? 0) + credits;
-      const { data: saved, error } = await db
-        .from("clients")
-        .update(update)
-        .eq("id", client.id)
-        .eq("ltv", row.ltv)
-        .eq("credit_balance", row.credit_balance)
-        .select("id");
-      if (error) throw new Error(error.message);
-      if (saved?.length) return;
-    }
-    throw new Error("the balance kept changing");
+    await adjustClient(db, client.id, amount, credits ?? 0);
   });
 
   // Paid, but the price no longer matches the plan or pack on sale. Someone has
@@ -236,6 +247,142 @@ export async function settleInvoice(
   return "paid";
 }
 
+// ── Refunds ─────────────────────────────────────────────────
+
+export type RefundResult =
+  | "refunded"
+  | "already_refunded"
+  | "not_refundable"
+  | "not_found"
+  | "error";
+
+/** The plan an invoice paid for, first month or renewal. */
+const anyPlan = (notes: string | null | undefined) =>
+  /^Subscription(?: renewal)?:\s*(\w+) plan/i.exec(notes ?? "")?.[1]?.toLowerCase() ?? null;
+
+/**
+ * Record a full refund and take back what the payment bought: unused credits
+ * and the plan. Like settleInvoice, one conditional UPDATE decides who does it,
+ * so a repeated webhook cannot take credits twice. `changes` says what happened
+ * in words, for whoever is told about the refund.
+ */
+export async function refundInvoice(
+  db: any,
+  invoiceId: string
+): Promise<{ result: RefundResult; changes: string[] }> {
+  const { data: inv, error: readErr } = await db
+    .from("invoices")
+    .select(
+      "id, invoice_number, amount, status, notes, payoneer_ref, client_id, order_id, created_at, clients ( id, users ( id ) )"
+    )
+    .eq("id", invoiceId)
+    .maybeSingle();
+  if (readErr) {
+    console.error("[refund] read failed:", readErr.message);
+    return { result: "error", changes: [] };
+  }
+  if (!inv) return { result: "not_found", changes: [] };
+
+  const now = new Date().toISOString();
+  const { data: won, error: updErr } = await db
+    .from("invoices")
+    .update({ status: "refunded", updated_at: now })
+    .eq("id", invoiceId)
+    .eq("status", "paid")
+    .select("id");
+  if (updErr) {
+    console.error("[refund] update failed:", updErr.message);
+    return { result: "error", changes: [] };
+  }
+  if (!won?.length) {
+    const { data: current } = await db
+      .from("invoices")
+      .select("status")
+      .eq("id", invoiceId)
+      .maybeSingle();
+    return {
+      result: current?.status === "refunded" ? "already_refunded" : "not_refundable",
+      changes: [],
+    };
+  }
+
+  const changes: string[] = [];
+  const step = async (name: string, run: () => Promise<unknown>) => {
+    try {
+      await run();
+    } catch (e) {
+      console.error(`[refund] ${name} failed for`, inv.invoice_number, e);
+      changes.push(`Check by hand, this failed: ${name}.`);
+    }
+  };
+
+  const amount = Number(inv.amount);
+  const credits = creditsFromNotes(inv.notes, amount);
+  const plan = anyPlan(inv.notes);
+  let taken = 0;
+  let planEnded = false;
+
+  await step("update the customer balance", async () => {
+    if (!inv.clients?.id) return;
+    // Only settleInvoice and the Payoneer webhook store a payment reference, and
+    // only they count the money. Without one there is nothing certain to undo.
+    if (!inv.payoneer_ref) {
+      if (credits) changes.push("Check the credits on this account. They were not changed.");
+      return;
+    }
+    taken = -(await adjustClient(db, inv.clients.id, -amount, -(credits ?? 0)));
+    if (credits) changes.push(`${taken} of ${credits} credits taken back.`);
+    if (credits && taken < credits) changes.push(`${credits - taken} were already used.`);
+  });
+
+  if (plan) {
+    await step("end the plan", async () => {
+      // A later month that is paid for keeps the plan running.
+      const { data: later, error: laterErr } = await db
+        .from("invoices")
+        .select("id, notes")
+        .eq("client_id", inv.client_id)
+        .eq("status", "paid")
+        .gt("created_at", inv.created_at);
+      if (laterErr) throw new Error(laterErr.message);
+      if (later?.some((l: any) => anyPlan(l.notes) === plan)) {
+        changes.push("The plan stays active because a later month is paid.");
+        return;
+      }
+      // The invoice is written just after its plan, so a plan started later is
+      // a different purchase.
+      const { data, error } = await db
+        .from("client_subscriptions")
+        .update({ status: "cancelled", cancellation_reason: "refunded", updated_at: now })
+        .eq("client_id", inv.client_id)
+        .eq("plan", plan)
+        .in("status", ["active", "paused", "cancellation_requested"])
+        .lte("created_at", inv.created_at)
+        .select("id");
+      if (error) throw new Error(error.message);
+      planEnded = Boolean(data?.length);
+      changes.push(planEnded ? "The plan has ended." : "No running plan to end.");
+    });
+  }
+
+  await step("notify the customer", async () => {
+    if (!inv.clients?.users?.id) return;
+    await notifyUser(inv.clients.users.id, {
+      type: "payment",
+      title: "Payment refunded",
+      body: [
+        `Your payment for invoice ${inv.invoice_number} was refunded.`,
+        planEnded && `Your ${PLAN_CONFIG[plan]?.label ?? plan} plan has ended.`,
+        taken > 0 && `${taken} unused credits were removed.`,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      action_url: "/client/invoices",
+    });
+  });
+
+  return { result: "refunded", changes };
+}
 // ── PayPal ──────────────────────────────────────────────────
 
 const sameMoney = (

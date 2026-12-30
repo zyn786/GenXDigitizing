@@ -4,7 +4,7 @@ export const runtime = "nodejs";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
-import { settleInvoice } from "@/lib/payments/settle";
+import { refundInvoice, settleInvoice } from "@/lib/payments/settle";
 import { MANUAL_METHODS } from "@/lib/payments/method";
 
 /**
@@ -26,6 +26,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
     return NextResponse.json({ error: "A valid status is required" }, { status: 400 });
   }
   const db = createAdminClient();
+  let changes: string[] = [];
 
   if (status === "paid") {
     const paidAt =
@@ -48,14 +49,24 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
   } else {
     // A paid invoice can only be refunded. Moving it back to unpaid would let it be
     // paid again, which grants the credits or plan a second time.
-    const { data, error } = await db
-      .from("invoices")
-      .update({ status, updated_at: new Date().toISOString() })
-      .eq("id", id)
-      .in("status", status === "refunded" ? ["paid"] : ["pending", "failed"])
-      .select("id");
-    if (error) return NextResponse.json({ error: "Update failed" }, { status: 500 });
-    if (!data?.length) {
+    let changed: boolean;
+    if (status === "refunded") {
+      const refund = await refundInvoice(db, id);
+      if (refund.result === "error")
+        return NextResponse.json({ error: "Update failed" }, { status: 500 });
+      changed = refund.result === "refunded";
+      changes = refund.changes;
+    } else {
+      const { data, error } = await db
+        .from("invoices")
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .in("status", ["pending", "failed"])
+        .select("id");
+      if (error) return NextResponse.json({ error: "Update failed" }, { status: 500 });
+      changed = Boolean(data?.length);
+    }
+    if (!changed) {
       const { data: current } = await db
         .from("invoices")
         .select("status")
@@ -68,7 +79,6 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
       );
     }
   }
-
   const { error: auditErr } = await db.from("audit_logs").insert({
     action: `invoice_status:${status}`,
     entity: "invoices",
@@ -77,5 +87,5 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
     new_data: { status, method: method ?? null, reference: reference ?? null },
   });
   if (auditErr) console.error("[invoice-status] audit log failed:", auditErr.message);
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true, changes });
 }
