@@ -48,7 +48,10 @@ export async function POST(req: NextRequest) {
       .limit(10);
     if (cooldownErr) {
       console.error("[subscriptions/checkout] cooldown check:", cooldownErr.message);
-      return NextResponse.json({ error: "Could not check your plan history. Please try again." }, { status: 500 });
+      return NextResponse.json(
+        { error: "Could not check your plan history. Please try again." },
+        { status: 500 }
+      );
     }
 
     if (recentRows && recentRows.length > 0) {
@@ -110,14 +113,18 @@ export async function POST(req: NextRequest) {
     }
 
     // Create invoice — use admin client
-    const { data: invoice, error: invErr } = await admin.from("invoices").insert({
-      client_id: clientId,
-      amount: config.price,
-      currency: "USD",
-      status: "pending",
-      due_at: new Date(Date.now() + 7 * 24 * 3600000).toISOString(),
-      notes: `Subscription: ${plan} plan (${config.designs} designs/mo) — $${config.price}/month`,
-    }).select("id").single();
+    const { data: invoice, error: invErr } = await admin
+      .from("invoices")
+      .insert({
+        client_id: clientId,
+        amount: config.price,
+        currency: "USD",
+        status: "pending",
+        due_at: new Date(Date.now() + 7 * 24 * 3600000).toISOString(),
+        notes: `Subscription: ${plan} plan (${config.designs} designs/mo) — $${config.price}/month`,
+      })
+      .select("id")
+      .single();
     if (invErr) console.error("[subscriptions/checkout] Invoice insert error:", invErr);
 
     // Notify admins with push

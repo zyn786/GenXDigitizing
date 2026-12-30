@@ -117,7 +117,9 @@ export function Step1Tier({
             return (
               <div key={cat}>
                 <div className="mb-1.5 flex items-center gap-2 px-1">
-                  <span className="text-sm"><Glyph e={m.emoji} /></span>
+                  <span className="text-sm">
+                    <Glyph e={m.emoji} />
+                  </span>
                   <span
                     className="text-xs font-bold uppercase tracking-wider"
                     style={{ color: m.text }}
@@ -169,7 +171,8 @@ export function Step1Tier({
                           <span>{t.est_hours}</span>
                           {t.is_big_design && (
                             <span className="font-medium" style={{ color: "#C2410C" }}>
-                              <Glyph e="⚠️" className="mr-0.5" />~12h
+                              <Glyph e="⚠️" className="mr-0.5" />
+                              ~12h
                             </span>
                           )}
                         </div>
@@ -271,10 +274,7 @@ export function Step1Tier({
         onClick={() => setStep(2)}
         className="mt-1.5 w-full cursor-pointer rounded-xl border-none py-3.5 text-[14px] font-semibold text-white transition-all active:scale-[0.98] sm:text-[13px]"
         style={{
-          background:
-            sel && designName.trim()
-              ? PURPLE.bg
-              : "var(--border2)",
+          background: sel && designName.trim() ? PURPLE.bg : "var(--border2)",
           cursor: sel && designName.trim() ? "pointer" : "not-allowed",
         }}
       >

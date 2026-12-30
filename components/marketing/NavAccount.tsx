@@ -24,7 +24,11 @@ function NotifIcon({ name }: { name: string }) {
     sla_warning: "⚠️",
     review: "⭐",
   };
-  return <span><Glyph e={icons[name] ?? "🔔"} /></span>;
+  return (
+    <span>
+      <Glyph e={icons[name] ?? "🔔"} />
+    </span>
+  );
 }
 
 export function NavAccount({ fallback }: { fallback: React.ReactNode }) {
@@ -190,4 +194,3 @@ export function NavAccount({ fallback }: { fallback: React.ReactNode }) {
     </>
   );
 }
-

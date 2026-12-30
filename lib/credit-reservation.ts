@@ -115,7 +115,9 @@ export async function releaseCredits(db: Db, spend: CreditSpend): Promise<boolea
     }
     if (!done) {
       ok = false;
-      console.error(`[credits] RELEASE FAILED: ${extraCredits} extra credit(s) for client ${clientId}`);
+      console.error(
+        `[credits] RELEASE FAILED: ${extraCredits} extra credit(s) for client ${clientId}`
+      );
     }
   }
 

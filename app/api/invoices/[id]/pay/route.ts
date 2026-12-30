@@ -18,7 +18,10 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     return NextResponse.json({ error: "PayPal is not available right now." }, { status: 503 });
   }
   if (!checkRateLimit("paypal-start", user.id, 20, 15 * 60 * 1000)) {
-    return NextResponse.json({ error: "Too many attempts. Please wait a few minutes." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Too many attempts. Please wait a few minutes." },
+      { status: 429 }
+    );
   }
 
   try {
@@ -46,6 +49,9 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     return NextResponse.json({ url });
   } catch (e) {
     console.error("[invoice/pay]", e);
-    return NextResponse.json({ error: "PayPal did not respond. Please try again." }, { status: 502 });
+    return NextResponse.json(
+      { error: "PayPal did not respond. Please try again." },
+      { status: 502 }
+    );
   }
 }

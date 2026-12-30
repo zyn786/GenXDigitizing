@@ -184,10 +184,18 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
             placeholder={`Payment link for ${invoices.find((i) => i.id === checkoutModal)?.invoice_number ?? "this invoice"}`}
             className="input flex-1"
           />
-          <button type="submit" disabled={!!loading} className="min-h-[44px] rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white">
+          <button
+            type="submit"
+            disabled={!!loading}
+            className="min-h-[44px] rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white"
+          >
             Save link
           </button>
-          <button type="button" onClick={() => setCheckoutModal(null)} className="min-h-[44px] rounded-lg border border-[var(--border2)] px-4 text-sm font-semibold">
+          <button
+            type="button"
+            onClick={() => setCheckoutModal(null)}
+            className="min-h-[44px] rounded-lg border border-[var(--border2)] px-4 text-sm font-semibold"
+          >
             Cancel
           </button>
         </form>
@@ -242,7 +250,10 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
+              <div
+                className="font-syne text-lg font-bold sm:text-xl"
+                style={{ color: "var(--txt)" }}
+              >
                 {s.val}
               </div>
             </div>
@@ -333,7 +344,11 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                         border: `1px solid ${s.border}`,
                       }}
                     >
-                      {inv.status === "pending" ? (reportedPayment(inv.notes) !== null ? "check payment" : "unpaid") : inv.status}
+                      {inv.status === "pending"
+                        ? reportedPayment(inv.notes) !== null
+                          ? "check payment"
+                          : "unpaid"
+                        : inv.status}
                     </span>
                   </div>
                   <div className="mb-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px]">
@@ -539,7 +554,11 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                             border: `1px solid ${s.border}`,
                           }}
                         >
-                          {inv.status === "pending" ? (reportedPayment(inv.notes) !== null ? "check payment" : "unpaid") : inv.status}
+                          {inv.status === "pending"
+                            ? reportedPayment(inv.notes) !== null
+                              ? "check payment"
+                              : "unpaid"
+                            : inv.status}
                         </span>
                       </td>
                       <td className="p-3 text-[11px]" style={{ color: txt2 }}>
@@ -547,7 +566,10 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                           ? formatDate(inv.paid_at, { month: "short", day: "numeric" })
                           : "—"}
                         {inv.status === "paid" && decodePayment(inv.payoneer_ref) && (
-                          <span className="block" title={decodePayment(inv.payoneer_ref)?.reference}>
+                          <span
+                            className="block"
+                            title={decodePayment(inv.payoneer_ref)?.reference}
+                          >
                             {decodePayment(inv.payoneer_ref)?.label}
                           </span>
                         )}

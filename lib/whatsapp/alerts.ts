@@ -97,7 +97,12 @@ export type CustomerSendOutcome = "sent" | "failed" | "not_opted_in" | "not_conf
  */
 export async function alertCustomer(
   db: any,
-  input: { clientId?: string | null; name?: string | null; orderNumber: string; update: CustomerUpdate }
+  input: {
+    clientId?: string | null;
+    name?: string | null;
+    orderNumber: string;
+    update: CustomerUpdate;
+  }
 ): Promise<CustomerSendOutcome> {
   const template = process.env.WHATSAPP_CUSTOMER_TEMPLATE;
   if (!template || !input.clientId) return "not_configured";

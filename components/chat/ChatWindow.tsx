@@ -58,7 +58,9 @@ function ClientInfoBanner() {
             key={item.label}
             className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white/50 px-2.5 py-2"
           >
-            <span className="flex-shrink-0 text-sm"><Glyph e={item.emoji} /></span>
+            <span className="flex-shrink-0 text-sm">
+              <Glyph e={item.emoji} />
+            </span>
             <span className="text-[10px] font-medium leading-tight text-[var(--txt2)] sm:text-[11px]">
               {item.label}
             </span>
@@ -89,7 +91,9 @@ function TypingIndicator() {
   return (
     <div className="mb-2 flex items-center gap-2 px-4 py-2">
       <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2563EB]/20">
-        <span className="text-[11px]"><Glyph e="✏️" /></span>
+        <span className="text-[11px]">
+          <Glyph e="✏️" />
+        </span>
       </div>
       <div className="flex gap-1">
         {[0, 1, 2].map((i) => (
@@ -126,7 +130,9 @@ export function ChatWindow() {
       <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-[var(--bg)]">
         <div className="px-4 text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-xl border border-[#2563EB]/15 bg-[#2563EB]/10">
-            <span className="text-3xl"><Glyph e="💬" /></span>
+            <span className="text-3xl">
+              <Glyph e="💬" />
+            </span>
           </div>
           <h3 className="mb-2 font-syne text-[15px] font-bold text-[var(--txt)]">
             {currentUserRole === "client" ? "Support Chat" : "Messages"}
@@ -147,7 +153,7 @@ export function ChatWindow() {
                 ].map((item) => (
                   <div
                     key={item}
-                    className="bg-[rgb(var(--elevated-rgb)/0.5)] rounded-lg px-2.5 py-1.5 text-[11px] text-[var(--txt2)]"
+                    className="rounded-lg bg-[rgb(var(--elevated-rgb)/0.5)] px-2.5 py-1.5 text-[11px] text-[var(--txt2)]"
                   >
                     {item}
                   </div>
@@ -243,7 +249,7 @@ export function ChatWindow() {
 
       {/* ── Order info bar — admin/crm/designer only ──────── */}
       {order && currentUserRole !== "client" && (
-        <div className="bg-[rgb(var(--elevated-rgb)/0.3)] flex min-w-0 flex-shrink-0 flex-wrap items-center gap-2 overflow-hidden border-b border-[var(--border)] px-3 py-1.5 text-[10px] sm:gap-4 sm:px-4 sm:text-[11px]">
+        <div className="flex min-w-0 flex-shrink-0 flex-wrap items-center gap-2 overflow-hidden border-b border-[var(--border)] bg-[rgb(var(--elevated-rgb)/0.3)] px-3 py-1.5 text-[10px] sm:gap-4 sm:px-4 sm:text-[11px]">
           <span className="truncate font-medium text-[var(--txt2)]">{order.service}</span>
           {order.designName && (
             <span className="max-w-[120px] truncate text-[var(--txt2)]">{order.designName}</span>
@@ -257,12 +263,12 @@ export function ChatWindow() {
 
       {/* ── Messages area ─────────────────────────────────── */}
       <div
-        className="bg-[rgb(var(--elevated-rgb)/0.2)] min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-2 sm:px-4 sm:py-3"
+        className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-[rgb(var(--elevated-rgb)/0.2)] px-3 py-2 sm:px-4 sm:py-3"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
-          {activeConversation.messages.map((msg) => (
-            <MessageBubble key={msg.id} message={msg} isOwn={msg.senderId === currentUserId} />
-          ))}
+        {activeConversation.messages.map((msg) => (
+          <MessageBubble key={msg.id} message={msg} isOwn={msg.senderId === currentUserId} />
+        ))}
         {activeConversation.isTyping && <TypingIndicator />}
         <div ref={messagesEndRef} />
       </div>

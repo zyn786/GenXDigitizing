@@ -45,7 +45,9 @@ async function accessToken(): Promise<string> {
   });
   const json = await res.json().catch(() => null);
   if (!res.ok || !json?.access_token) {
-    throw new PayPalError(`PayPal sign-in failed (${res.status}). Check the client ID, secret and PAYPAL_ENV.`);
+    throw new PayPalError(
+      `PayPal sign-in failed (${res.status}). Check the client ID, secret and PAYPAL_ENV.`
+    );
   }
   cached = {
     token: json.access_token,
@@ -55,7 +57,10 @@ async function accessToken(): Promise<string> {
   return cached.token;
 }
 
-async function call(path: string, init: { method: string; body?: unknown; requestId?: string }): Promise<any> {
+async function call(
+  path: string,
+  init: { method: string; body?: unknown; requestId?: string }
+): Promise<any> {
   const res = await fetch(`${base()}${path}`, {
     method: init.method,
     headers: {
@@ -71,8 +76,18 @@ async function call(path: string, init: { method: string; body?: unknown; reques
   const json = await res.json().catch(() => null);
   if (!res.ok) {
     const issue = json?.details?.[0]?.issue ?? json?.name;
-    console.error("[paypal]", init.method, path.replace(/[A-Z0-9]{12,}/g, "…"), res.status, issue, json?.debug_id);
-    throw new PayPalError(json?.details?.[0]?.description ?? json?.message ?? `PayPal error ${res.status}`, issue);
+    console.error(
+      "[paypal]",
+      init.method,
+      path.replace(/[A-Z0-9]{12,}/g, "…"),
+      res.status,
+      issue,
+      json?.debug_id
+    );
+    throw new PayPalError(
+      json?.details?.[0]?.description ?? json?.message ?? `PayPal error ${res.status}`,
+      issue
+    );
   }
   return json;
 }
@@ -111,7 +126,9 @@ export async function createPayPalOrder(input: {
       },
     },
   });
-  const link = order?.links?.find((l: any) => l.rel === "payer-action" || l.rel === "approve")?.href;
+  const link = order?.links?.find(
+    (l: any) => l.rel === "payer-action" || l.rel === "approve"
+  )?.href;
   if (!link) throw new PayPalError("PayPal did not return a checkout link");
   return link;
 }

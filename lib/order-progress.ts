@@ -39,7 +39,10 @@ export function orderProgress(status: string): OrderProgress {
  * deadline reads "Finishing up" rather than "Overdue": the team is alerted
  * separately, and the customer only needs to know it is nearly there.
  */
-export function etaLabel(deadline: string | null | undefined, now: number = Date.now()): string | null {
+export function etaLabel(
+  deadline: string | null | undefined,
+  now: number = Date.now()
+): string | null {
   if (!deadline) return null;
   const t = new Date(deadline).getTime();
   if (!Number.isFinite(t)) return null;

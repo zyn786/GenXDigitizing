@@ -3,10 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg)]">
-      <div
-        className="fixed inset-x-0 top-0 h-[2px]"
-        style={{ background: "#2563EB" }}
-      />
+      <div className="fixed inset-x-0 top-0 h-[2px]" style={{ background: "#2563EB" }} />
       <div className="max-w-sm px-4 text-center">
         <div className="mb-4 bg-[#2563EB] bg-clip-text font-syne text-[80px] font-bold leading-none text-transparent">
           404

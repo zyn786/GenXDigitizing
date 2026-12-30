@@ -1,10 +1,7 @@
 // @ts-nocheck
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
-import {
-  getDesignerRevisionRates,
-  getDesignerTurnaroundHours,
-} from "@/lib/supabase/admin-queries";
+import { getDesignerRevisionRates, getDesignerTurnaroundHours } from "@/lib/supabase/admin-queries";
 import { Topbar } from "@/components/portals/Topbar";
 import { AdminDesignersClient } from "./DesignersClient";
 

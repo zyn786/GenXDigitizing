@@ -64,8 +64,12 @@ export function Step4Confirm({
 
   // Plan credits are one per standard design; big designs use more, so no
   // comparison is offered for them.
-  const plan = sel && !sel.is_big_design && Number(sel.credit_cost || 1) === 1 ? bestPlan(qty, Number(sel.price)) : null;
-  const planBeatsTotal = plan && plan.extra === 0 && plan.monthlyCost < effectiveTotal ? plan : null;
+  const plan =
+    sel && !sel.is_big_design && Number(sel.credit_cost || 1) === 1
+      ? bestPlan(qty, Number(sel.price))
+      : null;
+  const planBeatsTotal =
+    plan && plan.extra === 0 && plan.monthlyCost < effectiveTotal ? plan : null;
 
   const isUploading = busy && uploadProgress > 0;
 
@@ -206,9 +210,7 @@ export function Step4Confirm({
           disabled={busy}
           className="flex-[2] cursor-pointer rounded-xl border-none py-3 text-[14px] font-semibold text-white transition-all active:scale-[0.98] sm:text-[13px]"
           style={{
-            background: busy
-              ? "var(--border2)"
-              : GREEN.bg,
+            background: busy ? "var(--border2)" : GREEN.bg,
             cursor: busy ? "not-allowed" : "pointer",
           }}
         >

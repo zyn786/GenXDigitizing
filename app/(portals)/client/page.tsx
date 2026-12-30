@@ -33,7 +33,11 @@ export default async function ClientDashPage() {
               : "Your customer profile isn't set up yet. Message us and we'll fix it right away."}
           </p>
           <Link
-            href={isStaff ? `/${user.role === "crm" ? "crm" : user.role === "designer" ? "designer" : "admin"}` : "/contact"}
+            href={
+              isStaff
+                ? `/${user.role === "crm" ? "crm" : user.role === "designer" ? "designer" : "admin"}`
+                : "/contact"
+            }
             className="mt-1 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-[#1D4ED8]"
           >
             {isStaff ? "Back to your portal" : "Contact support"}

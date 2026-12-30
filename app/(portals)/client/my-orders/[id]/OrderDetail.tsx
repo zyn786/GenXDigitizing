@@ -156,7 +156,10 @@ function StatusTimeline({ status }: any) {
             </div>
             <span
               className="mt-1 whitespace-nowrap text-center text-[10.5px] sm:text-[11px]"
-              style={{ color: i === p.step ? tint : i < p.step ? txt2 : txt3, fontWeight: i === p.step ? 600 : 400 }}
+              style={{
+                color: i === p.step ? tint : i < p.step ? txt2 : txt3,
+                fontWeight: i === p.step ? 600 : 400,
+              }}
             >
               {i === p.step ? p.label : s}
             </span>
@@ -180,7 +183,9 @@ function Section({ title, icon, color, children }: any) {
       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
     >
       <div className="mb-3 flex items-center gap-2.5">
-        <span style={{ color }}><Glyph e={icon} /></span>
+        <span style={{ color }}>
+          <Glyph e={icon} />
+        </span>
         <h3 className="font-syne text-sm font-bold" style={{ color: txt }}>
           {title}
         </h3>
@@ -683,7 +688,7 @@ export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages
           >
             <Link
               href={`/client/invoices?pay=${invoice.id}`}
-              className="w-full cursor-pointer rounded-xl border-none py-2.5 text-sm font-bold text-white inline-flex items-center justify-center no-underline"
+              className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border-none py-2.5 text-sm font-bold text-white no-underline"
               style={{ background: CLR.purple.icon }}
             >
               Pay ${Number(invoice.amount).toFixed(2)}
@@ -782,7 +787,9 @@ export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages
                       {formatDate(order.sla_deadline)}
                       {activeStatuses.includes(order.status) && slaH !== null && (
                         <span
-                          className={slaH < 0 ? "text-orange-600" : slaStatusColor(order.sla_deadline)}
+                          className={
+                            slaH < 0 ? "text-orange-600" : slaStatusColor(order.sla_deadline)
+                          }
                           style={{ fontSize: 10, fontWeight: 600 }}
                         >
                           {/* Same wording as the dashboard: never "late" to the customer. */}
@@ -1196,9 +1203,7 @@ export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages
                       disabled={editSaving}
                       className="w-full cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white"
                       style={{
-                        background: editSaving
-                          ? "var(--border2)"
-                          : `${CLR.purple.bg}`,
+                        background: editSaving ? "var(--border2)" : `${CLR.purple.bg}`,
                       }}
                     >
                       {editSaving ? "Saving…" : "Save Changes"}
@@ -1244,12 +1249,12 @@ export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages
                   Payment ready
                 </p>
                 <Link
-              href={`/client/invoices?pay=${invoice.id}`}
-              className="cursor-pointer rounded-xl border-none px-6 py-2.5 text-sm font-bold text-white inline-flex items-center justify-center no-underline"
-              style={{ background: CLR.purple.icon }}
-            >
-              Pay ${Number(invoice.amount).toFixed(2)}
-            </Link>
+                  href={`/client/invoices?pay=${invoice.id}`}
+                  className="inline-flex cursor-pointer items-center justify-center rounded-xl border-none px-6 py-2.5 text-sm font-bold text-white no-underline"
+                  style={{ background: CLR.purple.icon }}
+                >
+                  Pay ${Number(invoice.amount).toFixed(2)}
+                </Link>
               </div>
             )}
 
@@ -1327,9 +1332,7 @@ export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages
                     disabled={!stars || submittingReview}
                     className="flex-[2] cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white"
                     style={{
-                      background: !stars
-                        ? "var(--border2)"
-                        : `${CLR.purple.bg}`,
+                      background: !stars ? "var(--border2)" : `${CLR.purple.bg}`,
                       cursor: !stars ? "not-allowed" : "pointer",
                     }}
                   >

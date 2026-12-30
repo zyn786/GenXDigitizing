@@ -6,7 +6,10 @@ import { NextRequest } from "next/server";
  * answers selects from `state`. Only what this route touches is modelled.
  */
 type Row = Record<string, any>;
-const state: { invoices: Row[]; updates: { table: string; payload: Row; filters: [string, any][] }[] } = {
+const state: {
+  invoices: Row[];
+  updates: { table: string; payload: Row; filters: [string, any][] }[];
+} = {
   invoices: [],
   updates: [],
 };
@@ -14,7 +17,12 @@ const state: { invoices: Row[]; updates: { table: string; payload: Row; filters:
 function fakeDb() {
   return {
     from(table: string) {
-      const q = { table, op: "select", payload: null as Row | null, filters: [] as [string, any][] };
+      const q = {
+        table,
+        op: "select",
+        payload: null as Row | null,
+        filters: [] as [string, any][],
+      };
       const answer = (single: boolean) => {
         if (q.op === "update") {
           state.updates.push({ table, payload: q.payload!, filters: q.filters });
@@ -28,7 +36,7 @@ function fakeDb() {
         if (table === "invoices") {
           const orderId = q.filters.find(([k]) => k === "order_id")?.[1];
           const rows = state.invoices.filter((r) => r.order_id === orderId);
-          return { data: single ? rows[0] ?? null : rows, error: null };
+          return { data: single ? (rows[0] ?? null) : rows, error: null };
         }
         if (table === "clients") return { data: { ltv: 0, user_id: "u1" }, error: null };
         if (table === "users") return { data: [], error: null };
@@ -53,7 +61,9 @@ function fakeDb() {
 
 const verify = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => fakeDb() }));
-vi.mock("@/lib/payoneer/client", () => ({ verifyPayoneerWebhookSignature: (...a: any[]) => verify(...a) }));
+vi.mock("@/lib/payoneer/client", () => ({
+  verifyPayoneerWebhookSignature: (...a: any[]) => verify(...a),
+}));
 vi.mock("@/lib/pdf/invoice", () => ({ generateInvoicePDF: vi.fn() }));
 vi.mock("@/lib/email", () => ({
   emailPaymentConfirmed: vi.fn(() => Promise.resolve()),
@@ -77,7 +87,8 @@ function completed() {
   });
 }
 
-const invoiceUpdates = () => state.updates.filter((u) => u.table === "invoices" && u.payload.status === "paid");
+const invoiceUpdates = () =>
+  state.updates.filter((u) => u.table === "invoices" && u.payload.status === "paid");
 
 describe("Payoneer webhook", () => {
   beforeEach(() => {
@@ -94,8 +105,22 @@ describe("Payoneer webhook", () => {
 
   it("pays the unpaid invoice when an order has two", async () => {
     state.invoices = [
-      { id: "inv_old", order_id: "o1", status: "paid", amount: 10, client_id: "c1", currency: "USD" },
-      { id: "inv_new", order_id: "o1", status: "pending", amount: 25, client_id: "c1", currency: "USD" },
+      {
+        id: "inv_old",
+        order_id: "o1",
+        status: "paid",
+        amount: 10,
+        client_id: "c1",
+        currency: "USD",
+      },
+      {
+        id: "inv_new",
+        order_id: "o1",
+        status: "pending",
+        amount: 25,
+        client_id: "c1",
+        currency: "USD",
+      },
     ];
     const res = await POST(completed());
     expect(res.status).toBe(200);
@@ -115,7 +140,14 @@ describe("Payoneer webhook", () => {
 
   it("credits lifetime value from the invoice, not the payload", async () => {
     state.invoices = [
-      { id: "inv_1", order_id: "o1", status: "pending", amount: 25, client_id: "c1", currency: "USD" },
+      {
+        id: "inv_1",
+        order_id: "o1",
+        status: "pending",
+        amount: 25,
+        client_id: "c1",
+        currency: "USD",
+      },
     ];
     await POST(completed());
     const ltv = state.updates.find((u) => u.table === "clients");

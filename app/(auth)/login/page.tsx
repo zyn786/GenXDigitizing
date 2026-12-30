@@ -186,7 +186,9 @@ function LoginForm() {
         <Logo />
         <div className="rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-6">
           <div className="py-2 text-center">
-            <div className="mb-3 text-[40px]"><Glyph e="📬" /></div>
+            <div className="mb-3 text-[40px]">
+              <Glyph e="📬" />
+            </div>
             <h2 className="mb-2 font-syne text-[17px] font-bold text-[var(--txt)]">
               Check your email
             </h2>

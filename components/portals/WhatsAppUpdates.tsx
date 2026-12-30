@@ -81,8 +81,9 @@ export function WhatsAppUpdates() {
           }}
         >
           <p className="mb-3 mt-1 text-[13px] text-[var(--txt2)]">
-            Get a message when we receive your order, when it is ready and when your payment arrives. By
-            turning this on you agree to these messages. You can stop them here at any time.
+            Get a message when we receive your order, when it is ready and when your payment
+            arrives. By turning this on you agree to these messages. You can stop them here at any
+            time.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input

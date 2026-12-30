@@ -162,7 +162,8 @@ export function UnifiedSearch() {
         {isOpen && searchQuery.length >= 2 && (
           <div
             ref={dropdownRef}
-            className="absolute left-3 right-3 top-full z-50 mt-1 max-h-[320px] overflow-hidden overflow-y-auto rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-xl" data-anim="fade-up"
+            className="absolute left-3 right-3 top-full z-50 mt-1 max-h-[320px] overflow-hidden overflow-y-auto rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-xl"
+            data-anim="fade-up"
           >
             {/* Existing conversations */}
             {matchedConversations.length > 0 && (

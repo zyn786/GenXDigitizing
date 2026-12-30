@@ -46,7 +46,15 @@ interface Props {
   reorderNote?: string;
 }
 
-export function QuickOrder({ tiers, clientId, userId, subscription, creditBalance, reorder, reorderNote }: Props) {
+export function QuickOrder({
+  tiers,
+  clientId,
+  userId,
+  subscription,
+  creditBalance,
+  reorder,
+  reorderNote,
+}: Props) {
   const router = useRouter();
   const supabase = createClient();
   const [sel, setSel] = useState<any>(null);

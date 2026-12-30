@@ -10,7 +10,7 @@ export function SewOutGuarantee({
 }) {
   if (variant === "badge") {
     return (
-      <div className="bg-[#16A34A]/[0.08] inline-flex items-center gap-1.5 rounded-full border border-[#16A34A]/20 px-3 py-1.5">
+      <div className="inline-flex items-center gap-1.5 rounded-full border border-[#16A34A]/20 bg-[#16A34A]/[0.08] px-3 py-1.5">
         <Shield size={12} className="text-[#16A34A]" />
         <span className="text-[11px] font-semibold text-[#16A34A]">Sew-Out Guaranteed</span>
       </div>

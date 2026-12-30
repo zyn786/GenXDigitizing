@@ -26,7 +26,11 @@ export default async function MyReviewsPage() {
 
   return (
     <>
-      <Topbar title="My Reviews" subtitle={`${list.length} review${list.length === 1 ? "" : "s"} submitted`} user={user} />
+      <Topbar
+        title="My Reviews"
+        subtitle={`${list.length} review${list.length === 1 ? "" : "s"} submitted`}
+        user={user}
+      />
       <div className="portal-content" style={{ background: "var(--bg)" }}>
         {/* Header */}
         <div className="mb-4 sm:mb-5">

@@ -173,9 +173,8 @@ async function main() {
       // swap the two batches. Only when nothing predates the send fall back
       // to the closest copy either side.
       let pick =
-        available
-          .filter((c) => c.ts <= sentAt + SEND_SKEW_MS)
-          .sort((a, b) => b.ts - a.ts)[0] || null;
+        available.filter((c) => c.ts <= sentAt + SEND_SKEW_MS).sort((a, b) => b.ts - a.ts)[0] ||
+        null;
       if (!pick && available.length) {
         pick = available.sort((a, b) => Math.abs(a.ts - sentAt) - Math.abs(b.ts - sentAt))[0];
       }

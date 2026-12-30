@@ -18,7 +18,14 @@ export function OrderAddOns({
   const addOns = addOnsFor(category, tiers);
   const rows = [
     ...(category && tiers.some((t) => t.category === category)
-      ? [{ category, title: "Another size or placement", reason: "Same artwork, resized for a different spot.", from: null }]
+      ? [
+          {
+            category,
+            title: "Another size or placement",
+            reason: "Same artwork, resized for a different spot.",
+            from: null,
+          },
+        ]
       : []),
     ...addOns,
   ];
@@ -44,11 +51,15 @@ export function OrderAddOns({
               className="group flex min-h-[56px] items-center gap-3 py-2.5 no-underline"
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-[13.5px] font-semibold text-[var(--txt)]">{r.title}</span>
+                <span className="block text-[13.5px] font-semibold text-[var(--txt)]">
+                  {r.title}
+                </span>
                 <span className="block text-[12.5px] text-[var(--txt2)]">{r.reason}</span>
               </span>
               {r.from !== null && (
-                <span className="num flex-shrink-0 text-[13px] font-semibold text-[var(--txt)]">from ${r.from}</span>
+                <span className="num flex-shrink-0 text-[13px] font-semibold text-[var(--txt)]">
+                  from ${r.from}
+                </span>
               )}
               <ArrowRight
                 size={15}

@@ -102,7 +102,6 @@ export function NotificationsPage({
     }
   };
 
-
   if (loading) {
     return (
       <div className="flex flex-1 items-center justify-center overflow-y-auto">
@@ -166,8 +165,7 @@ export function NotificationsPage({
           onClick={() => setFilter("all")}
           className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
           style={{
-            background:
-              filter === "all" ? "#2563EB" : "var(--elevated)",
+            background: filter === "all" ? "#2563EB" : "var(--elevated)",
             color: filter === "all" ? "#fff" : txt2,
             borderColor: filter === "all" ? "transparent" : "var(--border2)",
             boxShadow: filter === "all" ? "0 2px 12px rgba(37,99,235,0.25)" : "none",
@@ -208,7 +206,9 @@ export function NotificationsPage({
           className="rounded-xl border py-16 text-center sm:py-20"
           style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
-          <div className="mb-4 text-5xl"><Glyph e="🔔" /></div>
+          <div className="mb-4 text-5xl">
+            <Glyph e="🔔" />
+          </div>
           <h3 className="mb-1 font-syne text-lg font-bold" style={{ color: txt }}>
             {filter !== "all" ? "No matching notifications" : "No notifications yet"}
           </h3>

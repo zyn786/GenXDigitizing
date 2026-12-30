@@ -34,7 +34,9 @@ export function CRMReviewsUI({
       .select("id");
     // RLS turns a forbidden update into "0 rows, no error"; treat that as a failure too.
     if (error || !data?.length) {
-      toast.error(error ? "Could not update the review" : "Only admins can publish or hide reviews");
+      toast.error(
+        error ? "Could not update the review" : "Only admins can publish or hide reviews"
+      );
       return;
     }
     setReviews((r) => r.map((rev) => (rev.id === id ? { ...rev, is_published: !current } : rev)));
@@ -208,21 +210,23 @@ export function CRMReviewsUI({
                     <span style={{ color: "var(--border)" }}>{"★".repeat(5 - r.stars)}</span>
                   </div>
                   {canModerate && (
-                  <button
-                    onClick={() => toggle(r.id, r.is_published)}
-                    style={{
-                      padding: "3px 10px",
-                      borderRadius: 20,
-                      fontSize: 11,
-                      fontWeight: 500,
-                      cursor: "pointer",
-                      border: "none",
-                      background: r.is_published ? "rgba(244,63,94,0.12)" : "rgba(52,211,153,0.12)",
-                      color: r.is_published ? "#FB7185" : "#34D399",
-                    }}
-                  >
-                    {r.is_published ? "Hide" : "Publish"}
-                  </button>
+                    <button
+                      onClick={() => toggle(r.id, r.is_published)}
+                      style={{
+                        padding: "3px 10px",
+                        borderRadius: 20,
+                        fontSize: 11,
+                        fontWeight: 500,
+                        cursor: "pointer",
+                        border: "none",
+                        background: r.is_published
+                          ? "rgba(244,63,94,0.12)"
+                          : "rgba(52,211,153,0.12)",
+                        color: r.is_published ? "#FB7185" : "#34D399",
+                      }}
+                    >
+                      {r.is_published ? "Hide" : "Publish"}
+                    </button>
                   )}
                 </div>
               </div>

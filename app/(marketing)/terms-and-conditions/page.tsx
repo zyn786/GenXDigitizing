@@ -69,9 +69,9 @@ export default function TermsPage() {
                 to begin work and agree to pay the quoted amount upon delivery.
               </p>
               <p>
-                Turnaround times (Standard 24h, Rush 6h, Urgent 3h) are estimates based on
-                current workload. While we consistently meet these targets, they are not guaranteed
-                in cases of force majeure, technical issues, or unusually complex designs.
+                Turnaround times (Standard 24h, Rush 6h, Urgent 3h) are estimates based on current
+                workload. While we consistently meet these targets, they are not guaranteed in cases
+                of force majeure, technical issues, or unusually complex designs.
               </p>
             </section>
 
@@ -92,10 +92,10 @@ export default function TermsPage() {
                 5. Payment Terms
               </h2>
               <p>
-                Payment is processed via PayPal, Payoneer or direct transfer. For new clients, payment is required before file
-                delivery. Established clients may be eligible for post-delivery payment terms. All
-                invoices are due upon receipt unless otherwise agreed. Late payments may result in
-                order processing delays.
+                Payment is processed via PayPal, Payoneer or direct transfer. For new clients,
+                payment is required before file delivery. Established clients may be eligible for
+                post-delivery payment terms. All invoices are due upon receipt unless otherwise
+                agreed. Late payments may result in order processing delays.
               </p>
             </section>
 

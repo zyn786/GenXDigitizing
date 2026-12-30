@@ -15,7 +15,11 @@ const SELECT = `
   clients ( id, company_name, country, users ( id, full_name, email ) )
 `;
 
-const TURNAROUND = { standard: "Standard, 24 hours", rush: "Rush, 6 hours", urgent: "Urgent, 3 hours" };
+const TURNAROUND = {
+  standard: "Standard, 24 hours",
+  rush: "Rush, 6 hours",
+  urgent: "Urgent, 3 hours",
+};
 
 /** What the customer is paying for, in words. */
 export function describeInvoice(inv: any): { title: string; details: string[] } {
@@ -46,7 +50,11 @@ export function describeInvoice(inv: any): { title: string; details: string[] } 
 }
 
 export async function loadInvoice(db: any, invoiceId: string) {
-  const { data, error } = await db.from("invoices").select(SELECT).eq("id", invoiceId).maybeSingle();
+  const { data, error } = await db
+    .from("invoices")
+    .select(SELECT)
+    .eq("id", invoiceId)
+    .maybeSingle();
   if (error) throw new Error(error.message);
   return data;
 }
@@ -55,7 +63,10 @@ export function toInvoiceData(inv: any): InvoiceData {
   const person = inv.clients?.users;
   const item = describeInvoice(inv);
   const options = paymentOptions();
-  const app = (process.env.NEXT_PUBLIC_APP_URL ?? "https://www.genxdigitizing.com").replace(/\/$/, "");
+  const app = (process.env.NEXT_PUBLIC_APP_URL ?? "https://www.genxdigitizing.com").replace(
+    /\/$/,
+    ""
+  );
   return {
     invoiceNumber: inv.invoice_number,
     orderNumber: inv.orders?.order_number ?? "",

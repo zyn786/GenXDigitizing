@@ -54,7 +54,12 @@ const TONE = {
 
 const date = (iso?: string) =>
   iso
-    ? new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })
+    ? new Date(iso).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      })
     : "";
 
 function money(amount: number, currency: string) {
@@ -130,11 +135,23 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<Buffer> {
 
     const text = (s: string, x: number, y: number, o: any = {}) => {
       const { font = F.text, size = 9.5, color = TEXT, ...rest } = o;
-      doc.font(font).fontSize(size).fillColor(color).text(s, x, y, { lineBreak: false, ...rest });
+      doc
+        .font(font)
+        .fontSize(size)
+        .fillColor(color)
+        .text(s, x, y, { lineBreak: false, ...rest });
     };
-    const right = (s: string, y: number, o: any = {}) => text(s, R - 260, y, { width: 260, align: "right", ...o });
+    const right = (s: string, y: number, o: any = {}) =>
+      text(s, R - 260, y, { width: 260, align: "right", ...o });
     const stitch = (y: number, color = LINE) =>
-      doc.moveTo(M, y).lineTo(R, y).lineWidth(1).dash(5, { space: 4 }).strokeColor(color).stroke().undash();
+      doc
+        .moveTo(M, y)
+        .lineTo(R, y)
+        .lineWidth(1)
+        .dash(5, { space: 4 })
+        .strokeColor(color)
+        .stroke()
+        .undash();
 
     // ── Header: logo on white (it is a black logo) and the document name
     let drewLogo = false;
@@ -150,7 +167,9 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<Buffer> {
     stitch(112, THREAD);
 
     // ── The one thing most people open this for
-    text(paid ? "Amount paid" : data.status === "pending" ? "Amount due" : "Amount", M, 136, { color: MUTED });
+    text(paid ? "Amount paid" : data.status === "pending" ? "Amount due" : "Amount", M, 136, {
+      color: MUTED,
+    });
     text(total, M, 152, { font: F.display, size: 36, color: INK });
     doc.font(F.strong).fontSize(9.5);
     const pill = doc.widthOfString(tone.label) + 22;
@@ -201,13 +220,26 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<Buffer> {
     y = 356;
     text("Description", M, y, { color: MUTED });
     right("Amount", y, { color: MUTED });
-    doc.moveTo(M, y + 18).lineTo(R, y + 18).lineWidth(1).strokeColor(INK).stroke();
+    doc
+      .moveTo(M, y + 18)
+      .lineTo(R, y + 18)
+      .lineWidth(1)
+      .strokeColor(INK)
+      .stroke();
     y += 32;
     const title = data.itemTitle ?? data.serviceName ?? "Digitizing services";
     const details =
       data.itemDetails ??
-      [data.serviceSize, data.turnaround, data.outputFormat && `Format: ${data.outputFormat}`].filter(Boolean);
-    doc.font(F.strong).fontSize(12).fillColor(INK).text(title, M, y, { width: 340, height: 32, ellipsis: true });
+      [
+        data.serviceSize,
+        data.turnaround,
+        data.outputFormat && `Format: ${data.outputFormat}`,
+      ].filter(Boolean);
+    doc
+      .font(F.strong)
+      .fontSize(12)
+      .fillColor(INK)
+      .text(title, M, y, { width: 340, height: 32, ellipsis: true });
     const titleBottom = doc.y;
     right(total, y, { font: F.strong, size: 12, color: INK });
     if (details.length) {
@@ -215,11 +247,17 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<Buffer> {
         .font(F.text)
         .fontSize(9.5)
         .fillColor(MUTED)
-        .text(details.join("   ·   "), M, titleBottom + 4, { width: 340, height: 28, ellipsis: true });
+        .text(details.join("   ·   "), M, titleBottom + 4, {
+          width: 340,
+          height: 28,
+          ellipsis: true,
+        });
       y = doc.y;
     } else y = titleBottom;
     y += 12;
-    text("Included at no charge: revisions, format conversion and rush delivery", M, y, { color: "#15803D" });
+    text("Included at no charge: revisions, format conversion and rush delivery", M, y, {
+      color: "#15803D",
+    });
     y += 28;
     stitch(y);
     y += 16;
@@ -230,9 +268,17 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<Buffer> {
     // ── How to pay, or proof of payment
     if (paid) {
       doc.roundedRect(M, y, R - M, 62, 8).fill(TONE.paid.bg);
-      text("Payment received. Thank you.", M + 18, y + 15, { font: F.strong, size: 11, color: TONE.paid.color });
+      text("Payment received. Thank you.", M + 18, y + 15, {
+        font: F.strong,
+        size: 11,
+        color: TONE.paid.color,
+      });
       text(
-        [data.payment?.label, data.payment?.reference && `Reference ${data.payment.reference}`, date(data.paidAt)]
+        [
+          data.payment?.label,
+          data.payment?.reference && `Reference ${data.payment.reference}`,
+          date(data.paidAt),
+        ]
           .filter(Boolean)
           .join("   ·   "),
         M + 18,
@@ -258,7 +304,12 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<Buffer> {
           .font(F.text)
           .fontSize(9.5)
           .fillColor(TEXT)
-          .text(data.manualDetails, M, y + 17, { width: R - M, height: Math.max(20, H - 130 - y), lineGap: 3, ellipsis: true });
+          .text(data.manualDetails, M, y + 17, {
+            width: R - M,
+            height: Math.max(20, H - 130 - y),
+            lineGap: 3,
+            ellipsis: true,
+          });
         y = doc.y + 8;
         text(`Use ${data.invoiceNumber} as the payment reference.`, M, y, { font: F.strong });
       }
@@ -266,7 +317,9 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<Buffer> {
 
     // ── Footer
     stitch(H - 74, THREAD);
-    text(`Questions? ${data.companyEmail}  or  WhatsApp ${SITE_INFO.phone}`, M, H - 58, { color: MUTED });
+    text(`Questions? ${data.companyEmail}  or  WhatsApp ${SITE_INFO.phone}`, M, H - 58, {
+      color: MUTED,
+    });
     right(data.companyWebsite, H - 58, { color: MUTED });
 
     doc.end();

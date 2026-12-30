@@ -209,12 +209,7 @@ export function clientName(
     | null
     | undefined
 ): string {
-  return (
-    c?.company_name?.trim() ||
-    c?.users?.full_name?.trim() ||
-    c?.users?.email?.trim() ||
-    "—"
-  );
+  return c?.company_name?.trim() || c?.users?.full_name?.trim() || c?.users?.email?.trim() || "—";
 }
 
 export function getInitials(name: string): string {

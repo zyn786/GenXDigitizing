@@ -6,7 +6,12 @@ import { isMissingFunction, releaseCredits, reserveCredits } from "./credit-rese
  * each RPC is one atomic step, with an await before it so concurrent callers
  * interleave the way separate HTTP requests would.
  */
-function fakeDb(opts: { remaining: number; balance: number; noConsume?: boolean; failRelease?: boolean }) {
+function fakeDb(opts: {
+  remaining: number;
+  balance: number;
+  noConsume?: boolean;
+  failRelease?: boolean;
+}) {
   const state = { used: 0, total: opts.remaining, balance: opts.balance, calls: [] as string[] };
   const tick = () => new Promise((r) => setTimeout(r, Math.random() * 3));
 
@@ -16,7 +21,11 @@ function fakeDb(opts: { remaining: number; balance: number; noConsume?: boolean;
       await tick();
       state.calls.push(fn);
       if (fn === "consume_sub_credits") {
-        if (opts.noConsume) return { data: null, error: { code: "PGRST202", message: "Could not find the function" } };
+        if (opts.noConsume)
+          return {
+            data: null,
+            error: { code: "PGRST202", message: "Could not find the function" },
+          };
         if (!(args.p_amount > 0)) return { data: false, error: null };
         if (state.total - state.used >= args.p_amount) {
           state.used += args.p_amount;
@@ -84,7 +93,9 @@ describe("reserveCredits", () => {
 
   it("STRESS: 50 simultaneous orders for 10 credits -> exactly 10 succeed", async () => {
     const db = fakeDb({ remaining: 10, balance: 0 });
-    const results = await Promise.all(Array.from({ length: 50 }, () => reserveCredits(db, spend(1))));
+    const results = await Promise.all(
+      Array.from({ length: 50 }, () => reserveCredits(db, spend(1)))
+    );
     expect(results.filter((r) => r === "reserved")).toHaveLength(10);
     expect(results.filter((r) => r === "short")).toHaveLength(40);
     expect(db.state.used).toBe(10);

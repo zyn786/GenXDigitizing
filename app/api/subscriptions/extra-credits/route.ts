@@ -101,7 +101,11 @@ export async function POST(req: NextRequest) {
       action_url: universalLink || "/client/subscribe",
     }).catch((e) => console.error("[extra-credits] Client notify error:", e));
 
-    return NextResponse.json({ ok: true, invoiceId: invoice?.id ?? null, paymentLink: universalLink });
+    return NextResponse.json({
+      ok: true,
+      invoiceId: invoice?.id ?? null,
+      paymentLink: universalLink,
+    });
   } catch (err) {
     console.error("[extra-credits]", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

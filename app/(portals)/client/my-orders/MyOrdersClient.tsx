@@ -109,7 +109,10 @@ function StatusTimeline({ status }: any) {
     <div className="mt-3 grid grid-cols-4 gap-1" aria-label={`Progress: ${p.label}`}>
       {ORDER_STEPS.map((s, i) => (
         <div key={s} className="min-w-0">
-          <div className="h-1 rounded-full" style={{ background: i <= p.step ? tint : "var(--border)" }} />
+          <div
+            className="h-1 rounded-full"
+            style={{ background: i <= p.step ? tint : "var(--border)" }}
+          />
           <div
             className="mt-1 truncate text-[10.5px]"
             style={{ color: i === p.step ? tint : txt3, fontWeight: i === p.step ? 600 : 400 }}
@@ -597,9 +600,7 @@ export function MyOrdersClient({ orders, userId }: any) {
                       disabled={!stars || submitting}
                       className="flex-[2] cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white"
                       style={{
-                        background: !stars
-                          ? "var(--border2)"
-                          : `${clr[4].bg}`,
+                        background: !stars ? "var(--border2)" : `${clr[4].bg}`,
                         cursor: !stars ? "not-allowed" : "pointer",
                       }}
                     >

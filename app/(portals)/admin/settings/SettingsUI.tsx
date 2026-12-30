@@ -407,7 +407,6 @@ export function AdminSettingsUI({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-
       {/* Tabs — scroll pills on mobile, sidebar on desktop */}
       <div className="scrollbar-none mb-4 flex flex-nowrap gap-1.5 overflow-x-auto lg:hidden">
         {TABS.map((t) => {
@@ -424,7 +423,9 @@ export function AdminSettingsUI({
                 borderColor: active ? c.border : "var(--border)",
               }}
             >
-              <span style={{ color: active ? c.icon : txt3 }}><Glyph e={t.icon} /></span>
+              <span style={{ color: active ? c.icon : txt3 }}>
+                <Glyph e={t.icon} />
+              </span>
               {t.label}
             </button>
           );
@@ -450,7 +451,9 @@ export function AdminSettingsUI({
                   color: active ? c.text : txt2,
                 }}
               >
-                <span style={{ color: active ? c.icon : txt3 }}><Glyph e={t.icon} /></span>
+                <span style={{ color: active ? c.icon : txt3 }}>
+                  <Glyph e={t.icon} />
+                </span>
                 {t.label}
               </button>
             );
@@ -545,7 +548,9 @@ export function AdminSettingsUI({
                     }
                   >
                     <div className="text-center">
-                      <div className="mb-1.5 text-2xl"><Glyph e="🖼️" /></div>
+                      <div className="mb-1.5 text-2xl">
+                        <Glyph e="🖼️" />
+                      </div>
                       <p className="text-xs" style={{ color: txt3 }}>
                         Click to upload
                       </p>
@@ -595,11 +600,34 @@ export function AdminSettingsUI({
                 </p>
                 <ul className="divide-y divide-[var(--border)] text-sm">
                   {[
-                    ["PayPal", paypalEnv?.ready ? (paypalEnv.live ? "On, taking real payments" : "On, sandbox test mode") : "Off: PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET are not set", paypalEnv?.ready],
-                    ["PayPal webhook", paypalEnv?.webhook ? "Set" : "Not set: refunds and held payments will not update", paypalEnv?.webhook],
-                    ["Transfer details", paypalEnv?.manual ? "Shown to customers with an unpaid invoice" : "Off: MANUAL_PAYMENT_DETAILS is not set", paypalEnv?.manual],
+                    [
+                      "PayPal",
+                      paypalEnv?.ready
+                        ? paypalEnv.live
+                          ? "On, taking real payments"
+                          : "On, sandbox test mode"
+                        : "Off: PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET are not set",
+                      paypalEnv?.ready,
+                    ],
+                    [
+                      "PayPal webhook",
+                      paypalEnv?.webhook
+                        ? "Set"
+                        : "Not set: refunds and held payments will not update",
+                      paypalEnv?.webhook,
+                    ],
+                    [
+                      "Transfer details",
+                      paypalEnv?.manual
+                        ? "Shown to customers with an unpaid invoice"
+                        : "Off: MANUAL_PAYMENT_DETAILS is not set",
+                      paypalEnv?.manual,
+                    ],
                   ].map(([name, state, ok]) => (
-                    <li key={name as string} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2.5">
+                    <li
+                      key={name as string}
+                      className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2.5"
+                    >
                       <span className="font-semibold">{name}</span>
                       <span className={ok ? "text-[#15803D]" : "text-[#C2410C]"}>{state}</span>
                     </li>
@@ -808,7 +836,9 @@ export function AdminSettingsUI({
                       className="flex items-center gap-2.5 rounded-xl border px-3 py-2"
                       style={{ background: "var(--elevated)", borderColor: "var(--border)" }}
                     >
-                      <span className="flex-shrink-0 text-sm"><Glyph e={t.icon} /></span>
+                      <span className="flex-shrink-0 text-sm">
+                        <Glyph e={t.icon} />
+                      </span>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[12px] font-medium" style={{ color: txt }}>
                           {t.label}
@@ -859,7 +889,9 @@ export function AdminSettingsUI({
                       className="flex items-center gap-3 rounded-xl border p-3"
                       style={{ background: "var(--elevated)", borderColor: "var(--border)" }}
                     >
-                      <span className="w-7 flex-shrink-0 text-center text-lg"><Glyph e={item.icon} /></span>
+                      <span className="w-7 flex-shrink-0 text-center text-lg">
+                        <Glyph e={item.icon} />
+                      </span>
                       <div className="min-w-0 flex-1">
                         <div className="text-[13px] font-semibold" style={{ color: txt }}>
                           {item.label}
@@ -900,8 +932,8 @@ export function AdminSettingsUI({
                   borderColor: clr[2].border,
                 }}
               >
-                <Glyph e="⚠️" /> All turnaround speeds are free. Changing hours only affects SLA deadlines shown
-                to designers.
+                <Glyph e="⚠️" /> All turnaround speeds are free. Changing hours only affects SLA
+                deadlines shown to designers.
               </div>
             </div>
           )}

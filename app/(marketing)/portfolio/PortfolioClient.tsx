@@ -70,7 +70,11 @@ function StatPill({ icon: Icon, value, label }: { icon: any; value: string; labe
 }
 
 function CategoryIcon({ emoji, size = "md" }: { emoji: string; size?: "sm" | "md" }) {
-  return <span className={size === "sm" ? "text-sm" : "text-lg"}><Glyph e={emoji} /></span>;
+  return (
+    <span className={size === "sm" ? "text-sm" : "text-lg"}>
+      <Glyph e={emoji} />
+    </span>
+  );
 }
 
 /* ── Filter Chip ────────────────────────────────────────── */
@@ -100,7 +104,9 @@ function FilterChip({
         boxShadow: isActive ? `0 0 24px ${color}30` : "none",
       }}
     >
-      <span className="text-sm leading-none"><Glyph e={emoji} /></span>
+      <span className="text-sm leading-none">
+        <Glyph e={emoji} />
+      </span>
       <span className="leading-tight">{label}</span>
       {count > 0 && (
         <span
@@ -290,7 +296,7 @@ function BeforeAfterCard({ item, onClick }: { item: PortfolioItem; onClick: () =
             {item.category?.name} — {item.outputFormat}
           </p>
         </div>
-        <span className="bg-[#16A34A]/[0.08] inline-flex flex-shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-[#16A34A]">
+        <span className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg bg-[#16A34A]/[0.08] px-2 py-1 text-[10px] font-semibold text-[#16A34A]">
           <Check size={10} />
           View Details
         </span>
@@ -383,7 +389,8 @@ function SewoutTile({
         border: `1px solid ${hovered ? accent + "55" : "var(--border2)"}`,
         boxShadow: hovered ? `0 14px 40px ${accent}20` : "0 2px 8px rgba(0,0,0,0.05)",
         transition: "border-color 250ms, box-shadow 250ms",
-      }} data-anim="fade-up"
+      }}
+      data-anim="fade-up"
     >
       <div className="relative aspect-square overflow-hidden sm:aspect-[4/5]">
         <Image
@@ -435,7 +442,11 @@ function SewoutSection({
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
         <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-5 sm:rounded-2xl sm:p-8 md:p-10">
           <GradientOrb color="#16A34A" size={280} className="-left-16 -top-24 opacity-10" />
-          <GradientOrb color="#2563EB" size={200} className="opacity-[0.08] -bottom-20 right-[5%]" />
+          <GradientOrb
+            color="#2563EB"
+            size={200}
+            className="-bottom-20 right-[5%] opacity-[0.08]"
+          />
 
           <div className="relative z-10">
             {/* Header */}
@@ -564,27 +575,30 @@ export function PortfolioClient() {
         <GradientOrb
           color="#2563EB"
           size={400}
-          className="opacity-[0.18] left-1/2 top-[-120px] -translate-x-1/2"
+          className="left-1/2 top-[-120px] -translate-x-1/2 opacity-[0.18]"
         />
-        <GradientOrb color="#F97316" size={220} className="opacity-[0.08] right-[3%] top-[15%]" />
+        <GradientOrb color="#F97316" size={220} className="right-[3%] top-[15%] opacity-[0.08]" />
 
         <span
-          className="mb-5 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]" data-anim="fade-up"
+          className="mb-5 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]"
+          data-anim="fade-up"
         >
           Our Portfolio
         </span>
 
         <h1
-          className="mb-4 font-syne text-[clamp(34px,7vw,68px)] font-bold leading-[1.05]" data-anim="fade-up" style={{ animationDelay: "0.05s" }}
+          className="mb-4 font-syne text-[clamp(34px,7vw,68px)] font-bold leading-[1.05]"
+          data-anim="fade-up"
+          style={{ animationDelay: "0.05s" }}
         >
           See the Quality
-          <span className="block text-[#2563EB]">
-            Before You Order
-          </span>
+          <span className="block text-[#2563EB]">Before You Order</span>
         </h1>
 
         <p
-          className="mx-auto mb-6 max-w-2xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg" data-anim="fade-up" style={{ animationDelay: "0.1s" }}
+          className="mx-auto mb-6 max-w-2xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg"
+          data-anim="fade-up"
+          style={{ animationDelay: "0.1s" }}
         >
           Every project below was hand-digitized by our team. Real files. Real results. No stock
           photography.
@@ -592,7 +606,9 @@ export function PortfolioClient() {
 
         {/* Trust stats bar */}
         <div
-          className="flex flex-wrap items-center justify-center gap-2 sm:gap-3" data-anim="fade-up" style={{ animationDelay: "0.15s" }}
+          className="flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+          data-anim="fade-up"
+          style={{ animationDelay: "0.15s" }}
         >
           <StatPill icon={Star} value={SITE_CLAIMS.price.value} label="Standard Designs" />
           <StatPill icon={FileCheck} value={SITE_CLAIMS.turnaround.value} label="Turnaround" />
@@ -647,9 +663,7 @@ export function PortfolioClient() {
           {/* Sub-category chips — scrollable on mobile, zero-count hidden */}
           <>
             {subsWithItems.length > 0 && (
-              <div
-                className="mb-2" data-anim="fade"
-              >
+              <div className="mb-2" data-anim="fade">
                 <div className="relative">
                   {/* Fade hint on right edge — mobile only */}
                   <div
@@ -787,7 +801,7 @@ export function PortfolioClient() {
         <section className="py-8 sm:py-10">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-6 md:px-12">
             <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-white/90 p-6 text-center sm:rounded-2xl sm:p-10">
-              <GradientOrb color="#2563EB" size={200} className="opacity-[0.12] -top-16 left-1/3" />
+              <GradientOrb color="#2563EB" size={200} className="-top-16 left-1/3 opacity-[0.12]" />
 
               <div className="relative z-10 mx-auto max-w-xl">
                 <Sparkles size={20} className="mx-auto mb-3 text-[#2563EB]" />
@@ -809,8 +823,7 @@ export function PortfolioClient() {
                   </Link>
                 </div>
                 <p className="mt-3 text-[10px] text-[var(--txt3)]">
-                  Free revisions &bull; All formats &bull; 3–24h delivery &bull; Pay
-                  when satisfied
+                  Free revisions &bull; All formats &bull; 3–24h delivery &bull; Pay when satisfied
                 </p>
               </div>
             </div>

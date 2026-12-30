@@ -429,22 +429,22 @@ export function PortfolioModal({ item, onClose }: Props) {
                 />
 
                 {current ? (
-                    <div
-                      key={`${tab}-${current.url}`}
-                      data-anim="fade"
-                      className="absolute inset-0 flex items-center justify-center p-3 sm:p-5"
-                    >
-                      <Image
-                        src={current.url}
-                        alt={current.alt || item.title}
-                        width={1600}
-                        height={1200}
-                        priority
-                        sizes="(max-width: 1024px) 100vw, 65vw"
-                        draggable={false}
-                        className="h-full w-full select-none object-contain"
-                      />
-                    </div>
+                  <div
+                    key={`${tab}-${current.url}`}
+                    data-anim="fade"
+                    className="absolute inset-0 flex items-center justify-center p-3 sm:p-5"
+                  >
+                    <Image
+                      src={current.url}
+                      alt={current.alt || item.title}
+                      width={1600}
+                      height={1200}
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 65vw"
+                      draggable={false}
+                      className="h-full w-full select-none object-contain"
+                    />
+                  </div>
                 ) : (
                   <div className="px-5 text-center text-sm text-[var(--txt3)]">
                     No photos in this collection.
@@ -718,7 +718,7 @@ export function PortfolioModal({ item, onClose }: Props) {
               care that the dialog's entrance transform would otherwise break
               `position: fixed`. */}
           <div
-            className="bg-[rgb(var(--bg-rgb)/0.95)] sticky bottom-0 z-30 border-t border-[var(--border)] px-3 py-3 sm:hidden"
+            className="sticky bottom-0 z-30 border-t border-[var(--border)] bg-[rgb(var(--bg-rgb)/0.95)] px-3 py-3 sm:hidden"
             style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
           >
             {/* The clipboard can refuse; show the link rather than a dead end. */}

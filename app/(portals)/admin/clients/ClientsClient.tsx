@@ -21,7 +21,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { formatCurrency, formatDate, formatRelative, TIER_CLASS, getInitials, clientName } from "@/lib/utils";
+import {
+  formatCurrency,
+  formatDate,
+  formatRelative,
+  TIER_CLASS,
+  getInitials,
+  clientName,
+} from "@/lib/utils";
 
 // Bright palette matching dashboard
 const CARD_COLORS = [
@@ -348,7 +355,6 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
   // ── List view ────────────────────────────────────────────
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-
       {/* Stat cards — 2-col mobile, 4-col desktop */}
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {[
@@ -383,7 +389,10 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
+              <div
+                className="font-syne text-lg font-bold sm:text-xl"
+                style={{ color: "var(--txt)" }}
+              >
                 {s.val}
               </div>
             </div>

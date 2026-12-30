@@ -469,12 +469,7 @@ export function SubscribePlans() {
                         className="h-full rounded-full transition-all duration-700"
                         style={{
                           width: `${Math.min(pct, 100)}%`,
-                          background:
-                            pct > 80
-                              ? "#F97316"
-                              : pct > 50
-                                ? "#F59E0B"
-                                : "#2563EB",
+                          background: pct > 80 ? "#F97316" : pct > 50 ? "#F59E0B" : "#2563EB",
                         }}
                       />
                     </div>
@@ -591,7 +586,9 @@ export function SubscribePlans() {
                             style={{ borderBottom: "1px solid var(--border)" }}
                           >
                             <div className="flex min-w-0 items-center gap-2.5">
-                              <span className="text-xs"><Glyph e={typeIcon} /></span>
+                              <span className="text-xs">
+                                <Glyph e={typeIcon} />
+                              </span>
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <p
@@ -864,7 +861,7 @@ export function SubscribePlans() {
                   id={`plan-card-${plan.id}`}
                   className={`relative flex flex-col rounded-xl border-2 p-5 transition-all sm:p-6 ${
                     plan.popular
-                      ? "bg-[#2563EB]/[0.03] border-[#2563EB] shadow-[0_4px_20px_rgba(37,99,235,0.1)]"
+                      ? "border-[#2563EB] bg-[#2563EB]/[0.03] shadow-[0_4px_20px_rgba(37,99,235,0.1)]"
                       : "border-[var(--border2)] bg-[var(--surface)]"
                   } ${preselectedPlan === plan.id ? "ring-2 ring-[#F59E0B] ring-offset-2" : ""}`}
                 >
@@ -885,7 +882,9 @@ export function SubscribePlans() {
                   )}
 
                   <div className="mb-4 text-center">
-                    <span className="text-2xl sm:text-3xl"><Glyph e={plan.emoji} /></span>
+                    <span className="text-2xl sm:text-3xl">
+                      <Glyph e={plan.emoji} />
+                    </span>
                     <h3
                       className="mb-1 mt-2 font-syne text-[18px] font-bold sm:text-[20px]"
                       style={{ color: "var(--txt)" }}
@@ -939,9 +938,7 @@ export function SubscribePlans() {
                     disabled={buying === plan.id || isDisabled}
                     className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none py-3 text-[13px] font-bold text-white transition-all active:scale-[0.98] disabled:opacity-50 sm:text-[14px]"
                     style={{
-                      background: isDisabled
-                        ? "var(--border2)"
-                        : "#2563EB",
+                      background: isDisabled ? "var(--border2)" : "#2563EB",
                     }}
                   >
                     {isCurrent ? (
@@ -1026,7 +1023,9 @@ export function SubscribePlans() {
                       if (res.ok) {
                         const data = await res.json();
                         router.push(
-                          data.invoiceId ? `/client/invoices?pay=${data.invoiceId}` : "/client/invoices"
+                          data.invoiceId
+                            ? `/client/invoices?pay=${data.invoiceId}`
+                            : "/client/invoices"
                         );
                       } else {
                         const d = await res.json();
@@ -1054,7 +1053,9 @@ export function SubscribePlans() {
                       Best Value
                     </span>
                   )}
-                  <span className="mb-2 block text-2xl"><Glyph e={pkg.icon} /></span>
+                  <span className="mb-2 block text-2xl">
+                    <Glyph e={pkg.icon} />
+                  </span>
                   <p
                     className="mb-0.5 font-syne text-[20px] font-bold sm:text-[24px]"
                     style={{ color: "var(--txt)" }}

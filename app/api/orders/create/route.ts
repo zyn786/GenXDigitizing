@@ -303,7 +303,12 @@ export async function POST(req: NextRequest) {
     if (insertErr || !order) {
       // No order, so give back what was reserved for it.
       if (reserved) {
-        await releaseCredits(db, { subscriptionId, clientId: client.id, planCredits, extraCredits });
+        await releaseCredits(db, {
+          subscriptionId,
+          clientId: client.id,
+          planCredits,
+          extraCredits,
+        });
       }
       // A unique-violation here means a concurrent retry won the race.
       if (insertErr?.code === "23505" && idempotency_key) {

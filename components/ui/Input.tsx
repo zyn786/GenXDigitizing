@@ -13,7 +13,18 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   (
-    { className, label, error, hint, id, leftIcon, rightIcon, onRightIconClick, rightIconLabel, ...props },
+    {
+      className,
+      label,
+      error,
+      hint,
+      id,
+      leftIcon,
+      rightIcon,
+      onRightIconClick,
+      rightIconLabel,
+      ...props
+    },
     ref
   ) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, "-");

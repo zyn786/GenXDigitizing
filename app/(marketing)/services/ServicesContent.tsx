@@ -182,22 +182,25 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
         <GradientOrb color="#F97316" size={280} className="right-[5%] top-[10%] opacity-10" />
 
         <span
-          className="mb-4 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]" data-anim="fade-up"
+          className="mb-4 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]"
+          data-anim="fade-up"
         >
           Our Services
         </span>
 
         <h1
-          className="mb-4 font-syne text-[clamp(32px,7vw,64px)] font-bold leading-[1.08] sm:mb-5" data-anim="fade-up" style={{ animationDelay: "0.05s" }}
+          className="mb-4 font-syne text-[clamp(32px,7vw,64px)] font-bold leading-[1.08] sm:mb-5"
+          data-anim="fade-up"
+          style={{ animationDelay: "0.05s" }}
         >
           Premium Embroidery
-          <span className="block text-[#2563EB]">
-            Production Services
-          </span>
+          <span className="block text-[#2563EB]">Production Services</span>
         </h1>
 
         <p
-          className="mx-auto max-w-2xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg" data-anim="fade-up" style={{ animationDelay: "0.1s" }}
+          className="mx-auto max-w-2xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg"
+          data-anim="fade-up"
+          style={{ animationDelay: "0.1s" }}
         >
           Professional digitizing, vector redraws, and custom patch design — built for serious
           embroidery businesses.
@@ -306,7 +309,11 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
                 >
                   <div
                     className="flex h-10 w-10 items-center justify-center rounded-xl text-xl sm:h-12 sm:w-12 sm:text-2xl"
-                    style={{ background: `${svc.color}12`, border: `2px solid ${svc.color}25`, color: svc.color }}
+                    style={{
+                      background: `${svc.color}12`,
+                      border: `2px solid ${svc.color}25`,
+                      color: svc.color,
+                    }}
                   >
                     <Glyph e={svc.emoji} />
                   </div>
@@ -337,9 +344,7 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
             <AnimatedSection key={svc.slug} className="!py-0">
               <div className="space-y-8 sm:space-y-10 md:space-y-12">
                 {/* ── Service Detail Row ──────────────────────── */}
-                <div
-                  className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16"
-                >
+                <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
                   {/* Content side */}
                   <div
                     className={`text-center sm:text-left ${isReversed ? "lg:order-2" : "lg:order-1"}`}
@@ -400,11 +405,7 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
                     {/* CTA buttons */}
                     <div className="flex flex-nowrap justify-center gap-2 sm:justify-start sm:gap-3">
                       <Link href="/pricing">
-                        <Button
-                          variant="grad"
-                          size="md"
-                          rightIcon={<ArrowRight size={15} />}
-                        >
+                        <Button variant="grad" size="md" rightIcon={<ArrowRight size={15} />}>
                           View Pricing
                         </Button>
                       </Link>
@@ -552,11 +553,7 @@ export function ServicesContent({ tiers }: { tiers: ServiceTier[] }) {
               </p>
               <div className="flex flex-nowrap items-center justify-center gap-2 sm:gap-4">
                 <Link href="/pricing">
-                  <Button
-                    variant="grad"
-                    size="md"
-                    rightIcon={<ArrowRight size={15} />}
-                  >
+                  <Button variant="grad" size="md" rightIcon={<ArrowRight size={15} />}>
                     View Pricing
                   </Button>
                 </Link>

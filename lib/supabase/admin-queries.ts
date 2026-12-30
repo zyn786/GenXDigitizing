@@ -187,8 +187,16 @@ export async function getDesignerRevisionRates(
   const db = supabase as any;
   const [orders, requested, staffSent] = await Promise.all([
     db.from("orders").select("id, designer_id, status").not("designer_id", "is", null),
-    db.from("audit_logs").select("entity_id").eq("entity", "orders").eq("action", "revision_requested"),
-    db.from("audit_logs").select("entity_id").eq("entity", "orders").like("action", "order_status:%→revision"),
+    db
+      .from("audit_logs")
+      .select("entity_id")
+      .eq("entity", "orders")
+      .eq("action", "revision_requested"),
+    db
+      .from("audit_logs")
+      .select("entity_id")
+      .eq("entity", "orders")
+      .like("action", "order_status:%→revision"),
   ]);
   const failed = orders.error ?? requested.error ?? staffSent.error;
   if (failed) {

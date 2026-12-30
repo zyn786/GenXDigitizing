@@ -63,6 +63,7 @@ printf %s "$VALUE" | aws amplifygen3 var set SUPABASE_SERVICE_ROLE_KEY --secret 
 Limit: all names + values of one environment together <= 4 KB.
 
 Warnings:
+
 - `var upload` and the console store values as **plain text** unless marked secret
   (`var upload FILE --secrets KEY1,KEY2`). Plain values are readable by anyone who can
   open the console, and `var list` prints them in full.
@@ -92,12 +93,12 @@ and `@vercel/analytics` (app/layout.tsx + CSP `va.vercel-scripts.com`) at cutove
 
 Each endpoint is a `GET` that requires `Authorization: Bearer $CRON_SECRET` (lib/cron-auth.ts):
 
-| Path | Schedule (UTC) |
-|---|---|
-| `/api/cron/outbox` | every 5 min |
-| `/api/cron/sla-check` | every 30 min |
-| `/api/cron/follow-ups` | hourly at :20 |
-| `/api/cron/subscription-renewal` | daily 04:05 |
+| Path                             | Schedule (UTC) |
+| -------------------------------- | -------------- |
+| `/api/cron/outbox`               | every 5 min    |
+| `/api/cron/sla-check`            | every 30 min   |
+| `/api/cron/follow-ups`           | hourly at :20  |
+| `/api/cron/subscription-renewal` | daily 04:05    |
 
 Option: EventBridge Scheduler + API destination (connection auth = API key header
 `Authorization: Bearer <CRON_SECRET>`), defined in CDK/CloudFormation.

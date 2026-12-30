@@ -47,10 +47,7 @@ export default function ContactPage() {
               </span>
 
               <h1 className="font-syne text-[clamp(32px,7vw,48px)] font-bold leading-[1.1]">
-                We&apos;d Love to{" "}
-                <span className="text-[#2563EB]">
-                  Hear From You
-                </span>
+                We&apos;d Love to <span className="text-[#2563EB]">Hear From You</span>
               </h1>
 
               <p className="max-w-md text-sm leading-relaxed text-[var(--txt2)] sm:text-base">

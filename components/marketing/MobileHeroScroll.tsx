@@ -37,8 +37,10 @@ function ramp(p: number, a: number, b: number, from: number, to: number) {
 
 function ServiceMarquee({ reverse = false }: { reverse?: boolean }) {
   return (
-    <div className="-mx-4 w-screen overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-      <div className={`flex w-max gap-2 pl-4 ${reverse ? "animate-marquee-rev" : "animate-marquee"}`}>
+    <div className="-mx-4 w-screen overflow-hidden [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+      <div
+        className={`flex w-max gap-2 pl-4 ${reverse ? "animate-marquee-rev" : "animate-marquee"}`}
+      >
         {[...SERVICE_CARDS, ...SERVICE_CARDS].map((card, i) => (
           <div
             key={`${reverse ? "r" : "f"}-${card.title}-${i}`}
@@ -49,7 +51,9 @@ function ServiceMarquee({ reverse = false }: { reverse?: boolean }) {
               <Glyph e={card.emoji} />
             </span>
             <div className="min-w-0">
-              <div className="whitespace-nowrap text-[10px] font-semibold text-white">{card.title}</div>
+              <div className="whitespace-nowrap text-[10px] font-semibold text-white">
+                {card.title}
+              </div>
               <div className="whitespace-nowrap text-[8px] text-white/50">{card.label}</div>
             </div>
           </div>
@@ -114,7 +118,15 @@ export function MobileHeroScroll() {
       <div className="relative z-10 flex h-[100dvh] flex-col items-center justify-center overflow-hidden">
         {/* Background: poster first, video once we know the device can take it */}
         <div ref={bgRef} className="absolute inset-0">
-          <Image src={POSTER} alt="" fill className="object-cover" priority unoptimized sizes="100vw" />
+          <Image
+            src={POSTER}
+            alt=""
+            fill
+            className="object-cover"
+            priority
+            unoptimized
+            sizes="100vw"
+          />
           {showVideo && (
             <video
               className="absolute inset-0 h-full w-full object-cover"
@@ -153,7 +165,10 @@ export function MobileHeroScroll() {
 
           <h1 className="mb-3 font-syne text-[clamp(30px,10vw,66px)] leading-[1.08] text-white">
             <span className="block font-bold tracking-tight">Real Digitizers.</span>
-            <span className="relative block font-bold tracking-tight" style={{ minHeight: "1.1em" }}>
+            <span
+              className="relative block font-bold tracking-tight"
+              style={{ minHeight: "1.1em" }}
+            >
               <span
                 key={wordIndex}
                 className="hero-word inline-block animate-gradient-shimmer whitespace-nowrap bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
@@ -166,9 +181,10 @@ export function MobileHeroScroll() {
 
           <p className="mb-5 max-w-[340px] text-[14px] leading-relaxed text-white/80">
             Hand-digitized stitch files from{" "}
-            <strong className="font-semibold text-white">{SITE_CLAIMS.price.value}</strong>, delivered in{" "}
-            <strong className="font-semibold text-white">{SITE_CLAIMS.turnaround.value}</strong>. Revised free
-            until it runs clean.
+            <strong className="font-semibold text-white">{SITE_CLAIMS.price.value}</strong>,
+            delivered in{" "}
+            <strong className="font-semibold text-white">{SITE_CLAIMS.turnaround.value}</strong>.
+            Revised free until it runs clean.
           </p>
 
           <div className="mb-3 flex w-full gap-2">

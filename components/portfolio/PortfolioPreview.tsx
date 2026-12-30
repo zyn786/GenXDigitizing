@@ -100,10 +100,7 @@ export function PortfolioPreview() {
 
           {/* Title */}
           <h2 className="mb-2 font-syne text-[clamp(32px,5vw,56px)] font-bold leading-[1.08] text-[var(--txt)] sm:mb-3">
-            See Our Best{" "}
-            <span className="text-[#2563EB]">
-              Work
-            </span>
+            See Our Best <span className="text-[#2563EB]">Work</span>
           </h2>
 
           {/* Description */}

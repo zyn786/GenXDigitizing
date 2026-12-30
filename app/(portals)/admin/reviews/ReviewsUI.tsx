@@ -115,7 +115,6 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-
       {/* Stat cards — 2-col mobile, 4-col desktop */}
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {sums.map((s) => {
@@ -140,7 +139,10 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
+              <div
+                className="font-syne text-lg font-bold sm:text-xl"
+                style={{ color: "var(--txt)" }}
+              >
                 {s.val}
               </div>
             </div>

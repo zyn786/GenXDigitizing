@@ -7,7 +7,8 @@ import { Topbar } from "@/components/portals/Topbar";
 import { createClient } from "@/lib/supabase/server";
 import { CRMProfileForm } from "./CRMProfileForm";
 
-const card = "mb-3.5 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-[22px] py-5";
+const card =
+  "mb-3.5 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-[22px] py-5";
 const heading = "mb-4 font-syne text-sm font-bold text-[var(--txt)]";
 
 export default async function CRMSettingsPage() {
@@ -41,7 +42,10 @@ export default async function CRMSettingsPage() {
             <h3 className={heading}>Notifications</h3>
             <p className="text-[13px] leading-relaxed text-[var(--txt2)]">
               Your notifications appear in the bell menu at the top of every page and on the{" "}
-              <Link href="/crm/notifications" className="font-medium text-[#2563EB] hover:underline">
+              <Link
+                href="/crm/notifications"
+                className="font-medium text-[#2563EB] hover:underline"
+              >
                 Notifications
               </Link>{" "}
               page.

@@ -42,7 +42,11 @@ const NOTICE: Record<string, { title: string; body: string; ok: boolean }> = {
     title: "PayPal is still confirming your payment",
     body: "Please do not pay again. This page updates when it is confirmed.",
   },
-  cancelled: { ok: false, title: "Payment cancelled", body: "You were not charged. You can pay whenever you are ready." },
+  cancelled: {
+    ok: false,
+    title: "Payment cancelled",
+    body: "You were not charged. You can pay whenever you are ready.",
+  },
   failed: {
     ok: false,
     title: "The payment did not go through",
@@ -62,7 +66,9 @@ export function ClientInvoicesUI({
   focusId: string | null;
 }) {
   const [notice, setNotice] = useState(paymentStatus ? (NOTICE[paymentStatus] ?? null) : null);
-  const due = invoices.filter(isDue).sort((a, b) => Number(b.id === focusId) - Number(a.id === focusId));
+  const due = invoices
+    .filter(isDue)
+    .sort((a, b) => Number(b.id === focusId) - Number(a.id === focusId));
   const history = invoices.filter((i) => !isDue(i));
   const total = due.reduce((s, i) => s + Number(i.amount), 0);
 
@@ -80,7 +86,9 @@ export function ClientInvoicesUI({
             className={`mb-5 flex items-start gap-3 rounded-xl p-4 ${notice.ok ? "bg-[#E9F8EF]" : "bg-[#FFF3E8]"}`}
           >
             <div className="flex-1">
-              <p className={`font-semibold ${notice.ok ? "text-[#15803D]" : "text-[#C2410C]"}`}>{notice.title}</p>
+              <p className={`font-semibold ${notice.ok ? "text-[#15803D]" : "text-[#C2410C]"}`}>
+                {notice.title}
+              </p>
               <p className="mt-0.5 text-[13px] text-[var(--txt2)]">{notice.body}</p>
             </div>
             <button
@@ -98,7 +106,9 @@ export function ClientInvoicesUI({
           <div className="rounded-2xl border border-dashed border-[var(--border3)] px-6 py-16 text-center">
             <Receipt size={26} className="mx-auto mb-3 text-[var(--txt3)]" aria-hidden="true" />
             <p className="font-syne text-lg font-bold">No invoices yet</p>
-            <p className="mt-1 text-sm text-[var(--txt2)]">One appears here when your design is ready.</p>
+            <p className="mt-1 text-sm text-[var(--txt2)]">
+              One appears here when your design is ready.
+            </p>
           </div>
         )}
 
@@ -130,7 +140,10 @@ export function ClientInvoicesUI({
             <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
               {history.map((inv) => {
                 const paid = decodePayment(inv.payoneer_ref);
-                const s = STATUS[inv.status] ?? { label: inv.status, className: "bg-[#EEF1F5] text-[#475569]" };
+                const s = STATUS[inv.status] ?? {
+                  label: inv.status,
+                  className: "bg-[#EEF1F5] text-[#475569]",
+                };
                 return (
                   <li key={inv.id} className="flex items-center gap-3 p-4 sm:px-5">
                     <div className="min-w-0 flex-1">
@@ -145,10 +158,14 @@ export function ClientInvoicesUI({
                           .join(" · ")}
                       </p>
                     </div>
-                    <span className={`hidden rounded-full px-2.5 py-1 text-xs font-semibold sm:inline ${s.className}`}>
+                    <span
+                      className={`hidden rounded-full px-2.5 py-1 text-xs font-semibold sm:inline ${s.className}`}
+                    >
                       {s.label}
                     </span>
-                    <p className="num font-syne text-lg font-bold">{formatCurrency(Number(inv.amount))}</p>
+                    <p className="num font-syne text-lg font-bold">
+                      {formatCurrency(Number(inv.amount))}
+                    </p>
                     <a
                       href={`/api/invoices/${inv.id}/pdf`}
                       aria-label={`Download ${inv.invoice_number}`}
@@ -167,7 +184,15 @@ export function ClientInvoicesUI({
   );
 }
 
-function DueInvoice({ inv, options, focus }: { inv: ClientInvoice; options: PaymentOptions; focus: boolean }) {
+function DueInvoice({
+  inv,
+  options,
+  focus,
+}: {
+  inv: ClientInvoice;
+  options: PaymentOptions;
+  focus: boolean;
+}) {
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   const [starting, setStarting] = useState(false);
@@ -186,7 +211,8 @@ function DueInvoice({ inv, options, focus }: { inv: ClientInvoice; options: Paym
     try {
       const res = await fetch(`/api/invoices/${inv.id}/pay`, { method: "POST" });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.url) throw new Error(json.error || "PayPal did not open. Please try again.");
+      if (!res.ok || !json.url)
+        throw new Error(json.error || "PayPal did not open. Please try again.");
       window.location.assign(json.url);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "PayPal did not open. Please try again.");
@@ -233,7 +259,8 @@ function DueInvoice({ inv, options, focus }: { inv: ClientInvoice; options: Paym
 
       {reported !== null ? (
         <p className="mt-5 rounded-xl bg-[var(--blue-light)] p-4 text-sm text-[var(--blue-text)]">
-          <strong>We are checking your transfer.</strong> You will get a receipt by email when it is confirmed.
+          <strong>We are checking your transfer.</strong> You will get a receipt by email when it is
+          confirmed.
         </p>
       ) : (
         <>
@@ -303,7 +330,8 @@ function DueInvoice({ inv, options, focus }: { inv: ClientInvoice; options: Paym
                     <Copy size={14} aria-hidden="true" /> Copy details
                   </button>
                   <p className="text-[13px] text-[var(--txt2)]">
-                    Use <strong className="text-[var(--txt)]">{inv.invoice_number}</strong> as the payment reference.
+                    Use <strong className="text-[var(--txt)]">{inv.invoice_number}</strong> as the
+                    payment reference.
                   </p>
                 </>
               ) : (
@@ -314,7 +342,10 @@ function DueInvoice({ inv, options, focus }: { inv: ClientInvoice; options: Paym
                   for transfer details. Already sent it? Tell us below.
                 </p>
               )}
-              <form onSubmit={report} className="mt-4 flex flex-col gap-2 border-t border-[var(--border)] pt-4 sm:flex-row">
+              <form
+                onSubmit={report}
+                className="mt-4 flex flex-col gap-2 border-t border-[var(--border)] pt-4 sm:flex-row"
+              >
                 <input
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}

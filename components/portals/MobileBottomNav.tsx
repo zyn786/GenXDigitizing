@@ -230,7 +230,10 @@ function MobileBottomNavInner({
                   )}
                 >
                   {menuOpen && (
-                    <div className="bg-[#1D4ED8]/[0.08] absolute inset-1 rounded-xl" data-anim="fade" />
+                    <div
+                      className="absolute inset-1 rounded-xl bg-[#1D4ED8]/[0.08]"
+                      data-anim="fade"
+                    />
                   )}
                   <span className="relative leading-none">
                     <NavIcon name={tab.iconName} size={20} />
@@ -254,7 +257,10 @@ function MobileBottomNavInner({
                 )}
               >
                 {isActive && (
-                  <div className="bg-[#1D4ED8]/[0.08] absolute inset-1 rounded-xl" data-anim="fade" />
+                  <div
+                    className="absolute inset-1 rounded-xl bg-[#1D4ED8]/[0.08]"
+                    data-anim="fade"
+                  />
                 )}
                 <span
                   className="relative leading-none"

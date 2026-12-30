@@ -65,8 +65,12 @@ export function Footer() {
               ))}
             </div>
             <div className="flex items-center justify-center gap-3 text-[10px] text-[var(--txt3)] md:justify-start md:text-[11px]">
-              <span><Glyph e="🔒" /> SSL Encrypted</span>
-              <span><Glyph e="💳" /> Secure Payments</span>
+              <span>
+                <Glyph e="🔒" /> SSL Encrypted
+              </span>
+              <span>
+                <Glyph e="💳" /> Secure Payments
+              </span>
             </div>
           </div>
 

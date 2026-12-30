@@ -397,8 +397,7 @@ export function DesignerTasksClient({
           onClick={() => setFilter("all")}
           className="inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold transition-all active:scale-95 sm:py-2 sm:text-xs"
           style={{
-            background:
-              filter === "all" ? "#2563EB" : "var(--elevated)",
+            background: filter === "all" ? "#2563EB" : "var(--elevated)",
             color: filter === "all" ? "#fff" : txt2,
             borderColor: filter === "all" ? "transparent" : "var(--border2)",
             boxShadow: filter === "all" ? "0 2px 12px rgba(37,99,235,0.20)" : "none",
@@ -437,7 +436,9 @@ export function DesignerTasksClient({
           className="mb-5 rounded-xl border py-14 text-center"
           style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
-          <p className="mb-3 text-4xl"><Glyph e="📭" /></p>
+          <p className="mb-3 text-4xl">
+            <Glyph e="📭" />
+          </p>
           <p className="font-syne text-lg font-bold" style={{ color: txt }}>
             No active tasks
           </p>
@@ -450,7 +451,9 @@ export function DesignerTasksClient({
           className="mb-5 rounded-xl border py-14 text-center"
           style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
-          <p className="mb-3 text-4xl"><Glyph e="📭" /></p>
+          <p className="mb-3 text-4xl">
+            <Glyph e="📭" />
+          </p>
           <p className="font-syne text-lg font-bold" style={{ color: txt }}>
             No matching tasks
           </p>
@@ -632,11 +635,7 @@ export function DesignerTasksClient({
                                     }}
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      openPreview(
-                                        f.signed_url || f.file_url,
-                                        f.file_name,
-                                        "image"
-                                      );
+                                      openPreview(f.signed_url || f.file_url, f.file_name, "image");
                                     }}
                                   >
                                     <img
@@ -874,7 +873,9 @@ export function DesignerTasksClient({
                             border: "1px solid rgba(245,158,11,0.20)",
                           }}
                         >
-                          <span className="flex-shrink-0 text-lg"><Glyph e="🔍" /></span>
+                          <span className="flex-shrink-0 text-lg">
+                            <Glyph e="🔍" />
+                          </span>
                           <div>
                             <div
                               className="mb-1 text-[13px] font-semibold"
@@ -896,7 +897,9 @@ export function DesignerTasksClient({
                             border: "1px solid rgba(6,182,212,0.20)",
                           }}
                         >
-                          <span className="flex-shrink-0 text-lg"><Glyph e="✅" /></span>
+                          <span className="flex-shrink-0 text-lg">
+                            <Glyph e="✅" />
+                          </span>
                           <div>
                             <div
                               className="mb-1 text-[13px] font-semibold"
@@ -919,7 +922,9 @@ export function DesignerTasksClient({
                           }}
                         >
                           <div className="flex items-start gap-3">
-                            <span className="flex-shrink-0 text-lg"><Glyph e="↩️" /></span>
+                            <span className="flex-shrink-0 text-lg">
+                              <Glyph e="↩️" />
+                            </span>
                             <div>
                               <div
                                 className="mb-1 text-[13px] font-semibold"
@@ -961,7 +966,9 @@ export function DesignerTasksClient({
                             border: "1px solid rgba(16,185,129,0.20)",
                           }}
                         >
-                          <span className="flex-shrink-0 text-lg"><Glyph e="🚀" /></span>
+                          <span className="flex-shrink-0 text-lg">
+                            <Glyph e="🚀" />
+                          </span>
                           <div>
                             <div
                               className="mb-1 text-[13px] font-semibold"
@@ -988,7 +995,9 @@ export function DesignerTasksClient({
       {completedOrders && completedOrders.length > 0 && (
         <div className="mb-5">
           <div className="mb-3 flex items-center gap-2.5">
-            <span className="text-lg"><Glyph e="✅" /></span>
+            <span className="text-lg">
+              <Glyph e="✅" />
+            </span>
             <span className="font-syne text-[14px] font-bold" style={{ color: txt }}>
               Completed Orders
             </span>
@@ -1257,11 +1266,7 @@ export function DesignerTasksClient({
                                       border: "none",
                                     }}
                                     onClick={() =>
-                                      openPreview(
-                                        f.signed_url || f.file_url,
-                                        f.file_name,
-                                        "image"
-                                      )
+                                      openPreview(f.signed_url || f.file_url, f.file_name, "image")
                                     }
                                   >
                                     <img
@@ -1710,10 +1715,7 @@ export function DesignerTasksClient({
               disabled={uploading || uploadFiles.length === 0}
               className="w-full cursor-pointer rounded-xl border-none py-3 text-[13px] font-semibold text-white transition-all active:scale-[0.98]"
               style={{
-                background:
-                  uploading || uploadFiles.length === 0
-                    ? "var(--border2)"
-                    : "#2563EB",
+                background: uploading || uploadFiles.length === 0 ? "var(--border2)" : "#2563EB",
               }}
             >
               {uploading

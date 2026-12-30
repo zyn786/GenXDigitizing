@@ -20,10 +20,14 @@ export type PaymentMethod = keyof typeof PAYMENT_METHODS;
 export const MANUAL_METHODS: PaymentMethod[] = ["bank", "wise", "payoneer", "cash", "other"];
 
 export function encodePayment(method: PaymentMethod, reference?: string | null): string {
-  return `${method}:${String(reference ?? "").trim().slice(0, 120)}`;
+  return `${method}:${String(reference ?? "")
+    .trim()
+    .slice(0, 120)}`;
 }
 
-export function decodePayment(stored: string | null | undefined): { label: string; reference: string } | null {
+export function decodePayment(
+  stored: string | null | undefined
+): { label: string; reference: string } | null {
   if (!stored) return null;
   const [head, ...rest] = stored.split(":");
   if (head in PAYMENT_METHODS) {

@@ -72,7 +72,9 @@ export default async function CRMHomePage() {
     byStage[l.stage] = (byStage[l.stage] ?? 0) + 1;
     if (OPEN.has(l.stage)) openValue += Number(l.deal_value ?? 0);
   }
-  const newThisWeek = (leads as any[]).filter((l) => new Date(l.created_at).getTime() >= weekAgo).length;
+  const newThisWeek = (leads as any[]).filter(
+    (l) => new Date(l.created_at).getTime() >= weekAgo
+  ).length;
   const open = STAGES.filter((s) => OPEN.has(s.key)).reduce((n, s) => n + (byStage[s.key] ?? 0), 0);
   const won = byStage.won ?? 0;
   const lost = byStage.lost ?? 0;
@@ -81,11 +83,18 @@ export default async function CRMHomePage() {
   const latest = (leads as any[]).slice(0, 6);
 
   const tiles = [
-    { label: "New this week", value: String(newThisWeek), sub: "leads created in 7 days", icon: <Target size={16} />, tint: "#2563EB" },
+    {
+      label: "New this week",
+      value: String(newThisWeek),
+      sub: "leads created in 7 days",
+      icon: <Target size={16} />,
+      tint: "#2563EB",
+    },
     {
       label: "Open pipeline",
       value: String(open),
-      sub: openValue > 0 ? `$${openValue.toLocaleString("en-US")} in deals` : "leads still winnable",
+      sub:
+        openValue > 0 ? `$${openValue.toLocaleString("en-US")} in deals` : "leads still winnable",
       icon: <TrendingUp size={16} />,
       tint: "#F97316",
     },
@@ -96,10 +105,20 @@ export default async function CRMHomePage() {
       icon: <Trophy size={16} />,
       tint: "#16A34A",
     },
-    { label: "Clients", value: String(stats.totalClients), sub: "registered", icon: <Users size={16} />, tint: "#0EA5E9" },
+    {
+      label: "Clients",
+      value: String(stats.totalClients),
+      sub: "registered",
+      icon: <Users size={16} />,
+      tint: "#0EA5E9",
+    },
   ];
 
-  const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  const today = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
 
   return (
     <>
@@ -161,7 +180,10 @@ export default async function CRMHomePage() {
                         {n}
                       </span>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full" style={{ background: "var(--border)" }}>
+                    <div
+                      className="h-1.5 overflow-hidden rounded-full"
+                      style={{ background: "var(--border)" }}
+                    >
                       <div
                         className="h-full rounded-full"
                         style={{ width: `${(n / maxStage) * 100}%`, background: s.color }}
@@ -210,10 +232,16 @@ export default async function CRMHomePage() {
                         className="flex items-center gap-3 px-4 py-3 no-underline transition-colors hover:bg-black/[0.02] sm:px-5"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-semibold" style={{ color: "var(--txt)" }}>
+                          <span
+                            className="block truncate text-[13px] font-semibold"
+                            style={{ color: "var(--txt)" }}
+                          >
                             {l.contact_name}
                           </span>
-                          <span className="block truncate text-[11.5px]" style={{ color: "var(--txt3)" }}>
+                          <span
+                            className="block truncate text-[11.5px]"
+                            style={{ color: "var(--txt3)" }}
+                          >
                             {[l.company, l.source].filter(Boolean).join(" · ") || l.email}
                           </span>
                         </span>
@@ -223,7 +251,10 @@ export default async function CRMHomePage() {
                         >
                           {stage.label}
                         </span>
-                        <span className="hidden w-20 flex-shrink-0 text-right text-[11px] sm:block" style={{ color: "var(--txt3)" }}>
+                        <span
+                          className="hidden w-20 flex-shrink-0 text-right text-[11px] sm:block"
+                          style={{ color: "var(--txt3)" }}
+                        >
                           {formatRelative(l.created_at)}
                         </span>
                       </Link>

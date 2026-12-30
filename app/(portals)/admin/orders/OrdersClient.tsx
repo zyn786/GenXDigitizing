@@ -115,55 +115,91 @@ const STATUS_META: Record<
   submitted: {
     color: "#1D4ED8",
     bg: "rgba(59,130,246,0.10)",
-    icon: <span className="text-xs"><Glyph e="📥" /></span>,
+    icon: (
+      <span className="text-xs">
+        <Glyph e="📥" />
+      </span>
+    ),
     ci: 4,
   },
   assigned: {
     color: "#0E7490",
     bg: "rgba(6,182,212,0.10)",
-    icon: <span className="text-xs"><Glyph e="👤" /></span>,
+    icon: (
+      <span className="text-xs">
+        <Glyph e="👤" />
+      </span>
+    ),
     ci: 3,
   },
   in_progress: {
     color: "#C2410C",
     bg: "rgba(249,115,22,0.10)",
-    icon: <span className="text-xs"><Glyph e="🔧" /></span>,
+    icon: (
+      <span className="text-xs">
+        <Glyph e="🔧" />
+      </span>
+    ),
     ci: 2,
   },
   review: {
     color: "#BE185D",
     bg: "rgba(249,115,22,0.10)",
-    icon: <span className="text-xs"><Glyph e="🔍" /></span>,
+    icon: (
+      <span className="text-xs">
+        <Glyph e="🔍" />
+      </span>
+    ),
     ci: 5,
   },
   approved: {
     color: "#047857",
     bg: "rgba(16,185,129,0.10)",
-    icon: <span className="text-xs"><Glyph e="✅" /></span>,
+    icon: (
+      <span className="text-xs">
+        <Glyph e="✅" />
+      </span>
+    ),
     ci: 1,
   },
   delivered: {
     color: "#1D4ED8",
     bg: "rgba(59,130,246,0.10)",
-    icon: <span className="text-xs"><Glyph e="📦" /></span>,
+    icon: (
+      <span className="text-xs">
+        <Glyph e="📦" />
+      </span>
+    ),
     ci: 0,
   },
   revision: {
     color: "#B91C1C",
     bg: "rgba(220,38,38,0.10)",
-    icon: <span className="text-xs"><Glyph e="🔄" /></span>,
+    icon: (
+      <span className="text-xs">
+        <Glyph e="🔄" />
+      </span>
+    ),
     ci: 5,
   },
   refunded: {
     color: "#4B5563",
     bg: "rgba(75,85,99,0.10)",
-    icon: <span className="text-xs"><Glyph e="💸" /></span>,
+    icon: (
+      <span className="text-xs">
+        <Glyph e="💸" />
+      </span>
+    ),
     ci: 0,
   },
   cancelled: {
     color: "#374151",
     bg: "rgba(55,65,81,0.10)",
-    icon: <span className="text-xs"><Glyph e="❌" /></span>,
+    icon: (
+      <span className="text-xs">
+        <Glyph e="❌" />
+      </span>
+    ),
     ci: 0,
   },
 };
@@ -306,7 +342,6 @@ export function AdminOrdersClient({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-
       {/* Stat cards — 3-col mobile, 6-col desktop */}
       <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
         {stats.map((s) => {
@@ -331,7 +366,10 @@ export function AdminOrdersClient({
                   {s.label}
                 </div>
               </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
+              <div
+                className="font-syne text-lg font-bold sm:text-xl"
+                style={{ color: "var(--txt)" }}
+              >
                 {s.val}
               </div>
             </div>
@@ -524,7 +562,11 @@ export function AdminOrdersClient({
                         >
                           <Glyph e={t.icon} /> {t.label}
                         </span>
-                        {unreviewedEdits[o.id] > 0 && <span className="text-xs"><Glyph e="⚠️" /></span>}
+                        {unreviewedEdits[o.id] > 0 && (
+                          <span className="text-xs">
+                            <Glyph e="⚠️" />
+                          </span>
+                        )}
                       </div>
                       <ChevronRight size={14} style={{ color: "var(--txt3)" }} />
                     </div>
@@ -597,7 +639,11 @@ export function AdminOrdersClient({
                             {o.order_number}
                           </span>
                         </Link>
-                        {unreviewedEdits[o.id] > 0 && <span className="ml-1.5 text-xs"><Glyph e="⚠️" /></span>}
+                        {unreviewedEdits[o.id] > 0 && (
+                          <span className="ml-1.5 text-xs">
+                            <Glyph e="⚠️" />
+                          </span>
+                        )}
                         <div className="mt-0.5 text-[10px]" style={{ color: "var(--txt3)" }}>
                           {formatDate(o.created_at, { month: "short", day: "numeric" })}
                         </div>

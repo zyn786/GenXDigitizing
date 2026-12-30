@@ -26,48 +26,50 @@ const FROM = composeFrom();
 const REPLY = composeReplyTo();
 
 function send(options: { to: string; subject: string; html: string }) {
-  return getResend()
-    // resend SDK reads camelCase `replyTo`; `reply_to` is silently dropped.
-    .emails.send({ from: FROM, replyTo: REPLY, ...options })
-    .then(async (result) => {
-      // Resend reports API-level rejections in the resolved value rather than by
-      // throwing — check it, or a rejected send gets logged as a success.
-      const apiError = (result as any)?.error;
-      if (apiError) {
-        console.error(`[email/subscription] Resend rejected "${options.subject}":`, apiError);
-        await logEmailFailure({
-          to: options.to,
-          from: FROM,
-          subject: options.subject,
-          error: apiError,
-        });
-        return result;
-      }
-
-      // Log to sent_emails so the admin /email page shows full send history
-      try {
-        await createAdminClient()
-          .from("sent_emails")
-          .insert({
-            to_email: options.to,
-            from_email: bareAddress(FROM),
+  return (
+    getResend()
+      // resend SDK reads camelCase `replyTo`; `reply_to` is silently dropped.
+      .emails.send({ from: FROM, replyTo: REPLY, ...options })
+      .then(async (result) => {
+        // Resend reports API-level rejections in the resolved value rather than by
+        // throwing — check it, or a rejected send gets logged as a success.
+        const apiError = (result as any)?.error;
+        if (apiError) {
+          console.error(`[email/subscription] Resend rejected "${options.subject}":`, apiError);
+          await logEmailFailure({
+            to: options.to,
+            from: FROM,
             subject: options.subject,
-            body: options.html
-              .replace(/<[^>]*>/g, " ")
-              .replace(/\s+/g, " ")
-              .trim()
-              .slice(0, 2000),
-            resend_id: result?.data?.id || null,
+            error: apiError,
           });
-      } catch (logErr) {
-        console.error("[email/subscription] sent_emails log error:", logErr);
-      }
-      return result;
-    })
-    .catch(async (e) => {
-      console.error(`[email/subscription] Failed to send "${options.subject}":`, e);
-      await logEmailFailure({ to: options.to, from: FROM, subject: options.subject, error: e });
-    });
+          return result;
+        }
+
+        // Log to sent_emails so the admin /email page shows full send history
+        try {
+          await createAdminClient()
+            .from("sent_emails")
+            .insert({
+              to_email: options.to,
+              from_email: bareAddress(FROM),
+              subject: options.subject,
+              body: options.html
+                .replace(/<[^>]*>/g, " ")
+                .replace(/\s+/g, " ")
+                .trim()
+                .slice(0, 2000),
+              resend_id: result?.data?.id || null,
+            });
+        } catch (logErr) {
+          console.error("[email/subscription] sent_emails log error:", logErr);
+        }
+        return result;
+      })
+      .catch(async (e) => {
+        console.error(`[email/subscription] Failed to send "${options.subject}":`, e);
+        await logEmailFailure({ to: options.to, from: FROM, subject: options.subject, error: e });
+      })
+  );
 }
 
 export function emailSubscriptionRequested(
