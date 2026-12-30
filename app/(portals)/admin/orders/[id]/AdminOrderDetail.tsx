@@ -1374,7 +1374,7 @@ export function AdminOrderDetail({
                       <input
                         value={checkoutUrlInput}
                         onChange={(e) => setCheckoutUrlInput(e.target.value)}
-                        placeholder="Paste Payoneer payment link…"
+                        placeholder="Paste a payment link…"
                         className="box-border w-full rounded-xl px-3 py-2 text-xs outline-none"
                         style={{
                           background: "var(--surface)",
@@ -1383,7 +1383,7 @@ export function AdminOrderDetail({
                         }}
                       />
                       <span className="text-[10px]" style={{ color: "var(--txt3)" }}>
-                        Go to Payoneer dashboard → Request a Payment → copy the link
+                        Optional. Customers can already pay from their Invoices page.
                       </span>
                       <div className="flex gap-2">
                         <button
@@ -1425,7 +1425,7 @@ export function AdminOrderDetail({
                         CARD_COLORS[4].text
                       )}
                     >
-                      <CreditCard size={12} /> Create Checkout
+                      <CreditCard size={12} /> Add pay link
                     </button>
                   ))}
                 {hasCheckoutUrl && invoice.status === "pending" && (

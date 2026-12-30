@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { ArrowRight, ArrowLeft, X } from "lucide-react";
 import { CouponInput } from "@/components/marketing/CouponInput";
+import { bestPlan } from "@/lib/upsell";
 import type { Coupon } from "@/types/coupon";
 
 const txt = "var(--txt)",
@@ -60,6 +61,11 @@ export function Step4Confirm({
 }: any) {
   const effectiveTotal =
     appliedCoupon && discount > 0 ? Math.max(0, totalPrice - discount * qty) : totalPrice;
+
+  // Plan credits are one per standard design; big designs use more, so no
+  // comparison is offered for them.
+  const plan = sel && !sel.is_big_design && Number(sel.credit_cost || 1) === 1 ? bestPlan(qty, Number(sel.price)) : null;
+  const planBeatsTotal = plan && plan.extra === 0 && plan.monthlyCost < effectiveTotal ? plan : null;
 
   const isUploading = busy && uploadProgress > 0;
 
@@ -166,6 +172,21 @@ export function Step4Confirm({
           ${effectiveTotal.toFixed(0)}
         </span>
       </div>
+      {planBeatsTotal && !busy && (
+        <p className="mb-4 rounded-xl border border-dashed border-[var(--border3)] p-3.5 text-[13px] text-[var(--txt2)]">
+          The {planBeatsTotal.label} plan covers {planBeatsTotal.included} standard designs for{" "}
+          <strong style={{ color: txt }}>${planBeatsTotal.monthlyCost} a month</strong>, $
+          {(effectiveTotal - planBeatsTotal.monthlyCost).toFixed(2)} less than this order.{" "}
+          <a
+            href="/client/subscribe"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-[#2563EB]"
+          >
+            See the plan
+          </a>
+        </p>
+      )}
       <div className="flex gap-2">
         <button
           onClick={() => setStep(3)}

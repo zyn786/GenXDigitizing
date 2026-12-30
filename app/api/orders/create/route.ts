@@ -26,7 +26,7 @@ import { recordRedemption, validateCoupon } from "@/lib/coupons";
 import { getCreditCost } from "@/lib/plans";
 import { notifyUsers } from "@/lib/notify-server";
 import { emailOrderSubmitted } from "@/lib/email";
-import { notifyOwnerOnWhatsApp } from "@/lib/whatsapp/send";
+import { alertCustomer, alertOwner } from "@/lib/whatsapp/alerts";
 import { isMissingColumn } from "@/lib/db-errors";
 import { releaseCredits, reserveCredits } from "@/lib/credit-reservation";
 
@@ -254,6 +254,9 @@ export async function POST(req: NextRequest) {
       placement_notes:
         [
           placement_notes?.trim(),
+          // `orders` has no quantity column, so this was priced but never shown
+          // to the person doing the work.
+          qty > 1 && `Quantity: ${qty} designs`,
           instructions?.trim() && `Instructions: ${String(instructions).trim()}`,
           stitchCountUnparsed && `Stitch count (as given): ${stitchCountUnparsed}`,
         ]
@@ -424,11 +427,24 @@ export async function POST(req: NextRequest) {
       }).catch((e: unknown) => console.error("[orders/create] confirmation email failed:", e));
     }
 
-    // WhatsApp ping to the owner. Best-effort — an order must never fail because
-    // the WhatsApp send did, so the result is logged and ignored.
-    notifyOwnerOnWhatsApp(
-      `🔔 New order ${orderNumber}\n${tier.label}${qty > 1 ? ` ×${qty}` : ""} · $${price.toFixed(0)} · ${TURNAROUND_LABEL[turn] ?? turn}\nClient: ${clientUser?.full_name ?? "Client"}`
-    ).catch((e: unknown) => console.error("[orders/create] whatsapp ping failed:", e));
+    // WhatsApp. Neither call throws, so an order never fails because of one.
+    await Promise.all([
+      alertOwner({
+        title: `New order ${orderNumber}`,
+        lines: [
+          `${tier.label}${qty > 1 ? ` ×${qty}` : ""} · ${use_credits ? "plan credits" : `$${price.toFixed(2)}`} · ${TURNAROUND_LABEL[turn] ?? turn}`,
+          `Client: ${clientUser?.full_name ?? "Client"}`,
+          creditWarning && "Credits were NOT deducted. Check this order.",
+        ],
+        path: `/admin/orders/${order.id}`,
+      }),
+      alertCustomer(db, {
+        clientId: client.id,
+        name: clientUser?.full_name,
+        orderNumber,
+        update: "received",
+      }),
+    ]);
 
     return NextResponse.json({
       order,

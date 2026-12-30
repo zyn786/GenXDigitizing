@@ -1,0 +1,281 @@
+// @ts-nocheck
+/**
+ * The one place an invoice becomes paid, for PayPal and for manual payments.
+ *
+ * The status change is a single conditional UPDATE, so when the PayPal return
+ * page, its webhook and an admin all arrive at once, exactly one of them wins
+ * and the credits, the receipt and the alerts happen once.
+ *
+ * Payment does NOT move the order. What it unlocks is the download, gated on
+ * `invoices.status = 'paid'` by 006_payment_gating_rls.sql.
+ */
+import { findCreditPack } from "@/lib/credit-packs";
+import { PLAN_CONFIG } from "@/lib/plans";
+import { emailPaymentConfirmed } from "@/lib/email";
+import { notifyRole, notifyUser } from "@/lib/notify-helpers";
+import { alertCustomer, alertOwner } from "@/lib/whatsapp/alerts";
+import { buildInvoicePdf } from "@/lib/pdf/invoice-data";
+import { encodePayment, PAYMENT_METHODS, type PaymentMethod } from "./method";
+import {
+  capturePayPalOrder,
+  getPayPalOrder,
+  type PayPalCapture,
+} from "./paypal";
+
+export type SettleResult = "paid" | "already_paid" | "not_payable" | "not_found" | "error";
+
+const SELECT = `
+  id, invoice_number, amount, currency, status, notes, payoneer_ref, client_id, order_id,
+  orders ( id, order_number, status ),
+  clients ( id, ltv, credit_balance, users ( id, full_name, email ) )
+`;
+
+/** "Subscription: starter plan (...)" from checkout. Renewals are already active. */
+export function planFromNotes(notes: string | null | undefined): string | null {
+  const plan = /^Subscription:\s*(\w+) plan/i.exec(notes ?? "")?.[1]?.toLowerCase();
+  return plan && PLAN_CONFIG[plan] ? plan : null;
+}
+
+export function creditsFromNotes(notes: string | null | undefined, amount: number): number | null {
+  const count = /^Extra credits:\s*(\d+)\s*design credits/i.exec(notes ?? "")?.[1];
+  const pack = count ? findCreditPack(count) : null;
+  return pack && amount >= pack.price ? pack.count : null;
+}
+
+export async function settleInvoice(
+  db: any,
+  input: { invoiceId: string; method: PaymentMethod; reference?: string | null; paidAt?: string }
+): Promise<SettleResult> {
+  const { data: before, error: readErr } = await db
+    .from("invoices")
+    .select(SELECT)
+    .eq("id", input.invoiceId)
+    .maybeSingle();
+  if (readErr) {
+    console.error("[settle] read failed:", readErr.message);
+    return "error";
+  }
+  if (!before) return "not_found";
+
+  const now = new Date().toISOString();
+  const { data: won, error: updErr } = await db
+    .from("invoices")
+    .update({
+      status: "paid",
+      paid_at: input.paidAt ?? now,
+      payoneer_ref: encodePayment(input.method, input.reference),
+      updated_at: now,
+    })
+    .eq("id", input.invoiceId)
+    .in("status", ["pending", "failed"])
+    .select("id");
+  if (updErr) {
+    console.error("[settle] update failed:", updErr.message);
+    return "error";
+  }
+  if (!won?.length) {
+    const { data: current } = await db
+      .from("invoices")
+      .select("status")
+      .eq("id", input.invoiceId)
+      .maybeSingle();
+    return current?.status === "paid" ? "already_paid" : "not_payable";
+  }
+
+  // The money is recorded. Nothing below may undo that or stop the rest.
+  const step = async (name: string, run: () => Promise<unknown>) => {
+    try {
+      await run();
+    } catch (e) {
+      console.error(`[settle] ${name} failed for`, before.invoice_number, e);
+      await alertOwner({
+        title: `Check invoice ${before.invoice_number}`,
+        lines: [`It is paid, but this step failed: ${name}.`],
+        path: "/admin/invoices",
+      });
+    }
+  };
+
+  const amount = Number(before.amount);
+  const client = before.clients;
+  const person = client?.users;
+  const order = before.orders;
+  const label = order?.order_number ?? before.invoice_number;
+  const credits = creditsFromNotes(before.notes, amount);
+  const plan = planFromNotes(before.notes);
+  let planActive = false;
+
+  await step("update the customer balance", async () => {
+    if (!client?.id) return;
+    const ltv = Number(client.ltv ?? 0) + amount;
+    const update: Record<string, unknown> = {
+      ltv,
+      tier: ltv >= 500 ? "vip" : ltv >= 50 ? "active" : "new",
+    };
+    if (credits) update.credit_balance = Number(client.credit_balance ?? 0) + credits;
+    const { error } = await db.from("clients").update(update).eq("id", client.id);
+    if (error) throw new Error(error.message);
+  });
+
+  if (plan && amount >= PLAN_CONFIG[plan].price) {
+    await step("activate the plan", async () => {
+      const { data, error } = await db
+        .from("client_subscriptions")
+        .update({
+          status: "active",
+          current_period_start: now,
+          current_period_end: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+          updated_at: now,
+        })
+        .eq("client_id", before.client_id)
+        .eq("plan", plan)
+        .eq("status", "pending")
+        .select("id");
+      if (error) throw new Error(error.message);
+      planActive = Boolean(data?.length);
+      if (!planActive) throw new Error("no pending subscription for this plan");
+    });
+  }
+
+  const delivered = order?.status === "delivered";
+  const customerBody = credits
+    ? `We received your payment. ${credits} design credits are in your account.`
+    : planActive
+      ? `We received your payment. Your ${PLAN_CONFIG[plan].label} plan is active.`
+      : delivered
+        ? `Your payment for ${label} has been received. Your digitized files are ready to download.`
+        : `Your payment for ${label} has been received. We will tell you when your files are ready.`;
+  const adminBody = delivered
+    ? `$${amount.toFixed(2)} by ${PAYMENT_METHODS[input.method]}. The client can now download the output files.`
+    : `$${amount.toFixed(2)} by ${PAYMENT_METHODS[input.method]}.`;
+
+  await Promise.all([
+    step("notify the customer", async () => {
+      if (!person?.id) return;
+      await notifyUser(person.id, {
+        type: "payment",
+        title: "Payment confirmed",
+        body: customerBody,
+        action_url: order ? "/client/my-orders" : "/client/subscribe",
+      });
+    }),
+    step("notify admins", () =>
+      notifyRole("admin", {
+        type: "payment",
+        title: `Payment received: ${label}`,
+        body: adminBody,
+        action_url: "/admin/invoices",
+      })
+    ),
+    step("send the receipt", async () => {
+      if (!person?.email) return;
+      const pdf = await buildInvoicePdf(db, input.invoiceId).catch((e) => {
+        console.error("[settle] receipt PDF failed, sending the email without it:", e);
+        return null;
+      });
+      const result = await emailPaymentConfirmed({
+        to: person.email,
+        clientName: person.full_name ?? "there",
+        orderNumber: label,
+        invoiceNumber: before.invoice_number,
+        amount,
+        currency: before.currency ?? "USD",
+        payoneerRef: [PAYMENT_METHODS[input.method], input.reference].filter(Boolean).join(" "),
+        pdfAttachment: pdf
+          ? { filename: `invoice-${before.invoice_number}.pdf`, content: pdf.buffer }
+          : undefined,
+      });
+      if (result && result.success === false) throw new Error(String(result.error));
+    }),
+    order?.order_number
+      ? alertCustomer(db, {
+          clientId: before.client_id,
+          name: person?.full_name,
+          orderNumber: order.order_number,
+          update: delivered ? "paid" : "paid_early",
+        })
+      : null,
+    // Whoever records a manual payment already knows about it.
+    input.method === "paypal"
+      ? alertOwner({
+          title: `PayPal payment ${label}`,
+          lines: [`$${amount.toFixed(2)}`, `Client: ${person?.full_name ?? "Client"}`],
+          path: "/admin/invoices",
+        })
+      : null,
+  ]);
+
+  return "paid";
+}
+
+// ── PayPal ──────────────────────────────────────────────────
+
+const sameMoney = (a: { amount: string; currency: string }, inv: { amount: unknown; currency?: string }) =>
+  Number(a.amount).toFixed(2) === Number(inv.amount).toFixed(2) && a.currency === (inv.currency ?? "USD");
+
+/** Record a finished capture. Used by the return page and by the webhook. */
+export async function settlePayPalCapture(db: any, capture: PayPalCapture): Promise<SettleResult> {
+  if (capture.status !== "COMPLETED" || !capture.invoiceId) return "not_payable";
+
+  const { data: inv, error } = await db
+    .from("invoices")
+    .select("id, invoice_number, amount, currency, status, payoneer_ref")
+    .eq("id", capture.invoiceId)
+    .maybeSingle();
+  if (error) return "error";
+
+  const flag = (why: string) =>
+    alertOwner({
+      title: "PayPal payment needs a look",
+      lines: [why, `PayPal transaction ${capture.id}: ${capture.amount} ${capture.currency}`],
+      path: "/admin/invoices",
+    });
+
+  if (!inv) {
+    await flag("No invoice matches this payment.");
+    return "not_found";
+  }
+  if (inv.status === "paid") {
+    if (inv.payoneer_ref !== encodePayment("paypal", capture.id)) {
+      await flag(`${inv.invoice_number} was already paid. This looks like a second payment to refund.`);
+    }
+    return "already_paid";
+  }
+  if (!sameMoney(capture, inv)) {
+    await flag(`${inv.invoice_number} is for ${inv.amount} ${inv.currency ?? "USD"}. The amounts differ.`);
+    return "not_payable";
+  }
+
+  const result = await settleInvoice(db, { invoiceId: inv.id, method: "paypal", reference: capture.id });
+  if (result === "not_payable") await flag(`${inv.invoice_number} is ${inv.status} and cannot be paid.`);
+  return result;
+}
+
+export type PayPalOutcome = "success" | "pending" | "failed";
+
+/** The customer approved in PayPal: take the money, but only if it is still owed. */
+export async function completePayPalOrder(db: any, orderId: string): Promise<PayPalOutcome> {
+  const order = await getPayPalOrder(orderId);
+  let capture = order.capture;
+
+  if (!capture) {
+    if (order.status !== "APPROVED" || !order.invoiceId) return "failed";
+    const { data: inv } = await db
+      .from("invoices")
+      .select("status, amount, currency")
+      .eq("id", order.invoiceId)
+      .maybeSingle();
+    // Checked before charging, so a second tab cannot pay the same invoice twice.
+    if (inv?.status === "paid") return "success";
+    if (!inv || !["pending", "failed"].includes(inv.status) || !sameMoney(order, inv)) return "failed";
+    capture = await capturePayPalOrder(orderId);
+  }
+
+  if (!capture) return "failed";
+  // eCheck or a PayPal review. The webhook finishes the job when it clears.
+  if (capture.status === "PENDING") return "pending";
+  const result = await settlePayPalCapture(db, capture);
+  if (result === "paid" || result === "already_paid") return "success";
+  // Money was taken but not recorded: never tell the customer to pay again.
+  return capture.status === "COMPLETED" ? "pending" : "failed";
+}

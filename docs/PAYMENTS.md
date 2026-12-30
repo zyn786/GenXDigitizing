@@ -1,0 +1,41 @@
+# Payments
+
+Customers pay on one page, `/client/invoices`. Every "Pay" button leads there.
+
+| Way to pay | How it is confirmed |
+|---|---|
+| PayPal | Automatically |
+| Transfer (bank, Wise) | Customer presses "I have paid", you get an alert, then press **Record payment** in Admin, Invoices |
+| Payment link pasted on an invoice | You press **Record payment** (or the Payoneer webhook does it) |
+
+Once an invoice is paid, files unlock, credits are added, a pending plan starts
+and the customer is emailed a receipt. All of it runs from `lib/payments/settle.ts`.
+
+## Turn on PayPal
+
+1. At developer.paypal.com, open **Apps & Credentials** and create an app. Start with **Sandbox**.
+2. In that app, add a webhook for `https://www.genxdigitizing.com/api/webhooks/paypal` with these events:
+   `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.REFUNDED`, `PAYMENT.CAPTURE.REVERSED`.
+3. Set the variables and redeploy.
+
+   | Variable | Value |
+   |---|---|
+   | `PAYPAL_CLIENT_ID` | From the app |
+   | `PAYPAL_CLIENT_SECRET` | From the app (secret) |
+   | `PAYPAL_WEBHOOK_ID` | From the webhook |
+   | `PAYPAL_ENV` | `sandbox` while testing. Remove it, or set `live`, for real payments |
+
+4. Pay a test invoice with a sandbox buyer account. Then switch to the **Live**
+   app: it has its own client ID, secret and webhook ID.
+
+Use sandbox on preview only. On production it would let a test payment unlock real files.
+
+## Turn on transfers
+
+Set `MANUAL_PAYMENT_DETAILS`. Use `\n` for line breaks:
+
+```
+Bank: Example Bank\nAccount name: GenX Digitizing\nIBAN: ...
+```
+
+Only signed-in customers with an unpaid invoice see it. It also prints on unpaid invoice PDFs.

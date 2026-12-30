@@ -2,9 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import Script from "next/script";
-import { LiveOrderProvider } from "@/components/social-proof/LiveOrderProvider";
+import { LiveOrderGate } from "@/components/social-proof/LiveOrderGate";
 import { OrganizationSchema, WebSiteSchema } from "@/components/shared/StructuredData";
-import { Analytics } from "@vercel/analytics/next";
 import { SITE_CLAIMS, TURNAROUND_RANGE_LABEL } from "@/lib/site-config";
 import "./globals.css";
 
@@ -13,8 +12,12 @@ import "./globals.css";
 // ("Cannot read properties of null (reading '1')") when Google returns a font
 // URL without a file extension; that failed Amplify builds. Local files make
 // the build independent of fonts.googleapis.com.
+// Display face: Archivo, slightly widened. It reads like a garment label and,
+// unlike Syne, its numerals sit level, which matters on a site full of prices.
+// The CSS variable and the `font-syne` class keep their names because several
+// hundred components use them.
 const syne = localFont({
-  src: "./fonts/syne-latin-variable.woff2",
+  src: "./fonts/archivo-latin-variable.woff2",
   weight: "400 800",
   variable: "--font-syne",
   display: "swap",
@@ -145,10 +148,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             },
           }}
         />
-        <LiveOrderProvider />
-        {/* Vercel Analytics — cookieless pageviews and real-user Core Web
-            Vitals. Complements the GA4 tag in <head>, which does neither. */}
-        <Analytics />
+        <LiveOrderGate />
       </body>
     </html>
   );

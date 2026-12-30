@@ -713,7 +713,7 @@ export function AdminOrdersClient({
                                 <input
                                   value={checkoutUrlInput}
                                   onChange={(e) => setCheckoutUrlInput(e.target.value)}
-                                  placeholder="Payoneer link…"
+                                  placeholder="Payment link…"
                                   className="box-border w-full rounded-lg px-2 py-1.5 text-[11px] outline-none"
                                   style={{
                                     background: "var(--surface)",
@@ -761,7 +761,7 @@ export function AdminOrdersClient({
                                   color: CARD_COLORS[4].text,
                                 }}
                               >
-                                <CreditCard size={11} /> Checkout
+                                <CreditCard size={11} /> Add pay link
                               </button>
                             ))}
                           {inv?.payoneer_checkout_url && inv.status === "pending" && (

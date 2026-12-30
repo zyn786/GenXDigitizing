@@ -517,22 +517,16 @@ export function MyOrdersClient({ orders, userId }: any) {
                   className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {invoice.payoneer_checkout_url && (
-                    <a
-                      href={invoice.payoneer_checkout_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex cursor-pointer items-center rounded-xl px-5 py-2.5 text-sm font-semibold text-white no-underline"
-                      style={{ background: `${clr[4].bg}` }}
-                    >
-                      Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
-                    </a>
-                  )}
+                  <a
+                    href={`/client/invoices?pay=${invoice.id}`}
+                    className="inline-flex cursor-pointer items-center rounded-xl px-5 py-2.5 text-sm font-semibold text-white no-underline"
+                    style={{ background: "#2563EB" }}
+                  >
+                    Pay ${Number(invoice.amount).toFixed(2)}
+                  </a>
                   {o.status === "delivered" && (
                     <span className="text-[12px]" style={{ color: txt3 }}>
-                      {invoice.payoneer_checkout_url
-                        ? "Your files unlock as soon as payment clears."
-                        : "Your files unlock once this invoice is paid. We'll send the payment link shortly."}
+                      Your files unlock as soon as payment clears.
                     </span>
                   )}
                 </div>

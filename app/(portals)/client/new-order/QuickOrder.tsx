@@ -42,16 +42,18 @@ interface Props {
   userId: string;
   subscription: any;
   creditBalance: number;
+  reorder?: { category: string | null; designName: string };
+  reorderNote?: string;
 }
 
-export function QuickOrder({ tiers, clientId, userId, subscription, creditBalance }: Props) {
+export function QuickOrder({ tiers, clientId, userId, subscription, creditBalance, reorder, reorderNote }: Props) {
   const router = useRouter();
   const supabase = createClient();
   const [sel, setSel] = useState<any>(null);
   const [turn, setTurn] = useState("standard");
   const [fmt, setFmt] = useState("DST");
-  const [designName, setDesignName] = useState("");
-  const [notes, setNotes] = useState("");
+  const [designName, setDesignName] = useState(reorder?.designName ?? "");
+  const [notes, setNotes] = useState(reorderNote ?? "");
   const [w, setW] = useState("");
   const [h, setH] = useState("");
   const [files, setFiles] = useState<any[]>([]);
@@ -72,7 +74,9 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
     grouped[t.category].push(t);
   }
   const cats = Object.keys(grouped);
-  const [subCat, setSubCat] = useState(cats[0] || "digitizing");
+  const [subCat, setSubCat] = useState(
+    reorder?.category && grouped[reorder.category] ? reorder.category : cats[0] || "digitizing"
+  );
   const isBig = sel?.is_big_design;
   const selTurn = (TURNS || []).find((t) => t.id === turn) || TURNS[0];
   const qty = parseInt(quantity) || 1;

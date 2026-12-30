@@ -91,31 +91,18 @@ export function PortfolioPreview() {
       {/* ── Portfolio Section ─────────────────────────────── */}
       <AnimatedSection className="bg-[var(--bg)] !px-0 py-10 sm:py-16 md:py-20">
         {/* Heading + Filters */}
-        <div className="mx-auto max-w-[1400px] px-4 text-center sm:px-6 md:px-12">
-          {/* Badge */}
-          <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#2563EB] sm:mb-5">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2563EB]" />
-            Our Portfolio
-          </span>
-
-          {/* Title */}
-          <h2 className="mb-2 font-syne text-[clamp(32px,5vw,56px)] font-bold leading-[1.08] text-[var(--txt)] sm:mb-3">
-            See Our Best{" "}
-            <span className="text-[#2563EB]">
-              Work
-            </span>
+        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+          <h2 className="mb-3 text-balance font-syne text-[clamp(28px,4.4vw,44px)] font-bold leading-[1.1] text-[var(--txt)]">
+            Recent work
           </h2>
-
-          {/* Description */}
-          <p className="mx-auto mb-5 max-w-lg text-sm text-[var(--txt2)] sm:mb-6 sm:text-base">
-            Professional embroidery digitizing, vector art, and custom patch design — hand-crafted
-            for quality and precision.
+          <p className="mb-6 max-w-[56ch] text-base text-[var(--txt2)] sm:mb-8 sm:text-[17px]">
+            Digitizing, vector art and patch designs from our own production.
           </p>
 
           {/* Filters — every category that has work, plus "All Work".
               The "all" entry is passed through so the selected chip matches
               what the grid is actually showing. */}
-          {!loading && !error && categories.length > 1 && (
+          {!loading && !error && items.length > 0 && categories.length > 1 && (
             <div className="mb-6 sm:mb-8">
               <PortfolioFilters
                 active={activeCategory}
@@ -141,7 +128,7 @@ export function PortfolioPreview() {
             {filtered.length === 0 ? (
               <div className="py-12 text-center">
                 <p className="text-sm text-[var(--txt3)]">
-                  No projects in this category yet. Check back soon!
+                  Samples are being added. Message us and we will send examples.
                 </p>
               </div>
             ) : (
@@ -172,7 +159,7 @@ export function PortfolioPreview() {
                     ))}
                     <div className="w-4 shrink-0" />
                   </div>
-                  <p className="mt-2.5 text-center text-[10px] text-[var(--txt3)] opacity-50">
+                  <p className="mt-2.5 text-center text-[12px] text-[var(--txt3)] opacity-50">
                     ← swipe →
                   </p>
                 </div>
@@ -218,15 +205,15 @@ export function PortfolioPreview() {
         )}
 
         {/* CTA — contained */}
-        <div className="mx-auto mt-8 flex max-w-[1400px] justify-center px-4 sm:mt-12 sm:px-6 md:px-12">
+        <div className="mx-auto mt-8 flex max-w-[1200px] px-5 sm:mt-10 sm:px-8">
           <Link href="/portfolio" className="w-full sm:w-auto">
             <Button
-              variant="grad"
+              variant="outline"
               size="lg"
               className="w-full sm:w-auto"
               rightIcon={<ArrowRight size={15} />}
             >
-              View Full Portfolio
+              See the full portfolio
             </Button>
           </Link>
         </div>

@@ -33,6 +33,7 @@ import {
 } from "@/lib/utils";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
 import { ORDER_STEPS, orderProgress } from "@/lib/order-progress";
+import { OrderAddOns } from "@/components/upsell/OrderAddOns";
 
 const FMTS = [
   "DST",
@@ -286,7 +287,7 @@ function FileCard({ file, icon, onPreview, onDownload }: any) {
   );
 }
 
-export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
+export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages }: any) {
   const router = useRouter();
   const supabase = createClient();
   const [, startTx] = useTransition();
@@ -675,23 +676,22 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
         </div>
 
         {/* Pay + Chat actions */}
-        {invoice?.status === "pending" && invoice.payoneer_checkout_url && (
+        {invoice?.status === "pending" && (
           <div
             className="mb-3 rounded-xl border p-3.5 text-center"
             style={{ background: CLR.purple.bgSoft, borderColor: CLR.purple.border }}
           >
-            <a href={invoice.payoneer_checkout_url} target="_blank" rel="noreferrer">
-              <button
-                className="w-full cursor-pointer rounded-xl border-none py-2.5 text-sm font-bold text-white"
-                style={{
-                  background: `${CLR.purple.bg}`,
-                }}
-              >
-                Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
-              </button>
-            </a>
+            <Link
+              href={`/client/invoices?pay=${invoice.id}`}
+              className="w-full cursor-pointer rounded-xl border-none py-2.5 text-sm font-bold text-white inline-flex items-center justify-center no-underline"
+              style={{ background: CLR.purple.icon }}
+            >
+              Pay ${Number(invoice.amount).toFixed(2)}
+            </Link>
           </div>
         )}
+
+        {order.status === "delivered" && <OrderAddOns order={order} tiers={tiers} />}
 
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div>
@@ -1235,7 +1235,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
             </div>
 
             {/* Pay button */}
-            {invoice?.status === "pending" && invoice.payoneer_checkout_url && (
+            {invoice?.status === "pending" && (
               <div
                 className="mb-3 rounded-xl p-4 text-center sm:p-5"
                 style={{ background: CLR.purple.bgSoft, border: `1px solid ${CLR.purple.border}` }}
@@ -1243,16 +1243,13 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                 <p className="mb-2 text-sm font-semibold" style={{ color: CLR.purple.text }}>
                   Payment ready
                 </p>
-                <a href={invoice.payoneer_checkout_url} target="_blank" rel="noreferrer">
-                  <button
-                    className="cursor-pointer rounded-xl border-none px-6 py-2.5 text-sm font-bold text-white"
-                    style={{
-                      background: `${CLR.purple.bg}`,
-                    }}
-                  >
-                    Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
-                  </button>
-                </a>
+                <Link
+              href={`/client/invoices?pay=${invoice.id}`}
+              className="cursor-pointer rounded-xl border-none px-6 py-2.5 text-sm font-bold text-white inline-flex items-center justify-center no-underline"
+              style={{ background: CLR.purple.icon }}
+            >
+              Pay ${Number(invoice.amount).toFixed(2)}
+            </Link>
               </div>
             )}
 

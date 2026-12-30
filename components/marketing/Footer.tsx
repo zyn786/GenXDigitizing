@@ -50,7 +50,7 @@ export function Footer() {
                 className="h-7 w-auto md:h-8"
               />
             </Link>
-            <p className="mx-auto mb-3 max-w-[240px] text-xs leading-relaxed text-[var(--txt3)] md:mx-0 md:mb-4 md:max-w-[260px] md:text-[13px]">
+            <p className="mx-auto mb-3 max-w-[240px] text-[12px] leading-relaxed text-[var(--txt3)] md:mx-0 md:mb-4 md:max-w-[260px] md:text-[13px]">
               Premium embroidery digitizing, vector art, and custom patches — delivered
               production-ready.
             </p>
@@ -58,13 +58,14 @@ export function Footer() {
               {SITE_CLAIM_TAGS.map((t) => (
                 <span
                   key={t}
-                  className="inline-flex rounded-full border border-[var(--border)] bg-[var(--elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--txt2)] md:border-[var(--border2)] md:bg-[var(--border)]"
+                  className="inline-flex rounded-full border border-[var(--border)] bg-[var(--elevated)] px-2.5 py-1 text-[12px] font-medium text-[var(--txt2)] md:border-[var(--border2)] md:bg-[var(--border)]"
                 >
-                  {t}
+                  <Glyph e={[...t][0]} className="mr-1 text-[var(--blue)]" />
+                  {t.replace(/^\S+\s/, "")}
                 </span>
               ))}
             </div>
-            <div className="flex items-center justify-center gap-3 text-[10px] text-[var(--txt3)] md:justify-start md:text-[11px]">
+            <div className="flex items-center justify-center gap-3 text-[12px] text-[var(--txt3)] md:justify-start">
               <span><Glyph e="🔒" /> SSL Encrypted</span>
               <span><Glyph e="💳" /> Secure Payments</span>
             </div>
@@ -75,14 +76,14 @@ export function Footer() {
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 md:gap-x-0">
               {/* Services */}
               <div>
-                <h4 className="mb-2.5 font-syne text-[11px] font-bold uppercase tracking-wider text-[var(--txt)] md:mb-4 md:text-xs md:tracking-[0.08em] md:text-[var(--txt3)]">
+                <h4 className="mb-2.5 font-syne text-[12px] font-bold uppercase tracking-wider text-[var(--txt)] md:mb-4 md:text-[12px] md:tracking-[0.08em] md:text-[var(--txt3)]">
                   Services
                 </h4>
                 {SERVICES.map((s) => (
                   <Link
                     key={s.label}
                     href={s.href}
-                    className="mb-1.5 block text-[13px] text-[var(--txt2)] no-underline transition-colors hover:text-[var(--txt)]"
+                    className="block py-[3px] text-[13px] text-[var(--txt2)] no-underline transition-colors hover:text-[var(--txt)]"
                   >
                     {s.label}
                   </Link>
@@ -90,14 +91,14 @@ export function Footer() {
               </div>
               {/* Company */}
               <div>
-                <h4 className="mb-2.5 font-syne text-[11px] font-bold uppercase tracking-wider text-[var(--txt)] md:mb-4 md:text-xs md:tracking-[0.08em] md:text-[var(--txt3)]">
+                <h4 className="mb-2.5 font-syne text-[12px] font-bold uppercase tracking-wider text-[var(--txt)] md:mb-4 md:text-[12px] md:tracking-[0.08em] md:text-[var(--txt3)]">
                   Company
                 </h4>
                 {COMPANY.map(([label, href]) => (
                   <Link
                     key={label}
                     href={href}
-                    className="mb-1.5 block text-[13px] text-[var(--txt2)] no-underline transition-colors hover:text-[var(--txt)]"
+                    className="block py-[3px] text-[13px] text-[var(--txt2)] no-underline transition-colors hover:text-[var(--txt)]"
                   >
                     {label}
                   </Link>
@@ -105,7 +106,7 @@ export function Footer() {
                 {/* Auth buttons — desktop only (inside Company column) */}
                 <div className="mt-4 hidden gap-2 border-t border-[var(--border)] pt-4 md:flex">
                   <Link href="/login">
-                    <Button variant="outline" size="sm" className="rounded-full">
+                    <Button variant="outline" size="sm" className="text-[12px] rounded-full">
                       Sign In
                     </Button>
                   </Link>
@@ -113,7 +114,7 @@ export function Footer() {
                     <Button
                       variant="grad"
                       size="sm"
-                      className="rounded-full"
+                      className="text-[12px] rounded-full"
                       rightIcon={<ArrowRight size={14} />}
                     >
                       Get Started
@@ -151,7 +152,7 @@ export function Footer() {
 
         {/* ── BOTTOM BAR ── */}
         <div className="flex flex-col gap-1.5 border-t border-[var(--border)] pt-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
-          <p className="text-[11px] text-[var(--txt3)]">
+          <p className="text-[12px] text-[var(--txt3)]">
             &copy;{" "}
             {copyrightStart === currentYear ? currentYear : `${copyrightStart}–${currentYear}`}{" "}
             genxdigitizing. All rights reserved.

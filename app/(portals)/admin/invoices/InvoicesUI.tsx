@@ -16,6 +16,8 @@ import {
   TrendingUp,
   AlertCircle,
 } from "lucide-react";
+import { RecordPayment } from "@/components/portals/RecordPayment";
+import { decodePayment, reportedPayment } from "@/lib/payments/method";
 import { formatDate, formatCurrency, TURNAROUND_OPTIONS, clientName } from "@/lib/utils";
 
 const CARD_COLORS = [
@@ -77,7 +79,7 @@ const STATUS_STYLE: Record<string, { bg: string; color: string; border: string }
 
 const FILTER_TABS = [
   { key: "all", label: "All", ci: 0 },
-  { key: "pending", label: "Pending", ci: 2 },
+  { key: "pending", label: "Unpaid", ci: 2 },
   { key: "paid", label: "Paid", ci: 1 },
   { key: "refunded", label: "Refunded", ci: 5 },
 ];
@@ -90,6 +92,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
   const [loading, setLoading] = useState<string | null>(null);
   const [checkoutModal, setCheckoutModal] = useState<string | null>(null);
   const [checkoutUrlInput, setCheckoutUrlInput] = useState("");
+  const [recording, setRecording] = useState<any>(null);
 
   const filtered = invoices.filter((i) => {
     const q = search.toLowerCase();
@@ -137,28 +140,6 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
     }
   }
 
-  async function markPaid(invoiceId: string) {
-    setLoading(invoiceId);
-    try {
-      const res = await fetch(`/api/invoices/${invoiceId}/status`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "paid", paid_at: new Date().toISOString() }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        toast.error(data.error ?? "Failed");
-        return;
-      }
-      toast.success("Invoice marked as paid");
-      startTx(() => router.refresh());
-    } catch {
-      toast.error("Network error");
-    } finally {
-      setLoading(null);
-    }
-  }
-
   function downloadPDF(invoiceId: string) {
     const a = document.createElement("a");
     a.href = `/api/invoices/${invoiceId}/pdf`;
@@ -174,6 +155,43 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
+      {recording && (
+        <RecordPayment
+          invoice={recording}
+          reported={reportedPayment(recording.notes)}
+          onClose={() => setRecording(null)}
+          onDone={() => {
+            setRecording(null);
+            startTx(() => router.refresh());
+          }}
+        />
+      )}
+      {checkoutModal && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveCheckoutLink(checkoutModal);
+          }}
+          className="mb-4 flex flex-col gap-2 rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-4 sm:flex-row"
+        >
+          <input
+            autoFocus
+            type="url"
+            required
+            value={checkoutUrlInput}
+            onChange={(e) => setCheckoutUrlInput(e.target.value)}
+            aria-label="Payment link"
+            placeholder={`Payment link for ${invoices.find((i) => i.id === checkoutModal)?.invoice_number ?? "this invoice"}`}
+            className="input flex-1"
+          />
+          <button type="submit" disabled={!!loading} className="min-h-[44px] rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white">
+            Save link
+          </button>
+          <button type="button" onClick={() => setCheckoutModal(null)} className="min-h-[44px] rounded-lg border border-[var(--border2)] px-4 text-sm font-semibold">
+            Cancel
+          </button>
+        </form>
+      )}
 
       {/* Stat cards */}
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
@@ -315,7 +333,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                         border: `1px solid ${s.border}`,
                       }}
                     >
-                      {inv.status}
+                      {inv.status === "pending" ? (reportedPayment(inv.notes) !== null ? "check payment" : "unpaid") : inv.status}
                     </span>
                   </div>
                   <div className="mb-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13px]">
@@ -383,12 +401,12 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                           color: clr[4].text,
                         }}
                       >
-                        <CreditCard size={11} /> Create Link
+                        <CreditCard size={11} /> Add pay link
                       </button>
                     )}
                     {inv.status === "pending" && (
                       <button
-                        onClick={() => markPaid(inv.id)}
+                        onClick={() => setRecording(inv)}
                         disabled={isLoading}
                         className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-semibold active:scale-95"
                         style={{
@@ -397,7 +415,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                           color: clr[1].text,
                         }}
                       >
-                        <CheckCircle size={11} /> Mark Paid
+                        <CheckCircle size={11} /> Record payment
                       </button>
                     )}
                     <button
@@ -521,13 +539,18 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                             border: `1px solid ${s.border}`,
                           }}
                         >
-                          {inv.status}
+                          {inv.status === "pending" ? (reportedPayment(inv.notes) !== null ? "check payment" : "unpaid") : inv.status}
                         </span>
                       </td>
                       <td className="p-3 text-[11px]" style={{ color: txt2 }}>
                         {inv.paid_at
                           ? formatDate(inv.paid_at, { month: "short", day: "numeric" })
                           : "—"}
+                        {inv.status === "paid" && decodePayment(inv.payoneer_ref) && (
+                          <span className="block" title={decodePayment(inv.payoneer_ref)?.reference}>
+                            {decodePayment(inv.payoneer_ref)?.label}
+                          </span>
+                        )}
                       </td>
                       <td className="p-3">
                         <div className="flex flex-wrap gap-1.5">
@@ -544,7 +567,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                                 color: clr[4].text,
                               }}
                             >
-                              <CreditCard size={10} /> Create Link
+                              <CreditCard size={10} /> Add pay link
                             </button>
                           )}
                           {inv.payoneer_checkout_url && inv.status === "pending" && (
@@ -562,7 +585,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                           )}
                           {inv.status === "pending" && (
                             <button
-                              onClick={() => markPaid(inv.id)}
+                              onClick={() => setRecording(inv)}
                               disabled={isLoading}
                               className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-semibold active:scale-95"
                               style={{
@@ -571,7 +594,7 @@ export function AdminInvoicesUI({ invoices }: { invoices: any[] }) {
                                 color: clr[1].text,
                               }}
                             >
-                              <CheckCircle size={10} /> Mark Paid
+                              <CheckCircle size={10} /> Record payment
                             </button>
                           )}
                           <button

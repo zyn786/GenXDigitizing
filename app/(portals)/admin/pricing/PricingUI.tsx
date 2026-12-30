@@ -132,14 +132,15 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
   async function saveTier(id: string) {
     setSaving(id);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("service_tiers")
         .update({
           price: prices[id],
           credit_cost: creditCostFor(id),
           updated_at: new Date().toISOString(),
         })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id");
       if (error) {
         // The CHECK constraint rejects 0 or a negative rather than storing a
         // value that getCreditCost would silently ignore.
@@ -150,6 +151,12 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
               ? "Credits must be a whole number of 1 or more (or blank to use the plan default)"
               : "Failed to save price"
         );
+        return;
+      }
+      // RLS denied updates return no error and no rows — treat as failure,
+      // otherwise the success toast lies about "applies instantly".
+      if (!data || data.length === 0) {
+        toast.error("Price was not saved — your account lacks write permission on service_tiers");
         return;
       }
       toast.success("Price saved!");
@@ -173,14 +180,15 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
     setSaving("all");
     try {
       for (const id of dirtyIds) {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("service_tiers")
           .update({
             price: prices[id],
             credit_cost: creditCostFor(id),
             updated_at: new Date().toISOString(),
           })
-          .eq("id", id);
+          .eq("id", id)
+          .select("id");
         if (error) {
           // Report which one failed rather than claiming a clean sweep.
           toast.error(
@@ -190,6 +198,11 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
                 ? `Credits for ${id} must be 1 or more, or blank for the plan default`
                 : `Failed to save ${id}`
           );
+          return;
+        }
+        // RLS-denied updates return no error and no rows — report, don't lie.
+        if (!data || data.length === 0) {
+          toast.error(`${id} was not saved — no write permission on service_tiers`);
           return;
         }
       }

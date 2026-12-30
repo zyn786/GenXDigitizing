@@ -71,15 +71,15 @@ export function MobileCtaBar({ hidden = false }: { hidden?: boolean }) {
         className="flex items-center justify-center gap-1 pt-1"
         style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 6px)" }}
       >
-        <span className="text-[9px] font-medium text-white/90">
+        <span className="text-[12px] font-medium text-white/90">
           {SITE_CLAIMS.price.value} standard designs
         </span>
-        <span className="text-[9px] text-white/50">·</span>
-        <span className="text-[9px] font-medium text-white/90">
+        <span className="text-[12px] text-white/50">·</span>
+        <span className="text-[12px] font-medium text-white/90">
           {SITE_CLAIMS.revisions.value} revisions
         </span>
-        <span className="text-[9px] text-white/50">·</span>
-        <span className="text-[9px] font-medium text-white/90">Encrypted upload</span>
+        <span className="text-[12px] text-white/50">·</span>
+        <span className="text-[12px] font-medium text-white/90">Encrypted upload</span>
       </div>
     </div>
   );

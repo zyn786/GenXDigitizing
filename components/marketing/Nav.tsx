@@ -9,7 +9,9 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { SITE_INFO, SITE_CLAIMS } from "@/lib/site-config";
-import { createClient } from "@/lib/supabase/client";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { useMaybeSignedIn } from "@/hooks/useMaybeSignedIn";
+import dynamic from "next/dynamic";
 import {
   ChevronDown,
   Star,
@@ -70,202 +72,26 @@ const PORTFOLIO_SUB = [
   { label: "Sew-outs", href: "/portfolio?category=sewouts" },
 ];
 
-const PORTAL_HOME: Record<string, string> = {
-  admin: "/admin",
-  client: "/client",
-  designer: "/designer",
-  crm: "/crm",
-};
+const NavAccount = dynamic(() => import("./NavAccount").then((m) => m.NavAccount), {
+  ssr: false,
+  loading: () => <GuestLinks />,
+});
 
-function NotifIcon({ name }: { name: string }) {
-  const icons: Record<string, string> = {
-    order_update: "📦",
-    message: "💬",
-    payment: "💳",
-    system: "⚙️",
-    sla_warning: "⚠️",
-    review: "⭐",
-  };
-  return <span><Glyph e={icons[name] ?? "🔔"} /></span>;
+function GuestLinks() {
+  return (
+    <LinkButton href="/login" variant="outline" className="min-h-[38px] px-4 text-[13px]">
+      Sign in
+    </LinkButton>
+  );
 }
 
+/**
+ * Visitors see plain links. The account area pulls in the whole Supabase
+ * client, so it is downloaded only when a session cookie exists.
+ */
 function AuthButtons() {
-  const [user, setUser] = useState<any>(null);
-  const [unread, setUnread] = useState(0);
-  const [showNotifs, setShowNotifs] = useState(false);
-  const [notifications, setNotifications] = useState<any[]>([]);
-  const [loadingNotifs, setLoadingNotifs] = useState(false);
-
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth
-      .getUser()
-      .then(({ data }) => {
-        if (data.user) {
-          supabase
-            .from("users")
-            .select("role")
-            .eq("id", data.user.id)
-            .single()
-            .then(({ data: profile }) => {
-              setUser({ ...data.user, role: profile?.role });
-            });
-          supabase
-            .from("notifications")
-            .select("id", { count: "exact", head: true })
-            .eq("user_id", data.user.id)
-            .eq("is_read", false)
-            .then(({ count }) => setUnread(count ?? 0));
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  function fetchNotifs() {
-    if (!user) return;
-    setLoadingNotifs(true);
-    const supabase = createClient();
-    supabase
-      .from("notifications")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(20)
-      .then(({ data }) => {
-        setNotifications(data || []);
-        setLoadingNotifs(false);
-      });
-  }
-
-  function markRead(id: string) {
-    const supabase = createClient();
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
-    setUnread((p) => Math.max(0, p - 1));
-    supabase
-      .from("notifications")
-      .update({ is_read: true })
-      .eq("id", id)
-      .then(() => {});
-  }
-
-  function markAllRead() {
-    const supabase = createClient();
-    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-    setUnread(0);
-    supabase
-      .from("notifications")
-      .update({ is_read: true })
-      .eq("user_id", user.id)
-      .eq("is_read", false)
-      .then(() => {});
-  }
-
-  if (!user) {
-    return (
-      <>
-        <Link href="/login" className="no-underline">
-          <Button variant="ghost" size="sm" leftIcon={<LogIn size={14} />}>
-            Sign In
-          </Button>
-        </Link>
-        <Link href="/register" className="no-underline">
-          <Button variant="ghost" size="sm" leftIcon={<UserPlus size={14} />}>
-            Register
-          </Button>
-        </Link>
-      </>
-    );
-  }
-
-  const portalUrl = PORTAL_HOME[user.role] || "/client";
-
-  return (
-    <>
-      <Link href={portalUrl} className="no-underline">
-        <Button variant="ghost" size="sm" leftIcon={<LayoutDashboard size={14} />}>
-          My Dashboard
-        </Button>
-      </Link>
-
-      {/* Notification bell with dropdown */}
-      <div className="relative">
-        <button
-          onClick={() => {
-            setShowNotifs(!showNotifs);
-            if (!showNotifs) fetchNotifs();
-          }}
-          aria-label="Notifications"
-          aria-expanded={showNotifs}
-          className="relative cursor-pointer rounded-[8px] border-none bg-transparent p-2 text-[var(--txt2)] transition-colors hover:bg-[var(--border)] hover:text-[var(--txt)]"
-        >
-          <Bell size={16} />
-          {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border-2 border-[var(--bg)] bg-[#DC2626] px-1 text-[9px] font-bold text-white">
-              {unread > 9 ? "9+" : unread}
-            </span>
-          )}
-        </button>
-
-        {showNotifs && (
-          <>
-            <div className="fixed inset-0 z-[65]" onClick={() => setShowNotifs(false)} />
-            <div className="absolute right-0 top-11 z-[70] w-[calc(100vw-32px)] max-w-[320px] animate-fade-in-up overflow-hidden rounded-[14px] border border-[var(--border2)] bg-[var(--surface)] shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-                <span className="font-syne text-[13px] font-bold text-[var(--txt)]">
-                  Notifications
-                </span>
-                {unread > 0 && (
-                  <button
-                    onClick={markAllRead}
-                    className="cursor-pointer border-none bg-transparent text-[11px] text-[#2563EB] hover:underline"
-                  >
-                    Mark all read
-                  </button>
-                )}
-              </div>
-              <div className="max-h-80 overflow-y-auto">
-                {loadingNotifs ? (
-                  <div className="py-8 text-center text-[13px] text-[var(--txt3)]">Loading...</div>
-                ) : notifications.length === 0 ? (
-                  <div className="py-8 text-center text-[13px] text-[var(--txt3)]">
-                    No notifications yet
-                  </div>
-                ) : (
-                  notifications.map((n: any) => (
-                    <div
-                      key={n.id}
-                      className={`cursor-pointer border-b border-[var(--border)] px-4 py-3 transition-colors hover:bg-[var(--elevated)] ${!n.is_read ? "border-l-[3px] border-l-[#2563EB] bg-[#2563EB]/5" : ""}`}
-                      onClick={() => {
-                        markRead(n.id);
-                        if (n.action_url) window.location.href = n.action_url;
-                      }}
-                    >
-                      <div className="flex items-start gap-2.5">
-                        <span className="mt-0.5 text-base">
-                          <NotifIcon name={n.type} />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[12px] font-medium leading-snug text-[var(--txt)]">
-                            {n.title}
-                          </p>
-                          <p className="mt-0.5 line-clamp-2 text-[11px] text-[var(--txt2)]">
-                            {n.body}
-                          </p>
-                        </div>
-                        {!n.is_read && (
-                          <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-[#2563EB]" />
-                        )}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-    </>
-  );
+  const signedIn = useMaybeSignedIn();
+  return signedIn ? <NavAccount fallback={<GuestLinks />} /> : <GuestLinks />;
 }
 
 export function Nav({ topOffset }: { topOffset?: string }) {
@@ -371,7 +197,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
           </a>
           <AuthButtons />
           <Link href="/upload">
-            <Button variant="grad" size="sm">
+            <Button variant="grad" size="sm" className="text-[12px]">
               Get a Free Quote
             </Button>
           </Link>
@@ -400,7 +226,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
         <div className="hidden items-center gap-1.5 md:flex lg:hidden">
           <AuthButtons />
           <Link href="/upload">
-            <Button variant="grad" size="sm" className="px-3 text-[11px]">
+            <Button variant="grad" size="sm" className="px-3 text-[12px]">
               Order
             </Button>
           </Link>
@@ -598,7 +424,7 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                   >
                     <UserPlus size={16} />
                     Register
-                    <span className="ml-auto rounded-full bg-[#2563EB]/10 px-2 py-0.5 text-[10px] font-semibold text-[#2563EB]">
+                    <span className="ml-auto rounded-full bg-[#2563EB]/10 px-2 py-0.5 text-[12px] font-semibold text-[#2563EB]">
                       Start Free
                     </span>
                   </Link>
@@ -609,48 +435,48 @@ export function Nav({ topOffset }: { topOffset?: string }) {
                       <div className="flex items-center gap-2.5 rounded-xl bg-white/50 p-2">
                         <Star size={16} className="flex-shrink-0 fill-[#F59E0B] text-[#F59E0B]" />
                         <div>
-                          <p className="text-xs font-bold text-[var(--txt)]">
+                          <p className="text-[12px] font-bold text-[var(--txt)]">
                             {SITE_CLAIMS.price.value}
                           </p>
-                          <p className="text-[10px] text-[var(--txt3)]">Standard designs</p>
+                          <p className="text-[12px] text-[var(--txt3)]">Standard designs</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2.5 rounded-xl bg-white/50 p-2">
                         <Clock size={16} className="flex-shrink-0 text-[#2563EB]" />
                         <div>
-                          <p className="text-xs font-bold text-[var(--txt)]">
+                          <p className="text-[12px] font-bold text-[var(--txt)]">
                             {SITE_CLAIMS.turnaround.value}
                           </p>
-                          <p className="text-[10px] text-[var(--txt3)]">Turnaround</p>
+                          <p className="text-[12px] text-[var(--txt3)]">Turnaround</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2.5 rounded-xl bg-white/50 p-2">
                         <ShieldCheck size={16} className="flex-shrink-0 text-[#16A34A]" />
                         <div>
-                          <p className="text-xs font-bold text-[var(--txt)]">
+                          <p className="text-[12px] font-bold text-[var(--txt)]">
                             {SITE_CLAIMS.formats.value}
                           </p>
-                          <p className="text-[10px] text-[var(--txt3)]">Machine formats</p>
+                          <p className="text-[12px] text-[var(--txt3)]">Machine formats</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2.5 rounded-xl bg-white/50 p-2">
                         <RefreshCw size={16} className="flex-shrink-0 text-[#2563EB]" />
                         <div>
-                          <p className="text-xs font-bold text-[var(--txt)]">Unlimited</p>
-                          <p className="text-[10px] text-[var(--txt3)]">Free revisions</p>
+                          <p className="text-[12px] font-bold text-[var(--txt)]">Unlimited</p>
+                          <p className="text-[12px] text-[var(--txt3)]">Free revisions</p>
                         </div>
                       </div>
                     </div>
                     <div className="mt-2.5 flex items-center justify-center gap-3 border-t border-[var(--border)] pt-2.5">
                       <div className="flex items-center gap-1">
                         <Shield size={12} className="text-[#16A34A]" />
-                        <span className="text-[10px] font-medium text-[#16A34A]">
+                        <span className="text-[12px] font-medium text-[#16A34A]">
                           Private upload
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
                         <Shield size={12} className="text-[#16A34A]" />
-                        <span className="text-[10px] font-medium text-[#16A34A]">
+                        <span className="text-[12px] font-medium text-[#16A34A]">
                           SSL Encrypted
                         </span>
                       </div>

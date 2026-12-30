@@ -51,6 +51,9 @@ html {
   --red-light: #fef2f2;
   --red-text: #b91c1c;
 
+  /* Deep brand navy for dark sections, already used across the site as a hex */
+  --ink: #0f2647;
+
   /* Neutral grey — darker for better contrast */
   --grey: #4b5563;
   --grey-light: #6b7280;
@@ -117,8 +120,8 @@ textarea,
   h4,
   h5,
   h6 {
-    font-family: var(--font-syne), "Syne", sans-serif;
-    letter-spacing: -0.015em;
+    font-family: var(--font-syne), Archivo, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   h1 {
@@ -508,7 +511,7 @@ textarea,
 ═══════════════════════════════ */
 @layer utilities {
   .font-syne {
-    font-family: var(--font-syne), "Syne", sans-serif;
+    font-family: var(--font-syne), Archivo, sans-serif;
   }
   .font-inter {
     font-family: var(--font-inter), "Inter", sans-serif;
@@ -675,6 +678,33 @@ textarea,
       transition: none !important;
       opacity: 1 !important;
       transform: none !important;
+    }
+  }
+
+  /* Skip layout and paint for long sections until they are near the screen. */
+  .below-fold {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 800px;
+  }
+
+  /* Running stitch that joins the numbered steps on the home page. */
+  .stitch-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    border: 0 dashed var(--orange);
+    left: 17px;
+    top: 44px;
+    bottom: -24px;
+    border-left-width: 2px;
+  }
+  @media (min-width: 1024px) {
+    .stitch-step:not(:last-child)::after {
+      left: 48px;
+      right: -12px;
+      top: 17px;
+      bottom: auto;
+      border-left-width: 0;
+      border-top-width: 2px;
     }
   }
 

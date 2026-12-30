@@ -241,9 +241,9 @@ export function ClientDashboard({
                   : ""
               }`}
               cta={
-                unpaidInvoices.length === 1 && unpaidInvoices[0].payoneer_checkout_url
-                  ? { label: "Pay now", href: unpaidInvoices[0].payoneer_checkout_url, external: true }
-                  : { label: "View invoices", href: "/client/invoices" }
+                unpaidInvoices.length === 1
+                  ? { label: "Pay now", href: `/client/invoices?pay=${unpaidInvoices[0].id}` }
+                  : { label: "Pay invoices", href: "/client/invoices" }
               }
             />
           )}
@@ -491,7 +491,7 @@ function PlanStrip({ subscription, activeSub, extraCredits, now }: any) {
           className="flex-shrink-0 text-[13px] font-semibold no-underline hover:underline"
           style={{ color: BLUE }}
         >
-          Manage
+          {low ? "Add credits" : "Manage"}
         </Link>
       </div>
     </div>

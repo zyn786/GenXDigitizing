@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { readUploadPrefill } from "@/lib/portfolio-to-order";
+import { GUEST_ADD_ONS, GUEST_VOLUMES } from "@/lib/upsell";
 // Note: removed AnimatePresence — it was causing input focus loss on re-render
 import { toast } from "sonner";
 import {
@@ -38,7 +39,7 @@ const GARMENTS = [
   {
     id: "polo",
     label: "Polo / Shirt",
-    emoji: "👔",
+    emoji: "👕",
     placements: ["left_chest", "right_chest", "center_chest", "full_front"],
   },
   { id: "cap", label: "Cap / Hat", emoji: "🧢", placements: ["cap_front", "cap_side", "cap_back"] },
@@ -58,7 +59,7 @@ const GARMENTS = [
   {
     id: "towel",
     label: "Towel / Linen",
-    emoji: "🧶",
+    emoji: "🪣",
     placements: ["towel_corner", "towel_center"],
   },
   { id: "patch", label: "Patch", emoji: "🏷️", placements: ["patch_standard"] },
@@ -181,6 +182,9 @@ export function UploadWizard() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
+  const [phone, setPhone] = useState("");
+  const [addOns, setAddOns] = useState<string[]>([]);
+  const [volume, setVolume] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -380,6 +384,15 @@ export function UploadWizard() {
   }
 
   /* ── Validation helpers ──────────────────────────── */
+  // Either dimension can be left on Auto, so only show the ones given.
+  const sizeLabel =
+    width && height
+      ? `${width}" × ${height}"`
+      : width
+        ? `${width}" wide`
+        : height
+          ? `${height}" tall`
+          : "";
   const step1Valid = files.length > 0;
   const step2Valid = garment !== "" && placement !== "";
   const step3Valid = designName.trim() !== "" && format !== "";
@@ -421,6 +434,9 @@ export function UploadWizard() {
       fd.append("name", name);
       fd.append("email", email);
       fd.append("company", company);
+      fd.append("phone", phone);
+      fd.append("monthly_volume", volume);
+      addOns.forEach((a) => fd.append("add_ons", a));
       files.forEach((f) => {
         fd.append("files", f.file);
         fd.append("file_formats", f.fmt);
@@ -510,6 +526,9 @@ export function UploadWizard() {
     setColors("");
     setFormat("DST");
     setCompany("");
+    setPhone("");
+    setAddOns([]);
+    setVolume("");
     setName("");
     setEmail("");
     setSubmitError(null);
@@ -527,7 +546,7 @@ export function UploadWizard() {
       `*Fabric:* ${FABRICS.find((f) => f.id === fabric)?.label || "—"}`,
       `*Format:* ${format}`,
       `*Speed:* ${SPEEDS.find((s) => s.id === speed)?.label}`,
-      width && `*Size:* ${width}" × ${height}"`,
+      sizeLabel && `*Size:* ${sizeLabel}`,
       colors && `*Colors:* ${colors}`,
       notes && `*Notes:* ${notes}`,
       `*Files:* ${files.length} uploaded`,
@@ -565,7 +584,7 @@ export function UploadWizard() {
                 Your reference:{" "}
                 <span className="font-mono text-[15px] font-bold sm:text-[17px]">{reference}</span>
               </p>
-              <p className="mt-1 text-[11px] text-[var(--txt3)] sm:text-[12px]">
+              <p className="mt-1 text-[12px] text-[var(--txt3)]">
                 Keep this — quote it in any email or WhatsApp message and we can pull your job up
                 straight away.
               </p>
@@ -574,7 +593,7 @@ export function UploadWizard() {
             // Deliberately no invented fallback number. If the server did not
             // return one, telling the customer to quote a made-up code is worse
             // than telling them to reply to the email.
-            <p className="mb-4 text-[11px] text-[var(--txt3)] sm:mb-6 sm:text-[12px]">
+            <p className="mb-4 text-[12px] text-[var(--txt3)] sm:mb-6">
               Quote your email address when you contact us and we will find your request.
             </p>
           )}
@@ -595,7 +614,7 @@ export function UploadWizard() {
               >
                 <span className="text-base sm:text-lg"><Glyph e={icon} /></span>
                 <span className="flex-1 text-[12px] text-[var(--txt)] sm:text-[13px]">{text}</span>
-                <span className="text-[10px] text-[var(--txt3)] sm:text-[11px]">{time}</span>
+                <span className="text-[12px] text-[var(--txt3)]">{time}</span>
               </div>
             ))}
           </div>
@@ -718,7 +737,7 @@ export function UploadWizard() {
                   )}
                 </div>
                 <span
-                  className={`text-[10px] font-semibold transition-colors sm:text-[11px] ${
+                  className={`text-[12px] font-semibold transition-colors ${
                     isActive ? "text-[#2563EB]" : isDone ? "text-[#16A34A]" : "text-[var(--txt3)]"
                   }`}
                 >
@@ -749,7 +768,7 @@ export function UploadWizard() {
           <h2 className="mb-1 font-syne text-[18px] font-bold text-[var(--txt)] sm:text-[24px]">
             Upload Your Artwork
           </h2>
-          <p className="text-[11px] text-[var(--txt2)] sm:text-[13px]">
+          <p className="text-[12px] text-[var(--txt2)] sm:text-[13px]">
             Any format — we'll trace and convert for embroidery
           </p>
         </div>
@@ -790,7 +809,7 @@ export function UploadWizard() {
                 ? "Drop your files here"
                 : "Click or drag & drop files"}
           </p>
-          <p className="text-[11px] text-[var(--txt3)] sm:text-xs">
+          <p className="text-[12px] text-[var(--txt3)]">
             JPG · PNG · PDF · AI · EPS · SVG <span className="mx-1.5 text-[var(--border3)]">|</span>{" "}
             Up to 5 files · 25MB each
           </p>
@@ -837,7 +856,7 @@ export function UploadWizard() {
                     {f.file.name}
                   </p>
                   <div className="mt-0.5 flex items-center gap-2">
-                    <p className="text-[11px] text-[var(--txt3)]">{fmtSize(f.file.size)}</p>
+                    <p className="text-[12px] text-[var(--txt3)]">{fmtSize(f.file.size)}</p>
                     <select
                       value={f.fmt}
                       onChange={(e) => {
@@ -848,7 +867,7 @@ export function UploadWizard() {
                         });
                       }}
                       onClick={(e) => e.stopPropagation()}
-                      className="cursor-pointer rounded-md border border-[var(--border2)] bg-[var(--elevated)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--txt)]"
+                      className="cursor-pointer rounded-md border border-[var(--border2)] bg-[var(--elevated)] px-1.5 py-0.5 text-[12px] font-semibold text-[var(--txt)]"
                     >
                       {FORMATS.map((fm) => (
                         <option key={fm} value={fm}>
@@ -872,7 +891,7 @@ export function UploadWizard() {
           </div>
         )}
 
-        <div className="flex items-center justify-center gap-4 text-[11px] text-[var(--txt3)] sm:text-[12px]">
+        <div className="flex items-center justify-center gap-4 text-[12px] text-[var(--txt3)]">
           <span className="flex items-center gap-1">
             <Shield size={12} className="text-[#16A34A]" /> Secure upload
           </span>
@@ -897,14 +916,14 @@ export function UploadWizard() {
           <h2 className="mb-1 font-syne text-[18px] font-bold text-[var(--txt)] sm:text-[24px]">
             What are you embroidering?
           </h2>
-          <p className="text-[11px] text-[var(--txt2)] sm:text-[13px]">
+          <p className="text-[12px] text-[var(--txt2)] sm:text-[13px]">
             Garment type determines the digitizing technique
           </p>
         </div>
 
         {/* Garment type */}
         <div>
-          <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:text-xs sm:tracking-wider">
+          <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:tracking-wider">
             Item Type *
           </label>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
@@ -924,7 +943,7 @@ export function UploadWizard() {
               >
                 <span className="text-xl sm:text-3xl"><Glyph e={g.emoji} /></span>
                 <span
-                  className={`text-center text-[10px] font-semibold leading-tight sm:text-[12px] ${garment === g.id ? "text-[#2563EB]" : "text-[var(--txt)]"}`}
+                  className={`text-center text-[12px] font-semibold leading-tight ${garment === g.id ? "text-[#2563EB]" : "text-[var(--txt)]"}`}
                 >
                   {g.label}
                 </span>
@@ -935,7 +954,7 @@ export function UploadWizard() {
 
         {/* Fabric type */}
         <div>
-          <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:text-xs sm:tracking-wider">
+          <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:tracking-wider">
             Fabric / Material *
           </label>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -952,7 +971,7 @@ export function UploadWizard() {
               >
                 <span className="text-lg sm:text-xl"><Glyph e={f.icon} /></span>
                 <span
-                  className={`text-[10px] font-semibold sm:text-[11px] ${fabric === f.id ? "text-[#2563EB]" : "text-[var(--txt)]"}`}
+                  className={`text-[12px] font-semibold ${fabric === f.id ? "text-[#2563EB]" : "text-[var(--txt)]"}`}
                 >
                   {f.label}
                 </span>
@@ -964,7 +983,7 @@ export function UploadWizard() {
         {/* Placements (dependent on garment) */}
         {selGarment && (
           <div>
-            <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:text-xs sm:tracking-wider">
+            <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:tracking-wider">
               Placement *
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -987,7 +1006,7 @@ export function UploadWizard() {
                     >
                       {info.label}
                     </span>
-                    <span className="text-[10px] text-[var(--txt3)] sm:text-[11px]">
+                    <span className="text-[12px] text-[var(--txt3)]">
                       {info.desc}
                     </span>
                   </button>
@@ -1022,14 +1041,14 @@ export function UploadWizard() {
           <h2 className="mb-1 font-syne text-[18px] font-bold text-[var(--txt)] sm:text-[24px]">
             Design Specifications
           </h2>
-          <p className="text-[11px] text-[var(--txt2)] sm:text-[13px]">
+          <p className="text-[12px] text-[var(--txt2)] sm:text-[13px]">
             Tell us exactly what you need
           </p>
         </div>
 
         {/* Design name */}
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[var(--txt2)] sm:text-xs">
+          <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider text-[var(--txt2)]">
             Design Name *
           </label>
           <input
@@ -1067,7 +1086,7 @@ export function UploadWizard() {
 
         {/* Format */}
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:text-xs sm:tracking-wider">
+          <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:tracking-wider">
             Output Format *
           </label>
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -1090,7 +1109,7 @@ export function UploadWizard() {
 
         {/* Notes */}
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[var(--txt2)] sm:text-xs">
+          <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider text-[var(--txt2)]">
             Special Instructions{" "}
             <span className="font-normal normal-case text-[var(--txt3)]">(optional)</span>
           </label>
@@ -1116,12 +1135,12 @@ export function UploadWizard() {
           <h2 className="mb-1 font-syne text-[18px] font-bold text-[var(--txt)] sm:text-[24px]">
             Delivery & Contact
           </h2>
-          <p className="text-[11px] text-[var(--txt2)] sm:text-[13px]">How fast do you need it?</p>
+          <p className="text-[12px] text-[var(--txt2)] sm:text-[13px]">How fast do you need it?</p>
         </div>
 
         {/* Speed */}
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:text-xs sm:tracking-wider">
+          <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:tracking-wider">
             Turnaround Time *
           </label>
           <div className="space-y-2">
@@ -1137,7 +1156,7 @@ export function UploadWizard() {
                 }`}
               >
                 {s.badge && (
-                  <span className="absolute -top-2.5 right-4 rounded-full bg-[#2563EB] px-3 py-0.5 text-[10px] font-bold text-white shadow-sm">
+                  <span className="absolute -top-2.5 right-4 rounded-full bg-[#2563EB] px-3 py-0.5 text-[12px] font-bold text-white shadow-sm">
                     {s.badge}
                   </span>
                 )}
@@ -1146,7 +1165,7 @@ export function UploadWizard() {
                   <div className="font-syne text-[14px] font-bold text-[var(--txt)] sm:text-[15px]">
                     {s.label}
                   </div>
-                  <div className="text-[11px] text-[var(--txt2)] sm:text-[12px]">{s.time}</div>
+                  <div className="text-[12px] text-[var(--txt2)]">{s.time}</div>
                 </div>
                 {speed === s.id &&
                   (i === 0 ? (
@@ -1182,18 +1201,14 @@ export function UploadWizard() {
               ["Design", designName || "—"],
               [
                 "Garment",
-                (GARMENTS.find((g) => g.id === garment)?.emoji || "") +
-                  " " +
-                  (GARMENTS.find((g) => g.id === garment)?.label || "—"),
+                GARMENTS.find((g) => g.id === garment)?.label || "—",
               ],
               ["Placement", PLACEMENT_LABELS[placement]?.label || "—"],
               [
                 "Fabric",
-                (FABRICS.find((f) => f.id === fabric)?.icon || "") +
-                  " " +
-                  (FABRICS.find((f) => f.id === fabric)?.label || "—"),
+                (FABRICS.find((f) => f.id === fabric)?.label || "—"),
               ],
-              width && ["Size", `${width}" × ${height}"`],
+              sizeLabel && ["Size", sizeLabel],
               colors && ["Thread Colors", colors],
               ["Output Format", format],
               ["Turnaround", SPEEDS.find((s) => s.id === speed)?.label],
@@ -1205,10 +1220,10 @@ export function UploadWizard() {
                   key={k as string}
                   className="flex items-center justify-between border-b border-[var(--border)] py-2 last:border-0"
                 >
-                  <span className="mr-2 flex-shrink-0 text-[11px] text-[var(--txt3)] sm:text-[12px]">
+                  <span className="mr-2 flex-shrink-0 text-[12px] text-[var(--txt3)]">
                     {k}
                   </span>
-                  <span className="text-right text-[11px] font-semibold leading-tight text-[var(--txt)] sm:text-[12px]">
+                  <span className="text-right text-[12px] font-semibold leading-tight text-[var(--txt)]">
                     {v}
                   </span>
                 </div>
@@ -1225,7 +1240,7 @@ export function UploadWizard() {
                 Business Account
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-1 text-[10px] text-[var(--txt2)] sm:text-[11px]">
+            <div className="grid grid-cols-2 gap-1 text-[12px] text-[var(--txt2)]">
               {["Volume pricing", "Account manager", "Priority queue", "Monthly billing"].map(
                 (t) => (
                   <span key={t} className="flex items-center gap-1">
@@ -1250,23 +1265,69 @@ export function UploadWizard() {
               className="flex flex-col items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"
             >
               <Icon size={14} className="text-[#16A34A]" />
-              <span className="text-center text-[10px] font-semibold text-[var(--txt)]">
+              <span className="text-center text-[12px] font-semibold text-[var(--txt)]">
                 {label as string}
               </span>
             </div>
           ))}
         </div>
 
+        {/* Optional extras for the same artwork */}
+        <fieldset className="rounded-xl border border-dashed border-[var(--border3)] bg-[var(--surface)] p-4">
+          <legend className="px-1 font-syne text-[14px] font-bold text-[var(--txt)]">
+            Want prices for these too?
+          </legend>
+          <p className="mb-3 text-[13px] text-[var(--txt2)]">
+            Optional. We add them to the same free quote.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {GUEST_ADD_ONS.map((a) => (
+              <label
+                key={a}
+                className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--border2)] px-3 text-[13px] font-medium text-[var(--txt)] has-[:checked]:border-[#2563EB] has-[:checked]:bg-[#EFF3FF]"
+              >
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 !min-h-0 accent-[#2563EB]"
+                  checked={addOns.includes(a)}
+                  onChange={(e) =>
+                    setAddOns((prev) => (e.target.checked ? [...prev, a] : prev.filter((x) => x !== a)))
+                  }
+                />
+                {a}
+              </label>
+            ))}
+          </div>
+          <label className="mt-3 block text-[13px] font-medium text-[var(--txt)]">
+            Designs you order in a month
+            <select value={volume} onChange={(e) => setVolume(e.target.value)} className={`${inputCls} mt-1.5`}>
+              <option value="">Not sure yet</option>
+              {GUEST_VOLUMES.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(volume === "10-29" || volume === "30+") && (
+            <p className="mt-2 text-[13px] text-[#15803D]">
+              A monthly plan may cost you less. We will include one in your quote.
+            </p>
+          )}
+        </fieldset>
+
         {/* Contact fields */}
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:text-xs sm:tracking-wider">
+          <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-[var(--txt2)] sm:mb-2 sm:tracking-wider">
             Your Details *
           </label>
           <div className="space-y-2.5">
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                aria-label="Full name"
                 placeholder="Full Name"
                 className={inputCls}
               />
@@ -1274,6 +1335,8 @@ export function UploadWizard() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                aria-label="Email address"
                 placeholder="Email Address"
                 className={inputCls}
               />
@@ -1281,9 +1344,24 @@ export function UploadWizard() {
             <input
               value={company}
               onChange={(e) => setCompany(e.target.value)}
+              autoComplete="organization"
+              aria-label="Company name, optional"
               placeholder="Company Name (optional)"
               className={inputCls}
             />
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              autoComplete="tel"
+              aria-label="WhatsApp or phone number, optional"
+              placeholder="WhatsApp or phone, with country code (optional)"
+              maxLength={30}
+              className={inputCls}
+            />
+            <p className="text-[12px] text-[var(--txt3)]">
+              Add a number if we may contact you there about this quote.
+            </p>
           </div>
         </div>
       </div>
@@ -1329,7 +1407,7 @@ export function UploadWizard() {
                   </span>
                   <button
                     onClick={() => abortRef.current?.abort()}
-                    className="cursor-pointer rounded border-none bg-transparent px-2 py-1 text-[11px] font-semibold"
+                    className="cursor-pointer rounded border-none bg-transparent px-2 py-1 text-[12px] font-semibold"
                     style={{ color: "#B91C1C" }}
                   >
                     Cancel
@@ -1362,7 +1440,7 @@ export function UploadWizard() {
                 </span>
                 <button
                   onClick={handleSubmit}
-                  className="cursor-pointer rounded-lg border-none px-3 py-1.5 text-[11px] font-semibold text-white"
+                  className="cursor-pointer rounded-lg border-none px-3 py-1.5 text-[12px] font-semibold text-white"
                   style={{ background: "#2563EB" }}
                 >
                   Retry
@@ -1433,7 +1511,7 @@ export function UploadWizard() {
             <p className="mb-0.5 text-[13px] font-semibold text-[#2563EB] sm:text-[14px]">
               <Glyph e="🎁" /> New clients get <strong>one FREE sample digitizing</strong>
             </p>
-            <p className="text-[11px] text-[var(--txt3)] sm:text-[12px]">
+            <p className="text-[12px] text-[var(--txt3)]">
               No credit card — just upload and we'll prove our quality
             </p>
           </div>
@@ -1446,7 +1524,7 @@ export function UploadWizard() {
                 <p className="text-[12px] font-semibold text-[var(--txt)] sm:text-[13px]">
                   We've pre-filled the settings from the sample you picked
                 </p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--txt2)] sm:text-[12px]">
+                <p className="mt-0.5 text-[12px] leading-relaxed text-[var(--txt2)]">
                   Check them on steps 2–4 and change anything that isn't right — you can also{" "}
                   <button
                     type="button"
@@ -1489,7 +1567,7 @@ export function UploadWizard() {
           <div className="hidden sm:block">
             {NavButtons()}
             {step === 4 && (
-              <p className="mt-2 text-center text-[11px] text-[var(--txt3)] sm:mt-3">
+              <p className="mt-2 text-center text-[12px] text-[var(--txt3)] sm:mt-3">
                 Free quote in ~1 hour · No payment required · Pay only after preview
               </p>
             )}
@@ -1502,7 +1580,7 @@ export function UploadWizard() {
         <div className="mx-auto max-w-[600px]">
           {NavButtons()}
           {step === 4 && (
-            <p className="mt-1 text-center text-[10px] text-[var(--txt3)]">
+            <p className="mt-1 text-center text-[12px] text-[var(--txt3)]">
               Free quote in ~1 hour · Pay after preview
             </p>
           )}
@@ -1538,7 +1616,7 @@ function StepperField({
   };
   return (
     <div>
-      <label className="mb-1 block text-[10px] font-semibold text-[var(--txt2)] sm:text-[11px]">
+      <label className="mb-1 block text-[12px] font-semibold text-[var(--txt2)]">
         {label}
       </label>
       <div className="flex overflow-hidden rounded-xl border border-[var(--border2)] bg-[var(--surface)] transition-all focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/10">

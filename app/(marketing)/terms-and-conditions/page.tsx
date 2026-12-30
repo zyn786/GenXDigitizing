@@ -92,7 +92,7 @@ export default function TermsPage() {
                 5. Payment Terms
               </h2>
               <p>
-                Payment is processed via Payoneer. For new clients, payment is required before file
+                Payment is processed via PayPal, Payoneer or direct transfer. For new clients, payment is required before file
                 delivery. Established clients may be eligible for post-delivery payment terms. All
                 invoices are due upon receipt unless otherwise agreed. Late payments may result in
                 order processing delays.

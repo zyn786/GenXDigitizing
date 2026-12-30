@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
+import { alertOwner } from "@/lib/whatsapp/alerts";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { PLAN_CONFIG } from "@/lib/plans";
 import { emailSubscriptionRequested } from "@/lib/email/subscription";
@@ -109,14 +110,14 @@ export async function POST(req: NextRequest) {
     }
 
     // Create invoice — use admin client
-    const { error: invErr } = await admin.from("invoices").insert({
+    const { data: invoice, error: invErr } = await admin.from("invoices").insert({
       client_id: clientId,
       amount: config.price,
       currency: "USD",
       status: "pending",
       due_at: new Date(Date.now() + 7 * 24 * 3600000).toISOString(),
       notes: `Subscription: ${plan} plan (${config.designs} designs/mo) — $${config.price}/month`,
-    });
+    }).select("id").single();
     if (invErr) console.error("[subscriptions/checkout] Invoice insert error:", invErr);
 
     // Notify admins with push
@@ -127,6 +128,12 @@ export async function POST(req: NextRequest) {
       body: `${user.email} requested ${plan} plan ($${config.price}/mo, ${config.designs} designs). Action: send payment link or activate directly.`,
       action_url: "/admin/subscriptions",
     }).catch((e) => console.error("[checkout] Admin notify error:", e));
+
+    await alertOwner({
+      title: `Plan requested: ${config.label}`,
+      lines: [user.email, `$${config.price} a month · ${config.designs} designs`],
+      path: "/admin/subscriptions",
+    });
 
     // Notify client with push
     notifyUser(user.id, {
@@ -168,6 +175,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       subscription: sub,
+      invoiceId: invoice?.id ?? null,
       paymentLink: payLink?.value || null,
       paymentLinkExpiresAt: payLink?.value ? expiresAt : null,
       downgradeWarning: downgradeWarning || null,

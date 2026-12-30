@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
+import { isPayPalConfigured } from "@/lib/payments/paypal";
 import { Topbar } from "@/components/portals/Topbar";
 import { AdminSettingsUI } from "./SettingsUI";
 import { composeFrom, composeReplyTo, bareAddress, displayName } from "@/lib/email/address";
@@ -32,10 +33,17 @@ export default async function AdminSettingsPage() {
     programConfigured: Boolean(process.env.PAYONEER_PROGRAM_ID),
   };
 
+  const paypal = {
+    live: process.env.PAYPAL_ENV !== "sandbox",
+    ready: isPayPalConfigured(),
+    webhook: Boolean(process.env.PAYPAL_WEBHOOK_ID),
+    manual: Boolean(process.env.MANUAL_PAYMENT_DETAILS),
+  };
+
   return (
     <>
       <Topbar title="Settings" subtitle="Platform configuration" user={user} />
-      <AdminSettingsUI user={user} sender={sender} payoneerEnv={payoneer} />
+      <AdminSettingsUI user={user} sender={sender} payoneerEnv={payoneer} paypalEnv={paypal} />
     </>
   );
 }

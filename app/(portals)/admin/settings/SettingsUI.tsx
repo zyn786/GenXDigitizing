@@ -72,7 +72,7 @@ const clr = CARD_COLORS;
 
 const TABS = [
   { key: "company", label: "Company", icon: <Settings size={15} />, ci: 0 },
-  { key: "payoneer", label: "Payoneer", icon: <CreditCard size={15} />, ci: 3 },
+  { key: "payoneer", label: "Payments", icon: <CreditCard size={15} />, ci: 3 },
   { key: "email", label: "Emails", icon: <Mail size={15} />, ci: 4 },
   { key: "sla", label: "SLA", icon: <Clock size={15} />, ci: 2 },
   { key: "access", label: "Access", icon: <Shield size={15} />, ci: 5 },
@@ -212,10 +212,12 @@ export function AdminSettingsUI({
   user,
   sender,
   payoneerEnv,
+  paypalEnv,
 }: {
   user: any;
   sender?: any;
   payoneerEnv?: any;
+  paypalEnv?: any;
 }) {
   const [tab, setTab] = useState("company");
   const [showSecret, setShowSecret] = useState(false);
@@ -586,6 +588,24 @@ export function AdminSettingsUI({
           {/* ── Payoneer ────────────────────────────── */}
           {tab === "payoneer" && (
             <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 lg:col-span-2">
+                <h3 className="mb-1 font-syne text-base font-bold">How customers pay</h3>
+                <p className="mb-3 text-[13px] text-[var(--txt2)]">
+                  Set in the deployment environment. See docs/PAYMENTS.md.
+                </p>
+                <ul className="divide-y divide-[var(--border)] text-sm">
+                  {[
+                    ["PayPal", paypalEnv?.ready ? (paypalEnv.live ? "On, taking real payments" : "On, sandbox test mode") : "Off: PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET are not set", paypalEnv?.ready],
+                    ["PayPal webhook", paypalEnv?.webhook ? "Set" : "Not set: refunds and held payments will not update", paypalEnv?.webhook],
+                    ["Transfer details", paypalEnv?.manual ? "Shown to customers with an unpaid invoice" : "Off: MANUAL_PAYMENT_DETAILS is not set", paypalEnv?.manual],
+                  ].map(([name, state, ok]) => (
+                    <li key={name as string} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2.5">
+                      <span className="font-semibold">{name}</span>
+                      <span className={ok ? "text-[#15803D]" : "text-[#C2410C]"}>{state}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <div
                 className="rounded-xl p-4 sm:p-5"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}

@@ -1,0 +1,161 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+type Row = Record<string, any>;
+const tables: Record<string, Row[]> = {};
+/** In-memory stand-in that really applies filters, so conditional updates behave. */
+const db = {
+  from(table: string) {
+    const f: ((r: Row) => boolean)[] = [];
+    let patch: Row | null = null;
+    const run = () => {
+      const hit = (tables[table] ?? []).filter((r) => f.every((t) => t(r)));
+      const out = hit.map((r) => ({ ...r }));
+      if (patch) hit.forEach((r) => Object.assign(r, patch));
+      return out;
+    };
+    const b: any = {
+      select: () => b,
+      update: (p: Row) => ((patch = p), b),
+      eq: (k: string, v: any) => (f.push((r) => r[k] === v), b),
+      in: (k: string, v: any[]) => (f.push((r) => v.includes(r[k])), b),
+      limit: () => b,
+      maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
+      then: (ok: any, no: any) => Promise.resolve({ data: run(), error: null }).then(ok, no),
+    };
+    return b;
+  },
+};
+
+const email = vi.fn(async (_: any) => ({ success: true }));
+const owner = vi.fn(async (_: any) => ({ sent: 1, failed: 0 }));
+const paypal = { getPayPalOrder: vi.fn(), capturePayPalOrder: vi.fn() };
+vi.mock("@/lib/email", () => ({ emailPaymentConfirmed: (p: any) => email(p) }));
+vi.mock("@/lib/notify-helpers", () => ({ notifyUser: vi.fn(async () => {}), notifyRole: vi.fn(async () => {}) }));
+vi.mock("@/lib/whatsapp/alerts", () => ({ alertOwner: (a: any) => owner(a), alertCustomer: vi.fn(async () => "sent") }));
+vi.mock("@/lib/pdf/invoice-data", () => ({ buildInvoicePdf: vi.fn(async () => ({ buffer: Buffer.from("x") })) }));
+vi.mock("./paypal", () => ({
+  getPayPalOrder: (...a: any[]) => paypal.getPayPalOrder(...a),
+  capturePayPalOrder: (...a: any[]) => paypal.capturePayPalOrder(...a),
+}));
+const { completePayPalOrder, creditsFromNotes, planFromNotes, settleInvoice, settlePayPalCapture } = await import("./settle");
+
+const invoice = (over: Row = {}): Row => ({
+  id: "i1",
+  invoice_number: "INV-1",
+  amount: "25.00",
+  currency: "USD",
+  status: "pending",
+  notes: null,
+  payoneer_ref: null,
+  client_id: "c1",
+  order_id: "o1",
+  orders: { id: "o1", order_number: "GX-1", status: "delivered" },
+  clients: { id: "c1", ltv: 10, credit_balance: 2, users: { id: "u1", full_name: "Ayesha", email: "a@b.co" } },
+  ...over,
+});
+const capture = (over: Row = {}) => ({ id: "CAP1", status: "COMPLETED", invoiceId: "i1", amount: "25.00", currency: "USD", ...over });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  tables.invoices = [invoice()];
+  tables.clients = [{ id: "c1", ltv: 10, credit_balance: 2 }];
+  tables.client_subscriptions = [];
+});
+
+describe("settleInvoice", () => {
+  it("counts a payment once, however many times it arrives", async () => {
+    const results = await Promise.all([1, 2, 3].map(() => settleInvoice(db, { invoiceId: "i1", method: "bank", reference: "TX9" })));
+    expect(results.sort()).toEqual(["already_paid", "already_paid", "paid"]);
+    expect(tables.clients[0].ltv).toBe(35);
+    expect(email).toHaveBeenCalledTimes(1);
+    expect(tables.invoices[0]).toMatchObject({ status: "paid", payoneer_ref: "bank:TX9" });
+  });
+
+  it("refuses a refunded invoice", async () => {
+    tables.invoices = [invoice({ status: "refunded" })];
+    expect(await settleInvoice(db, { invoiceId: "i1", method: "cash" })).toBe("not_payable");
+    expect(email).not.toHaveBeenCalled();
+  });
+
+  it("adds a credit pack that was paid in full", async () => {
+    tables.invoices = [invoice({ orders: null, notes: "Extra credits: 5 design credits — $25 one-time" })];
+    await settleInvoice(db, { invoiceId: "i1", method: "paypal", reference: "C" });
+    expect(tables.clients[0].credit_balance).toBe(7);
+  });
+
+  it("starts the pending plan, and only that one", async () => {
+    tables.invoices = [invoice({ orders: null, amount: 59, notes: "Subscription: starter plan (10 designs/mo) — $59/month" })];
+    tables.client_subscriptions = [
+      { id: "s1", client_id: "c1", plan: "starter", status: "pending" },
+      { id: "s2", client_id: "c1", plan: "pro", status: "cancelled" },
+    ];
+    await settleInvoice(db, { invoiceId: "i1", method: "paypal", reference: "C" });
+    expect(tables.client_subscriptions.map((s) => s.status)).toEqual(["active", "cancelled"]);
+  });
+
+  it("stays paid and warns the owner when the receipt fails", async () => {
+    email.mockRejectedValueOnce(new Error("mail down"));
+    expect(await settleInvoice(db, { invoiceId: "i1", method: "bank" })).toBe("paid");
+    expect(owner).toHaveBeenCalledWith(expect.objectContaining({ title: "Check invoice INV-1" }));
+  });
+});
+
+describe("what an invoice is for", () => {
+  it("never grants credits from text a customer added, or below the pack price", () => {
+    expect(creditsFromNotes("Customer reports payment sent - x\nExtra credits: 25 design credits", 99)).toBeNull();
+    expect(creditsFromNotes("Extra credits: 25 design credits", 1)).toBeNull();
+    expect(creditsFromNotes("Extra credits: 1000 design credits", 9999)).toBeNull();
+  });
+  it("does not treat a renewal as a new plan", () => {
+    expect(planFromNotes("Subscription renewal: pro plan (50 designs/mo)")).toBeNull();
+    expect(planFromNotes("Subscription: pro_max plan (80 designs/mo)")).toBe("pro_max");
+  });
+});
+
+describe("PayPal", () => {
+  it("does not accept a different amount or currency", async () => {
+    expect(await settlePayPalCapture(db, capture({ amount: "1.00" }))).toBe("not_payable");
+    expect(await settlePayPalCapture(db, capture({ currency: "PHP" }))).toBe("not_payable");
+    expect(tables.invoices[0].status).toBe("pending");
+    expect(owner).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not record a capture that has not completed", async () => {
+    expect(await settlePayPalCapture(db, capture({ status: "PENDING" }))).toBe("not_payable");
+    expect(tables.invoices[0].status).toBe("pending");
+  });
+
+  it("is quiet about a repeat, and loud about a second payment", async () => {
+    await settlePayPalCapture(db, capture());
+    owner.mockClear();
+    expect(await settlePayPalCapture(db, capture())).toBe("already_paid");
+    expect(owner).not.toHaveBeenCalled();
+    await settlePayPalCapture(db, capture({ id: "CAP2" }));
+    expect(owner.mock.calls[0][0].lines[0]).toMatch(/second payment/);
+  });
+
+  const approved = { status: "APPROVED", invoiceId: "i1", amount: "25.00", currency: "USD", capture: null };
+
+  it("takes the money and settles", async () => {
+    paypal.getPayPalOrder.mockResolvedValue(approved);
+    paypal.capturePayPalOrder.mockResolvedValue(capture());
+    expect(await completePayPalOrder(db, "ORDER")).toBe("success");
+    expect(tables.invoices[0].payoneer_ref).toBe("paypal:CAP1");
+  });
+
+  it("never charges for an invoice that is already paid, or an altered amount", async () => {
+    paypal.getPayPalOrder.mockResolvedValue(approved);
+    tables.invoices = [invoice({ status: "paid" })];
+    expect(await completePayPalOrder(db, "ORDER")).toBe("success");
+    tables.invoices = [invoice({ amount: "99.00" })];
+    expect(await completePayPalOrder(db, "ORDER")).toBe("failed");
+    expect(paypal.capturePayPalOrder).not.toHaveBeenCalled();
+  });
+
+  it("does not capture an order the customer has not approved", async () => {
+    paypal.getPayPalOrder.mockResolvedValue({ ...approved, status: "PAYER_ACTION_REQUIRED" });
+    expect(await completePayPalOrder(db, "ORDER")).toBe("failed");
+    expect(paypal.capturePayPalOrder).not.toHaveBeenCalled();
+  });
+});

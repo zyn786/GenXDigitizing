@@ -18,10 +18,18 @@ import { GradientOrb } from "@/components/shared/GradientOrb";
 import { Button } from "@/components/ui/Button";
 import { fetchPortfolio } from "@/components/portfolio/data";
 import type { PortfolioItem } from "@/components/portfolio/data";
-import { PortfolioModal } from "@/components/portfolio/PortfolioModal";
-import { ContactForm } from "@/app/(marketing)/contact/ContactForm";
 import { FreeSampleBanner } from "@/components/marketing/FreeSampleBanner";
 import { SewOutGuarantee } from "@/components/marketing/SewOutGuarantee";
+import dynamic from "next/dynamic";
+
+// Both sit far down the page or behind a click, so they are separate downloads.
+const PortfolioModal = dynamic(
+  () => import("@/components/portfolio/PortfolioModal").then((m) => m.PortfolioModal),
+  { ssr: false }
+);
+const ContactForm = dynamic(() =>
+  import("@/app/(marketing)/contact/ContactForm").then((m) => m.ContactForm)
+);
 
 export interface ServicePageData {
   title: string;
@@ -77,14 +85,14 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
             className="opacity-[0.12] left-1/2 top-[-120px] -translate-x-1/2"
           />
           <span
-            className="mb-4 inline-flex rounded-full px-3.5 py-1 text-xs font-semibold uppercase tracking-wider"
+            className="mb-4 inline-flex rounded-full px-3.5 py-1 text-[12px] font-semibold uppercase tracking-wider"
             style={{
               background: `${data.color}15`,
               color: data.color,
               border: `1px solid ${data.color}25`,
             }}
           >
-            {data.emoji} Professional Service
+            <Glyph e={data.emoji} /> Professional service
           </span>
           <h1 className="mb-3 font-syne text-[clamp(30px,7vw,56px)] leading-[1.1]">
             <span className="block font-bold tracking-tight">{data.title}</span>
@@ -97,7 +105,7 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
           </p>
           <p className="mx-auto mb-6 max-w-xl text-sm text-[var(--txt3)]">{data.description}</p>
           <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
-            <Link href="/contact">
+            <Link href="/upload">
               <Button variant="grad" size="lg" rightIcon={<Upload size={16} />}>
                 {data.cta.text}
               </Button>
@@ -108,7 +116,7 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
               </Button>
             </Link>
           </div>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-[var(--txt3)]">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[12px] text-[var(--txt3)]">
             <span className="flex items-center gap-1">
               <Check size={12} className="text-[#16A34A]" /> From ${data.startingPrice}
             </span>
@@ -142,7 +150,7 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
                     <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[#2563EB]/10 text-[20px] text-[#2563EB]"><Glyph e={b.icon} /></span>
                     <div>
                       <h3 className="mb-0.5 font-syne text-sm font-bold">{b.title}</h3>
-                      <p className="text-xs leading-relaxed text-[var(--txt2)]">{b.desc}</p>
+                      <p className="text-[12px] leading-relaxed text-[var(--txt2)]">{b.desc}</p>
                     </div>
                   </div>
                 ))}
@@ -208,7 +216,7 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
                                 </div>
                               )}
                               <span
-                                className="absolute left-3 top-3 z-10 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider"
+                                className="absolute left-3 top-3 z-10 rounded-full px-2 py-0.5 text-[12px] font-bold uppercase tracking-wider"
                                 style={{
                                   background: `${data.color}20`,
                                   color: data.color,
@@ -222,7 +230,7 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
                               <h3 className="mb-1 font-syne text-sm font-bold text-[var(--txt2)] transition-colors group-hover:text-[var(--txt)]">
                                 {item.title}
                               </h3>
-                              <p className="line-clamp-2 text-xs text-[var(--txt3)]">
+                              <p className="line-clamp-2 text-[12px] text-[var(--txt3)]">
                                 {item.description}
                               </p>
                             </div>
@@ -267,7 +275,7 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
                       className="flex flex-col items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3"
                     >
                       <Icon size={16} className="text-[#16A34A]" />
-                      <span className="text-[11px] font-semibold text-[var(--txt)]">
+                      <span className="text-[12px] font-semibold text-[var(--txt)]">
                         {item.label}
                       </span>
                     </div>
@@ -349,7 +357,7 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
       </div>
 
       {/* Portfolio Modal — opens on same page */}
-      <PortfolioModal item={selectedItem} onClose={() => setSelectedItem(null)} />
+      {selectedItem && <PortfolioModal item={selectedItem} onClose={() => setSelectedItem(null)} />}
     </>
   );
 }

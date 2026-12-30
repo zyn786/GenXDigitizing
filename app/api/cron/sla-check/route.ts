@@ -22,6 +22,7 @@ export const dynamic = "force-dynamic";
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { alertOwner } from "@/lib/whatsapp/alerts";
 import { createAdminClient } from "@/lib/supabase/server";
 import { emailSLAWarning } from "@/lib/email";
 import { isAuthorizedCron } from "@/lib/cron-auth";
@@ -155,6 +156,16 @@ export async function GET(req: NextRequest) {
         body: designer ? body : `${body} · UNASSIGNED`,
         action_url: "/admin/orders",
       });
+
+      // WhatsApp only when it needs the owner now: nearly late, late, or
+      // nobody has picked it up. The early warning stays in the portal.
+      if (stage !== "warning" || !designer) {
+        await alertOwner({
+          title: `${stage === "overdue" ? "LATE" : "Due soon"} ${order.order_number}`,
+          lines: [body, designer ? `Designer: ${designer.full_name ?? "assigned"}` : "NOT ASSIGNED"],
+          path: `/admin/orders/${order.id}`,
+        });
+      }
 
       notified.push(`${order.order_number}:${stage}`);
     }

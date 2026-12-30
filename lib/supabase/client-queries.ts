@@ -265,7 +265,7 @@ export async function getClientInvoices(clientId: string) {
       `
       id, invoice_number, amount, currency, status, notes,
       payoneer_ref, payoneer_checkout_url, pdf_url, paid_at, created_at,
-      orders ( id, order_number, service_tiers ( label ) )
+      orders ( id, order_number, design_name, service_tiers ( label ) )
     `
     )
     .eq("client_id", clientId)

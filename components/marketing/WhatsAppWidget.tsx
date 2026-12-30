@@ -31,7 +31,7 @@ export function WhatsAppWidget() {
                 </div>
                 <div>
                   <p className="text-sm font-bold text-white">genxdigitizing</p>
-                  <p className="text-[11px] text-white/80">Typically replies within 5 minutes</p>
+                  <p className="text-[12px] text-white/80">Typically replies within 1 hour</p>
                 </div>
               </div>
               <button
@@ -50,7 +50,7 @@ export function WhatsAppWidget() {
                   <Glyph e="👋" /> Get a free quote on WhatsApp!
                 </p>
                 <p className="mt-1 text-[12px] text-[var(--txt2)]">
-                  Share your design — we reply with pricing in minutes.
+                  Share your design and we reply with a price within 1 hour.
                 </p>
               </div>
 
@@ -88,9 +88,9 @@ export function WhatsAppWidget() {
       {!open && (
         <div
           data-anim="fade"
-          className="pointer-events-none absolute bottom-0 right-14 rounded-xl border border-[var(--border)] bg-white px-3 py-2 shadow-lg sm:right-16"
+          className="pointer-events-none absolute bottom-0 right-14 hidden rounded-xl border border-[var(--border)] bg-white px-3 py-2 shadow-lg sm:right-16 sm:block"
         >
-          <p className="whitespace-nowrap text-[11px] font-semibold text-[var(--txt)]">
+          <p className="whitespace-nowrap text-[12px] font-semibold text-[var(--txt)]">
             <Glyph e="💬" /> Get Free Quote
           </p>
         </div>

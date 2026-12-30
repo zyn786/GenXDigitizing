@@ -790,7 +790,7 @@ export async function emailWelcome(params: {
     </div>
 
     <p style="margin-top:16px;color:#64748B;font-size:13px;text-align:center;">
-      Questions? Reply to this email or reach us at <a href="mailto:support@genxdigitizing.com" style="color:#2563EB;">support@genxdigitizing.com</a> — we respond within minutes during business hours.
+      Questions? Reply to this email or reach us at <a href="mailto:support@genxdigitizing.com" style="color:#2563EB;">support@genxdigitizing.com</a> — we reply within 1 hour during business hours.
     </p>
   `,
     "Welcome to GenXdigitizing"

@@ -255,14 +255,7 @@ export function SubscribePlans() {
       }
       // Show pending state immediately
       if (data.subscription) setCurrentSub(data.subscription);
-      router.refresh();
-      // Redirect to payment link if available, otherwise show toast
-      if (data.paymentLink) {
-        toast.success("Redirecting to payment...");
-        window.open(data.paymentLink, "_blank");
-      } else {
-        toast.success("Plan requested! Admin will send payment link within 1 hour.");
-      }
+      router.push(data.invoiceId ? `/client/invoices?pay=${data.invoiceId}` : "/client/invoices");
     } catch {
       toast.error("Network error");
     } finally {
@@ -707,12 +700,13 @@ export function SubscribePlans() {
                   inv.notes?.toLowerCase().includes("subscription") &&
                   (inv.status === "pending" || inv.status === "paid")
               );
-              const linkSent = !!subInv?.payoneer_checkout_url;
+              // Payable as soon as the invoice exists. No waiting for a link.
+              const linkSent = !!subInv;
               const paymentConfirmed = subInv?.status === "paid";
               const currentStepIdx = linkSent && paymentConfirmed ? 3 : linkSent ? 2 : 1;
               const steps = [
                 { icon: "✓", label: "Requested", done: true },
-                { icon: linkSent ? "✓" : "●", label: "Payment Link", done: linkSent },
+                { icon: linkSent ? "✓" : "●", label: "Invoice", done: linkSent },
                 {
                   icon: paymentConfirmed ? "✓" : linkSent ? "●" : "○",
                   label: "Payment",
@@ -749,17 +743,15 @@ export function SubscribePlans() {
                   </div>
                   <p className="mb-2 text-center text-[11px]" style={{ color: "var(--txt3)" }}>
                     {!linkSent
-                      ? "Our team reviews subscriptions within 1 business hour."
+                      ? "Your invoice is being prepared."
                       : !paymentConfirmed
-                        ? "Payment link sent! Complete payment to activate your plan."
+                        ? "Pay this invoice to activate your plan."
                         : "Payment confirmed! Your plan will be activated shortly."}
                   </p>
-                  {linkSent && !paymentConfirmed && subInv?.payoneer_checkout_url && (
+                  {linkSent && !paymentConfirmed && (
                     <div className="text-center">
                       <a
-                        href={subInv.payoneer_checkout_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={`/client/invoices?pay=${subInv.id}`}
                         className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-[12px] font-bold text-white no-underline transition-all active:scale-[0.98]"
                         style={{ background: "#2563EB" }}
                       >
@@ -1033,15 +1025,9 @@ export function SubscribePlans() {
                       });
                       if (res.ok) {
                         const data = await res.json();
-                        if (data.paymentLink) {
-                          toast.success("Redirecting to payment...");
-                          window.open(data.paymentLink, "_blank");
-                        } else {
-                          toast.success(
-                            `${pkg.count} extra credits requested! Admin will send payment link.`
-                          );
-                        }
-                        router.refresh();
+                        router.push(
+                          data.invoiceId ? `/client/invoices?pay=${data.invoiceId}` : "/client/invoices"
+                        );
                       } else {
                         const d = await res.json();
                         toast.error(d.error || "Failed");

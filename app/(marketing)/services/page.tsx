@@ -4,6 +4,10 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { ServiceSchema, BreadcrumbSchema } from "@/components/shared/StructuredData";
 import { ServicesContent } from "./ServicesContent";
 
+// Tier prices are admin-editable in /admin/pricing; revalidate so edits
+// reach the public page without a redeploy.
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   alternates: { canonical: "/services" },
   title: "Services — Embroidery Digitizing, Vector Art & Custom Patches",
