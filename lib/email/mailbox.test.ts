@@ -153,6 +153,22 @@ describe("loadMailbox", () => {
     expect(box).toMatchObject({ error: null, total: 1, unread: 1, sorted: false });
   });
 
+  it("reads the HTML only of emails that have no text", async () => {
+    const row = { thread_id: "t1", from_email: "dana@shop.com", received_at: "2026-12-30" };
+    const { db, calls } = fakeDb({
+      email_thread_summary: [{ thread_id: "t1", last_at: "2026-12-30", unread_count: 0 }],
+      received_emails: [
+        { ...row, id: "a", body_text: "Plain", body_html: "<p>Not read</p>" },
+        { ...row, id: "b", body_text: " ", body_html: "<p>From HTML</p>" },
+      ],
+    });
+    const { conversations } = await loadMailbox(db, { box: "inbox" });
+    expect(conversations[0].messages.map((m) => m.excerpt)).toEqual(["Plain", "From HTML"]);
+    const selects = calls.filter((c) => c[0] === "received_emails" && c[1] === "select");
+    expect(selects[0][2]).not.toContain("body_html");
+    expect(calls).toContainEqual(["received_emails", "in", "id", ["b"]]);
+  });
+
   it("reports a failed read", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { db } = fakeDb({});
