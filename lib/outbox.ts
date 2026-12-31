@@ -210,6 +210,8 @@ export interface EnqueueResult {
   /** True when the row already existed — not an error. */
   duplicate: boolean;
   error?: string;
+  /** The queue table does not exist in this database. */
+  missing?: boolean;
 }
 
 /**
@@ -239,7 +241,13 @@ export async function enqueue(db: AnyClient, input: EnqueueInput): Promise<Enque
 
     if (error) {
       console.error("[outbox] enqueue failed:", input.eventType, error.message ?? error);
-      return { ok: false, duplicate: false, error: error.message ?? String(error) };
+      return {
+        ok: false,
+        duplicate: false,
+        error: error.message ?? String(error),
+        // PostgREST and Postgres each have a code for "no such table".
+        missing: error.code === "PGRST205" || error.code === "42P01",
+      };
     }
 
     // ignoreDuplicates returns no row when the key already existed.
@@ -344,7 +352,28 @@ export async function enqueueAndDeliver(
   deps: Pick<OutboxDeps, "send" | "now" | "random">
 ): Promise<EnqueueResult> {
   const result = await enqueue(db, input);
-  if (!result.ok) return result;
+  if (!result.ok) {
+    if (!result.missing) return result;
+    // Migration 065 has not been run, so there is no queue. Send it once now:
+    // without retries, but a customer who is waiting must not go unnoticed.
+    try {
+      const sent = await deps.send({
+        id: "",
+        event_key: input.eventKey,
+        event_type: input.eventType,
+        channel: input.channel,
+        recipient: input.recipient,
+        payload: input.payload,
+        attempts: 1,
+        max_attempts: 1,
+      });
+      if (sent.ok) return { ok: true, duplicate: false };
+      console.error("[outbox] direct send failed:", input.eventType, sent.error);
+    } catch (err: any) {
+      console.error("[outbox] direct send threw:", input.eventType, err?.message ?? err);
+    }
+    return result;
+  }
 
   try {
     await processOutbox(db, { ...deps, limit: 3 });

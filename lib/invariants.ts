@@ -139,11 +139,16 @@ export async function runInvariantChecks(
       return h !== null && h < 0;
     });
     const unescalated = overdue.filter((o) => {
+      // From the second day the reminder is daily (api/cron/sla-check).
+      const repeat =
+        (hoursUntil(o.sla_deadline) ?? 0) < -24
+          ? Math.max(24, escalationRepeatHours)
+          : escalationRepeatHours;
       const escalated = recentNotifs.some(
         (n) =>
           /^SLA (Warning|Urgent|OVERDUE)/.test(n.title ?? "") &&
           (n.title ?? "").includes(o.order_number) &&
-          new Date(n.created_at).getTime() > Date.now() - escalationRepeatHours * 3_600_000
+          new Date(n.created_at).getTime() > Date.now() - repeat * 3_600_000
       );
       return !escalated;
     });
@@ -155,7 +160,7 @@ export async function runInvariantChecks(
       severity: "critical",
       ok: unescalated.length === 0,
       count: unescalated.length,
-      detail: `${overdue.length} open order(s) past deadline; ${unescalated.length} with no escalation in the last ${escalationRepeatHours}h.`,
+      detail: `${overdue.length} open order(s) past deadline; ${unescalated.length} with no escalation when it was due.`,
       samples: sample(unescalated, (o) => {
         const h = hoursUntil(o.sla_deadline);
         return `${o.order_number} — ${Math.abs(h ?? 0).toFixed(1)}h overdue (${o.status}${o.designer_id ? "" : ", UNASSIGNED"})`;
