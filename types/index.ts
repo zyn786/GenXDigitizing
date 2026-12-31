@@ -389,7 +389,6 @@ export type {
   CouponRedemption,
   CouponContext,
   CouponValidationResult,
-  CouponOffer,
   CouponSubmitData,
 } from "@/types/coupon";
 

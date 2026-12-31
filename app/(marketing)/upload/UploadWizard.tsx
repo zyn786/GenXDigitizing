@@ -31,7 +31,6 @@ import {
   Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { TieredPricingTable } from "@/components/marketing/TieredPricingTable";
 
 /* ── Constants ─────────────────────────────────────── */
 const FORMATS = ["DST", "PES", "EMB", "EXP", "JEF", "Any"] as const;
@@ -1187,11 +1186,6 @@ export function UploadWizard() {
           </div>
         </div>
 
-        {/* Pricing */}
-        <div>
-          <TieredPricingTable fileCount={files.length} />
-        </div>
-
         {/* Order recap */}
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-4">
           <h3 className="mb-3 flex items-center gap-1.5 font-syne text-[12px] font-bold text-[var(--txt)] sm:text-[13px]">
@@ -1234,14 +1228,17 @@ export function UploadWizard() {
               </span>
             </div>
             <div className="grid grid-cols-2 gap-1 text-[12px] text-[var(--txt2)]">
-              {["Volume pricing", "Account manager", "Priority queue", "Monthly billing"].map(
-                (t) => (
-                  <span key={t} className="flex items-center gap-1">
-                    <Check size={9} className="text-[#2563EB]" />
-                    {t}
-                  </span>
-                )
-              )}
+              {[
+                "Quotes for large orders",
+                "Account manager",
+                "Priority queue",
+                "Monthly billing",
+              ].map((t) => (
+                <span key={t} className="flex items-center gap-1">
+                  <Check size={9} className="text-[#2563EB]" />
+                  {t}
+                </span>
+              ))}
             </div>
           </div>
         )}

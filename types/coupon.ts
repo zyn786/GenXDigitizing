@@ -51,16 +51,6 @@ export interface CouponValidationResult {
   error?: string;
 }
 
-export interface CouponOffer {
-  id: string;
-  title: string;
-  description: string;
-  discountLabel: string;
-  type: "first_order" | "bulk" | "rush" | "subscribe" | "time_urgent";
-  isAutoApplied: boolean;
-  couponCode?: string;
-}
-
 // For the upload API payload extension
 export interface CouponSubmitData {
   coupon_code?: string;

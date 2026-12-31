@@ -1135,13 +1135,9 @@ function PricingSection({ tiers }: { tiers: Record<string, { size: string; price
         </div>
         <div className="mt-7 text-center">
           <p className="text-sm text-[var(--txt2)]">
-            Bulk orders?{" "}
-            <Link href="/pricing" className="font-semibold text-[#2563EB] hover:underline">
-              See volume discounts
-            </Link>{" "}
-            · Enterprise?{" "}
+            Many designs at once?{" "}
             <Link href="/contact" className="font-semibold text-[#2563EB] hover:underline">
-              Contact sales
+              Ask for a quote
             </Link>
           </p>
         </div>
