@@ -13,6 +13,7 @@ import {
   SearchBox,
   Tag,
 } from "@/components/portals/ListTools";
+import { BodySkeleton } from "@/components/portals/PageSkeleton";
 import { cn, formatDate } from "@/lib/utils";
 import { PostForm, type PostRow } from "./PostForm";
 
@@ -89,20 +90,16 @@ export default function AdminBlogClient() {
     setBusy(null);
   }
 
-  if (state !== "ready") {
+  if (state === "loading") return <BodySkeleton path="/admin/blog" />;
+
+  if (state === "failed") {
     return (
       <div className="portal-content">
-        {state === "loading" ? (
-          <p role="status" className="py-16 text-center text-sm text-[var(--txt2)]">
-            Loading posts…
-          </p>
-        ) : (
-          <EmptyNote title="The posts did not load">
-            <button type="button" onClick={load} className={BTN}>
-              Try again
-            </button>
-          </EmptyNote>
-        )}
+        <EmptyNote title="The posts did not load">
+          <button type="button" onClick={load} className={BTN}>
+            Try again
+          </button>
+        </EmptyNote>
       </div>
     );
   }

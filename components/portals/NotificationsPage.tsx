@@ -7,6 +7,7 @@ import { useNotificationContext } from "@/hooks/NotificationProvider";
 import { cn, formatRelative } from "@/lib/utils";
 import { notificationHref } from "@/lib/navigation";
 import { dayLabel, groupNotices, noticeText, type Notice } from "@/lib/notification-view";
+import { BodySkeleton } from "@/components/portals/PageSkeleton";
 import { BTN, EmptyNote, FilterTabs } from "@/components/portals/ListTools";
 import type { NotifType } from "@/types";
 
@@ -55,13 +56,7 @@ export function NotificationsPage({
     }
   }
 
-  if (loading) {
-    return (
-      <p role="status" className="px-4 py-16 text-center text-sm text-[var(--txt2)]">
-        Loading notifications…
-      </p>
-    );
-  }
+  if (loading) return <BodySkeleton path="/admin/notifications" />;
 
   return (
     <div className="portal-content">

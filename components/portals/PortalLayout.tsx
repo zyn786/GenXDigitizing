@@ -7,29 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadSignedIn } from "@/lib/supabase/get-user";
 import { Sidebar } from "@/components/portals/Sidebar";
 import { PortalProviders } from "@/components/portals/PortalClientWrapper";
-import {
-  Skeleton,
-  SkeletonPageHeader,
-  SkeletonStatRow,
-  SkeletonContentBlock,
-} from "@/components/ui/Skeleton";
-
-function PortalContentSkeleton() {
-  return (
-    <div className="flex flex-1 flex-col overflow-hidden">
-      {/* Topbar placeholder */}
-      <div className="flex h-12 flex-shrink-0 items-center border-b border-[var(--border)] bg-[var(--surface)] px-4 sm:h-14 sm:px-6">
-        <Skeleton className="h-[18px] w-32 rounded-md sm:w-40" />
-      </div>
-      {/* Content */}
-      <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-        <SkeletonPageHeader />
-        <SkeletonStatRow count={4} />
-        <SkeletonContentBlock height={200} />
-      </div>
-    </div>
-  );
-}
+import { PageSkeleton } from "@/components/portals/PageSkeleton";
 
 type Role = "admin" | "crm" | "client" | "designer";
 
@@ -138,7 +116,7 @@ export async function PortalLayout({ children, requiredRole }: PortalLayoutProps
           </Suspense>
         </div>
         <main className="portal-main">
-          <Suspense fallback={<PortalContentSkeleton />}>{children}</Suspense>
+          <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
         </main>
       </div>
     </PortalProviders>
