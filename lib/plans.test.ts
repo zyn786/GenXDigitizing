@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { PLAN_CONFIG, getCreditCost } from "./plans";
+import { loadPlanPrices } from "./plan-prices";
+import { PLAN_CONFIG, getCreditCost, planPricesFrom } from "./plans";
 
 /**
  * `service_tiers.credit_cost` existed only in application code until migration
@@ -37,5 +38,32 @@ describe("getCreditCost", () => {
     const cost = getCreditCost("plan-that-no-longer-exists", true);
     expect(Number.isFinite(cost)).toBe(true);
     expect(cost).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("plan prices", () => {
+  it("uses the saved price, and the built-in one where it is missing or unusable", () => {
+    const prices = planPricesFrom([
+      { key: "plan_starter_price", value: "49" },
+      { key: "plan_pro_max_price", value: "450" },
+      { key: "plan_pro_price", value: "0" },
+      { key: "plan_business_price", value: "abc" },
+    ]);
+    expect(prices).toEqual({
+      starter: 49,
+      business: PLAN_CONFIG.business.price,
+      pro: PLAN_CONFIG.pro.price,
+      pro_max: 450,
+    });
+    expect(planPricesFrom(null).starter).toBe(PLAN_CONFIG.starter.price);
+  });
+
+  it("refuses to guess when the prices cannot be read", async () => {
+    const db = {
+      from: () => ({
+        select: () => ({ in: async () => ({ data: null, error: { message: "x" } }) }),
+      }),
+    };
+    await expect(loadPlanPrices(db)).rejects.toThrow("plan prices");
   });
 });

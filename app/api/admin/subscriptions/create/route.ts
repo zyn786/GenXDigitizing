@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { PLAN_CONFIG } from "@/lib/plans";
+import { loadPlanPrices } from "@/lib/plan-prices";
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid email or plan" }, { status: 400 });
 
     const admin = createAdminClient();
-    const config = PLAN_CONFIG[plan];
+    const config = { ...PLAN_CONFIG[plan], price: (await loadPlanPrices(admin))[plan] };
 
     // Find client by user email
     const { data: clientUser } = await admin.from("users").select("id").eq("email", email).single();

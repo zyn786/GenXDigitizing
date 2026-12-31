@@ -33,13 +33,13 @@ const PLAN_META: Record<string, { desc: string; popular: boolean; cta: string }>
   pro_max: { desc: "For large-scale production & agencies.", popular: false, cta: "Go Pro Max" },
 };
 
-function buildPlans() {
+function buildPlans(prices: Record<string, number>) {
   return Object.entries(PLAN_CONFIG).map(([id, cfg]) => ({
     id,
     name: cfg.label,
     emoji: cfg.emoji,
     designs: `${cfg.designs} Basic Designs / Month`,
-    price: cfg.price,
+    price: prices[id],
     desc: PLAN_META[id]?.desc ?? "",
     popular: PLAN_META[id]?.popular ?? false,
     features: cfg.features,
@@ -68,7 +68,13 @@ const FAQS = [
 ];
 
 /* ── Component ──────────────────────────────────── */
-export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?: number }) {
+export function SubscribeContent({
+  activeSubscribers = 0,
+  prices,
+}: {
+  activeSubscribers?: number;
+  prices: Record<string, number>;
+}) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
@@ -79,27 +85,6 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
       setIsLoggedIn(!!user);
       setAuthChecked(true);
     });
-    // Load plan price overrides from platform_settings
-    supabase
-      .from("platform_settings")
-      .select("key, value")
-      .in("key", [
-        "plan_starter_price",
-        "plan_business_price",
-        "plan_pro_price",
-        "plan_pro_max_price",
-      ])
-      .then(({ data: settings }) => {
-        if (settings?.length) {
-          for (const row of settings as any[]) {
-            const plan = row.key.replace("plan_", "").replace("_price", "");
-            const val = parseInt(row.value);
-            if (plan && !isNaN(val) && val > 0 && PLAN_CONFIG[plan]) {
-              PLAN_CONFIG[plan].price = val;
-            }
-          }
-        }
-      });
   }, []);
 
   function getPlanHref(planId: string): string {
@@ -198,7 +183,7 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
           All plans include free format conversions, free minor edits, and rollover credits
         </p>
         <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {buildPlans().map((plan, i) => {
+          {buildPlans(prices).map((plan, i) => {
             const perDesign = (plan.price / (parseInt(String(plan.designs)) || 1)).toFixed(2);
             return (
               <div

@@ -88,6 +88,26 @@ export const PLAN_CONFIG: Record<string, PlanConfig> = {
   },
 };
 
+/** Subscription statuses that still count as the customer's current plan. */
+export const LIVE_SUB_STATUSES = ["active", "pending", "cancellation_requested"];
+
+const priceKey = (plan: string) => `plan_${plan}_price`;
+
+/** The `platform_settings` keys that hold the prices set on the admin Plans page. */
+export const PLAN_PRICE_KEYS = Object.keys(PLAN_CONFIG).map(priceKey);
+
+/** Monthly price per plan: the saved one where there is one, else the built-in one. */
+export function planPricesFrom(
+  rows: { key: string; value: string }[] | null | undefined
+): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(PLAN_CONFIG).map(([plan, config]) => {
+      const saved = Number(rows?.find((r) => r.key === priceKey(plan))?.value);
+      return [plan, saved > 0 && Number.isFinite(saved) ? saved : config.price];
+    })
+  );
+}
+
 /** Get plan display price as formatted string. */
 export function getPlanPrice(plan: string): string {
   const config = PLAN_CONFIG[plan];

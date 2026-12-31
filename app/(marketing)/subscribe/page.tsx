@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { BreadcrumbSchema } from "@/components/shared/StructuredData";
 import { createAdminClient } from "@/lib/supabase/server";
+import { loadPlanPrices } from "@/lib/plan-prices";
+import { planPricesFrom } from "@/lib/plans";
 import { SubscribeContent } from "./SubscribeContent";
 
 // Live subscriber count must not be frozen at build time.
@@ -23,6 +25,16 @@ async function getActiveSubscriberCount() {
   }
 }
 
+async function getPrices() {
+  // Fail soft for the same reason. Checkout reads the saved price again.
+  try {
+    return await loadPlanPrices(createAdminClient());
+  } catch (e) {
+    console.error("[subscribe]", e);
+    return planPricesFrom(null);
+  }
+}
+
 export const metadata: Metadata = {
   alternates: { canonical: "/subscribe" },
   title: "Professional Digitizing, Fixed Monthly Price — genxdigitizing",
@@ -31,7 +43,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SubscribePage() {
-  const activeSubscribers = await getActiveSubscriberCount();
+  const [activeSubscribers, prices] = await Promise.all([getActiveSubscriberCount(), getPrices()]);
 
   return (
     <>
@@ -41,7 +53,7 @@ export default async function SubscribePage() {
           { name: "Subscribe", url: "/subscribe" },
         ]}
       />
-      <SubscribeContent activeSubscribers={activeSubscribers} />
+      <SubscribeContent activeSubscribers={activeSubscribers} prices={prices} />
     </>
   );
 }

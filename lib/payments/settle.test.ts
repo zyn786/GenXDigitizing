@@ -53,6 +53,7 @@ const {
   completePayPalOrder,
   creditsFromNotes,
   planFromNotes,
+  planPriceFromNotes,
   settleInvoice,
   settlePayPalCapture,
   refundInvoice,
@@ -163,6 +164,23 @@ describe("settleInvoice", () => {
     ];
     await settleInvoice(db, { invoiceId: "i1", method: "paypal", reference: "C" });
     expect(tables.client_subscriptions.map((s) => s.status)).toEqual(["active", "cancelled"]);
+  });
+
+  it("starts a plan sold at a price the admin set, but not one paid short", async () => {
+    for (const [amount, status] of [
+      [49, "active"],
+      [48, "pending"],
+    ]) {
+      const notes = "Subscription: starter plan (10 designs/mo) — $49/month\nReported: $1/month";
+      tables.invoices = [invoice({ orders: null, amount, notes })];
+      tables.client_subscriptions = [
+        { id: "s1", client_id: "c1", plan: "starter", status: "pending" },
+      ];
+      await settleInvoice(db, { invoiceId: "i1", method: "bank" });
+      expect(tables.client_subscriptions[0].status).toBe(status);
+    }
+    expect(planPriceFromNotes("Subscription: starter plan (10 designs/mo)")).toBe(59);
+    expect(planPriceFromNotes("Subscription: starter plan\n$1/month")).toBe(59);
   });
 
   it("holds the receipt of an unfinished order until its files are ready", async () => {

@@ -4,6 +4,8 @@
  * All functions use the standard server client (RLS enforced).
  */
 import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { loadPlanPrices } from "@/lib/plan-prices";
+import { LIVE_SUB_STATUSES } from "@/lib/plans";
 import { getDesignerTurnaroundHours } from "@/lib/supabase/admin-queries";
 import {
   extractS3Key,
@@ -398,4 +400,53 @@ export async function getDesignerMessages(userId: string) {
     .order("created_at", { ascending: true })
     .limit(200);
   return data ?? [];
+}
+
+/**
+ * Everything the Plans page shows. Throws when a read fails: an empty answer
+ * would offer "Choose Your Plan" to someone who already pays for one.
+ */
+export async function getClientPlans(clientId: string) {
+  const supabase = createAdminClient();
+  const must = <T>({ data, error }: { data: T; error: any }): T => {
+    if (error) throw new Error(`[getClientPlans] ${error.message}`);
+    return data;
+  };
+  const [client, subs, invoices, prices] = await Promise.all([
+    supabase.from("clients").select("id, credit_balance").eq("id", clientId).single().then(must),
+    supabase
+      .from("client_subscriptions")
+      .select("*")
+      .eq("client_id", clientId)
+      .order("created_at", { ascending: false })
+      .limit(50)
+      .then(must),
+    supabase
+      .from("invoices")
+      .select("id, client_id, invoice_number, amount, status, notes, created_at")
+      .eq("client_id", clientId)
+      .order("created_at", { ascending: false })
+      .limit(20)
+      .then(must),
+    loadPlanPrices(supabase),
+  ]);
+  const sub = subs?.find((s: any) => LIVE_SUB_STATUSES.includes(s.status)) ?? null;
+  // Only an active plan shows how many orders it covered.
+  const orders =
+    sub?.status === "active"
+      ? await supabase
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .eq("client_id", clientId)
+          .gte("created_at", sub.current_period_start)
+      : null;
+  if (orders?.error) console.error("[getClientPlans] order count:", orders.error.message);
+  return {
+    profile: client,
+    subscription: sub,
+    history: (subs ?? []).slice(0, 20),
+    invoices: invoices ?? [],
+    orderCount: orders?.count ?? 0,
+    prices,
+  };
 }
