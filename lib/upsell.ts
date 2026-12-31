@@ -18,9 +18,13 @@ export interface PlanOption {
 
 /**
  * The plan that makes `designs` standard designs a month cheapest, or null when
- * paying per design costs the same or less.
+ * paying per design costs the same or less. `prices` holds the saved plan prices.
  */
-export function bestPlan(designs: number, unitPrice: number): PlanOption | null {
+export function bestPlan(
+  designs: number,
+  unitPrice: number,
+  prices: Record<string, number> = {}
+): PlanOption | null {
   const n = Math.max(0, Math.floor(designs));
   if (!n || !(unitPrice > 0)) return null;
   const payAsYouGo = n * unitPrice;
@@ -28,7 +32,7 @@ export function bestPlan(designs: number, unitPrice: number): PlanOption | null 
   let best: PlanOption | null = null;
   for (const [id, plan] of Object.entries(PLAN_CONFIG)) {
     const extra = Math.max(0, n - plan.designs);
-    const monthlyCost = plan.price + extra * unitPrice;
+    const monthlyCost = (prices[id] ?? plan.price) + extra * unitPrice;
     if (monthlyCost < payAsYouGo && (!best || monthlyCost < best.monthlyCost)) {
       best = {
         id,

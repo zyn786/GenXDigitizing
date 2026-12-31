@@ -1,260 +1,75 @@
 // @ts-nocheck
 "use client";
-import { formatCurrency } from "@/lib/utils";
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { readReorder } from "@/lib/upsell";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
-import { CheckCircle, ArrowRight, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useCoupon } from "@/hooks/use-coupon";
-import { CouponInput } from "@/components/marketing/CouponInput";
+import { BTN } from "@/components/portals/ListTools";
+import { cn } from "@/lib/utils";
 import { QuickOrder } from "./QuickOrder";
-import { Step1Tier } from "./Step1Tier";
-import { Step2Turnaround } from "./Step2Turnaround";
-import { Step3Upload } from "./Step3Upload";
-import { Step4Confirm } from "./Step4Confirm";
+import { StepArtwork, StepConfirm, StepDesign, type Draft } from "./OrderSteps";
 
-const txt = "var(--txt)",
-  txt2 = "var(--txt2)",
-  txt3 = "var(--txt3)";
-const GREEN = {
-  bg: "#10B981",
-  bgSoft: "rgba(16,185,129,0.08)",
-  border: "rgba(16,185,129,0.25)",
-  icon: "#059669",
-  text: "#047857",
-};
-const PURPLE = { bg: "#3B82F6", bgSoft: "rgba(59,130,246,0.08)", icon: "#2563EB", text: "#1D4ED8" };
-const TURNS = [
-  { id: "standard", label: "Standard", time: "24h", icon: "🕐" },
-  { id: "rush", label: "Rush", time: "6h", icon: "⚡" },
-  { id: "urgent", label: "Urgent", time: "3h", icon: "🔥" },
-];
+const STEPS = ["Design", "Artwork", "Check"];
 
-// Deadline rule lives in lib/sla so this file, QuickOrder and the CRM path agree.
-
-function DoneScreen({
-  done,
-  totalPrice,
-  qty,
-  sel,
-  serviceName,
-  selTurn,
-  router,
-  setDone,
-  setStep,
-  setSel,
-  setFiles,
-  setNotes,
-  setDesignName,
-  setW,
-  setH,
-  setCol,
-  setQuantity,
-  setStitchCount,
-  setInstructions,
-}: any) {
-  return (
-    <div
-      className="portal-content flex items-center justify-center p-4"
-      style={{ background: "var(--bg)" }}
-    >
-      <div
-        className="w-full max-w-[420px] rounded-xl border p-6 text-center sm:p-8"
-        style={{ background: "var(--surface)", borderColor: GREEN.border }}
-      >
-        <div
-          className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl"
-          style={{ background: GREEN.bgSoft }}
-        >
-          <CheckCircle size={28} style={{ color: GREEN.icon }} />
-        </div>
-        <h2 className="mb-2 font-syne text-xl font-bold" style={{ color: GREEN.text }}>
-          Order Placed!
-        </h2>
-        <p className="mb-4 text-[13px] leading-relaxed" style={{ color: txt2 }}>
-          <strong className="font-mono text-base" style={{ color: PURPLE.text }}>
-            {done.order_number}
-          </strong>
-          <br />
-          submitted — our team is on it.
-        </p>
-        <div
-          className="mb-4 rounded-xl p-3 text-left"
-          style={{ background: "var(--elevated)", border: "1px solid var(--border)" }}
-        >
-          <Row k="Service" v={serviceName} />
-          <Row
-            k="Price"
-            v={formatCurrency(totalPrice) + (qty > 1 ? " (" + qty + "x)" : "")}
-            c={GREEN.text}
-          />
-          <Row k="Turnaround" v={selTurn?.icon + " " + selTurn?.label} />
-          <Row k="Revisions" v="FREE" />
-          <Row k="Conversions" v="FREE" />
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => router.push("/client/my-orders")}
-            className="flex-1 cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white"
-            style={{ background: PURPLE.bg }}
-          >
-            My Orders
-          </button>
-          <button
-            onClick={() => {
-              setDone(null);
-              setStep(1);
-              setSel(null);
-              setFiles([]);
-              setNotes("");
-              setDesignName("");
-              setW("");
-              setH("");
-              setCol("");
-              setQuantity("1");
-              setStitchCount("");
-              setInstructions("");
-            }}
-            className="flex-1 cursor-pointer rounded-xl border py-2.5 text-[13px] font-medium"
-            style={{ background: "var(--elevated)", color: txt2, borderColor: "var(--border2)" }}
-          >
-            New Order
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Row({ k, v, c }: { k: string; v: string; c?: string }) {
-  return (
-    <div
-      className="flex justify-between py-1.5 text-[13px]"
-      style={{ borderBottom: "1px solid var(--border)" }}
-    >
-      <span style={{ color: "var(--txt3)" }}>{k}</span>
-      <span className="font-bold" style={{ color: c || "var(--txt)" }}>
-        {v}
-      </span>
-    </div>
-  );
-}
-
-export function NewOrderWizard({ tiers, clientId, userId }: any) {
-  const router = useRouter();
-  const supabase = createClient();
-  const [step, setStep] = useState(1);
+/** Customers with a plan order on one page and pay with credits. Everyone else gets the steps. */
+export function NewOrderWizard({ tiers, subscription, creditBalance, planPrices }: any) {
   // Arriving from "Use this artwork again" on a delivered order.
   const reorder = readReorder(useSearchParams());
   const reorderNote = reorder.from ? `Same artwork as order ${reorder.from}.` : "";
-  const [sel, setSel] = useState<any>(null);
-  const [turn, setTurn] = useState("standard");
-  const [fmt, setFmt] = useState("DST");
-  const [extras, setExtras] = useState<any[]>([]);
-  const [designName, setDesignName] = useState(reorder.designName);
-  const [notes, setNotes] = useState(reorderNote);
-  const [w, setW] = useState("");
-  const [h, setH] = useState("");
-  const [col, setCol] = useState("");
-  const [files, setFiles] = useState<any[]>([]);
-  const fileRef = useRef<any>(null);
+  // The service they asked for comes first. They still choose the size.
+  const sorted = [...tiers].sort(
+    (a, b) => Number(b.category === reorder.category) - Number(a.category === reorder.category)
+  );
+  const shared = { tiers: sorted, designName: reorder.designName, notes: reorderNote };
+  return subscription ? (
+    <QuickOrder {...shared} subscription={subscription} creditBalance={creditBalance} />
+  ) : (
+    <OrderSteps {...shared} planPrices={planPrices} />
+  );
+}
+
+function OrderSteps({ tiers, designName: firstName, notes: firstNotes, planPrices }: any) {
+  const router = useRouter();
+  const [step, setStep] = useState(1);
+  const [draft, setDraft] = useState<Draft>({
+    tier: null,
+    designName: firstName,
+    files: [],
+    width: "",
+    height: "",
+    notes: firstNotes,
+    turn: "standard",
+    format: "DST",
+    extras: [],
+    quantity: "1",
+    stitchCount: "",
+    colors: "",
+    instructions: "",
+  });
+  const set = (change: Partial<Draft>) => setDraft((d) => ({ ...d, ...change }));
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<any>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
   // Stable per submission, cleared once the order exists, so a double-click or a
   // retry after a dropped connection reuses the same order instead of creating two.
   const idemKeyRef = useRef<string | null>(null);
-  const [stitchCount, setStitchCount] = useState("");
-  const [quantity, setQuantity] = useState("1");
-  const [instructions, setInstructions] = useState("");
-  const [subscription, setSubscription] = useState<any>(null);
-  const [creditBalance, setCreditBalance] = useState(0);
+  const coupon = useCoupon(1);
+  const { appliedCoupon, visitorId } = coupon;
+  const top = useRef<HTMLDivElement>(null);
 
-  // Coupon
-  const {
-    couponCode,
-    setCouponCode,
-    appliedCoupon,
-    discount,
-    isApplying,
-    error: couponError,
-    applyCoupon,
-    removeCoupon,
-    visitorId,
-  } = useCoupon(1);
-
-  // Load subscription
   useEffect(() => {
-    (async () => {
-      try {
-        if (!clientId) return;
-        // Same query shape the order API uses (newest active), so the wizard
-        // and the server agree on which plan pays for the order.
-        const { data: subs } = await supabase
-          .from("client_subscriptions")
-          .select("*")
-          .eq("client_id", clientId)
-          .eq("status", "active")
-          .order("created_at", { ascending: false })
-          .limit(1);
-        setSubscription(subs?.[0] ?? null);
-        const { data: c } = await supabase
-          .from("clients")
-          .select("credit_balance")
-          .eq("id", clientId)
-          .single();
-        setCreditBalance(c?.credit_balance || 0);
-      } catch {
-        // Non-fatal: subscription state just stays unset.
-      }
-    })();
-  }, []);
+    top.current?.scrollTo({ top: 0, behavior: "instant" });
+  }, [step]);
 
-  // Smart routing: subscribers get QuickOrder
-  if (subscription) {
-    return (
-      <QuickOrder
-        tiers={tiers}
-        clientId={clientId}
-        userId={userId}
-        subscription={subscription}
-        creditBalance={creditBalance}
-        reorder={reorder}
-        reorderNote={reorderNote}
-      />
-    );
-  }
-
-  const catLabel = sel
-    ? sel.category === "digitizing"
-      ? "Embroidery Digitizing"
-      : sel.category === "vector"
-        ? "Vector Redraw"
-        : sel.category === "sewout"
-          ? "Patch Design"
-          : ""
-    : "";
-  const serviceName = catLabel && sel ? catLabel + " — " + sel.label : sel?.label || "";
-
-  const grouped: any = {};
-  // The service they asked for comes first. They still choose the tier.
-  if (reorder.category) grouped[reorder.category] = [];
-  for (const t of tiers) {
-    grouped[t.category] = grouped[t.category] || [];
-    grouped[t.category].push(t);
-  }
-  if (reorder.category && !grouped[reorder.category].length) delete grouped[reorder.category];
-  const isBig = sel?.is_big_design;
-  const selTurn = (TURNS || []).find((t) => t.id === turn) || TURNS[0];
-  const qty = parseInt(quantity) || 1;
+  const { tier: sel, designName, files, width: w, height: h } = draft;
+  const qty = Math.max(1, parseInt(draft.quantity) || 1);
   const totalPrice = Number(sel?.price || 0) * qty;
 
   async function placeOrder() {
     if (!sel) {
-      toast.error("Select a tier");
+      toast.error("Choose a size first");
       return;
     }
     if (!designName.trim()) {
@@ -262,7 +77,7 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
       return;
     }
     if (files.length === 0) {
-      toast.error("Upload at least one reference image");
+      toast.error("Add your artwork first");
       return;
     }
     if ((w && !h) || (!w && h)) {
@@ -283,19 +98,16 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           service_tier_id: sel.id,
-          turnaround: turn,
-          output_format: fmt,
-          additional_formats: extras,
+          turnaround: draft.turn,
+          output_format: draft.format,
+          additional_formats: draft.extras,
           width_inches: w || null,
           height_inches: h || null,
-          color_count: col || null,
-          placement_notes: notes,
+          color_count: draft.colors || null,
+          placement_notes: draft.notes,
           design_name: designName,
-          // Collected on step 3 and shown on the confirm screen the customer
-          // approves — but never sent, so neither the digitizer nor the order
-          // row ever saw them.
-          stitch_count: stitchCount || null,
-          instructions: instructions || null,
+          stitch_count: draft.stitchCount || null,
+          instructions: draft.instructions || null,
           quantity: qty,
           coupon_code: appliedCoupon?.code ?? null,
           visitor_id: visitorId ?? null,
@@ -383,7 +195,7 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
         return;
       }
 
-      toast.success("Order placed! Redirecting...");
+      toast.success("Order placed");
       router.push(`/client/my-orders/${order.id}`);
     } catch (err: any) {
       toast.error(err?.message || "Error");
@@ -394,153 +206,52 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
     }
   }
 
-  if (done)
-    return (
-      <DoneScreen
-        done={done}
-        totalPrice={totalPrice}
-        qty={qty}
-        sel={sel}
-        serviceName={serviceName}
-        selTurn={selTurn}
-        router={router}
-        setDone={setDone}
-        setStep={setStep}
-        setSel={setSel}
-        setFiles={setFiles}
-        setNotes={setNotes}
-        setDesignName={setDesignName}
-        setW={setW}
-        setH={setH}
-        setCol={setCol}
-        setQuantity={setQuantity}
-        setStitchCount={setStitchCount}
-        setInstructions={setInstructions}
-      />
-    );
-
-  const steps = ["Service & Tier", "Turnaround", "Artwork", "Confirm"];
   return (
-    <div className="portal-content" style={{ background: "var(--bg)" }}>
-      <div className="mb-5 flex items-center gap-2">
-        {step > 1 && (
-          <button
-            onClick={() => setStep(step - 1)}
-            aria-label="Back"
-            className="flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border active:scale-95"
-            style={{ background: "var(--elevated)", borderColor: "var(--border2)", color: txt2 }}
-          >
-            <ArrowLeft size={16} />
-          </button>
-        )}
-        <div className="flex flex-1 items-center justify-center gap-1.5 px-2">
-          {steps.map((l, i) => (
-            <div key={l} className="flex items-center gap-1.5">
-              <button
-                onClick={() => i + 1 < step && setStep(i + 1)}
-                className="flex cursor-pointer items-center gap-1.5 border-none bg-transparent p-0"
-                style={{ cursor: i + 1 < step ? "pointer" : "default" }}
+    <div ref={top} className="portal-content" style={{ background: "var(--bg)" }}>
+      <div className="mx-auto w-full max-w-[720px]">
+        <nav aria-label="Order steps" className="mb-4 flex items-center gap-3">
+          {step > 1 && (
+            <button type="button" disabled={busy} onClick={() => setStep(step - 1)} className={BTN}>
+              <ArrowLeft size={15} aria-hidden="true" /> Back
+            </button>
+          )}
+          <ol className="grid flex-1 grid-cols-3 gap-2">
+            {STEPS.map((label, i) => (
+              <li
+                key={label}
+                aria-current={step === i + 1 ? "step" : undefined}
+                className={cn(
+                  "border-t-[3px] pt-1.5 text-[13px]",
+                  i + 1 <= step ? "border-[#2563EB]" : "border-[var(--border2)]",
+                  step === i + 1 ? "font-semibold text-[var(--txt)]" : "text-[var(--txt2)]"
+                )}
               >
-                <div
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-white"
-                  style={{
-                    background:
-                      step > i + 1 ? GREEN.bg : step === i + 1 ? PURPLE.bg : "var(--border2)",
-                  }}
-                >
-                  {step > i + 1 ? <CheckCircle size={15} /> : i + 1}
-                </div>
-                <span
-                  className="hidden text-xs font-semibold sm:inline"
-                  style={{ color: step === i + 1 ? txt : step > i + 1 ? GREEN.text : txt3 }}
-                >
-                  {l}
-                </span>
-              </button>
-              {i < 3 && (
-                <div
-                  className="h-px w-5 sm:w-8"
-                  style={{ background: step > i + 1 ? GREEN.icon : "var(--border2)" }}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-[720px]">
+                {i + 1}. {label}
+              </li>
+            ))}
+          </ol>
+        </nav>
         {step === 1 && (
-          <Step1Tier
-            grouped={grouped}
-            sel={sel}
-            serviceName={serviceName}
-            setSel={setSel}
-            designName={designName}
-            setDesignName={setDesignName}
-            fmt={fmt}
-            setFmt={setFmt}
-            extras={extras}
-            setExtras={setExtras}
-            qty={qty}
-            totalPrice={totalPrice}
-            setStep={setStep}
+          <StepDesign
+            tiers={tiers}
+            draft={draft}
+            set={set}
+            total={totalPrice}
+            onNext={() => setStep(2)}
           />
         )}
-        {step === 2 && (
-          <Step2Turnaround turn={turn} setTurn={setTurn} isBig={isBig} setStep={setStep} />
-        )}
+        {step === 2 && <StepArtwork draft={draft} set={set} onNext={() => setStep(3)} />}
         {step === 3 && (
-          <Step3Upload
-            files={files}
-            fileRef={fileRef}
-            setFiles={setFiles}
-            w={w}
-            setW={setW}
-            h={h}
-            setH={setH}
-            col={col}
-            setCol={setCol}
-            notes={notes}
-            setNotes={setNotes}
-            stitchCount={stitchCount}
-            setStitchCount={setStitchCount}
-            quantity={quantity}
-            setQuantity={setQuantity}
-            instructions={instructions}
-            setInstructions={setInstructions}
-            setStep={setStep}
-          />
-        )}
-        {step === 4 && (
-          <Step4Confirm
-            sel={sel}
-            serviceName={serviceName}
-            selTurn={selTurn}
-            fmt={fmt}
-            extras={extras}
-            designName={designName}
-            files={files}
-            w={w}
-            h={h}
-            col={col}
-            notes={notes}
+          <StepConfirm
+            draft={draft}
             qty={qty}
-            stitchCount={stitchCount}
-            instructions={instructions}
-            totalPrice={totalPrice}
+            total={totalPrice}
+            coupon={coupon}
+            planPrices={planPrices}
             busy={busy}
-            placeOrder={placeOrder}
-            setStep={setStep}
-            couponCode={couponCode}
-            setCouponCode={setCouponCode}
-            appliedCoupon={appliedCoupon}
-            discount={discount}
-            isApplying={isApplying}
-            couponError={couponError}
-            applyCoupon={applyCoupon}
-            removeCoupon={removeCoupon}
-            uploadProgress={uploadProgress}
-            abortRef={abortRef}
+            progress={uploadProgress}
+            onCancelUpload={() => abortRef.current?.abort()}
+            onPlace={placeOrder}
           />
         )}
       </div>

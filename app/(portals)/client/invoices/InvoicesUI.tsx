@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check, Copy, Download, Landmark, Lock, Receipt, X } from "lucide-react";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { ChevronDown, Copy, Download, Landmark, Lock, X } from "lucide-react";
+import { INPUT } from "@/components/portals/FormParts";
+import { BTN, EmptyNote, Tag, type Tone } from "@/components/portals/ListTools";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 import { decodePayment, reportedPayment } from "@/lib/payments/method";
 import { whatsappLink } from "@/lib/site-config";
 import { customPayLink, linkForAmount } from "@/lib/payments/link";
@@ -25,12 +27,12 @@ export interface ClientInvoice {
   orderNumber: string | null;
 }
 
-const STATUS: Record<string, { label: string; className: string }> = {
-  paid: { label: "Paid", className: "bg-[#E9F8EF] text-[#15803D]" },
-  pending: { label: "Unpaid", className: "bg-[#FFF3E8] text-[#C2410C]" },
-  failed: { label: "Failed", className: "bg-[#FDECEC] text-[#B91C1C]" },
-  refunded: { label: "Refunded", className: "bg-[#EEF1F5] text-[#475569]" },
+const STATUS: Record<string, { label: string; tone: Tone }> = {
+  paid: { label: "Paid", tone: "green" },
+  refunded: { label: "Refunded", tone: "gray" },
+  cancelled: { label: "Cancelled", tone: "gray" },
 };
+const SHOW_FIRST = 10;
 const isDue = (i: ClientInvoice) => i.status === "pending" || i.status === "failed";
 
 const NOTICE: Record<string, { title: string; body: string; ok: boolean }> = {
@@ -71,8 +73,12 @@ export function ClientInvoicesUI({
   const due = invoices
     .filter(isDue)
     .sort((a, b) => Number(b.id === focusId) - Number(a.id === focusId));
+  const toPay = due.filter((i) => reportedPayment(i.notes) === null);
+  const checking = due.filter((i) => reportedPayment(i.notes) !== null);
   const history = invoices.filter((i) => !isDue(i));
-  const total = due.reduce((s, i) => s + Number(i.amount), 0);
+  const total = toPay.reduce((s, i) => s + Number(i.amount), 0);
+  const [openId, setOpenId] = useState<string | null>(toPay[0]?.id ?? null);
+  const [showAll, setShowAll] = useState(false);
 
   // A reload must not show an old result again.
   useEffect(() => {
@@ -81,11 +87,11 @@ export function ClientInvoicesUI({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      <div className="mx-auto w-full max-w-[860px]">
+      <div className="mx-auto w-full max-w-[860px] space-y-6">
         {notice && (
           <div
             role="status"
-            className={`mb-5 flex items-start gap-3 rounded-xl p-4 ${notice.ok ? "bg-[#E9F8EF]" : "bg-[#FFF3E8]"}`}
+            className={`flex items-start gap-3 rounded-xl p-4 ${notice.ok ? "bg-[#E9F8EF]" : "bg-[#FFF3E8]"}`}
           >
             <div className="flex-1">
               <p className={`font-semibold ${notice.ok ? "text-[#15803D]" : "text-[#C2410C]"}`}>
@@ -105,80 +111,63 @@ export function ClientInvoicesUI({
         )}
 
         {invoices.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-[var(--border3)] px-6 py-16 text-center">
-            <Receipt size={26} className="mx-auto mb-3 text-[var(--txt3)]" aria-hidden="true" />
-            <p className="font-syne text-lg font-bold">No invoices yet</p>
-            <p className="mt-1 text-sm text-[var(--txt2)]">
-              One appears here when your design is ready.
-            </p>
-          </div>
+          <EmptyNote title="No invoices yet" body="One appears here when your design is ready." />
         )}
 
-        {due.length > 0 && (
-          <section aria-labelledby="due-heading" className="mb-10">
-            <div className="mb-4 flex items-baseline justify-between gap-4">
-              <h2 id="due-heading" className="font-syne text-xl font-bold">
+        {toPay.length > 0 && (
+          <section aria-labelledby="due-heading">
+            <div className="mb-3 flex items-baseline justify-between gap-4">
+              <h2 id="due-heading" className="font-syne text-lg font-bold">
                 To pay
               </h2>
-              {due.length > 1 && (
+              {toPay.length > 1 && (
                 <p className="num text-sm text-[var(--txt2)]">
-                  {due.length} invoices, {formatCurrency(total)}
+                  {toPay.length} invoices, {formatCurrency(total)}
                 </p>
               )}
             </div>
-            <div className="space-y-4">
-              {due.map((inv) => (
-                <DueInvoice key={inv.id} inv={inv} options={options} focus={inv.id === focusId} />
+            <div className="space-y-3">
+              {toPay.map((inv) => (
+                <DueInvoice
+                  key={inv.id}
+                  inv={inv}
+                  options={options}
+                  focus={inv.id === focusId}
+                  open={inv.id === openId}
+                  onToggle={() => setOpenId(inv.id === openId ? null : inv.id)}
+                />
               ))}
             </div>
           </section>
         )}
 
+        {checking.length > 0 && (
+          <section aria-labelledby="checking-heading">
+            <h2 id="checking-heading" className="font-syne text-lg font-bold">
+              We are checking your payment
+            </h2>
+            <p className="mb-3 mt-0.5 text-sm text-[var(--txt2)]">
+              Your receipt comes by email when it is confirmed. Please do not pay again.
+            </p>
+            <InvoiceList invoices={checking} />
+          </section>
+        )}
+
         {history.length > 0 && (
           <section aria-labelledby="history-heading">
-            <h2 id="history-heading" className="mb-3 font-syne text-xl font-bold">
-              History
+            <h2 id="history-heading" className="mb-3 font-syne text-lg font-bold">
+              Past invoices
             </h2>
-            <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-              {history.map((inv) => {
-                const paid = decodePayment(inv.payoneer_ref);
-                const s = STATUS[inv.status] ?? {
-                  label: inv.status,
-                  className: "bg-[#EEF1F5] text-[#475569]",
-                };
-                return (
-                  <li key={inv.id} className="flex items-center gap-3 p-4 sm:px-5">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{inv.title}</p>
-                      <p className="mt-0.5 text-[13px] text-[var(--txt2)]">
-                        {[
-                          inv.invoice_number,
-                          formatDate(inv.paid_at ?? inv.created_at),
-                          inv.status === "paid" && paid?.label,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </div>
-                    <span
-                      className={`hidden rounded-full px-2.5 py-1 text-xs font-semibold sm:inline ${s.className}`}
-                    >
-                      {s.label}
-                    </span>
-                    <p className="num font-syne text-lg font-bold">
-                      {formatCurrency(Number(inv.amount))}
-                    </p>
-                    <a
-                      href={`/api/invoices/${inv.id}/pdf`}
-                      aria-label={`Download ${inv.invoice_number}`}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--txt2)] hover:bg-[var(--elevated)]"
-                    >
-                      <Download size={17} />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+            <InvoiceList invoices={showAll ? history : history.slice(0, SHOW_FIRST)} />
+            {!showAll && history.length > SHOW_FIRST && (
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className={cn(BTN, "mt-3 w-full")}
+              >
+                Show all {history.length}
+              </button>
+            )}
           </section>
         )}
       </div>
@@ -186,14 +175,64 @@ export function ClientInvoicesUI({
   );
 }
 
+function InvoiceList({ invoices }: { invoices: ClientInvoice[] }) {
+  return (
+    <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+      {invoices.map((inv) => {
+        const how = inv.status === "paid" ? decodePayment(inv.payoneer_ref)?.label : null;
+        const state = STATUS[inv.status];
+        return (
+          <li key={inv.id} className="flex items-center gap-3 py-2.5 pl-4 pr-2 sm:pl-5 sm:pr-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{inv.title}</p>
+              <p className="mt-0.5 text-[13px] text-[var(--txt2)]">
+                {[inv.invoice_number, formatDate(inv.paid_at ?? inv.created_at), how]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </div>
+            <div className="flex flex-shrink-0 flex-col items-end gap-1 sm:flex-row-reverse sm:items-center sm:gap-3">
+              <p className="num min-w-[4rem] text-right text-base font-bold">
+                {formatCurrency(Number(inv.amount))}
+              </p>
+              {state && <Tag tone={state.tone}>{state.label}</Tag>}
+            </div>
+            <a
+              href={`/api/invoices/${inv.id}/pdf`}
+              aria-label={`Download ${inv.invoice_number}`}
+              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-[var(--txt2)] hover:bg-[var(--elevated)]"
+            >
+              <Download size={17} />
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const PAYPAL =
+  "inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#FFC439] px-6 text-[15px] font-bold text-[#111827] no-underline hover:bg-[#F5B921] disabled:opacity-60";
+
+const copy = (text: string) =>
+  navigator.clipboard
+    .writeText(text)
+    .then(() => toast.success("Copied"))
+    .catch(() => toast.error("Could not copy"));
+
+/** One invoice to pay. Closed, it is one line; open, it holds everything needed to pay it. */
 function DueInvoice({
   inv,
   options,
   focus,
+  open,
+  onToggle,
 }: {
   inv: ClientInvoice;
   options: PaymentOptions;
   focus: boolean;
+  open: boolean;
+  onToggle: () => void;
 }) {
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
@@ -204,7 +243,6 @@ function DueInvoice({
   );
   const [reference, setReference] = useState("");
   const [sending, setSending] = useState(false);
-  const reported = reportedPayment(inv.notes);
   const amount = formatCurrency(Number(inv.amount));
 
   useEffect(() => {
@@ -245,73 +283,180 @@ function DueInvoice({
     }
   }
 
+  const link = options.paypalLink;
   return (
     <div
       ref={ref}
-      className={`rounded-2xl border bg-[var(--surface)] p-5 sm:p-6 ${
-        focus ? "border-[var(--blue)] ring-2 ring-[#2563EB]/20" : "border-[var(--border2)]"
-      }`}
+      className={cn(
+        "overflow-hidden rounded-xl border bg-[var(--surface)]",
+        open ? "border-[#2563EB]" : "border-[var(--border)]"
+      )}
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="font-syne text-lg font-bold leading-snug">{inv.title}</p>
-          <p className="mt-1 text-[13px] text-[var(--txt2)]">
-            {[inv.invoice_number, inv.orderNumber].filter(Boolean).join(" · ")}
-          </p>
-        </div>
-        <p className="num flex-shrink-0 font-syne text-3xl font-extrabold leading-none">{amount}</p>
-      </div>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left sm:px-5"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold leading-snug">{inv.title}</span>
+          <span className="mt-0.5 block text-[13px] text-[var(--txt2)]">
+            {[
+              inv.invoice_number,
+              inv.orderNumber,
+              inv.status === "failed" && "Last payment did not go through",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </span>
+        <span className="num flex-shrink-0 text-xl font-bold">{amount}</span>
+        <ChevronDown
+          size={17}
+          aria-hidden="true"
+          className={cn(
+            "flex-shrink-0 text-[var(--txt2)] transition-transform",
+            open && "rotate-180"
+          )}
+        />
+      </button>
 
-      {reported !== null ? (
-        <p className="mt-5 rounded-xl bg-[var(--blue-light)] p-4 text-sm text-[var(--blue-text)]">
-          <strong>We are checking your payment.</strong> You will get a receipt by email when it is
-          confirmed.
-        </p>
-      ) : (
-        <>
-          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-            {options.paypal && (
+      {open && (
+        <div className="space-y-4 border-t border-[var(--border)] px-4 py-4 sm:px-5">
+          {link && (
+            <p className="text-sm leading-relaxed text-[var(--txt2)]">
+              Send exactly{" "}
+              <strong className="text-[var(--txt)]">
+                {amount} {inv.currency ?? "USD"}
+              </strong>{" "}
+              and write{" "}
               <button
                 type="button"
-                onClick={payWithPayPal}
-                disabled={starting}
-                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#FFC439] px-6 text-[15px] font-bold text-[#111827] hover:bg-[#F5B921] disabled:opacity-60 sm:min-w-[260px]"
+                onClick={() => copy(inv.invoice_number)}
+                aria-label={`Copy ${inv.invoice_number}`}
+                className="inline-flex min-h-0 items-center gap-1 font-bold text-[var(--txt)] underline decoration-dotted underline-offset-4"
+                style={{ minHeight: 0 }}
               >
-                <Lock size={15} aria-hidden="true" />
-                {starting ? "Opening PayPal" : `Pay ${amount} with PayPal`}
+                {inv.invoice_number}
+                <Copy size={13} aria-hidden="true" />
+              </button>{" "}
+              in the PayPal note.
+            </p>
+          )}
+          {(options.paypal || link || otherLink) && (
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              {options.paypal && (
+                <button
+                  type="button"
+                  onClick={payWithPayPal}
+                  disabled={starting}
+                  className={PAYPAL}
+                >
+                  <Lock size={15} aria-hidden="true" />
+                  {starting ? "Opening PayPal" : `Pay ${amount} with PayPal`}
+                </button>
+              )}
+              {link && (
+                <a
+                  href={linkForAmount(link, Number(inv.amount), inv.currency)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={PAYPAL}
+                >
+                  <Lock size={15} aria-hidden="true" /> Pay {amount} with PayPal
+                </a>
+              )}
+              {otherLink && (
+                <a
+                  href={otherLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(
+                    "inline-flex min-h-[52px] flex-1 items-center justify-center rounded-lg px-6 text-[15px] font-semibold no-underline",
+                    options.paypal || link
+                      ? "border border-[var(--border2)] text-[var(--txt)] hover:bg-[var(--elevated)]"
+                      : "bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                  )}
+                >
+                  Open payment link
+                </a>
+              )}
+            </div>
+          )}
+
+          {showManual && options.manual && (
+            <div className="rounded-lg border border-[var(--border)] p-4">
+              <p className="text-sm font-semibold">
+                {link ? `Or send ${amount} to` : `Send ${amount} to`}
+              </p>
+              <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-[var(--txt2)]">
+                {options.manual}
+              </p>
+              <button
+                type="button"
+                onClick={() => copy(`${options.manual}\nReference: ${inv.invoice_number}`)}
+                className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-[#2563EB]"
+              >
+                <Copy size={14} aria-hidden="true" /> Copy details
               </button>
-            )}
-            {options.paypalLink && (
+              <p className="text-[13px] text-[var(--txt2)]">
+                Use <strong className="text-[var(--txt)]">{inv.invoice_number}</strong> as the
+                payment reference.
+              </p>
+            </div>
+          )}
+          {showManual && !options.manual && !link && (
+            <p className="text-sm text-[var(--txt2)]">
               <a
-                href={linkForAmount(options.paypalLink, Number(inv.amount), inv.currency)}
+                href={whatsappLink(`Hi, how do I pay invoice ${inv.invoice_number} by transfer?`)}
                 target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#FFC439] px-6 text-[15px] font-bold text-[#111827] no-underline hover:bg-[#F5B921] sm:min-w-[260px]"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#2563EB]"
               >
-                <Lock size={15} aria-hidden="true" /> Pay {amount} with PayPal
-              </a>
-            )}
-            {otherLink && (
-              <a
-                href={otherLink}
-                target="_blank"
-                rel="noreferrer"
-                className={`inline-flex min-h-[52px] flex-1 items-center justify-center rounded-lg px-6 text-[15px] font-semibold no-underline ${
-                  options.paypal || options.paypalLink
-                    ? "border border-[var(--border2)] text-[var(--txt)] hover:bg-[var(--elevated)]"
-                    : "bg-[var(--blue)] text-white hover:bg-[var(--blue-dark)]"
-                }`}
+                Message us
+              </a>{" "}
+              for transfer details.
+            </p>
+          )}
+
+          {showManual && (
+            <form onSubmit={report}>
+              <label
+                htmlFor={`ref-${inv.id}`}
+                className="mb-1.5 block text-[13px] font-medium text-[var(--txt)]"
               >
-                Open payment link
-              </a>
-            )}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 text-[13px]">
+                {link
+                  ? "Paid? Enter the PayPal transaction ID"
+                  : "Paid? Enter the transfer reference or sender name"}
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  id={`ref-${inv.id}`}
+                  value={reference}
+                  onChange={(e) => setReference(e.target.value)}
+                  maxLength={80}
+                  className={cn(INPUT, "sm:flex-1")}
+                />
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className={cn(BTN, "min-h-[44px] px-5 text-sm")}
+                >
+                  {sending ? "Sending" : "I have paid"}
+                </button>
+              </div>
+              <p className="mt-2 text-[13px] text-[var(--txt2)]">
+                We check each payment by hand, then email your receipt.
+              </p>
+            </form>
+          )}
+
+          <div className="-my-2 flex flex-wrap items-center gap-x-5 text-[13px]">
             {!showManual && (
               <button
                 type="button"
                 onClick={() => setShowManual(true)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[var(--blue)]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[#2563EB]"
               >
                 <Landmark size={15} aria-hidden="true" /> Pay by transfer
               </button>
@@ -322,110 +467,15 @@ function DueInvoice({
             >
               <Download size={15} aria-hidden="true" /> Invoice PDF
             </a>
+            <a
+              href="/terms-and-conditions#payment"
+              target="_blank"
+              className="inline-flex min-h-[44px] items-center font-semibold text-[var(--txt2)] no-underline hover:text-[var(--txt)]"
+            >
+              Payment rules
+            </a>
           </div>
-
-          {showManual && (
-            <div className="mt-2 rounded-xl border border-dashed border-[var(--border3)] p-4">
-              {options.paypalLink && (
-                <>
-                  <p className="text-sm font-semibold">Paying with PayPal</p>
-                  <ol className="mb-3 mt-1.5 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-[var(--txt2)]">
-                    <li>
-                      Send exactly{" "}
-                      <strong className="text-[var(--txt)]">
-                        {amount} {inv.currency ?? "USD"}
-                      </strong>
-                      .
-                    </li>
-                    <li>
-                      Write <strong className="text-[var(--txt)]">{inv.invoice_number}</strong> in
-                      the PayPal note.
-                    </li>
-                    <li>Come back here and press &quot;I have paid&quot;.</li>
-                  </ol>
-                  <p className="text-[13px] text-[var(--txt2)]">
-                    We confirm each payment by hand, then send your receipt.{" "}
-                    <a
-                      href="/terms-and-conditions#payment"
-                      target="_blank"
-                      className="font-semibold text-[var(--blue)]"
-                    >
-                      Payment rules
-                    </a>
-                  </p>
-                </>
-              )}
-              {options.manual ? (
-                <div
-                  className={options.paypalLink ? "mt-4 border-t border-[var(--border)] pt-4" : ""}
-                >
-                  <p className="text-sm font-semibold">Send {amount} to</p>
-                  <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-[var(--txt2)]">
-                    {options.manual}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigator.clipboard
-                        .writeText(`${options.manual}\nReference: ${inv.invoice_number}`)
-                        .then(() => toast.success("Copied"))
-                        .catch(() => toast.error("Could not copy"))
-                    }
-                    className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-[var(--blue)]"
-                  >
-                    <Copy size={14} aria-hidden="true" /> Copy details
-                  </button>
-                  <p className="text-[13px] text-[var(--txt2)]">
-                    Use <strong className="text-[var(--txt)]">{inv.invoice_number}</strong> as the
-                    payment reference.
-                  </p>
-                </div>
-              ) : options.paypalLink ? null : (
-                <p className="text-sm text-[var(--txt2)]">
-                  <a
-                    href={whatsappLink(
-                      `Hi, how do I pay invoice ${inv.invoice_number} by transfer?`
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[var(--blue)]"
-                  >
-                    Message us
-                  </a>{" "}
-                  for transfer details. Already sent it? Tell us below.
-                </p>
-              )}
-              <form
-                onSubmit={report}
-                className="mt-4 flex flex-col gap-2 border-t border-[var(--border)] pt-4 sm:flex-row"
-              >
-                <input
-                  value={reference}
-                  onChange={(e) => setReference(e.target.value)}
-                  aria-label={
-                    options.paypalLink
-                      ? "PayPal transaction ID"
-                      : "Transfer reference or sender name"
-                  }
-                  placeholder={
-                    options.paypalLink
-                      ? "PayPal transaction ID"
-                      : "Transfer reference or sender name"
-                  }
-                  maxLength={80}
-                  className="input flex-1"
-                />
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[var(--ink)] px-5 text-sm font-semibold text-white disabled:opacity-60"
-                >
-                  <Check size={15} aria-hidden="true" /> {sending ? "Sending" : "I have paid"}
-                </button>
-              </form>
-            </div>
-          )}
-        </>
+        </div>
       )}
     </div>
   );
