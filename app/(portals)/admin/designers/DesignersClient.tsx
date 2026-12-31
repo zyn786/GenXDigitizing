@@ -7,12 +7,15 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { ArrowLeft, ChevronRight, Plus } from "lucide-react";
 import { Panel, StatusPill } from "@/components/portals/Dash";
-import { BTN, BTN_PRIMARY, EmptyNote, Tag } from "@/components/portals/ListTools";
+import { BTN, BTN_PRIMARY, ConfirmButton, EmptyNote, Tag } from "@/components/portals/ListTools";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate, getInitials } from "@/lib/utils";
 
-const rating = (d) =>
-  Number(d.avg_rating) > 0 ? `${Number(d.avg_rating).toFixed(1)} of 5` : "not yet";
+const rating = (d) => (d.review_count > 0 ? `${d.avg_rating.toFixed(1)} of 5` : "No reviews");
+const hours = (d) => {
+  const h = Number(d.avg_turnaround_h ?? 0);
+  return h > 0 ? `${h.toFixed(h < 10 ? 1 : 0)} hours` : "No data";
+};
 
 export function AdminDesignersClient({ designers }: { designers: any[] }) {
   const router = useRouter();
@@ -105,8 +108,13 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
       ["Joined", formatDate(u?.created_at)],
       ["Working on", detail.active_orders ?? 0],
       ["Completed", detail.completed_orders ?? 0],
-      ["Rating", rating(detail)],
-      ["Average time", `${Number(detail.avg_turnaround_h ?? 0).toFixed(1)} hours`],
+      [
+        "Rating",
+        detail.review_count > 0
+          ? `${rating(detail)}, ${detail.review_count} reviewed`
+          : rating(detail),
+      ],
+      ["Average time", hours(detail)],
       ["Orders sent back", `${Number(detail.revision_rate ?? 0).toFixed(0)}%`],
       ["Skills", detail.specialties?.length ? detail.specialties.join(", ") : "—"],
     ];
@@ -118,6 +126,7 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
         <div className="mb-5 mt-4 flex flex-wrap items-center gap-2.5">
           <h2 className="font-syne text-xl font-bold text-[var(--txt)]">{u?.full_name}</h2>
           {!u?.is_active && <Tag tone="red">Deactivated</Tag>}
+          {detail.late_orders > 0 && <Tag tone="red">{detail.late_orders} late</Tag>}
         </div>
 
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
@@ -137,18 +146,25 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
                 ))}
               </dl>
               <div className="border-t border-[var(--border)] px-4 py-3.5 sm:px-5">
-                <button type="button" onClick={() => toggleActive(detail)} className={BTN}>
-                  {u?.is_active ? "Deactivate account" : "Activate account"}
-                </button>
+                {u?.is_active ? (
+                  <ConfirmButton
+                    label="Deactivate account"
+                    ask="Yes, deactivate"
+                    onConfirm={() => toggleActive(detail)}
+                  />
+                ) : (
+                  <button type="button" onClick={() => toggleActive(detail)} className={BTN}>
+                    Activate account
+                  </button>
+                )}
               </div>
             </Panel>
-            <Panel title="Send a payout">
+            <Panel title="Record a payout">
               <div className="px-4 pb-4 sm:px-5">
-                {!detail.payoneer_id && (
-                  <p className="mb-3 text-sm text-[#C2410C]">
-                    This designer has no Payoneer ID yet.
-                  </p>
-                )}
+                <p className="mb-3 text-sm text-[var(--txt2)]">
+                  Pay the designer first. This keeps a record and tells them; it does not send
+                  money.
+                </p>
                 <PayoutForm
                   key={detail.id}
                   designerId={detail.id}
@@ -196,16 +212,13 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
   /* ── List view ────────────────────────────────────────── */
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-[var(--txt2)]">
-          {designers.length} designer{designers.length === 1 ? "" : "s"}
-        </p>
-        {!showAddForm && (
+      {!showAddForm && (
+        <div className="mb-4 flex justify-end">
           <button type="button" onClick={() => setShowAddForm(true)} className={BTN_PRIMARY}>
             <Plus size={15} aria-hidden="true" /> Add designer
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {showAddForm && (
         <form
@@ -272,21 +285,39 @@ export function AdminDesignersClient({ designers }: { designers: any[] }) {
                   {getInitials(d.users?.full_name ?? "")}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2">
-                    <span className="truncate text-[15px] font-semibold text-[var(--txt)]">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="max-w-full truncate text-[15px] font-semibold text-[var(--txt)]">
                       {d.users?.full_name ?? "—"}
                     </span>
                     {!d.users?.is_active && <Tag tone="red">Deactivated</Tag>}
+                    {d.late_orders > 0 && <Tag tone="red">{d.late_orders} late</Tag>}
                   </span>
                   <span className="block truncate text-[13px] text-[var(--txt2)]">
-                    {d.completed_orders ?? 0} completed · rated {rating(d)}
+                    <span className="md:hidden">
+                      {d.completed_orders} completed, {rating(d).toLowerCase()}
+                    </span>
+                    <span className="hidden md:inline">{d.users?.email}</span>
                   </span>
                 </span>
-                <span className="flex-shrink-0 text-right">
-                  <span className="num block text-[15px] font-bold text-[var(--txt)]">
-                    {d.active_orders ?? 0}
+                {[
+                  ["Completed", d.completed_orders],
+                  ["Average time", hours(d)],
+                  ["Rating", rating(d)],
+                ].map(([label, value]) => (
+                  <span key={label} className="hidden w-[110px] flex-shrink-0 md:block">
+                    <span className="block text-[13px] text-[var(--txt2)]">{label}</span>
+                    <span className="num block text-sm font-semibold text-[var(--txt)]">
+                      {value}
+                    </span>
                   </span>
-                  <span className="block text-[13px] text-[var(--txt2)]">working on</span>
+                ))}
+                <span className="w-[72px] flex-shrink-0 text-right">
+                  <span className="num block text-[15px] font-bold text-[var(--txt)]">
+                    {d.active_orders}
+                  </span>
+                  <span className="block text-[13px] text-[var(--txt2)]">
+                    open job{d.active_orders === 1 ? "" : "s"}
+                  </span>
                 </span>
                 <ChevronRight
                   size={16}
@@ -328,7 +359,7 @@ function PayoutForm({ designerId, designerName }: { designerId: string; designer
         toast.error(data.error ?? "Payout failed");
         return;
       }
-      toast.success(`$${amount} sent to ${designerName} via Payoneer`);
+      toast.success(`Payout of $${amount} to ${designerName} recorded`);
       setAmount("");
       setDesc("");
     } catch {
@@ -359,7 +390,7 @@ function PayoutForm({ designerId, designerName }: { designerId: string; designer
         />
       </div>
       <button type="button" onClick={send} disabled={paying || !amount} className={BTN_PRIMARY}>
-        {paying ? "Sending" : "Send with Payoneer"}
+        {paying ? "Saving" : "Record payout"}
       </button>
     </div>
   );

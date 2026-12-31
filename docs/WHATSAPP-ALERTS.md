@@ -2,10 +2,10 @@
 
 ## What gets sent
 
-| To                                     | When                                                                                                                                                                                                                  |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Owner                                  | New order, guest design request, contact enquiry, revision request, Payoneer payment, plan request, credit pack request, order due within 30 minutes, late order (repeats every 6 h), unassigned order due within 2 h |
-| Customer (only if they switched it on) | Order received, design ready, payment received                                                                                                                                                                        |
+| To                                     | When                                                                                                                                                                                                |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Owner                                  | New order, guest design request, contact enquiry, revision request, plan request, credit pack request, order due within 30 minutes, late order (repeats every 6 h), unassigned order due within 2 h |
+| Customer (only if they switched it on) | Order received, design ready, payment received                                                                                                                                                      |
 
 ## Turn it on
 

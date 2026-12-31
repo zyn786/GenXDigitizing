@@ -11,9 +11,15 @@ import { winBackDraft } from "@/lib/win-back";
 import { EmailClient } from "./EmailClient";
 
 export default async function AdminEmailPage(props: {
-  searchParams: Promise<{ box?: string; q?: string; page?: string; client?: string }>;
+  searchParams: Promise<{
+    box?: string;
+    q?: string;
+    page?: string;
+    client?: string;
+    blank?: string;
+  }>;
 }) {
-  const { box, q, page, client: clientId } = await props.searchParams;
+  const { box, q, page, client: clientId, blank } = await props.searchParams;
   const db = createAdminClient();
   // Together, because each trip to the database is slow. Nothing read here
   // leaves the server before the role check below.
@@ -41,7 +47,12 @@ export default async function AdminEmailPage(props: {
   if (user.role !== "admin") redirect("/login");
 
   const person = client?.users;
-  const draft = person?.email ? { to: person.email, ...winBackDraft(person.full_name) } : undefined;
+  const draft = person?.email
+    ? {
+        to: person.email,
+        ...(blank ? { subject: "", message: "" } : winBackDraft(person.full_name)),
+      }
+    : undefined;
 
   return (
     <>

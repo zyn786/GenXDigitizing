@@ -44,7 +44,7 @@ for k in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_APP_
          NEXT_PUBLIC_APP_NAME NEXT_PUBLIC_APP_TAGLINE NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME \
          NEXT_PUBLIC_GA_MEASUREMENT_ID NEXT_PUBLIC_VAPID_PUBLIC_KEY \
          COMPANY_NAME COMPANY_EMAIL COMPANY_WEBSITE RESEND_FROM_EMAIL RESEND_FROM_NAME \
-         RESEND_REPLY_TO PAYONEER_ENVIRONMENT PAYONEER_PROGRAM_ID SALES_AGENT_MODEL \
+         RESEND_REPLY_TO SALES_AGENT_MODEL \
          FOLLOW_UPS_ENABLED WHATSAPP_PHONE_NUMBER_ID WHATSAPP_ADMIN_NUMBER ANTHROPIC_BASE_URL; do
   echo "set $k"   # then: aws amplifygen3 var set $k "<value>" -e preview
 done
@@ -54,8 +54,8 @@ Secrets (pipe on stdin, never on the command line, never `NEXT_PUBLIC_*`):
 
 ```bash
 printf %s "$VALUE" | aws amplifygen3 var set SUPABASE_SERVICE_ROLE_KEY --secret -e preview
-# repeat for: CRON_SECRET RESEND_API_KEY PAYONEER_CLIENT_ID PAYONEER_SECRET_KEY
-#   PAYONEER_WEBHOOK_SECRET CLOUDINARY_API_KEY CLOUDINARY_API_SECRET VAPID_PRIVATE_KEY
+# repeat for: CRON_SECRET RESEND_API_KEY
+#   CLOUDINARY_API_KEY CLOUDINARY_API_SECRET VAPID_PRIVATE_KEY
 #   ANTHROPIC_API_KEY META_APP_SECRET META_VERIFY_TOKEN WHATSAPP_ACCESS_TOKEN
 #   WHATSAPP_APP_SECRET WHATSAPP_VERIFY_TOKEN
 ```
@@ -85,7 +85,7 @@ invoice PDF, admin email, `/sitemap.xml`, `/robots.txt`.
 
 Repeat step 2 with `-e production`, then `aws amplifygen3 deploy -e production`.
 Optional git auto-deploy: `aws amplifygen3 app edit --git . --git-branch main`.
-Then update: Supabase Auth Site URL + redirect URLs, and the webhook URLs in Payoneer,
+Then update: Supabase Auth Site URL + redirect URLs, and the webhook URLs in
 Meta/WhatsApp and Resend inbound. Remove the Vercel deploy jobs from `.github/workflows/ci.yml`
 and `@vercel/analytics` (app/layout.tsx + CSP `va.vercel-scripts.com`) at cutover.
 

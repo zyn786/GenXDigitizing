@@ -14,11 +14,7 @@ export default async function AdminPricingPage() {
 
   return (
     <>
-      <Topbar
-        title="Pricing Settings"
-        subtitle="Changes apply instantly across all portals"
-        user={user}
-      />
+      <Topbar title="Pricing" subtitle="What each design costs on the site" user={user} />
       <AdminPricingUI tiers={tiers ?? []} />
     </>
   );

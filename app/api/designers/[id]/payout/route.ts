@@ -1,22 +1,13 @@
 // @ts-nocheck
 export const runtime = "nodejs";
 
-/**
- * POST /api/designers/[id]/payout
- * Sends a Payoneer mass payout to a designer.
- * Admin-only. Requires PAYONEER_CLIENT_ID, etc. in env.
- */
-
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
 
 /**
  * POST /api/designers/[id]/payout
- * Logs a manual Payoneer payout in the audit trail and notifies the designer.
- *
- * Actual payouts are sent via Payoneer dashboard (Payments → Make a Payment).
- * This endpoint records the payout details for bookkeeping.
+ * Records a payout the admin already made, and tells the designer. No money moves.
  */
 export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -49,13 +40,13 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     const designerUser = (designer as any).users;
     const refId = reference_id ?? `payout-${designerId}-${Date.now()}`;
 
-    // Log in audit (payout executed manually via Payoneer dashboard)
+    // The audit log is the record
     await supabase.from("audit_logs").insert({
       action: "designer_payout",
       entity: "designers",
       entity_id: designerId,
       user_id: user.id,
-      new_data: { amount, currency, reference_id: refId, method: "manual_payoneer" },
+      new_data: { amount, currency, reference_id: refId, method: "manual" },
     });
 
     // Notify designer

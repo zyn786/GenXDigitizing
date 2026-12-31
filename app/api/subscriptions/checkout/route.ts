@@ -5,6 +5,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { PLAN_CONFIG } from "@/lib/plans";
 import { loadPlanPrices } from "@/lib/plan-prices";
 import { emailSubscriptionRequested } from "@/lib/email/subscription";
+import { loadPaypalLink } from "@/lib/payments/options";
 
 export async function POST(req: NextRequest) {
   try {
@@ -152,11 +153,7 @@ export async function POST(req: NextRequest) {
     }).catch((e) => console.error("[checkout] Client notify error:", e));
 
     // Fetch payment link with 72h expiry
-    const { data: payLink } = await admin
-      .from("platform_settings")
-      .select("value")
-      .eq("key", "subscription_payment_link")
-      .maybeSingle();
+    const payLink = await loadPaypalLink(admin);
     const expiresAt = new Date(Date.now() + 72 * 3600000).toISOString();
 
     // Send welcome email
@@ -184,8 +181,8 @@ export async function POST(req: NextRequest) {
       ok: true,
       subscription: sub,
       invoiceId: invoice?.id ?? null,
-      paymentLink: payLink?.value || null,
-      paymentLinkExpiresAt: payLink?.value ? expiresAt : null,
+      paymentLink: payLink,
+      paymentLinkExpiresAt: payLink ? expiresAt : null,
       downgradeWarning: downgradeWarning || null,
     });
   } catch (err) {

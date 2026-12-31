@@ -1,6 +1,6 @@
 # StitchPro — Embroidery Digitizing Platform
 
-Full-stack SaaS for professional embroidery digitizing. **Next.js 14 · Supabase · Payoneer · Resend · TypeScript · Tailwind CSS**
+Full-stack SaaS for professional embroidery digitizing. **Next.js 14 · Supabase · PayPal · Resend · TypeScript · Tailwind CSS**
 
 ## Portals
 
@@ -55,14 +55,6 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 NEXT_PUBLIC_APP_URL=https://yourdomain.com
 
-# Payoneer
-PAYONEER_ENVIRONMENT=sandbox   # → production for live
-PAYONEER_CLIENT_ID=
-PAYONEER_SECRET_KEY=
-PAYONEER_PROGRAM_ID=
-PAYONEER_WEBHOOK_SECRET=
-# Register webhook: https://yourdomain.com/api/webhooks/payoneer
-
 # Resend
 RESEND_API_KEY=
 RESEND_FROM_EMAIL=hello@yourdomain.com
@@ -88,20 +80,19 @@ npm i -g vercel && vercel
 1. Set `NEXT_PUBLIC_APP_URL` to your production domain
 2. Supabase → Authentication → URL Configuration → add your domain
 3. Supabase → Authentication → Redirect URLs → add `https://yourdomain.com/auth/callback`
-4. Register Payoneer webhook URL in their dashboard
+4. Save the PayPal link in Admin → Subscriptions
 
 ---
 
 ## API Routes
 
-| Route                         | Method    | Purpose                            |
-| ----------------------------- | --------- | ---------------------------------- |
-| `/api/contact`                | POST      | Contact form → CRM lead            |
-| `/api/invoices/[id]/checkout` | POST      | Create Payoneer checkout session   |
-| `/api/invoices/[id]/pdf`      | GET       | Generate + download PDF invoice    |
-| `/api/orders/[id]/status`     | PATCH     | Update status → triggers emails    |
-| `/api/notifications`          | GET/PATCH | Fetch / mark-read notifications    |
-| `/api/webhooks/payoneer`      | POST      | Payment events → mark invoice paid |
+| Route                         | Method    | Purpose                           |
+| ----------------------------- | --------- | --------------------------------- |
+| `/api/contact`                | POST      | Contact form → CRM lead           |
+| `/api/invoices/[id]/checkout` | POST      | Save a payment link on an invoice |
+| `/api/invoices/[id]/pdf`      | GET       | Generate + download PDF invoice   |
+| `/api/orders/[id]/status`     | PATCH     | Update status → triggers emails   |
+| `/api/notifications`          | GET/PATCH | Fetch / mark-read notifications   |
 
 ---
 

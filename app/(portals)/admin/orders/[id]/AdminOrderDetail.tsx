@@ -9,6 +9,7 @@ import { ArrowLeft, Download, FileText, Trash2, Upload, X } from "lucide-react";
 import { Panel, StatusPill } from "@/components/portals/Dash";
 import { BTN, BTN_PRIMARY, Tag } from "@/components/portals/ListTools";
 import { OrderMessages } from "@/components/portals/OrderMessages";
+import { customPayLink } from "@/lib/payments/link";
 import { CUSTOMER_CHANGE, type OrderMessage } from "@/lib/order-messages";
 import { orderFacts } from "@/lib/order-brief";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
@@ -314,7 +315,7 @@ export function AdminOrderDetail({
   const timeline = buildTimeline(order);
   const activeStatuses = ["submitted", "assigned", "in_progress", "review", "approved", "revision"];
   const slaH = hoursUntilDeadline(order.sla_deadline);
-  const hasCheckoutUrl = invoice?.payoneer_checkout_url;
+  const hasCheckoutUrl = customPayLink(invoice?.payoneer_checkout_url);
 
   async function updateStatus(newStatus: string) {
     setStatusLoading(true);

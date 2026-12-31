@@ -92,7 +92,6 @@ export interface Designer {
   total_orders: number;
   completed_orders: number;
   specialties?: string[] | null;
-  payoneer_id?: string | null;
   updated_at: string;
   // Joined
   user?: User;
@@ -366,19 +365,6 @@ export interface SubmitReviewPayload {
 export interface UpdatePricingPayload {
   service_tier_id: string;
   price: number;
-}
-
-// ── Payoneer webhook ─────────────────────────────────────────
-
-export interface PayoneerWebhookPayload {
-  event_type: string;
-  payment_id: string;
-  order_id: string;
-  amount: number;
-  currency: string;
-  status: string;
-  timestamp: string;
-  metadata?: Record<string, string>;
 }
 
 // ── Auth ─────────────────────────────────────────────────────

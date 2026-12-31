@@ -19,14 +19,9 @@ Work through this list top-to-bottom before going live.
 
 ---
 
-## 2. Payoneer Setup
+## 2. PayPal
 
-- [ ] Create Payoneer developer account at developer.payoneer.com
-- [ ] Create an Application → get Client ID, Secret Key, Program ID
-- [ ] Register webhook endpoint: `https://yourdomain.com/api/webhooks/payoneer`
-  - Events to subscribe: `PAYMENT_COMPLETED`, `PAYMENT_REFUNDED`
-- [ ] Copy Webhook Secret to `PAYONEER_WEBHOOK_SECRET`
-- [ ] Test with sandbox credentials first (`PAYONEER_ENVIRONMENT=sandbox`)
+- [ ] Save the PayPal link in Admin → Subscriptions (see `docs/PAYMENTS.md`)
 
 ---
 
@@ -71,15 +66,9 @@ Work through this list top-to-bottom before going live.
 
 - [ ] Place a test order (all 4 wizard steps)
 - [ ] Confirm order appears in Admin → Orders
-- [ ] Admin creates Payoneer checkout link → invoice updated
+- [ ] The customer's invoice opens the PayPal link
 - [ ] PDF invoice downloads correctly
 - [ ] Notification bell shows new order notification
-
-### Payoneer
-
-- [ ] Use sandbox checkout URL → complete test payment
-- [ ] Webhook fires → invoice status → `paid`, order status → `submitted`
-- [ ] Client receives payment confirmation email
 
 ### Designer flow
 
@@ -122,7 +111,6 @@ Work through this list top-to-bottom before going live.
 - [ ] Enable Vercel Analytics (Dashboard → Analytics → Enable)
 - [ ] Set up Vercel Logs alerts for 5xx errors
 - [ ] Supabase → Reports → monitor query performance
-- [ ] Confirm Payoneer webhook delivery logs in their dashboard
 
 ---
 
@@ -132,7 +120,7 @@ Work through this list top-to-bottom before going live.
 - [ ] Upload logo/favicon (replace `/public/images/` files)
 - [ ] Review and adjust pricing in Admin → Pricing
 - [ ] Set SLA hours in Admin → Settings → SLA configuration
-- [ ] Add first designer account and set their Payoneer ID for payouts
+- [ ] Add first designer account
 
 ---
 

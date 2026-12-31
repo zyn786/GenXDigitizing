@@ -9,7 +9,7 @@ import { readSignedIn } from "@/lib/supabase/signed-in";
   1. /admin, /client, /designer → must be authenticated + correct role
      (the crm role may open only the sales pages under /admin)
   2. /login, /register, /forgot-password → redirect to portal if already logged in
-  3. /api/webhooks/* → always allow (Payoneer, etc.)
+  3. /api/webhooks/* → always allow (PayPal, etc.)
   4. Everything else → allow
 */
 

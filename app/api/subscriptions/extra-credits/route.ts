@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { alertOwner } from "@/lib/whatsapp/alerts";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { loadPaypalLink } from "@/lib/payments/options";
 import { findCreditPack } from "@/lib/credit-packs";
 
 /**
@@ -45,15 +46,8 @@ export async function POST(req: NextRequest) {
 
     const admin = createAdminClient();
 
-    // Fetch universal subscription payment link
-    const { data: payLink } = await admin
-      .from("platform_settings")
-      .select("value")
-      .eq("key", "subscription_payment_link")
-      .maybeSingle();
-    const universalLink = payLink?.value || null;
+    const payLink = await loadPaypalLink(admin);
 
-    // Create invoice with payment link attached
     const invoiceData: Record<string, unknown> = {
       client_id: clientId,
       amount: Number(amount),
@@ -62,7 +56,6 @@ export async function POST(req: NextRequest) {
       due_at: new Date(Date.now() + 7 * 24 * 3600000).toISOString(),
       notes: `Extra credits: ${credits} design credits — $${amount} one-time`,
     };
-    if (universalLink) invoiceData.payoneer_checkout_url = universalLink;
 
     const { data: invoice, error: invErr } = await admin
       .from("invoices")
@@ -91,20 +84,20 @@ export async function POST(req: NextRequest) {
     });
 
     // Notify client with payment link
-    const paymentMsg = universalLink
-      ? `Your invoice ${invoice?.invoice_number || ""} for ${credits} extra credits is ready. Pay here to get your credits: ${universalLink}`
+    const paymentMsg = payLink
+      ? `Your invoice ${invoice?.invoice_number || ""} for ${credits} extra credits is ready. Pay it with PayPal on your Invoices page to get your credits.`
       : `Your request for ${credits} extra credits has been received. Admin will send a payment link shortly.`;
     await notifyUser(user.id, {
       type: "payment",
       title: `Extra credits requested — ${credits} credits`,
       body: paymentMsg,
-      action_url: universalLink || "/client/subscribe",
+      action_url: "/client/invoices",
     }).catch((e) => console.error("[extra-credits] Client notify error:", e));
 
     return NextResponse.json({
       ok: true,
       invoiceId: invoice?.id ?? null,
-      paymentLink: universalLink,
+      paymentLink: payLink,
     });
   } catch (err) {
     console.error("[extra-credits]", err);

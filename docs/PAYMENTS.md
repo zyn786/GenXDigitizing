@@ -6,13 +6,14 @@ Customers pay on one page, `/client/invoices`. Every "Pay" button leads there.
 | --------------------------------- | ------------------------------------------------------------------------------- |
 | PayPal link (the default)         | Customer presses "I have paid", you check PayPal, then press **Record payment** |
 | Transfer (bank, Wise)             | The same                                                                        |
-| Payment link pasted on an invoice | You press **Record payment** (or the Payoneer webhook does it)                  |
+| Payment link pasted on an invoice | You press **Record payment**                                                    |
 | PayPal checkout (API, optional)   | Automatically                                                                   |
 
 ## The PayPal link
 
-The link is in `lib/payments/link.ts`. To change it, set `PAYPAL_PAYMENT_LINK` and
-redeploy. `off` hides PayPal. A `paypal.me` link is best: it is reusable and the
+Change the link in admin **Subscriptions**. It is used at once for plans, credits and
+orders. Until one is saved there, `PAYPAL_PAYMENT_LINK` or the link in
+`lib/payments/link.ts` is used. A `paypal.me` link is best: it is reusable and the
 site fills in the amount.
 
 Before recording a payment, check in PayPal that the money arrived, the amount is
@@ -27,7 +28,7 @@ or in parts, the invoice becomes refunded, unused credits from that pack are tak
 back, and the plan it paid for ends unless a later month is paid. A partial refund
 changes nothing except that you get an alert.
 
-For the PayPal link, bank, Wise, Payoneer or cash, send the money back yourself, then use
+For the PayPal link, bank, Wise or cash, send the money back yourself, then use
 **Mark refunded** in admin Invoices. The button sends no money.
 
 ## Turn on PayPal checkout (optional, uses the API)
