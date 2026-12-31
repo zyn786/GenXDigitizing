@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { BTN, Tag } from "@/components/portals/ListTools";
-import { bareAddress } from "@/lib/email/address";
+import { bareAddress, isAllowedSender } from "@/lib/email/address";
 import { buildQuoteHtml, toHtmlBody } from "@/lib/email-text";
 import type { Conversation, MailMessage, SentMail } from "@/lib/email/mailbox";
 import { cn } from "@/lib/utils";
@@ -111,6 +111,8 @@ export function ConversationView({
   const newest = thread.messages[thread.messages.length - 1];
   const target = [...thread.messages].reverse().find((m) => m.direction === "in") ?? newest;
   const to = bareAddress(target.direction === "in" ? target.from_email : target.to_email);
+  // Our own notices arrive in this inbox too. Answering one writes to ourselves.
+  const ownNotice = isAllowedSender(to);
   const unattended = /^(no-?reply|do-?not-?reply|mailer-daemon|postmaster)/.test(to);
 
   async function reply() {
@@ -215,24 +217,41 @@ export function ConversationView({
       </ol>
 
       <div className="flex-shrink-0 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 sm:px-5">
-        <p className="mb-2 break-words text-[12.5px] text-[var(--txt2)]">
-          Reply to {to}, from {thread.replyFrom}
-          {unattended && (
-            <strong className="block text-[#B45309]">
-              This sender probably does not read replies.
-            </strong>
-          )}
-        </p>
-        <Writer
-          label="Write your reply"
-          rows={4}
-          text={draft.text}
-          onText={(text) => onDraft((d) => ({ ...d, text }))}
-          files={draft.files}
-          onFiles={(change) => onDraft((d) => ({ ...d, files: change(d.files) }))}
-          sending={sending}
-          onSend={reply}
-        />
+        {ownNotice ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="min-w-0 flex-1 basis-60 text-[13px] text-[var(--txt2)]">
+              <strong className="block text-[var(--txt)]">
+                This is a notice from our website.
+              </strong>
+              An answer would come back to us and not reach the customer. Write to them on the
+              order.
+            </p>
+            <Link href="/admin/orders" className={BTN}>
+              See orders
+            </Link>
+          </div>
+        ) : (
+          <>
+            <p className="mb-2 break-words text-[12.5px] text-[var(--txt2)]">
+              Reply to {to}, from {thread.replyFrom}
+              {unattended && (
+                <strong className="block text-[#B45309]">
+                  This sender probably does not read replies.
+                </strong>
+              )}
+            </p>
+            <Writer
+              label="Write your reply"
+              rows={4}
+              text={draft.text}
+              onText={(text) => onDraft((d) => ({ ...d, text }))}
+              files={draft.files}
+              onFiles={(change) => onDraft((d) => ({ ...d, files: change(d.files) }))}
+              sending={sending}
+              onSend={reply}
+            />
+          </>
+        )}
       </div>
     </>
   );

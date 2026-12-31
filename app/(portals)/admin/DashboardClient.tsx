@@ -40,11 +40,6 @@ const STEPS = [
   { status: "approved", label: "Ready", hint: "Send to customer", yours: true },
 ] as const;
 
-function pctDelta(curr: number, prev: number) {
-  if (!prev) return null;
-  return Math.round(((curr - prev) / prev) * 100);
-}
-
 function OrderSteps({ counts }: { counts: Record<string, number> }) {
   // Six zeros say nothing. One line says it.
   if (!STEPS.some((s) => counts[s.status])) {
@@ -66,7 +61,7 @@ function OrderSteps({ counts }: { counts: Record<string, number> }) {
       link={{ label: "All orders", href: "/admin/orders" }}
       className="mb-5"
     >
-      <ol className="grid grid-cols-2 gap-px border-t border-[var(--border)] bg-[var(--border)] sm:grid-cols-3 xl:grid-cols-6">
+      <ol className="grid grid-cols-3 gap-px border-t border-[var(--border)] bg-[var(--border)] xl:grid-cols-6">
         {STEPS.map((s) => {
           const n = counts[s.status] ?? 0;
           const act = s.yours && n > 0;
@@ -74,7 +69,7 @@ function OrderSteps({ counts }: { counts: Record<string, number> }) {
             <li key={s.status} className="bg-[var(--surface)]">
               <Link
                 href={`/admin/orders?status=${s.status}`}
-                className="flex h-full items-center gap-3 px-4 py-3.5 no-underline transition-colors hover:bg-[var(--elevated)] sm:px-5"
+                className="flex h-full flex-col gap-1.5 px-3 py-3 no-underline transition-colors hover:bg-[var(--elevated)] sm:flex-row sm:items-center sm:gap-3 sm:px-5 sm:py-3.5"
               >
                 <span
                   className="num min-w-[1.5rem] text-2xl font-bold leading-none"
@@ -87,7 +82,7 @@ function OrderSteps({ counts }: { counts: Record<string, number> }) {
                     {s.label}
                   </span>
                   <span
-                    className="block text-[12px] leading-snug"
+                    className="hidden text-[12px] leading-snug sm:block"
                     style={{ color: act ? "#C2410C" : "var(--txt3)" }}
                   >
                     {s.hint}
@@ -102,12 +97,12 @@ function OrderSteps({ counts }: { counts: Record<string, number> }) {
   );
 }
 
-function RecentOrders({ orders }: { orders: any[] }) {
+function RecentOrders({ orders, wide }: { orders: any[]; wide: boolean }) {
   return (
     <Panel
       title="Latest orders"
       link={{ label: "View all", href: "/admin/orders" }}
-      className="lg:col-span-2"
+      className={wide ? "lg:col-span-3" : "lg:col-span-2"}
     >
       {orders.length === 0 ? (
         <p className="border-t border-[var(--border)] px-5 py-10 text-center text-[13px] text-[var(--txt3)]">
@@ -137,9 +132,11 @@ function RecentOrders({ orders }: { orders: any[] }) {
                     )}
                   </span>
                 </span>
-                <StatusPill status={o.status} />
-                <span className="num hidden w-16 flex-shrink-0 text-right text-[13px] font-semibold text-[var(--txt)] sm:block">
-                  {formatCurrency(Number(o.price ?? 0))}
+                <span className="flex flex-shrink-0 flex-col-reverse items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
+                  <StatusPill status={o.status} />
+                  <span className="num text-right text-[13px] font-semibold text-[var(--txt)] sm:w-16">
+                    {formatCurrency(Number(o.price ?? 0))}
+                  </span>
                 </span>
                 <ChevronRight
                   size={15}
@@ -172,8 +169,6 @@ function LeadsPanel({ leads }: { leads: LeadSummary | null }) {
           <p className="text-[13px] text-[var(--txt2)]">
             Leads could not be loaded. Refresh to try again.
           </p>
-        ) : stages.length === 0 ? (
-          <p className="text-[13px] text-[var(--txt2)]">No open leads right now.</p>
         ) : (
           <>
             <ul className="space-y-3">
@@ -213,6 +208,9 @@ function Bar({ label, value, pct }: { label: string; value: number; pct: number 
 }
 
 export function AdminDashClient({ stats, leads, recentOrders, attention }: Props) {
+  // Side panels only when they have something to say. A failed load does.
+  const showLeads = !leads || STAGES.some((s) => leads.byStage[s.key]);
+  const side = showLeads || attention.winBack.length > 0;
   return (
     <div className="portal-content bg-[var(--bg)]">
       {/* What to do, then where every order is, then how the month is going. */}
@@ -229,7 +227,6 @@ export function AdminDashClient({ stats, leads, recentOrders, attention }: Props
           {
             label: "Paid this month",
             value: formatCurrency(stats.revenue_mtd, "USD", true),
-            delta: pctDelta(stats.revenue_mtd, stats.revenue_prev),
             sub: `${formatCurrency(stats.revenue_prev, "USD", true)} last month`,
             href: "/admin/invoices",
           },
@@ -242,7 +239,6 @@ export function AdminDashClient({ stats, leads, recentOrders, attention }: Props
           {
             label: "Orders this month",
             value: stats.orders_mtd.toLocaleString("en-US"),
-            delta: pctDelta(stats.orders_mtd, stats.orders_prev),
             sub: `${stats.orders_prev.toLocaleString("en-US")} last month`,
             href: "/admin/orders",
           },
@@ -259,11 +255,13 @@ export function AdminDashClient({ stats, leads, recentOrders, attention }: Props
       />
 
       <div className="grid items-start gap-5 lg:grid-cols-3">
-        <RecentOrders orders={recentOrders} />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-          <LeadsPanel leads={leads} />
-          <WinBackPanel customers={attention.winBack} />
-        </div>
+        <RecentOrders orders={recentOrders} wide={!side} />
+        {side && (
+          <div className="grid items-start gap-5 md:grid-cols-2 lg:grid-cols-1">
+            {showLeads && <LeadsPanel leads={leads} />}
+            <WinBackPanel customers={attention.winBack} />
+          </div>
+        )}
       </div>
     </div>
   );
