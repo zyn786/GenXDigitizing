@@ -16,8 +16,10 @@ const EXCERPT = 200;
 /** Thread ids travel in the request address, so a search returns only the newest. */
 const MAX_SEARCH_THREADS = 60;
 
+// Without body_html: it is most of the size of an email, and the list shows one
+// line of text. It is read only for an email that has no text version.
 const IN_COLUMNS =
-  "id, from_email, to_email, cc_emails, subject, body_html, body_text, received_at, attachments_meta, is_read, sender_name, message_id, resend_id, thread_id, references";
+  "id, from_email, to_email, cc_emails, subject, body_text, received_at, attachments_meta, is_read, sender_name, message_id, resend_id, thread_id, references";
 const OUT_COLUMNS =
   "id, to_email, from_email, subject, body, sent_at, sent_by, resend_id, attachments_meta, message_id, thread_id, references";
 
@@ -102,7 +104,7 @@ function inbound({ body_html, body_text, received_at, ...m }: Row): MailMessage 
     ...m,
     direction: "in",
     at: received_at,
-    excerpt: excerpt(body_text || stripTags(body_html)),
+    excerpt: excerpt(body_text?.trim() || stripTags(body_html)),
   } as MailMessage;
 }
 
@@ -291,15 +293,24 @@ async function loadBox(db: any, opts: { box: Box; q?: string; page?: number }): 
   ]);
   const error = received.error ?? sent.error;
   if (error) return fail(error);
-  const messages = [...received.data.map(inbound), ...sent.data.map(outbound)];
 
   const senders = [...new Set(received.data.map((m: Row) => bareAddress(m.from_email)))];
-  const { data: clients } = await db
-    .from("clients")
-    .select("id, users!inner(email)")
-    .in("users.email", senders);
+  const noText = received.data.filter((m: Row) => !m.body_text?.trim()).map((m: Row) => m.id);
+  const [{ data: clients }, { data: htmlOnly }] = await Promise.all([
+    db.from("clients").select("id, users!inner(email)").in("users.email", senders),
+    noText.length
+      ? db.from("received_emails").select("id, body_html").in("id", noText)
+      : { data: [] },
+  ]);
   const clientIds: Record<string, string> = {};
   for (const c of clients ?? []) clientIds[bareAddress(c.users?.email)] = c.id;
+  const html: Record<string, string> = {};
+  for (const m of htmlOnly ?? []) html[m.id] = m.body_html;
+
+  const messages = [
+    ...received.data.map((m: Row) => inbound({ ...m, body_html: html[m.id] })),
+    ...sent.data.map(outbound),
+  ];
 
   result.conversations = buildConversations(threads.data, messages, clientIds);
   return result;
