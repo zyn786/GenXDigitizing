@@ -14,6 +14,7 @@ import { requestNotificationPermission } from "@/lib/notify";
 import { formatRelative } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { notificationHref } from "@/lib/navigation";
+import { groupNotices, noticeText } from "@/lib/notification-view";
 import type { AuthUser, NotifType } from "@/types";
 
 const NOTIF_ICONS: Record<NotifType, string> = {
@@ -176,7 +177,8 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                       <p className="text-[13px] text-[var(--txt3)]">No notifications yet</p>
                     </div>
                   ) : (
-                    notifications.map((n) => {
+                    groupNotices(notifications).map((n) => {
+                      const text = noticeText(n);
                       const nc = NOTIF_COLORS[n.type] ?? NOTIF_COLORS.system;
                       return (
                         <div
@@ -191,8 +193,10 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                               ? `3px solid ${nc.border}`
                               : "3px solid transparent",
                           }}
-                          onClick={() => {
-                            markRead(n.id);
+                          onClick={async () => {
+                            if (!n.is_read) {
+                              await Promise.all(n.ids.map((id) => markRead(id))).catch(() => {});
+                            }
                             const href = notificationHref(n.action_url, user?.role);
                             if (href) window.location.href = href;
                           }}
@@ -204,7 +208,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-2">
                                 <p className="text-[12px] font-medium leading-snug text-[var(--txt)]">
-                                  {n.title}
+                                  {text.title}
                                 </p>
                                 {!n.is_read && (
                                   <span
@@ -214,7 +218,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                                 )}
                               </div>
                               <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[var(--txt2)]">
-                                {n.body}
+                                {text.body}
                               </p>
                               <p className="mt-1 text-[10px] text-[var(--txt3)]">
                                 {formatRelative(n.created_at)}

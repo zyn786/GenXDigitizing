@@ -416,7 +416,7 @@ export async function POST(req: NextRequest) {
           type: "order_update",
           title: `New order — ${orderNumber}`,
           body: `${tier.label} · ${qty > 1 ? `${qty}× · ` : ""}$${price.toFixed(0)} · ${TURNAROUND_LABEL[turn] ?? turn}`,
-          action_url: "/admin/orders",
+          action_url: `/admin/orders/${order.id}`,
         }
       );
 

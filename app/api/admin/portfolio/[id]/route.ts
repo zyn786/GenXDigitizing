@@ -38,7 +38,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   } catch (error: any) {
     console.error("Update portfolio error:", error);
     return NextResponse.json(
-      { error: error.message || "Failed to update portfolio" },
+      {
+        error:
+          error.code === "23505"
+            ? "Another project already uses that short name for links."
+            : error.message || "Failed to update portfolio",
+      },
       { status: 500 }
     );
   }

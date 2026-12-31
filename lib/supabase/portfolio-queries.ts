@@ -139,7 +139,9 @@ export async function getAdminPortfolios() {
   const { data, error } = await supabase
     .from("portfolios")
     .select("*, categories(*), portfolio_images(*)")
-    .order("sort_order", { ascending: true });
+    .order("sort_order", { ascending: true })
+    // The same tie-break as the public page, so both show one order.
+    .order("created_at", { ascending: false });
 
   if (error) throw error;
   return (data ?? []).map(normalizeItem);
@@ -171,10 +173,15 @@ export async function createPortfolio(data: any, images?: any[]) {
       is_sewout: img.isSewout || false,
     }));
 
-    const { data: insertedImages } = await supabase
+    const { data: insertedImages, error: imageError } = await supabase
       .from("portfolio_images")
       .insert(imageRows)
       .select("*");
+    if (imageError) {
+      // A project without its photos would block a second try with the same slug.
+      await supabase.from("portfolios").delete().eq("id", item.id);
+      throw imageError;
+    }
 
     item.portfolio_images = insertedImages ?? [];
   }
@@ -193,7 +200,12 @@ export async function updatePortfolio(id: string, data: any, images?: any[]) {
   }
 
   if (images !== undefined) {
-    await supabase.from("portfolio_images").delete().eq("portfolio_id", id);
+    // New rows first: if they are refused, the project keeps its old photos.
+    const { data: old, error: oldError } = await supabase
+      .from("portfolio_images")
+      .select("id")
+      .eq("portfolio_id", id);
+    if (oldError) throw oldError;
 
     if (images.length > 0) {
       const imageRows = images.map((img: any, idx: number) => ({
@@ -209,7 +221,19 @@ export async function updatePortfolio(id: string, data: any, images?: any[]) {
         is_sewout: img.isSewout || false,
       }));
 
-      await supabase.from("portfolio_images").insert(imageRows);
+      const { error: imageError } = await supabase.from("portfolio_images").insert(imageRows);
+      if (imageError) throw imageError;
+    }
+
+    if (old?.length) {
+      const { error: removeError } = await supabase
+        .from("portfolio_images")
+        .delete()
+        .in(
+          "id",
+          old.map((row: any) => row.id)
+        );
+      if (removeError) throw removeError;
     }
   }
 
@@ -233,11 +257,13 @@ export async function deletePortfolio(id: string) {
 // ── Admin: Reorder portfolios ───────────────────────────────
 export async function reorderPortfolios(orderedIds: string[]) {
   const supabase = createAdminClient();
-  await Promise.all(
+  const results = await Promise.all(
     orderedIds.map((id, idx) =>
       supabase.from("portfolios").update({ sort_order: idx }).eq("id", id)
     )
   );
+  const failed = results.find((r) => r.error);
+  if (failed) throw failed.error;
 }
 
 // ── Admin: Categories CRUD ──────────────────────────────────

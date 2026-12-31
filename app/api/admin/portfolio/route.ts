@@ -54,7 +54,12 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("Create portfolio error:", error);
     return NextResponse.json(
-      { error: error.message || "Failed to create portfolio" },
+      {
+        error:
+          error.code === "23505"
+            ? "Another project already uses that short name for links."
+            : error.message || "Failed to create portfolio",
+      },
       { status: 500 }
     );
   }

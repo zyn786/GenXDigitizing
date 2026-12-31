@@ -154,7 +154,7 @@ export async function GET(req: NextRequest) {
         type: "sla_warning",
         title,
         body: designer ? body : `${body} · UNASSIGNED`,
-        action_url: "/admin/orders",
+        action_url: `/admin/orders/${order.id}`,
       });
 
       // WhatsApp only when it needs the owner now: nearly late, late, or
