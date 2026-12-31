@@ -113,6 +113,46 @@ describe("loadMailbox", () => {
     ]);
   });
 
+  const automaticFilters = (calls: any[]) =>
+    calls.filter((c) => c[1] === "eq" && c[2] === "is_automatic").map((c) => c[3]);
+
+  it("keeps automatic emails out of Inbox and lists them in their own tab", async () => {
+    const inbox = fakeDb({});
+    expect((await loadMailbox(inbox.db, { box: "inbox" })).sorted).toBe(true);
+    expect(automaticFilters(inbox.calls)).toEqual([false, false]); // the list and the count
+    const own = fakeDb({});
+    await loadMailbox(own.db, { box: "automatic" });
+    expect(automaticFilters(own.calls).sort()).toEqual([false, true]);
+  });
+
+  it("searches automatic emails from Inbox too", async () => {
+    const { db, calls } = fakeDb({ received_emails: [{ thread_id: "t1" }] });
+    await loadMailbox(db, { box: "inbox", q: "etsy" });
+    expect(automaticFilters(calls)).toEqual([false]); // only the count
+  });
+
+  it("still works before migration 073", async () => {
+    const { db } = fakeDb({ email_thread_summary: [{ thread_id: "t1", unread_count: 1 }] });
+    const old = {
+      from: (t: string) => {
+        const b: any = db.from(t);
+        const eq = b.eq;
+        b.eq = (column: string, value: unknown) => {
+          if (column === "is_automatic")
+            b.then = (ok: any) =>
+              Promise.resolve({
+                data: null,
+                error: { message: "column email_thread_summary.is_automatic does not exist" },
+              }).then(ok);
+          return eq(column, value);
+        };
+        return b;
+      },
+    };
+    const box = await loadMailbox(old, { box: "inbox" });
+    expect(box).toMatchObject({ error: null, total: 1, unread: 1, sorted: false });
+  });
+
   it("reports a failed read", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { db } = fakeDb({});
