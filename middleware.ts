@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { PORTAL_HOME, PORTAL_PATH_HEADER, salesCanOpen } from "@/lib/navigation";
+import { readSignedIn } from "@/lib/supabase/signed-in";
 
 /*
   RULES:
@@ -159,14 +160,16 @@ async function handleRequest(request: NextRequest) {
     }
   );
 
-  // Refresh session — MUST call getUser() not getSession()
+  // Refresh session. readSignedIn() decides with getUser(), never getSession().
   // Catch stale/invalid refresh tokens to prevent unhandled errors
   let user = null;
+  let profile = null;
   let authFailedHard = false;
   try {
-    const { data, error } = await supabase.auth.getUser();
-    user = data.user;
-    if (!user) authFailedHard = isDefinitiveAuthFailure(error);
+    const signedIn = await readSignedIn(supabase, "role, is_active");
+    user = signedIn.user;
+    profile = signedIn.profile;
+    if (!user) authFailedHard = isDefinitiveAuthFailure(signedIn.error);
   } catch {
     // session cookie invalid or refresh token expired — treat as logged out.
     // Thrown errors are network/parse failures, so never definitive.
@@ -192,14 +195,8 @@ async function handleRequest(request: NextRequest) {
 
   // ── Logged in ────────────────────────────────────────────
   if (user) {
-    // Fetch role when needed (portal, auth, or protected API routes)
+    // Check the role when needed (portal, auth, or protected API routes)
     if (isPortalRoute || isAuthPage || isAdminApiRoute || isCrmApiRoute || isProtectedApi) {
-      const { data: profile } = await supabase
-        .from("users")
-        .select("role, is_active")
-        .eq("id", user.id)
-        .single();
-
       const role = profile?.role as string | undefined;
 
       // Deactivated account → boot to login (portals) or 403 (API)
