@@ -32,6 +32,8 @@ const email = vi.fn(async (_: any) => ({ success: true }));
 const owner = vi.fn(async (_: any) => ({ sent: 1, failed: 0 }));
 const paypal = { getPayPalOrder: vi.fn(), capturePayPalOrder: vi.fn() };
 vi.mock("@/lib/email", () => ({ emailPaymentConfirmed: (p: any) => email(p) }));
+const filesReady = vi.fn(async (..._: any[]) => ({ success: true }));
+vi.mock("@/lib/email/files-ready", () => ({ sendFilesReady: (...a: any[]) => filesReady(...a) }));
 vi.mock("@/lib/notify-helpers", () => ({
   notifyUser: vi.fn(async () => {}),
   notifyRole: vi.fn(async () => {}),
@@ -99,7 +101,7 @@ describe("settleInvoice", () => {
     );
     expect(results.sort()).toEqual(["already_paid", "already_paid", "paid"]);
     expect(tables.clients[0].ltv).toBe(35);
-    expect(email).toHaveBeenCalledTimes(1);
+    expect(filesReady).toHaveBeenCalledTimes(1);
     expect(tables.invoices[0]).toMatchObject({ status: "paid", payoneer_ref: "bank:TX9" });
   });
 
@@ -107,6 +109,7 @@ describe("settleInvoice", () => {
     tables.invoices = [invoice({ status: "refunded" })];
     expect(await settleInvoice(db, { invoiceId: "i1", method: "cash" })).toBe("not_payable");
     expect(email).not.toHaveBeenCalled();
+    expect(filesReady).not.toHaveBeenCalled();
   });
 
   it("adds a credit pack that was paid in full", async () => {
@@ -162,8 +165,23 @@ describe("settleInvoice", () => {
     expect(tables.client_subscriptions.map((s) => s.status)).toEqual(["active", "cancelled"]);
   });
 
+  it("holds the receipt of an unfinished order until its files are ready", async () => {
+    tables.invoices = [
+      invoice({ orders: { id: "o1", order_number: "GX-1", status: "in_progress" } }),
+    ];
+    expect(await settleInvoice(db, { invoiceId: "i1", method: "bank" })).toBe("paid");
+    expect(filesReady).not.toHaveBeenCalled();
+    expect(email).not.toHaveBeenCalled();
+  });
+
+  it("sends a receipt at once for a design pack", async () => {
+    tables.invoices = [invoice({ orders: null, notes: "Extra credits: 5 design credits" })];
+    await settleInvoice(db, { invoiceId: "i1", method: "bank" });
+    expect(email).toHaveBeenCalledWith(expect.objectContaining({ item: "5 design credits" }));
+  });
+
   it("stays paid and warns the owner when the receipt fails", async () => {
-    email.mockRejectedValueOnce(new Error("mail down"));
+    filesReady.mockRejectedValueOnce(new Error("mail down"));
     expect(await settleInvoice(db, { invoiceId: "i1", method: "bank" })).toBe("paid");
     expect(owner).toHaveBeenCalledWith(expect.objectContaining({ title: "Check invoice INV-1" }));
   });
@@ -279,8 +297,9 @@ describe("refundInvoice", () => {
     expect(changes).toEqual(["2 of 5 credits taken back.", "3 were already used."]);
   });
 
-  it("leaves the balance alone when nothing shows the payment was counted", async () => {
+  it("leaves the credits alone when nothing shows they were added", async () => {
     tables.invoices = [pack({ payoneer_ref: null })];
+    tables.clients = [{ id: "c1", ltv: 35, credit_balance: 2 }];
     const { changes } = await refundInvoice(db, "i1");
     expect(tables.clients[0]).toMatchObject({ ltv: 10, credit_balance: 2 });
     expect(changes.join()).toContain("Check the credits");

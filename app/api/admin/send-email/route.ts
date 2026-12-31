@@ -16,10 +16,10 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { resolveBucket } from "@/lib/storage";
 import { Resend } from "resend";
-import { baseLayout } from "@/lib/email/index";
+import { baseLayout, htmlToText } from "@/lib/email/layout";
 import { isMissingColumn } from "@/lib/db-errors";
 import { toHtmlBody } from "@/lib/email-text";
-import { bareAddress, composeReplyTo, isAllowedSender } from "@/lib/email/address";
+import { bareAddress, composeFrom, composeReplyTo, isAllowedSender } from "@/lib/email/address";
 
 // Address handling lives in lib/email/address so this route, lib/email/index.ts
 // and lib/email/subscription.ts cannot drift apart again.
@@ -105,8 +105,7 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    var senderName = process.env.RESEND_FROM_NAME || "GenXdigitizing";
-    var fromAddr = senderName + " <" + senderEmail + ">";
+    var fromAddr = composeFrom(senderEmail);
 
     // Wrap body in branded email layout. Plain-text bodies are escaped and
     // their newlines converted — the layout has no `white-space: pre-wrap`, so
@@ -179,6 +178,7 @@ export async function POST(request: NextRequest) {
       to: recipients,
       subject: subject,
       html: html,
+      text: htmlToText(html),
       replyTo: REPLY, // resend SDK reads camelCase; `reply_to` is silently dropped
       headers: customHeaders,
     };

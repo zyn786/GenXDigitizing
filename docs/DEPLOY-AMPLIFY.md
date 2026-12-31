@@ -100,6 +100,9 @@ Each endpoint is a `GET` that requires `Authorization: Bearer $CRON_SECRET` (lib
 | `/api/cron/follow-ups`           | hourly at :20  |
 | `/api/cron/subscription-renewal` | daily 04:05    |
 
+`.github/workflows/schedule.yml` runs them once the repository secret `CRON_SECRET` is set to the
+same value as in Amplify. Turning it on also starts plan renewals, which create real invoices.
+
 Option: EventBridge Scheduler + API destination (connection auth = API key header
 `Authorization: Bearer <CRON_SECRET>`), defined in CDK/CloudFormation.
 Fallback if Scheduler stays blocked: a GitHub Actions `schedule:` workflow calling the

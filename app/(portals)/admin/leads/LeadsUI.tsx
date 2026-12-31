@@ -1502,11 +1502,11 @@ function ContactLeadModal({ lead, onClose }: { lead: any; onClose: () => void })
     if (res.ok) {
       const data = await res.json().catch(() => ({}));
       if (data.emailSent) {
-        toast.success("Email sent — lead moved to Contacted.");
+        toast.success("Email sent");
       } else {
         // Never report success the customer did not receive.
         toast.error(
-          `Email FAILED — ${data.emailError || "the mail was rejected"}. The lead was NOT moved to Contacted.`
+          `Email FAILED — ${data.emailError || "the mail was rejected"}. The lead was not changed.`
         );
       }
       onClose();

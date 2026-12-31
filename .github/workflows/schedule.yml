@@ -1,0 +1,38 @@
+name: Scheduled jobs
+
+# Amplify ignores the crons in vercel.json, so nothing was running them.
+# Needs one repository secret, CRON_SECRET, equal to the one set in Amplify.
+# Without it every run stops with a notice and nothing is called.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+    - cron: "7,37 * * * *"
+    - cron: "20 * * * *"
+    - cron: "5 4 * * *"
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call the job
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::notice::CRON_SECRET is not set, so scheduled jobs are off."
+            exit 0
+          fi
+          case "$SCHEDULE" in
+            "*/10 * * * *") job=outbox ;;
+            "7,37 * * * *") job=sla-check ;;
+            "20 * * * *") job=follow-ups ;;
+            "5 4 * * *") job=subscription-renewal ;;
+            *) echo "Unknown schedule"; exit 1 ;;
+          esac
+          curl --fail --silent --show-error --max-time 90 --output /dev/null \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "https://www.genxdigitizing.com/api/cron/$job"

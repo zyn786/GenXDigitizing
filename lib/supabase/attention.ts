@@ -133,6 +133,7 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
     inactiveRes,
     emailedRes,
     reportedRes,
+    failedEmailRes,
   ] = await Promise.all([
     // Created today and still untouched.
     db.from("crm_leads").select("id", { count: "exact", head: true }).gte("created_at", sinceToday),
@@ -218,6 +219,8 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       .ilike("notes", `%${REPORTED}%`)
       .order("created_at", { ascending: true })
       .limit(20),
+
+    db.from("email_failures").select("id", { count: "exact", head: true }).eq("resolved", false),
   ]);
 
   const firstError =
@@ -230,7 +233,8 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
     abandonedRes.error ||
     inactiveRes.error ||
     emailedRes.error ||
-    reportedRes.error;
+    reportedRes.error ||
+    failedEmailRes.error;
 
   const unanswered = unansweredRes.data ?? [];
   const quotes = quotesRes.data ?? [];
@@ -248,6 +252,20 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       detail: [inv.invoice_number, reportedPayment(inv.notes)].filter(Boolean).join(", "),
       href: `/admin/invoices?filter=check&record=${inv.id}`,
       meta: { invoiceId: inv.id },
+    });
+  }
+
+  // ── Email: a customer was meant to hear from us and did not ─
+  const failedEmails = failedEmailRes.count ?? 0;
+  if (failedEmails > 0) {
+    alerts.push({
+      id: "failed-emails",
+      level: "warning",
+      kind: "Email",
+      title:
+        failedEmails === 1 ? "1 email did not arrive" : `${failedEmails} emails did not arrive`,
+      detail: "Check the address, or contact the customer another way",
+      href: "/admin/email",
     });
   }
 

@@ -14,7 +14,6 @@ export async function POST(request: NextRequest) {
     var body = await request.json();
     var email = body.email;
     var name = body.name;
-    var company = body.company;
 
     if (!email || !name) {
       return NextResponse.json({ error: "Missing email or name" }, { status: 400 });
@@ -39,7 +38,6 @@ export async function POST(request: NextRequest) {
     var result = await emailWelcome({
       to: email,
       clientName: name,
-      companyName: company || "Your Business",
     });
 
     if (!result.success) {

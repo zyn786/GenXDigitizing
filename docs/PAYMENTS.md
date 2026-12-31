@@ -18,7 +18,7 @@ site fills in the amount.
 Before recording a payment, check in PayPal that the money arrived, the amount is
 right and the note has the invoice number. "I have paid" is only the customer's word.
 Once an invoice is paid, files unlock, credits are added, a pending plan starts
-and the customer is emailed a receipt. All of it runs from `lib/payments/settle.ts`.
+and the customer is emailed a receipt. For an order it comes with the finished files. All of it runs from `lib/payments/settle.ts`.
 
 ## Refunds
 

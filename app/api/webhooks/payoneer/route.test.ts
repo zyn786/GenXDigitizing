@@ -64,11 +64,7 @@ vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => fakeDb() }));
 vi.mock("@/lib/payoneer/client", () => ({
   verifyPayoneerWebhookSignature: (...a: any[]) => verify(...a),
 }));
-vi.mock("@/lib/pdf/invoice", () => ({ generateInvoicePDF: vi.fn() }));
-vi.mock("@/lib/email", () => ({
-  emailPaymentConfirmed: vi.fn(() => Promise.resolve()),
-  emailNewOrderAlert: vi.fn(() => Promise.resolve()),
-}));
+vi.mock("@/lib/email/files-ready", () => ({ sendFilesReady: vi.fn() }));
 
 const { POST } = await import("./route");
 

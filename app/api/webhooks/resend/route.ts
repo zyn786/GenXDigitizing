@@ -4,12 +4,14 @@
  * Configure in Resend dashboard → Webhooks → Add:
  *   URL:  https://www.genxdigitizing.com/api/webhooks/resend
  *   Events: email.bounced, email.complained, email.delivered, email.clicked, email.opened
- *   Signing Secret: copy to RESEND_WEBHOOK_SECRET env var
+ *   Signing Secret: add to RESEND_WEBHOOK_SECRET. It may hold several, separated
+ *   by commas: this webhook's and the one for /api/admin/email-inbound.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { verifyResendWebhook } from "@/lib/resend-webhook";
+import { logEmailFailure } from "@/lib/email/log";
 import { isMissingColumn } from "@/lib/db-errors";
 
 export async function POST(request: NextRequest) {
@@ -82,20 +84,29 @@ export async function POST(request: NextRequest) {
     // Handle bounce — mark email as bounced
     if (eventType === "email.bounced") {
       var email = Array.isArray(eventData.to) ? eventData.to[0] : eventData.to;
+      // Resend puts the explanation in data.bounce. data.reason does not exist.
+      var why = eventData.bounce?.message || eventData.bounce?.type || "unknown";
       if (email) {
+        // Lists it under "did not arrive" on the admin email page.
+        await logEmailFailure({
+          to: email,
+          from: eventData.from || "",
+          subject: eventData.subject || "",
+          error: "Bounced: " + why,
+        });
         await record(
           "bounce log",
           supabase.from("email_bounces").upsert(
             {
               email: email.toLowerCase().trim(),
               bounced_at: new Date().toISOString(),
-              reason: eventData.reason || "unknown",
+              reason: why,
             },
             { onConflict: "email" }
           )
         );
       }
-      console.warn("[resend-webhook] BOUNCE:", email, "| reason:", eventData.reason);
+      console.warn("[resend-webhook] BOUNCE:", email, "| reason:", why);
     }
 
     // Handle complaint — mark as spam complaint

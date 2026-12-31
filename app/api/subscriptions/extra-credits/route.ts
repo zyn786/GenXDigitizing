@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
 
     // Notify admins with push
     const { notifyRole, notifyUser } = await import("@/lib/notify-helpers");
-    notifyRole("admin", {
+    await notifyRole("admin", {
       type: "system",
       title: `Extra credits requested — ${user.email}`,
       body: `${user.email} wants ${credits} extra design credits for $${amount}.`,
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
     const paymentMsg = universalLink
       ? `Your invoice ${invoice?.invoice_number || ""} for ${credits} extra credits is ready. Pay here to get your credits: ${universalLink}`
       : `Your request for ${credits} extra credits has been received. Admin will send a payment link shortly.`;
-    notifyUser(user.id, {
+    await notifyUser(user.id, {
       type: "payment",
       title: `Extra credits requested — ${credits} credits`,
       body: paymentMsg,

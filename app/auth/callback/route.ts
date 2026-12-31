@@ -93,10 +93,9 @@ export async function GET(request: NextRequest) {
   if (isNewUser || !profile) {
     const role = (user.app_metadata?.role ?? "client") as string;
     if (role === "client" && user.email) {
-      emailWelcome({
+      await emailWelcome({
         to: user.email,
         clientName: user.user_metadata?.full_name ?? "there",
-        companyName: process.env.COMPANY_NAME ?? "genxdigitizing",
       }).catch(console.error);
     }
   }

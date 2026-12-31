@@ -18,7 +18,11 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { PLAN_CONFIG } from "@/lib/plans";
-import { emailSubscriptionExpiring } from "@/lib/email/subscription";
+import {
+  emailSubscriptionExpiring,
+  emailSubscriptionRenewed,
+  emailSubscriptionRenewing,
+} from "@/lib/email/subscription";
 import { notifyUser, notifyRole } from "@/lib/notify-helpers";
 import { createCronMonitor } from "@/lib/cron-monitor";
 import { isAuthorizedCron } from "@/lib/cron-auth";
@@ -52,12 +56,13 @@ export async function GET(req: NextRequest) {
     const preRenewalStart = new Date(now.getTime() + PRE_RENEWAL_DAYS * 24 * 3600000);
     const preRenewalEnd = new Date(now.getTime() + (PRE_RENEWAL_DAYS + 1) * 24 * 3600000);
 
-    const { data: renewingSoon } = await supabase
+    const { data: renewingSoon, error: renewingSoonError } = await supabase
       .from("client_subscriptions")
-      .select("*, clients:client_id(user_id, email, company_name)")
+      .select("*, clients:client_id(user_id, company_name, users(email))")
       .eq("status", "active")
       .gte("current_period_end", preRenewalStart.toISOString())
       .lt("current_period_end", preRenewalEnd.toISOString());
+    if (renewingSoonError) throw new Error(renewingSoonError.message);
 
     const adminAlertLines: string[] = [];
 
@@ -66,14 +71,14 @@ export async function GET(req: NextRequest) {
       if (!planCfg) continue;
 
       const clientUser = (sub.clients as any)?.user_id;
-      const clientEmail = (sub.clients as any)?.email;
+      const clientEmail = (sub.clients as any)?.users?.email;
       const company = (sub.clients as any)?.company_name || "Unknown";
       const remaining =
         (sub.designs_total || 0) - (sub.designs_used || 0) + (sub.designs_rolled_over || 0);
 
       // Notify client
       if (clientUser) {
-        notifyUser(clientUser, {
+        await notifyUser(clientUser, {
           type: "system",
           title: `📅 Subscription renews in ${PRE_RENEWAL_DAYS} days — ${sub.plan.toUpperCase()}`,
           body: `Your ${planCfg.label} plan (${planCfg.designs} designs/mo) renews at $${planCfg.price} on ${new Date(sub.current_period_end).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. ${remaining} designs remaining — use them before they reset!`,
@@ -83,8 +88,12 @@ export async function GET(req: NextRequest) {
 
       // Email client
       if (clientEmail) {
-        emailSubscriptionExpiring(clientEmail, planCfg.label, PRE_RENEWAL_DAYS, remaining).catch(
-          () => {}
+        await emailSubscriptionRenewing(
+          clientEmail,
+          planCfg.label,
+          planCfg.price,
+          PRE_RENEWAL_DAYS,
+          remaining
         );
       }
 
@@ -104,7 +113,7 @@ export async function GET(req: NextRequest) {
     if (adminAlertLines.length > 0) {
       const count = adminAlertLines.length;
       const summary = `${count} subscription${count > 1 ? "s" : ""} renewing in ${PRE_RENEWAL_DAYS} days:\n${adminAlertLines.join("\n")}`;
-      notifyRole("admin", {
+      await notifyRole("admin", {
         type: "system",
         title: `📅 ${count} subscription${count > 1 ? "s" : ""} renewing in ${PRE_RENEWAL_DAYS} days`,
         body: summary,
@@ -113,12 +122,13 @@ export async function GET(req: NextRequest) {
     }
 
     // ── Phase 1: Auto-renew subscriptions that just ended ──────
-    const { data: justEnded } = await supabase
+    const { data: justEnded, error: justEndedError } = await supabase
       .from("client_subscriptions")
-      .select("*, clients:client_id(user_id, email)")
+      .select("*, clients:client_id(user_id, users(email))")
       .eq("status", "active")
       .lte("current_period_end", now.toISOString())
       .gte("current_period_end", graceStart.toISOString());
+    if (justEndedError) throw new Error(justEndedError.message);
 
     for (const sub of justEnded ?? []) {
       const planConfig = PLAN_CONFIG[sub.plan];
@@ -158,10 +168,10 @@ export async function GET(req: NextRequest) {
 
       // Notify client
       const clientUser = (sub.clients as any)?.user_id;
-      const clientEmail = (sub.clients as any)?.email;
+      const clientEmail = (sub.clients as any)?.users?.email;
       if (clientUser) {
         const rolloverNote = rolledOver > 0 ? ` ${rolledOver} unused designs carried over.` : "";
-        notifyUser(clientUser, {
+        await notifyUser(clientUser, {
           type: "system",
           title: `Subscription renewed — ${sub.plan.toUpperCase()}`,
           body: `Your plan renewed. ${planConfig.designs} designs available.${rolloverNote} Invoice: $${invoiceAmount}.`,
@@ -170,15 +180,12 @@ export async function GET(req: NextRequest) {
       }
       // Send renewal email
       if (clientEmail) {
-        const { emailSubscriptionApproved } = await import("@/lib/email/subscription");
-        emailSubscriptionApproved(
+        await emailSubscriptionRenewed(
           clientEmail,
           planConfig.label,
           planConfig.price,
-          planConfig.designs,
-          undefined,
-          planConfig.features
-        ).catch((e) => console.error("[cron/renewal] Email failed:", e));
+          planConfig.designs
+        );
       }
 
       renewed.push(sub.id);
@@ -186,12 +193,13 @@ export async function GET(req: NextRequest) {
 
     // ── Phase 2: Grace period reminders (3 days before suspension) ──
     const threeDaysBeforeSuspend = new Date(now.getTime() - 4 * 24 * 3600000); // ended 4+ days ago
-    const { data: inGrace } = await supabase
+    const { data: inGrace, error: inGraceError } = await supabase
       .from("client_subscriptions")
-      .select("*, clients:client_id(user_id, email)")
+      .select("*, clients:client_id(user_id, users(email))")
       .eq("status", "active")
       .lte("current_period_end", threeDaysBeforeSuspend.toISOString())
       .gte("current_period_end", graceStart.toISOString());
+    if (inGraceError) throw new Error(inGraceError.message);
 
     for (const sub of inGrace ?? []) {
       const clientUser = (sub.clients as any)?.user_id;
@@ -204,7 +212,7 @@ export async function GET(req: NextRequest) {
       );
 
       if (clientUser) {
-        notifyUser(clientUser, {
+        await notifyUser(clientUser, {
           type: "system",
           title: `Subscription expiring — ${daysLeft} day${daysLeft > 1 ? "s" : ""} left`,
           body: `Your ${sub.plan.toUpperCase()} plan's grace period ends in ${daysLeft} day${daysLeft > 1 ? "s" : ""}. Renew now to keep your credits.`,
@@ -214,22 +222,26 @@ export async function GET(req: NextRequest) {
       }
 
       // Email reminder
-      const userEmail = (sub.clients as any)?.email;
+      const userEmail = (sub.clients as any)?.users?.email;
       if (userEmail) {
         const remaining = sub.designs_total - sub.designs_used + (sub.designs_rolled_over || 0);
-        emailSubscriptionExpiring(userEmail, sub.plan.toUpperCase(), daysLeft, remaining).catch(
-          () => {}
-        );
+        await emailSubscriptionExpiring(
+          userEmail,
+          sub.plan.toUpperCase(),
+          daysLeft,
+          remaining
+        ).catch(() => {});
       }
     }
 
     // ── Phase 3: Suspend after grace period expires ──
-    const { data: graceExpired } = await supabase
+    const { data: graceExpired, error: graceExpiredError } = await supabase
       .from("client_subscriptions")
-      .select("*, clients:client_id(user_id, email)")
+      .select("*, clients:client_id(user_id, users(email))")
       .eq("status", "active")
       .lte("current_period_end", graceStart.toISOString())
       .gte("current_period_end", abandonStart.toISOString());
+    if (graceExpiredError) throw new Error(graceExpiredError.message);
 
     for (const sub of graceExpired ?? []) {
       await supabase
@@ -242,7 +254,7 @@ export async function GET(req: NextRequest) {
 
       const clientUser = (sub.clients as any)?.user_id;
       if (clientUser) {
-        notifyUser(clientUser, {
+        await notifyUser(clientUser, {
           type: "system",
           title: "Subscription paused — grace period expired",
           body: `Your ${sub.plan.toUpperCase()} plan has been paused. Reactivate within ${ABANDON_DAYS - GRACE_DAYS} days to keep your rolled-over credits.`,
@@ -253,11 +265,12 @@ export async function GET(req: NextRequest) {
     }
 
     // ── Phase 4: Cancel abandoned subscriptions ──
-    const { data: abandoned } = await supabase
+    const { data: abandoned, error: abandonedError } = await supabase
       .from("client_subscriptions")
       .select("*")
       .in("status", ["paused", "active"])
       .lte("current_period_end", abandonStart.toISOString());
+    if (abandonedError) throw new Error(abandonedError.message);
 
     for (const sub of abandoned ?? []) {
       await supabase

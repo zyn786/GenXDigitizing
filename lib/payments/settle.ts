@@ -12,6 +12,7 @@
 import { findCreditPack } from "@/lib/credit-packs";
 import { PLAN_CONFIG } from "@/lib/plans";
 import { emailPaymentConfirmed } from "@/lib/email";
+import { sendFilesReady } from "@/lib/email/files-ready";
 import { notifyRole, notifyUser } from "@/lib/notify-helpers";
 import { alertCustomer, alertOwner } from "@/lib/whatsapp/alerts";
 import { buildInvoicePdf } from "@/lib/pdf/invoice-data";
@@ -214,6 +215,13 @@ export async function settleInvoice(
     ),
     step("send the receipt", async () => {
       if (!person?.email) return;
+      if (order) {
+        // The receipt travels with the files. Paid early, it waits for them.
+        if (!delivered) return;
+        const sent = await sendFilesReady(db, input.invoiceId);
+        if (!sent.success) throw sent.error;
+        return;
+      }
       const pdf = await buildInvoicePdf(db, input.invoiceId).catch((e) => {
         console.error("[settle] receipt PDF failed, sending the email without it:", e);
         return null;
@@ -221,14 +229,16 @@ export async function settleInvoice(
       const result = await emailPaymentConfirmed({
         to: person.email,
         clientName: person.full_name ?? "there",
-        orderNumber: label,
+        item: credits
+          ? `${credits} design credits`
+          : plan
+            ? `${PLAN_CONFIG[plan].label} plan`
+            : "Your plan",
         invoiceNumber: before.invoice_number,
         amount,
         currency: before.currency ?? "USD",
-        payoneerRef: [PAYMENT_METHODS[input.method], input.reference].filter(Boolean).join(" "),
-        pdfAttachment: pdf
-          ? { filename: `invoice-${before.invoice_number}.pdf`, content: pdf.buffer }
-          : undefined,
+        payment: [PAYMENT_METHODS[input.method], input.reference].filter(Boolean).join(" "),
+        pdf: pdf?.buffer,
       });
       if (result && result.success === false) throw new Error(String(result.error));
     }),
@@ -330,9 +340,10 @@ export async function refundInvoice(
 
   await step("update the customer balance", async () => {
     if (!inv.clients?.id) return;
-    // Only settleInvoice and the Payoneer webhook store a payment reference, and
-    // only they count the money. Without one there is nothing certain to undo.
+    // Every paid invoice counts toward the total (migration 072). Credits are
+    // different: without a payment reference nothing shows they were ever added.
     if (!inv.payoneer_ref) {
+      await adjustClient(db, inv.clients.id, -amount, 0);
       if (credits) changes.push("Check the credits on this account. They were not changed.");
       return;
     }
