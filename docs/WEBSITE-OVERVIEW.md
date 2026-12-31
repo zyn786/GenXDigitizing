@@ -63,7 +63,7 @@ Service categories (`service_cat`): `digitizing`, `vector`, `sewout` (shown as
 | Toasts                               | sonner                                                                               |
 | Database / auth / storage / realtime | Supabase (`@supabase/ssr` 0.5, `supabase-js` 2)                                      |
 | Email                                | Resend 6 (send, inbound, events)                                                     |
-| Payments                             | Payoneer checkout links + signed webhook                                             |
+| Payments                             | PayPal link, confirmed by an admin                                                   |
 | PDFs                                 | pdfkit (invoice PDFs)                                                                |
 | Push                                 | web-push (VAPID)                                                                     |
 | Media                                | Cloudinary, AWS S3 SDK (presigned uploads)                                           |
@@ -93,7 +93,7 @@ Supabase
   |-- Auth (email/password; handle_new_user trigger)
   |-- Storage buckets: artwork, outputs, avatars, invoices, free-designs
   |-- Realtime (orders, invoices, subscriptions, chat)
-External: Resend, Payoneer, WhatsApp/Meta, Anthropic, Cloudinary, S3
+External: Resend, PayPal, WhatsApp/Meta, Anthropic, Cloudinary, S3
 Scheduled jobs: /api/cron/* (sla-check, subscription-renewal, follow-ups, outbox)
 ```
 
@@ -365,9 +365,7 @@ submitted --assign--> assigned --designer starts--> in_progress
 - Status: `pending` (shown "Unpaid"), `paid`, `failed`, `refunded`.
 - Several invoices per order are allowed (migration 015); code always picks
   the right one (pending first).
-- **Payoneer webhook** (`/api/webhooks/payoneer`): signed; marks the pending
-  invoice paid, uses the invoice amount for emails, LTV and PDF; refunds
-  handled; redeliveries are no-ops.
+- **PayPal link**: customers pay on `/client/invoices`; an admin records the payment.
 - PDF generated on payment (`lib/pdf/invoice.ts`), stored in bucket
   `invoices`.
 
@@ -441,7 +439,7 @@ webhook signature, K = cron secret, P = public (rate-limited where noted).
 | CRM           | `crm/ai-draft` · `crm/contact-lead` · `crm/convert-to-order` · `crm/lead-orders` (all C)                                                                                                                                                                                                              |
 | Admin         | `admin/*` (A): audit, blog (+comments, seed), categories, create-designer, credits, email (attachment, bodies, read, sync, upload), files, health, logo, orders/assign-revision, portfolio (+reorder), send-email, setup-portfolio, subscriptions (create, email), upload · `designers/[id]/payout` A |
 | Auth          | `auth/auto-confirm` S · `auth/send-welcome` S · `auth/callback`                                                                                                                                                                                                                                       |
-| Webhooks      | `webhooks/payoneer` W · `webhooks/resend` W · `admin/email-inbound` W · `webhooks/whatsapp` W · `webhooks/meta` W                                                                                                                                                                                     |
+| Webhooks      | `webhooks/resend` W · `admin/email-inbound` W · `webhooks/whatsapp` W · `webhooks/meta` W                                                                                                                                                                                                             |
 | Cron          | `cron/sla-check` (_/30 min) · `cron/subscription-renewal` (daily 04:05) · `cron/follow-ups` (hourly :20) · `cron/outbox` (_/5 min), all K                                                                                                                                                             |
 
 ---
@@ -475,7 +473,7 @@ Database triggers/functions: `handle_new_user` (creates profile on sign-up),
 
 - Every admin/CRM/order/invoice/notification API refuses anonymous calls (401).
 - Cron jobs require `CRON_SECRET` (fail closed when unset).
-- Payoneer, Resend, WhatsApp and Meta webhooks verify signatures; Resend fails
+- Resend, WhatsApp and Meta webhooks verify signatures; Resend fails
   closed in production when its secret is unset.
 - Payment gating on downloads in the database.
 - Server-side pricing for orders and credit packs; idempotent order creation.
@@ -510,7 +508,7 @@ applied, the holes are open on the live database.
 **Environment variables** (set per environment with `aws amplifygen3 var set`;
 secrets with `--secret`): Supabase URL/anon/service keys, Resend, Anthropic,
 VAPID, WhatsApp/Meta, `FOLLOW_UPS_ENABLED`, `NEXT_PUBLIC_APP_URL`,
-`CRON_SECRET` (preview only). Missing in both: Payoneer, Cloudinary, `S3_*`,
+`CRON_SECRET` (preview only). Missing in both: Cloudinary, `S3_*`,
 `COMPANY_*`, `RESEND_WEBHOOK_SECRET`.
 
 ---
@@ -518,7 +516,7 @@ VAPID, WhatsApp/Meta, `FOLLOW_UPS_ENABLED`, `NEXT_PUBLIC_APP_URL`,
 ## 18. Testing and QA
 
 - **Unit/integration:** Vitest, 41 files, **548 passing**: pricing, credits
-  (including a 50-concurrent-order race), invoices, Payoneer webhook, rate
+  (including a 50-concurrent-order race), invoices, rate
   limiter (50,000-key flood), navigation, email text, order progress, outbox,
   channels.
 - **Static checks:** `tsc --noEmit` and ESLint clean.
@@ -540,7 +538,7 @@ VAPID, WhatsApp/Meta, `FOLLOW_UPS_ENABLED`, `NEXT_PUBLIC_APP_URL`,
 | 5. Admin sweep               | Client names, turnaround, email bodies, stat tiles, coupons, portfolio/blog, last sign-in, designer revision rate.                        |
 | 6. CRM                       | New dashboard, Inbox removed, real-time Messages, Contacts fixes, Reviews role gating, notification links.                                |
 | 7. Client portal             | New dashboard, My Orders, order detail, invoices, subscription fixes.                                                                     |
-| 8. Billing correctness       | Multiple invoices per order, Payoneer multi-invoice, $0 credit orders unlocked, payment gating helper.                                    |
+| 8. Billing correctness       | Multiple invoices per order, $0 credit orders unlocked, payment gating helper.                                                            |
 | 9. Stress test and hardening | Rate limits, input limits, review-notify, Next 15 cookies, credit race, credit-pack pricing, sign-up role, migrations 067–069.            |
 | 10. Release                  | Commit `55d0c43` → preview (pass) → production; `fa9f391` redeploy.                                                                       |
 
@@ -558,7 +556,7 @@ correct key, then rebuild.
 1. Production Supabase service key (owner sets it; then rebuild).
 2. Test then apply migrations 067–069 to the live database.
 3. Blog page fix (unused `?preview` read) — done locally, not committed.
-4. Production `CRON_SECRET`, `RESEND_WEBHOOK_SECRET`, Payoneer and other
+4. Production `CRON_SECRET`, `RESEND_WEBHOOK_SECRET` and other
    missing variables.
 5. Deploy scheduled jobs (`infra/cron-schedules.yaml`).
 6. Move the domain to Amplify; then set `NEXT_PUBLIC_APP_URL` to it.

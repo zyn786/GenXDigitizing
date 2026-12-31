@@ -7,7 +7,7 @@ import { Check, Copy, Download, Landmark, Lock, Receipt, X } from "lucide-react"
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { decodePayment, reportedPayment } from "@/lib/payments/method";
 import { whatsappLink } from "@/lib/site-config";
-import { linkForAmount } from "@/lib/payments/link";
+import { customPayLink, linkForAmount } from "@/lib/payments/link";
 import type { PaymentOptions } from "@/lib/payments/options";
 
 export interface ClientInvoice {
@@ -197,9 +197,10 @@ function DueInvoice({
 }) {
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
+  const otherLink = customPayLink(inv.payoneer_checkout_url);
   const [starting, setStarting] = useState(false);
   const [showManual, setShowManual] = useState(
-    Boolean(options.paypalLink) || (!options.paypal && !inv.payoneer_checkout_url)
+    Boolean(options.paypalLink) || (!options.paypal && !otherLink)
   );
   const [reference, setReference] = useState("");
   const [sending, setSending] = useState(false);
@@ -290,9 +291,9 @@ function DueInvoice({
                 <Lock size={15} aria-hidden="true" /> Pay {amount} with PayPal
               </a>
             )}
-            {inv.payoneer_checkout_url && (
+            {otherLink && (
               <a
-                href={inv.payoneer_checkout_url}
+                href={otherLink}
                 target="_blank"
                 rel="noreferrer"
                 className={`inline-flex min-h-[52px] flex-1 items-center justify-center rounded-lg px-6 text-[15px] font-semibold no-underline ${

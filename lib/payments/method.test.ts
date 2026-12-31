@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import { cleanReference, decodePayment, encodePayment, reportedPayment, REPORTED } from "./method";
 
 describe("payment references", () => {
-  it("round-trips, and still reads old Payoneer ids", () => {
+  it("round-trips, and still reads old payment ids", () => {
     expect(decodePayment(encodePayment("bank", " TX:1 "))).toEqual({
       label: "Bank transfer",
       reference: "TX:1",
     });
-    expect(decodePayment("PAY-99")).toEqual({ label: "Payoneer", reference: "PAY-99" });
+    expect(decodePayment("PAY-99")).toEqual({ label: "Other", reference: "PAY-99" });
+    expect(decodePayment("payoneer:PAY-99")).toEqual({ label: "Other", reference: "PAY-99" });
     expect(decodePayment(null)).toBeNull();
   });
   it("strips what could forge a credit grant", () => {

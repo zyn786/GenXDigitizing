@@ -81,7 +81,7 @@ export default function PrivacyPolicyPage() {
                 Your data is stored on Supabase (encrypted at rest and in transit), including file
                 storage. We use industry-standard security practices including TLS encryption, API
                 authentication, and row-level security on our database. Payment processing is
-                handled by PayPal or Payoneer — we never see or store your full payment details.
+                handled by PayPal — we never see or store your full payment details.
               </p>
             </section>
 
@@ -107,7 +107,7 @@ export default function PrivacyPolicyPage() {
                   <strong>Resend</strong> — Transactional email delivery
                 </li>
                 <li>
-                  <strong>PayPal and Payoneer</strong> — Payment processing
+                  <strong>PayPal</strong> — Payment processing
                 </li>
                 <li>
                   <strong>Google Analytics</strong> — Anonymous website analytics

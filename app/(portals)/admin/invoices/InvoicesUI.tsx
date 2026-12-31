@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import {
   BTN,
   BTN_PRIMARY,
+  BTN_QUIET,
   EmptyNote,
   FilterTabs,
   SearchBox,
@@ -16,12 +17,9 @@ import {
 } from "@/components/portals/ListTools";
 import { MarkRefunded } from "@/components/portals/MarkRefunded";
 import { RecordPayment } from "@/components/portals/RecordPayment";
+import { customPayLink } from "@/lib/payments/link";
 import { decodePayment, reportedPayment } from "@/lib/payments/method";
 import { formatDate, formatCurrency, clientName } from "@/lib/utils";
-
-/** Rarely needed, so it does not compete with the other buttons. */
-const QUIET =
-  "min-h-[40px] rounded-lg px-2.5 text-[13px] font-medium text-[var(--txt2)] hover:bg-[var(--elevated)] hover:text-[#B91C1C]";
 
 /** The customer says they paid; somebody has to confirm it. */
 const toCheck = (inv) => inv.status === "pending" && reportedPayment(inv.notes) !== null;
@@ -328,7 +326,7 @@ export function AdminInvoicesUI({
                             >
                               Record payment
                             </button>
-                            {inv.payoneer_checkout_url ? (
+                            {customPayLink(inv.payoneer_checkout_url) ? (
                               <button
                                 type="button"
                                 onClick={() => copyLink(inv.payoneer_checkout_url)}
@@ -367,7 +365,7 @@ export function AdminInvoicesUI({
                             type="button"
                             onClick={() => setRefunding(inv)}
                             aria-label={`Refund ${inv.invoice_number}`}
-                            className={QUIET}
+                            className={BTN_QUIET}
                           >
                             Refund
                           </button>

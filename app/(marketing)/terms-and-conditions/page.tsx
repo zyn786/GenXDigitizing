@@ -92,8 +92,8 @@ export default function TermsPage() {
                 5. Payment Rules
               </h2>
               <p>
-                We accept PayPal, and Payoneer or direct transfer when agreed with us. Invoices are
-                due when you receive them unless we have agreed otherwise in writing.
+                We accept PayPal, and direct transfer when agreed with us. Invoices are due when you
+                receive them unless we have agreed otherwise in writing.
               </p>
               <ul className="mt-3 list-disc space-y-2 pl-5">
                 <li>

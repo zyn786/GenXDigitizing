@@ -143,18 +143,23 @@ export function formatCurrency(amount: number, currency = "USD", compact = false
   }).format(amount);
 }
 
+/** A missing or broken date shows as a dash. It must never take the page down. */
+const hasDate = (date?: string | Date | null): date is string | Date =>
+  !!date && !Number.isNaN(new Date(date).getTime());
+
 export function formatDate(
-  date: string | Date,
+  date: string | Date | null | undefined,
   opts: Intl.DateTimeFormatOptions = {
     month: "short",
     day: "numeric",
     year: "numeric",
   }
 ): string {
-  return new Intl.DateTimeFormat("en-US", opts).format(new Date(date));
+  return hasDate(date) ? new Intl.DateTimeFormat("en-US", opts).format(new Date(date)) : "—";
 }
 
-export function formatDateTime(date: string | Date): string {
+export function formatDateTime(date: string | Date | null | undefined): string {
+  if (!hasDate(date)) return "—";
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",

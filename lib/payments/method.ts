@@ -4,27 +4,19 @@
  * Stored in the existing `invoices.payoneer_ref` text column as
  * "<method>:<reference>", so PayPal and manual payments work without a schema
  * change. The column name is history: rows written before this hold a bare
- * Payoneer payment id.
+ * payment id from a service we no longer use, and read as "Other".
  */
 export const PAYMENT_METHODS = {
   paypal: "PayPal",
   bank: "Bank transfer",
   wise: "Wise",
-  payoneer: "Payoneer",
   cash: "Cash",
   other: "Other",
 } as const;
 export type PaymentMethod = keyof typeof PAYMENT_METHODS;
 
 /** What an admin can record by hand. PayPal checkout records itself; a PayPal link does not. */
-export const MANUAL_METHODS: PaymentMethod[] = [
-  "paypal",
-  "bank",
-  "wise",
-  "payoneer",
-  "cash",
-  "other",
-];
+export const MANUAL_METHODS: PaymentMethod[] = ["paypal", "bank", "wise", "cash", "other"];
 
 export function encodePayment(method: PaymentMethod, reference?: string | null): string {
   return `${method}:${String(reference ?? "")
@@ -40,7 +32,7 @@ export function decodePayment(
   if (head in PAYMENT_METHODS) {
     return { label: PAYMENT_METHODS[head as PaymentMethod], reference: rest.join(":") };
   }
-  return { label: "Payoneer", reference: stored };
+  return { label: PAYMENT_METHODS.other, reference: rest.length ? rest.join(":") : stored };
 }
 
 /**

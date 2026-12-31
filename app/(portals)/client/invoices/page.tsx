@@ -2,6 +2,7 @@
 export const dynamic = "force-dynamic";
 
 import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { getClientInvoices } from "@/lib/supabase/client-queries";
 import { describeInvoice } from "@/lib/pdf/invoice-data";
@@ -26,7 +27,7 @@ export default async function InvoicesPage(props) {
       <Topbar title="Invoices" subtitle="Pay and download your receipts" user={user} />
       <ClientInvoicesUI
         invoices={invoices}
-        options={paymentOptions()}
+        options={await paymentOptions(createClient())}
         paymentStatus={typeof searchParams?.payment === "string" ? searchParams.payment : null}
         focusId={typeof searchParams?.pay === "string" ? searchParams.pay : null}
       />

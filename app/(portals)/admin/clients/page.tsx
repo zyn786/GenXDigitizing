@@ -21,12 +21,14 @@ export default async function AdminClientsPage({ searchParams }) {
     )
     .order("ltv", { ascending: false });
 
-  // Order counts per client
-  const { data: orderCounts } = await supabase.from("orders").select("client_id");
+  // How many orders each client placed, and when the last one was
+  const { data: orderCounts } = await supabase.from("orders").select("client_id, created_at");
 
   const countMap: Record<string, number> = {};
+  const lastOrder: Record<string, string> = {};
   for (const o of orderCounts ?? []) {
     countMap[o.client_id] = (countMap[o.client_id] ?? 0) + 1;
+    if (!(lastOrder[o.client_id] > o.created_at)) lastOrder[o.client_id] = o.created_at;
   }
 
   // public.users.last_sign_in is never written; Supabase Auth keeps the real
@@ -52,13 +54,14 @@ export default async function AdminClientsPage({ searchParams }) {
       ? { ...c.users, last_sign_in: lastSignIn[c.users.id] ?? c.users.last_sign_in ?? null }
       : c.users,
     order_count: countMap[c.id] ?? 0,
+    last_order: lastOrder[c.id] ?? null,
   }));
 
   return (
     <>
       <Topbar
-        title="Client Management"
-        subtitle={`${enriched.length} registered clients`}
+        title="Clients"
+        subtitle={`${enriched.length} clients, ${enriched.filter((c) => c.order_count > 0).length} have ordered`}
         user={user}
       />
       <AdminClientsClient clients={enriched} openId={client} />

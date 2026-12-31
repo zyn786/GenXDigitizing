@@ -36,7 +36,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ id: strin
       }
     }
 
-    const pdfBuffer = await generateInvoicePDF(toInvoiceData(inv));
+    const pdfBuffer = await generateInvoicePDF(await toInvoiceData(supabase, inv));
 
     // Optionally upload to storage and save URL (only if bucket available)
     try {

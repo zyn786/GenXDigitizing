@@ -33,7 +33,6 @@ const EMAILS: [string, string][] = [
 interface Props {
   user: { id: string; full_name?: string | null; email?: string | null };
   sender?: { from?: string; replyTo?: string };
-  payoneerEnv?: { secretConfigured?: boolean };
   paypalEnv?: {
     live?: boolean;
     ready?: boolean;
@@ -83,7 +82,7 @@ function Rows({ rows }: { rows: { name: string; value: string; ok?: boolean }[] 
  * per-role access switches and the maintenance switch were removed: they saved
  * a value that no page or API ever read, so switching one off changed nothing.
  */
-export function AdminSettingsUI({ user, sender, payoneerEnv, paypalEnv }: Props) {
+export function AdminSettingsUI({ user, sender, paypalEnv }: Props) {
   const router = useRouter();
   const supabase = createClient();
   const [tab, setTab] = useState("account");
@@ -218,7 +217,7 @@ export function AdminSettingsUI({ user, sender, payoneerEnv, paypalEnv }: Props)
                         : "On, test mode"
                       : paypalEnv?.link
                         ? `Payment link, confirmed by you: ${paypalEnv.link}`
-                        : "Off: PAYPAL_PAYMENT_LINK is not a PayPal link",
+                        : "Off: add a PayPal link on the Subscriptions page",
                     ok: Boolean(paypalEnv?.ready || paypalEnv?.link),
                   },
                   ...(paypalEnv?.ready
@@ -239,17 +238,11 @@ export function AdminSettingsUI({ user, sender, payoneerEnv, paypalEnv }: Props)
                       : "Off: MANUAL_PAYMENT_DETAILS is not set",
                     ok: Boolean(paypalEnv?.manual),
                   },
-                  {
-                    name: "Payoneer",
-                    value: payoneerEnv?.secretConfigured
-                      ? "Paid invoices update by themselves"
-                      : "Pay links only: record these payments yourself",
-                    ok: payoneerEnv?.secretConfigured || undefined,
-                  },
                 ]}
               />
               <p className="border-t border-[var(--border)] px-4 py-3 text-[13px] text-[var(--txt2)] sm:px-5">
-                These are set where the site is hosted. The steps are in docs/PAYMENTS.md.
+                Change the PayPal link on the Subscriptions page. The rest is set where the site is
+                hosted.
               </p>
             </Panel>
           </div>

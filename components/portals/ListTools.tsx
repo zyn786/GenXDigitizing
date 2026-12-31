@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -134,3 +134,54 @@ export const BTN =
   "inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border2)] bg-[var(--surface)] px-3 text-[13px] font-semibold text-[var(--txt)] no-underline transition-colors hover:bg-[var(--elevated)] disabled:opacity-60";
 export const BTN_PRIMARY =
   "inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2563EB] px-3.5 text-[13px] font-semibold text-white no-underline transition-colors hover:bg-[#1D4ED8] disabled:opacity-60";
+/** Rarely needed, so it does not compete with the other buttons. */
+export const BTN_QUIET =
+  "inline-flex min-h-[40px] items-center rounded-lg px-2.5 text-[13px] font-medium text-[var(--txt2)] hover:bg-[var(--elevated)] hover:text-[#B91C1C] disabled:opacity-60";
+
+/** Asks once more, in place, before something that is hard to undo. */
+export function ConfirmButton({
+  label,
+  ask,
+  onConfirm,
+  disabled,
+  className = BTN_QUIET,
+  confirmClassName = "inline-flex min-h-[40px] items-center whitespace-nowrap rounded-lg bg-[#B91C1C] px-3 text-[13px] font-semibold text-white hover:bg-[#991B1B]",
+}: {
+  label: string;
+  ask: string;
+  onConfirm: () => void;
+  disabled?: boolean;
+  className?: string;
+  confirmClassName?: string;
+}) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setAsking(true)}
+        className={className}
+      >
+        {label}
+      </button>
+    );
+  }
+  return (
+    <span role="group" aria-label={label} className="inline-flex gap-2">
+      <button
+        type="button"
+        onClick={() => {
+          setAsking(false);
+          onConfirm();
+        }}
+        className={confirmClassName}
+      >
+        {ask}
+      </button>
+      <button type="button" autoFocus onClick={() => setAsking(false)} className={BTN}>
+        No
+      </button>
+    </span>
+  );
+}

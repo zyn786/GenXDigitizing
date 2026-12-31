@@ -59,10 +59,10 @@ export async function loadInvoice(db: any, invoiceId: string) {
   return data;
 }
 
-export function toInvoiceData(inv: any): InvoiceData {
+export async function toInvoiceData(db: any, inv: any): Promise<InvoiceData> {
   const person = inv.clients?.users;
   const item = describeInvoice(inv);
-  const options = paymentOptions();
+  const options = await paymentOptions(db);
   const app = (process.env.NEXT_PUBLIC_APP_URL ?? "https://www.genxdigitizing.com").replace(
     /\/$/,
     ""
@@ -95,5 +95,5 @@ export function toInvoiceData(inv: any): InvoiceData {
 export async function buildInvoicePdf(db: any, invoiceId: string) {
   const inv = await loadInvoice(db, invoiceId);
   if (!inv) throw new Error("Invoice not found");
-  return { buffer: await generateInvoicePDF(toInvoiceData(inv)), invoice: inv };
+  return { buffer: await generateInvoicePDF(await toInvoiceData(db, inv)), invoice: inv };
 }

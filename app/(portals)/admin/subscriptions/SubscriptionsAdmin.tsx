@@ -1,1174 +1,640 @@
 // @ts-nocheck
 "use client";
 
-import { Glyph } from "@/components/ui/Glyph";
-import { useState, useEffect } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
-import Link from "next/link";
+import { Panel } from "@/components/portals/Dash";
 import {
-  Check,
-  X,
-  Crown,
-  ExternalLink,
-  Loader2,
-  Clock,
-  Link2,
-  Ban,
-  Send,
-  Rocket,
-  Pause,
-  Play,
-  Plus,
-} from "lucide-react";
-import { getPlanPrice, PLAN_CONFIG } from "@/lib/plans";
+  BTN,
+  BTN_PRIMARY,
+  BTN_QUIET,
+  ConfirmButton,
+  EmptyNote,
+  Tag,
+} from "@/components/portals/ListTools";
 import { logAuditEvent } from "@/lib/audit-log";
+import { linkForAmount, paypalUrl } from "@/lib/payments/link";
+import { PLAN_CONFIG } from "@/lib/plans";
+import { createClient } from "@/lib/supabase/client";
+import { formatDate } from "@/lib/utils";
 
-const txt = "var(--txt)",
-  txt2 = "var(--txt2)",
-  txt3 = "var(--txt3)";
+const PLANS = ["starter", "business", "pro", "pro_max"] as const;
+const planLabel = (plan: string) => PLAN_CONFIG[plan]?.label ?? plan;
 
-function PlanPricingGrid() {
-  const supabase = createClient();
-  const [prices, setPrices] = useState<Record<string, number>>(() => {
-    const init: Record<string, number> = {};
-    for (const [k, v] of Object.entries(PLAN_CONFIG)) init[k] = v.price;
-    return init;
-  });
-  const [loaded, setLoaded] = useState(false);
+const REASON: Record<string, string> = {
+  too_expensive: "Too expensive",
+  not_enough_designs: "Not enough designs",
+  found_alternative: "Found another service",
+  not_using_enough: "Not using it enough",
+  poor_quality: "Quality",
+  cancelled_by_admin: "Cancelled by you",
+  rejected_by_admin: "Rejected by you",
+  plan_change: "Changed plan",
+  other: "Other",
+};
 
-  // Load saved prices from DB on mount
-  useEffect(() => {
-    async function load() {
-      const keys = ["starter", "business", "pro", "pro_max"].map((p) => `plan_${p}_price`);
-      const { data } = await supabase
-        .from("platform_settings")
-        .select("key, value")
-        .in("key", keys);
-      if (data?.length) {
-        setPrices((prev) => {
-          const next = { ...prev };
-          for (const row of data as any[]) {
-            const plan = (row.key as string).replace("plan_", "").replace("_price", "");
-            const val = parseInt(row.value);
-            if (plan && !isNaN(val) && val > 0) {
-              next[plan] = val;
-              // Also update the live PLAN_CONFIG so all components see the override
-              if (PLAN_CONFIG[plan]) PLAN_CONFIG[plan].price = val;
-            }
-          }
-          return next;
-        });
-      }
-      setLoaded(true);
-    }
-    load();
-  }, [supabase]);
-
-  async function updatePrice(plan: string, val: number) {
-    setPrices((prev) => ({ ...prev, [plan]: val }));
-    PLAN_CONFIG[plan].price = val;
-    await supabase
-      .from("platform_settings")
-      .upsert({ key: `plan_${plan}_price`, value: String(val) }, { onConflict: "key" });
-    toast.success(`${PLAN_CONFIG[plan].label}: $${val}/mo`);
-  }
-
-  if (!loaded)
-    return (
-      <div className="py-4 text-center">
-        <div className="mx-auto h-5 w-5 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent" />
-      </div>
-    );
-
-  return (
-    <div className="mb-3 grid grid-cols-4 gap-2">
-      {(["starter", "business", "pro", "pro_max"] as const).map((p) => {
-        const cfg = PLAN_CONFIG[p];
-        return (
-          <div
-            key={p}
-            className="rounded-lg border p-2 text-center"
-            style={{ borderColor: "var(--border2)" }}
-          >
-            <p className="mb-1 text-[12px] font-bold uppercase" style={{ color: "var(--txt)" }}>
-              {cfg.label}
-            </p>
-            <input
-              type="number"
-              value={prices[p] ?? cfg.price}
-              onChange={(e) => {
-                const v = parseInt(e.target.value);
-                if (!isNaN(v)) setPrices((prev) => ({ ...prev, [p]: v }));
-              }}
-              onBlur={async (e) => {
-                const v = parseInt(e.target.value);
-                if (v && v > 0) await updatePrice(p, v);
-              }}
-              className="mx-auto block w-16 rounded border py-0.5 text-center text-[12px]"
-              style={{
-                background: "var(--elevated)",
-                borderColor: "var(--border2)",
-                color: "var(--txt)",
-              }}
-            />
-            <p className="mt-0.5 text-[12px]" style={{ color: txt3 }}>
-              {cfg.designs} designs
-            </p>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function CreateSubForm({
-  subs,
-  invoices,
-  onCreated,
-}: {
-  subs: any[];
-  invoices: any[];
-  onCreated: (sub: any) => void;
-}) {
-  const [clientEmail, setClientEmail] = useState("");
-  const [plan, setPlan] = useState("business");
-  const [busy, setBusy] = useState(false);
-  async function create() {
-    if (!clientEmail.trim()) {
-      toast.error("Enter client email");
-      return;
-    }
-    setBusy(true);
-    try {
-      const res = await fetch("/api/admin/subscriptions/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: clientEmail.trim(), plan }),
-      });
-      const d = await res.json();
-      if (!res.ok) {
-        toast.error(d.error || "Failed");
-        return;
-      }
-      onCreated(d.subscription);
-      setClientEmail("");
-    } catch {
-      toast.error("Network error");
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <input
-        value={clientEmail}
-        onChange={(e) => setClientEmail(e.target.value)}
-        placeholder="client@email.com"
-        className="min-w-[180px] flex-1 rounded-lg border px-3 py-2 text-[12px]"
-        style={{
-          background: "var(--elevated)",
-          borderColor: "var(--border2)",
-          color: "var(--txt)",
-          outline: "none",
-        }}
-      />
-      <select
-        value={plan}
-        onChange={(e) => setPlan(e.target.value)}
-        className="rounded-lg border px-2 py-2 text-[12px]"
-        style={{
-          background: "var(--elevated)",
-          borderColor: "var(--border2)",
-          color: "var(--txt)",
-        }}
-      >
-        {["starter", "business", "pro", "pro_max"].map((p) => (
-          <option key={p} value={p}>
-            {PLAN_CONFIG[p].label} ({PLAN_CONFIG[p].designs} designs/${PLAN_CONFIG[p].price}/mo)
-          </option>
-        ))}
-      </select>
-      <button
-        onClick={create}
-        disabled={busy}
-        className="cursor-pointer rounded-lg border-none px-4 py-2 text-[12px] font-bold text-white disabled:opacity-50"
-        style={{ background: "#16A34A" }}
-      >
-        {busy ? "Creating…" : "Create"}
-      </button>
-    </div>
-  );
-}
+const post = (url: string, body: unknown) =>
+  fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }).catch(() => null);
 
 interface Props {
   subscriptions: any[];
   invoices: any[];
-  universalPaymentLink: string;
+  planPrices: Record<string, number>;
+  /** The PayPal link customers pay on now. */
+  payLink: string | null;
+  clientEmails: string[];
 }
 
 export function SubscriptionsAdmin({
-  subscriptions: initialSubs,
-  invoices: initialInvoices,
-  universalPaymentLink: initialLink,
+  subscriptions,
+  invoices,
+  planPrices,
+  payLink,
+  clientEmails,
 }: Props) {
   const supabase = createClient();
-  const [subs, setSubs] = useState(initialSubs);
-  const [invoices, setInvoices] = useState(initialInvoices);
-  const [universalLink, setUniversalLink] = useState(initialLink);
-  const [linkInput, setLinkInput] = useState(initialLink);
-  const [loading, setLoading] = useState<string | null>(null);
+  const router = useRouter();
+  const [, startTx] = useTransition();
+  const [subs, setSubs] = useState(subscriptions);
+  const [busy, setBusy] = useState<string | null>(null);
+  const refresh = () => startTx(() => router.refresh());
 
-  // Real-time: listen for subscription changes
+  useEffect(() => setSubs(subscriptions), [subscriptions]);
+
+  // A change made by a customer, or in another window, shows by itself.
   useEffect(() => {
-    const channel = supabase
+    const db = createClient();
+    const channel = db
       .channel("admin-subs")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "client_subscriptions" },
-        (payload) => {
-          if (payload.eventType === "INSERT") {
-            setSubs((prev) => [payload.new, ...prev]);
-          } else if (payload.eventType === "UPDATE") {
-            setSubs((prev) =>
-              prev.map((s) => (s.id === payload.new.id ? { ...s, ...payload.new } : s))
-            );
-          } else if (payload.eventType === "DELETE") {
-            setSubs((prev) => prev.filter((s) => s.id !== payload.old.id));
-          }
-        }
+        refresh
       )
       .subscribe();
-
     return () => {
-      supabase.removeChannel(channel);
+      db.removeChannel(channel);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Find subscription invoice for a client (match by "Subscription:" in notes, most recent first)
-  function getSubscriptionInvoice(clientId: string) {
-    return invoices.find(
-      (inv) => inv.client_id === clientId && inv.notes?.toLowerCase().includes("subscription")
+  const clientIdOf = (sub) => sub.clients?.id || sub.client_id;
+  const emailOf = (sub) => sub.clients?.user?.email || "";
+  const priceOf = (sub) => planPrices[sub.plan] ?? PLAN_CONFIG[sub.plan]?.price ?? 0;
+  const setStatus = (id: string, status: string) =>
+    setSubs((list) => list.map((s) => (s.id === id ? { ...s, status } : s)));
+
+  /** The newest plan invoice of a customer. */
+  const invoiceOf = (sub) =>
+    invoices.find(
+      (i) => i.client_id === clientIdOf(sub) && i.notes?.toLowerCase().includes("subscription")
     );
-  }
 
-  async function saveUniversalLink() {
-    if (!linkInput.trim()) {
-      toast.error("Enter a payment link");
-      return;
-    }
-    setLoading("universal-link");
+  /** Runs one action at a time and reports a failure in plain words. */
+  async function run(id: string, failed: string, action: () => Promise<void>) {
+    setBusy(id);
     try {
-      await supabase
-        .from("platform_settings")
-        .upsert(
-          { key: "subscription_payment_link", value: linkInput.trim() },
-          { onConflict: "key" }
-        );
-      setUniversalLink(linkInput.trim());
-      toast.success("Universal payment link saved! Applies to all subscriptions.");
-    } catch {
-      toast.error("Failed to save");
+      await action();
+    } catch (err) {
+      console.error("[subscriptions]", err);
+      toast.error(failed);
     } finally {
-      setLoading(null);
+      setBusy(null);
     }
   }
 
-  async function sendPaymentLink(subId: string, clientId: string, clientEmail: string) {
-    if (!universalLink) {
-      toast.error("Set a payment link first");
-      return;
-    }
-    setLoading(subId);
-    try {
-      const sub = subs.find((s) => s.id === subId);
-      // Update invoice with payment link
-      const inv = getSubscriptionInvoice(clientId);
-      if (inv) {
-        await supabase
-          .from("invoices")
-          .update({ payoneer_checkout_url: universalLink })
-          .eq("id", inv.id);
-        setInvoices((prev) =>
-          prev.map((i) => (i.id === inv.id ? { ...i, payoneer_checkout_url: universalLink } : i))
-        );
-      }
-      // Notify client with payment link + web push
-      const { data: clientUser } = await supabase
-        .from("clients")
-        .select("user_id")
-        .eq("id", clientId)
-        .single();
-      if (clientUser?.user_id) {
-        const price = getPlanPrice(sub?.plan);
-        fetch("/api/notifications", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId: clientUser.user_id,
-            type: "payment",
-            title: "Payment link ready — " + sub?.plan?.toUpperCase() + " Plan",
-            body: `Your ${sub?.designs_total} designs/month plan (${price}/mo) is approved! Pay here to activate: ${universalLink}`,
-            action_url: universalLink,
-          }),
-        }).catch((e) => console.error("[sendPaymentLink] Notif error:", e));
-      }
-      // Send payment link email (server-side — Resend key never touches browser)
-      if (clientEmail && sub) {
-        const planCfg = PLAN_CONFIG[sub.plan];
-        fetch("/api/admin/subscriptions/email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            kind: "payment_link",
-            email: clientEmail,
-            planLabel: planCfg.label,
-            price: planCfg.price,
-            designs: planCfg.designs,
-            link: universalLink,
-          }),
-        }).catch((e) => console.error("[sendPaymentLink] Email failed:", e));
-      }
-      // Audit log
+  async function notify(sub, notice: Record<string, unknown>) {
+    const { data } = await supabase
+      .from("clients")
+      .select("user_id")
+      .eq("id", clientIdOf(sub))
+      .single();
+    if (data?.user_id) await post("/api/notifications", { userId: data.user_id, ...notice });
+  }
+
+  const planMail = (sub) => ({
+    email: emailOf(sub),
+    planLabel: planLabel(sub.plan),
+    price: priceOf(sub),
+    designs: sub.designs_total,
+  });
+
+  const sendPaymentLink = (sub) =>
+    run(sub.id, "Could not send the payment link.", async () => {
+      const link = linkForAmount(payLink, priceOf(sub), "USD");
+      const mail = await post("/api/admin/subscriptions/email", {
+        kind: "payment_link",
+        ...planMail(sub),
+        link,
+      });
+      if (!mail?.ok) throw new Error("payment link email failed");
+      await notify(sub, {
+        type: "payment",
+        title: `Your ${planLabel(sub.plan)} plan is ready to pay`,
+        body: `Pay $${priceOf(sub)} with PayPal on your Invoices page to start your plan.`,
+        action_url: "/client/invoices",
+      });
       logAuditEvent({
         action: "subscription_payment_link_sent",
         entity: "subscription",
-        entityId: subId,
-        newData: { payment_link: universalLink },
+        entityId: sub.id,
+        newData: { payment_link: link },
       });
+      toast.success("Payment link sent");
+    });
 
-      toast.success("Payment link sent to client!");
-    } catch {
-      toast.error("Failed to send payment link");
-    } finally {
-      setLoading(null);
-    }
-  }
-
-  async function approveSubscription(subId: string, clientId: string, clientEmail: string) {
-    setLoading(subId);
-    try {
-      // Atomic approval via RPC — activates sub, marks invoice paid, upgrades tier in one transaction
-      const { data: result, error: rpcErr } = await supabase.rpc("approve_subscription", {
-        p_sub_id: subId,
-        p_client_id: clientId,
-        p_payment_link: universalLink || null,
+  const activate = (sub) =>
+    run(sub.id, "Could not start the plan.", async () => {
+      // One transaction: starts the plan, marks its invoice paid, moves the client group.
+      const { data: result, error } = await supabase.rpc("approve_subscription", {
+        p_sub_id: sub.id,
+        p_client_id: clientIdOf(sub),
+        p_payment_link: null,
       });
-
-      if (rpcErr || !result?.success) {
-        toast.error(result?.error || rpcErr?.message || "Approval failed");
+      if (error || !result?.success) {
+        toast.error(result?.error || error?.message || "Could not start the plan.");
         return;
       }
-
-      const sub = subs.find((s) => s.id === subId);
-
-      // Notify client (outside of RPC since it's cross-table + needs user_id)
-      const { data: clientUser } = await supabase
-        .from("clients")
-        .select("user_id")
-        .eq("id", clientId)
-        .single();
-      if (clientUser?.user_id) {
-        const price = getPlanPrice(sub?.plan);
-        const body = universalLink
-          ? `Your ${sub?.plan?.toUpperCase()} plan is now active. ${sub?.designs_total} designs/month at ${price}/mo. Pay here: ${universalLink}`
-          : `Your ${sub?.plan?.toUpperCase()} plan is now active. ${sub?.designs_total} designs/month at ${price}/mo. Start ordering!`;
-        fetch("/api/notifications", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId: clientUser.user_id,
-            type: "system",
-            title: "Subscription activated!",
-            body,
-            action_url: "/client/new-order",
-          }),
-        }).catch((e) => console.error("[approve] Notif error:", e));
-      }
-
-      // Update local state
-      setSubs((prev) => prev.map((s) => (s.id === subId ? { ...s, status: "active" } : s)));
-      const inv = getSubscriptionInvoice(clientId);
-      if (inv) {
-        setInvoices((prev) =>
-          prev.map((i) => {
-            if (i.id !== inv.id) return i;
-            const updated: any = { ...i, status: "paid", paid_at: new Date().toISOString() };
-            if (universalLink) updated.payoneer_checkout_url = universalLink;
-            return updated;
-          })
-        );
-      }
-
-      // Send activation email + receipt (server-side — Resend key never touches browser)
-      if (clientEmail && sub) {
-        const planCfg = PLAN_CONFIG[sub.plan];
-        fetch("/api/admin/subscriptions/email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            kind: "approved",
-            email: clientEmail,
-            planLabel: planCfg.label,
-            price: planCfg.price,
-            designs: planCfg.designs,
-            link: universalLink || undefined,
-            features: planCfg.features,
-            invoiceNumber: inv?.invoice_number || "N/A",
-          }),
-        }).catch((e) => console.error("[approve] Email failed:", e));
-      }
-
-      // Generate invoice PDF
-      if (inv?.id) {
-        fetch(`/api/invoices/${inv.id}/pdf`).catch((e) =>
-          console.error("[approve] PDF generation failed:", e)
-        );
-      }
-
-      // Audit log
+      setStatus(sub.id, "active");
       logAuditEvent({
         action: "subscription_approved",
         entity: "subscription",
-        entityId: subId,
-        newData: { plan: sub?.plan, clientId },
+        entityId: sub.id,
+        newData: { plan: sub.plan, clientId: clientIdOf(sub) },
       });
+      const invoice = invoiceOf(sub);
+      const [mail] = await Promise.all([
+        emailOf(sub)
+          ? post("/api/admin/subscriptions/email", {
+              kind: "approved",
+              ...planMail(sub),
+              features: PLAN_CONFIG[sub.plan]?.features,
+              invoiceNumber: invoice?.invoice_number || "N/A",
+            })
+          : null,
+        notify(sub, {
+          type: "system",
+          title: "Your plan is active",
+          body: `Your ${planLabel(sub.plan)} plan has started: ${sub.designs_total} designs a month. You can order now.`,
+          action_url: "/client/new-order",
+        }),
+        invoice?.id ? fetch(`/api/invoices/${invoice.id}/pdf`).catch(() => null) : null,
+      ]);
+      if (mail?.ok) toast.success("Plan started. The customer has an email.");
+      else toast.warning("Plan started, but the email to the customer was not sent.");
+      refresh();
+    });
 
-      toast.success("Subscription approved! Client notified by email.");
-    } catch {
-      toast.error("Failed to approve");
-    } finally {
-      setLoading(null);
-    }
-  }
-
-  async function pauseSubscription(subId: string) {
-    setLoading(subId);
-    try {
-      await supabase
+  const setPaused = (sub, paused: boolean) =>
+    run(sub.id, "Could not change the plan.", async () => {
+      const status = paused ? "paused" : "active";
+      const { error } = await supabase
         .from("client_subscriptions")
-        .update({ status: "paused", updated_at: new Date().toISOString() })
-        .eq("id", subId);
-      setSubs((prev) => prev.map((s) => (s.id === subId ? { ...s, status: "paused" } : s)));
-      logAuditEvent({ action: "subscription_paused", entity: "subscription", entityId: subId });
-
-      toast.success("Subscription paused");
-    } catch {
-      toast.error("Failed to pause");
-    } finally {
-      setLoading(null);
-    }
-  }
-
-  async function resumeSubscription(subId: string) {
-    setLoading(subId);
-    try {
-      await supabase
-        .from("client_subscriptions")
-        .update({ status: "active", updated_at: new Date().toISOString() })
-        .eq("id", subId);
-      setSubs((prev) => prev.map((s) => (s.id === subId ? { ...s, status: "active" } : s)));
-      logAuditEvent({ action: "subscription_resumed", entity: "subscription", entityId: subId });
-
-      toast.success("Subscription resumed");
-    } catch {
-      toast.error("Failed to resume");
-    } finally {
-      setLoading(null);
-    }
-  }
-
-  async function cancelSubscription(subId: string, clientId: string, clientEmail: string) {
-    setLoading(subId);
-    try {
-      const res = await fetch("/api/subscriptions/cancel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId, clientEmail, reason: "cancelled_by_admin" }),
-      });
-      if (!res.ok) {
-        toast.error("Failed to cancel");
-        return;
-      }
-
-      setSubs((prev) =>
-        prev.map((s) =>
-          s.id === subId
-            ? { ...s, status: "cancelled", cancellation_reason: "cancelled_by_admin" }
-            : s
-        )
-      );
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq("id", sub.id);
+      if (error) throw error;
+      setStatus(sub.id, status);
       logAuditEvent({
-        action: "subscription_cancelled",
+        action: paused ? "subscription_paused" : "subscription_resumed",
         entity: "subscription",
-        entityId: subId,
-        newData: { cancelled_by: "admin", clientId },
+        entityId: sub.id,
       });
-      toast.success("Subscription cancelled. Client notified by email.");
-    } catch {
-      toast.error("Failed to cancel");
-    } finally {
-      setLoading(null);
-    }
-  }
+      toast.success(paused ? "Plan paused" : "Plan running again");
+    });
 
-  async function rejectSubscription(subId: string, clientId: string, clientEmail: string) {
-    setLoading(subId);
-    try {
-      const res = await fetch("/api/subscriptions/cancel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId, clientEmail, reason: "rejected_by_admin" }),
+  const end = (sub, reason: "cancelled_by_admin" | "rejected_by_admin") =>
+    run(sub.id, "Could not end the plan.", async () => {
+      const res = await post("/api/subscriptions/cancel", {
+        clientId: clientIdOf(sub),
+        clientEmail: emailOf(sub),
+        reason,
       });
-      if (!res.ok) {
-        toast.error("Failed to reject");
-        return;
-      }
-
-      // Cancel associated pending invoice
-      const inv = getSubscriptionInvoice(clientId);
-      if (inv) {
-        await supabase
+      if (!res?.ok) throw new Error("cancel failed");
+      const rejected = reason === "rejected_by_admin";
+      const invoice = rejected ? invoiceOf(sub) : null;
+      if (invoice?.status === "pending") {
+        const { error } = await supabase
           .from("invoices")
-          .update({ status: "cancelled" as any })
-          .eq("id", inv.id);
+          .update({ status: "cancelled" })
+          .eq("id", invoice.id);
+        if (error) toast.error(`Invoice ${invoice.invoice_number} is still open.`);
       }
-
-      setSubs((prev) =>
-        prev.map((s) =>
-          s.id === subId
-            ? { ...s, status: "cancelled", cancellation_reason: "rejected_by_admin" }
-            : s
-        )
-      );
-      if (inv)
-        setInvoices((prev) =>
-          prev.map((i) => (i.id === inv.id ? { ...i, status: "cancelled" } : i))
-        );
+      setStatus(sub.id, "cancelled");
       logAuditEvent({
-        action: "subscription_rejected",
+        action: rejected ? "subscription_rejected" : "subscription_cancelled",
         entity: "subscription",
-        entityId: subId,
-        newData: { rejected_by: "admin", clientId },
+        entityId: sub.id,
+        newData: { by: "admin", clientId: clientIdOf(sub) },
       });
+      toast.success(rejected ? "Request rejected" : "Plan cancelled");
+      refresh();
+    });
 
-      toast.success("Subscription rejected. Client notified.");
-    } catch {
-      toast.error("Failed to reject");
-    } finally {
-      setLoading(null);
-    }
-  }
-
-  const pending = subs.filter((s) => s.status === "pending");
-  const cancelRequested = subs.filter((s) => s.status === "cancellation_requested");
-  const active = subs.filter((s) => s.status === "active");
-  const paused = subs.filter((s) => s.status === "paused");
-  const cancelled = subs.filter((s) => s.status === "cancelled");
-
-  async function approveCancellation(subId: string) {
-    setLoading(subId);
-    try {
-      const res = await fetch("/api/subscriptions/cancel-review", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subId, action: "approve" }),
+  const answerCancellation = (sub, approve: boolean) =>
+    run(sub.id, "Could not save your answer.", async () => {
+      const res = await post("/api/subscriptions/cancel-review", {
+        subId: sub.id,
+        action: approve ? "approve" : "deny",
       });
-      if (!res.ok) {
-        toast.error("Failed to approve");
-        return;
-      }
-      setSubs((prev) => prev.map((s) => (s.id === subId ? { ...s, status: "cancelled" } : s)));
-      logAuditEvent({ action: "cancellation_approved", entity: "subscription", entityId: subId });
-      toast.success("Cancellation approved. Client notified by email.");
-    } catch {
-      toast.error("Failed to approve");
-    } finally {
-      setLoading(null);
-    }
-  }
-
-  async function denyCancellation(subId: string) {
-    setLoading(subId);
-    try {
-      const res = await fetch("/api/subscriptions/cancel-review", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subId, action: "deny" }),
+      if (!res?.ok) throw new Error("cancel review failed");
+      setStatus(sub.id, approve ? "cancelled" : "active");
+      logAuditEvent({
+        action: approve ? "cancellation_approved" : "cancellation_denied",
+        entity: "subscription",
+        entityId: sub.id,
       });
-      if (!res.ok) {
-        toast.error("Failed to deny");
-        return;
-      }
-      setSubs((prev) =>
-        prev.map((s) =>
-          s.id === subId
-            ? {
-                ...s,
-                status: "active",
-                cancellation_reason: "request_denied",
-                cancellation_notes: null,
-              }
-            : s
+      toast.success(approve ? "Plan cancelled" : "Plan kept");
+      refresh();
+    });
+
+  const by = (status: string) => subs.filter((s) => s.status === status);
+  const pending = by("pending");
+  const leaving = by("cancellation_requested");
+  const running = [...by("active"), ...by("paused")];
+  const ended = by("cancelled");
+  const row = (sub) => ({ sub, price: priceOf(sub), dim: busy === sub.id });
+
+  return (
+    <div className="portal-content space-y-5" style={{ background: "var(--bg)" }}>
+      {pending.length > 0 && (
+        <Panel title={`Waiting for payment (${pending.length})`}>
+          <ul>
+            {pending.map((sub) => (
+              <SubRow key={sub.id} {...row(sub)} detail={`asked ${formatDate(sub.created_at)}`}>
+                {payLink && emailOf(sub) && (
+                  <button
+                    type="button"
+                    disabled={busy === sub.id}
+                    onClick={() => sendPaymentLink(sub)}
+                    className={BTN}
+                  >
+                    Send PayPal link
+                  </button>
+                )}
+                <ConfirmButton
+                  label="Paid, start plan"
+                  ask="Yes, payment arrived"
+                  disabled={busy === sub.id}
+                  onConfirm={() => activate(sub)}
+                  className={BTN_PRIMARY}
+                  confirmClassName={BTN_PRIMARY}
+                />
+                <ConfirmButton
+                  label="Reject"
+                  ask="Yes, reject"
+                  disabled={busy === sub.id}
+                  onConfirm={() => end(sub, "rejected_by_admin")}
+                />
+              </SubRow>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
+      {leaving.length > 0 && (
+        <Panel title={`Asked to cancel (${leaving.length})`}>
+          <ul>
+            {leaving.map((sub) => (
+              <SubRow
+                key={sub.id}
+                {...row(sub)}
+                detail={[
+                  sub.cancellation_reason &&
+                    (REASON[sub.cancellation_reason] ?? sub.cancellation_reason),
+                  sub.cancellation_notes && `"${sub.cancellation_notes}"`,
+                  `asked ${formatDate(sub.updated_at || sub.created_at)}`,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              >
+                <button
+                  type="button"
+                  disabled={busy === sub.id}
+                  onClick={() => answerCancellation(sub, false)}
+                  className={BTN}
+                >
+                  Keep plan
+                </button>
+                <ConfirmButton
+                  label="Cancel plan"
+                  ask="Yes, cancel"
+                  disabled={busy === sub.id}
+                  onConfirm={() => answerCancellation(sub, true)}
+                />
+              </SubRow>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
+      {running.length === 0 ? (
+        pending.length + leaving.length === 0 && (
+          <EmptyNote
+            title="No plans running"
+            body="A plan a customer asks for appears here. You can also add one below."
+          />
         )
-      );
-      logAuditEvent({ action: "cancellation_denied", entity: "subscription", entityId: subId });
-      toast.success("Cancellation denied. Client notified.");
-    } catch {
-      toast.error("Failed to deny");
-    } finally {
-      setLoading(null);
+      ) : (
+        <Panel title={`Running plans (${running.length})`}>
+          <ul>
+            {running.map((sub) => {
+              const paused = sub.status === "paused";
+              return (
+                <SubRow
+                  key={sub.id}
+                  {...row(sub)}
+                  tag={paused && <Tag tone="amber">Paused</Tag>}
+                  detail={[
+                    `${sub.designs_used ?? 0} of ${sub.designs_total} designs used`,
+                    sub.designs_rolled_over > 0 && `${sub.designs_rolled_over} carried over`,
+                    sub.current_period_end && `renews ${formatDate(sub.current_period_end)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                >
+                  <button
+                    type="button"
+                    disabled={busy === sub.id}
+                    onClick={() => setPaused(sub, !paused)}
+                    className={BTN}
+                  >
+                    {paused ? "Resume" : "Pause"}
+                  </button>
+                  <ConfirmButton
+                    label="Cancel plan"
+                    ask="Yes, cancel"
+                    disabled={busy === sub.id}
+                    onConfirm={() => end(sub, "cancelled_by_admin")}
+                  />
+                </SubRow>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
+
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <PayPalLink link={payLink} onSaved={refresh} />
+        <AddPlan prices={planPrices} emails={clientEmails} onCreated={refresh} />
+      </div>
+      <PlanPrices prices={planPrices} onSaved={refresh} />
+
+      {ended.length > 0 && (
+        <details className="rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          <summary className="flex min-h-[48px] cursor-pointer items-center px-4 text-sm font-semibold text-[var(--txt)] sm:px-5">
+            Ended plans ({ended.length})
+          </summary>
+          <ul>
+            {ended.slice(0, 20).map((sub) => (
+              <SubRow
+                key={sub.id}
+                {...row(sub)}
+                detail={[
+                  REASON[sub.cancellation_reason] ?? sub.cancellation_reason,
+                  `ended ${formatDate(sub.updated_at || sub.created_at)}`,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              />
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function SubRow({ sub, price, detail, tag, dim, children }: any) {
+  const email = sub.clients?.user?.email;
+  return (
+    <li
+      className="border-t border-[var(--border)] px-4 py-3.5 sm:px-5 lg:flex lg:items-center lg:justify-between lg:gap-4"
+      style={{ opacity: dim ? 0.6 : 1 }}
+    >
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-[15px] font-semibold text-[var(--txt)]">
+          <span className="truncate">{sub.clients?.company_name || email || "Customer"}</span>
+          <Tag tone="blue">{planLabel(sub.plan)}</Tag>
+          {tag}
+        </p>
+        <p className="mt-0.5 break-words text-[13px] text-[var(--txt2)]">
+          {sub.clients?.company_name && email && <span className="block truncate">{email}</span>}
+          <span className="num">${price} a month</span>, {detail}
+        </p>
+      </div>
+      {children && (
+        <div className="mt-3 flex flex-wrap gap-2 lg:mt-0 lg:flex-shrink-0 lg:justify-end">
+          {children}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The link behind every "Pay with PayPal" button on the site. */
+function PayPalLink({ link, onSaved }: { link: string | null; onSaved: () => void }) {
+  const [value, setValue] = useState(link ?? "");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => setValue(link ?? ""), [link]);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const url = paypalUrl(value);
+    if (!url) {
+      toast.error("Use a PayPal link, such as https://paypal.me/yourname");
+      return;
     }
+    setSaving(true);
+    const { error } = await createClient()
+      .from("platform_settings")
+      .upsert({ key: "subscription_payment_link", value: url }, { onConflict: "key" });
+    setSaving(false);
+    if (error) {
+      toast.error("Could not save the link.");
+      return;
+    }
+    toast.success("PayPal link saved");
+    onSaved();
   }
 
   return (
-    <div className="portal-content" style={{ background: "var(--bg)" }}>
-      <div className="mx-auto max-w-[900px]">
-        {/* Pending approvals */}
-        {pending.length > 0 && (
-          <section className="mb-8">
-            <h3
-              className="mb-3 flex items-center gap-2 font-syne text-lg font-bold"
-              style={{ color: "var(--txt)" }}
-            >
-              <Clock size={18} style={{ color: "#F97316" }} /> Pending Approval ({pending.length})
-            </h3>
-            <div className="space-y-3">
-              {pending.map((sub) => {
-                const inv = getSubscriptionInvoice(sub.clients?.id || sub.client_id);
-                return (
-                  <div
-                    key={sub.id}
-                    className="rounded-xl border p-4"
-                    style={{ background: "var(--surface)", borderColor: "rgba(245,158,11,0.3)" }}
-                  >
-                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                      <div>
-                        <div className="mb-1 flex items-center gap-2">
-                          <span
-                            className="rounded-full px-2 py-0.5 text-[12px] font-bold uppercase"
-                            style={{ background: "#F97316", color: "#fff" }}
-                          >
-                            {sub.plan}
-                          </span>
-                          {sub.subscription_number && (
-                            <span
-                              className="ml-1.5 font-mono text-[12px]"
-                              style={{ color: "var(--txt3)" }}
-                            >
-                              {sub.subscription_number}
-                            </span>
-                          )}
-                          <span
-                            className="text-[13px] font-semibold"
-                            style={{ color: "var(--txt)" }}
-                          >
-                            {sub.clients?.user?.email || sub.clients?.email || sub.client_id}
-                          </span>
-                        </div>
-                        <p className="text-[12px]" style={{ color: "var(--txt2)" }}>
-                          {sub.clients?.company_name && <>{sub.clients.company_name} · </>}
-                          {sub.designs_total} designs/month · {getPlanPrice(sub.plan)}/mo
-                        </p>
-                        {!universalLink && (
-                          <p className="mt-1 text-[12px]" style={{ color: "#DC2626" }}>
-                            <Glyph e="⚠" /> Add the payment link below first
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
-                        {universalLink ? (
-                          <button
-                            onClick={() =>
-                              sendPaymentLink(
-                                sub.id,
-                                sub.clients?.id || sub.client_id,
-                                sub.clients?.user?.email || ""
-                              )
-                            }
-                            disabled={loading === sub.id}
-                            className="flex cursor-pointer items-center gap-1 rounded-lg border-none px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50"
-                            style={{ background: "#2563EB" }}
-                          >
-                            {loading === sub.id ? (
-                              <Loader2 size={11} className="animate-spin" />
-                            ) : (
-                              <Send size={11} />
-                            )}{" "}
-                            Send Payment Link
-                          </button>
-                        ) : (
-                          <span
-                            className="rounded px-2 py-1 text-[12px]"
-                            style={{ color: "#DC2626", background: "rgba(220,38,38,0.06)" }}
-                          >
-                            <Glyph e="⚠" /> Set payment link
-                          </span>
-                        )}
-                        <button
-                          onClick={() =>
-                            approveSubscription(
-                              sub.id,
-                              sub.clients?.id || sub.client_id,
-                              sub.clients?.user?.email || ""
-                            )
-                          }
-                          disabled={loading === sub.id}
-                          className="flex cursor-pointer items-center gap-1 rounded-lg border-none px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50"
-                          style={{ background: "#16A34A" }}
-                          title="Activate subscription (use after payment confirmed)"
-                        >
-                          {loading === sub.id ? (
-                            <Loader2 size={11} className="animate-spin" />
-                          ) : (
-                            <Rocket size={11} />
-                          )}{" "}
-                          Activate
-                        </button>
-                        <button
-                          onClick={() =>
-                            rejectSubscription(
-                              sub.id,
-                              sub.clients?.id || sub.client_id,
-                              sub.clients?.user?.email || ""
-                            )
-                          }
-                          disabled={loading === sub.id}
-                          className="flex cursor-pointer items-center gap-1 rounded-lg border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-50"
-                          style={{ color: "#DC2626", borderColor: "rgba(220,38,38,0.3)" }}
-                        >
-                          {loading === sub.id ? (
-                            <Loader2 size={11} className="animate-spin" />
-                          ) : (
-                            <Ban size={11} />
-                          )}{" "}
-                          Reject
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* Cancellation Requests */}
-        {cancelRequested.length > 0 && (
-          <section
-            className="mb-6 rounded-xl border p-4"
-            style={{ background: "rgba(245,158,11,0.04)", borderColor: "rgba(245,158,11,0.3)" }}
-          >
-            <h3
-              className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
-              style={{ color: "var(--txt)" }}
-            >
-              <Clock size={18} style={{ color: "#F59E0B" }} /> Cancellation Requests (
-              {cancelRequested.length})
-            </h3>
-            <div className="space-y-2">
-              {cancelRequested.map((sub) => {
-                const reasonLabels: Record<string, string> = {
-                  too_expensive: "Too expensive",
-                  not_enough_designs: "Not enough designs",
-                  found_alternative: "Found alternative",
-                  not_using_enough: "Not using enough",
-                  poor_quality: "Quality concerns",
-                  other: "Other",
-                };
-                return (
-                  <div
-                    key={sub.id}
-                    className="rounded-xl p-3"
-                    style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="mb-1 flex items-center gap-2">
-                          <span
-                            className="rounded-full px-2 py-0.5 text-[12px] font-bold uppercase"
-                            style={{ background: "#F59E0B", color: "#fff" }}
-                          >
-                            {sub.plan}
-                          </span>
-                          <span className="text-[12px] font-medium" style={{ color: "var(--txt)" }}>
-                            {sub.clients?.user?.email || sub.clients?.email || sub.client_id}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                            {sub.designs_total} designs/month · {getPlanPrice(sub.plan)}/mo
-                          </span>
-                          {sub.cancellation_reason && (
-                            <span
-                              className="rounded px-1.5 py-0.5 text-[12px] font-semibold"
-                              style={{ background: "rgba(245,158,11,0.1)", color: "#F59E0B" }}
-                            >
-                              {reasonLabels[sub.cancellation_reason] || sub.cancellation_reason}
-                            </span>
-                          )}
-                        </div>
-                        {sub.cancellation_notes && (
-                          <p className="mt-1 text-[12px] italic" style={{ color: "var(--txt3)" }}>
-                            "{sub.cancellation_notes}"
-                          </p>
-                        )}
-                        <p className="mt-1 text-[12px]" style={{ color: "var(--txt3)" }}>
-                          Requested{" "}
-                          {new Date(sub.updated_at || sub.created_at).toLocaleDateString()}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={() => approveCancellation(sub.id)}
-                          disabled={loading === sub.id}
-                          className="flex cursor-pointer items-center gap-1 rounded-lg border-none px-3 py-1.5 text-[12px] font-bold text-white disabled:opacity-50"
-                          style={{ background: "#16A34A" }}
-                        >
-                          {loading === sub.id ? (
-                            <Loader2 size={11} className="animate-spin" />
-                          ) : (
-                            <Check size={11} />
-                          )}{" "}
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => denyCancellation(sub.id)}
-                          disabled={loading === sub.id}
-                          className="flex cursor-pointer items-center gap-1 rounded-lg border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-50"
-                          style={{ color: "#DC2626", borderColor: "rgba(220,38,38,0.3)" }}
-                        >
-                          <X size={11} /> Deny
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* Active subscriptions */}
-        <section className="mb-8">
-          <h3
-            className="mb-3 flex items-center gap-2 font-syne text-lg font-bold"
-            style={{ color: "var(--txt)" }}
-          >
-            <Crown size={18} style={{ color: "#F59E0B" }} /> Active ({active.length})
-          </h3>
-          {active.length === 0 ? (
-            <p className="py-8 text-center text-[13px]" style={{ color: "var(--txt3)" }}>
-              No active subscriptions yet
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {active.map((sub) => (
-                <div
-                  key={sub.id}
-                  className="flex flex-col justify-between gap-2 rounded-xl border p-3 sm:flex-row sm:items-center sm:p-4"
-                  style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-                >
-                  <div className="flex items-center gap-3">
-                    <Crown size={18} style={{ color: "#F59E0B" }} />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="rounded-full px-2 py-0.5 text-[12px] font-bold uppercase"
-                          style={{ background: "#2563EB", color: "#fff" }}
-                        >
-                          {sub.plan}
-                        </span>
-                        <span className="text-[12px] font-semibold" style={{ color: "var(--txt)" }}>
-                          {sub.clients?.user?.email || sub.clients?.email || sub.client_id}
-                        </span>
-                      </div>
-                      <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                        {sub.designs_used}/{sub.designs_total} used
-                        {(sub.designs_rolled_over || 0) > 0 && (
-                          <span style={{ color: "#16A34A" }}>
-                            {" "}
-                            · +{sub.designs_rolled_over} rollover
-                          </span>
-                        )}
-                        {" · "}Renews {new Date(sub.current_period_end).toLocaleDateString()}
-                        {" · "}
-                        {(() => {
-                          const daysLeft = Math.ceil(
-                            (new Date(sub.current_period_end).getTime() - Date.now()) /
-                              (1000 * 60 * 60 * 24)
-                          );
-                          return (
-                            <span
-                              style={{
-                                color:
-                                  daysLeft <= 7
-                                    ? "#DC2626"
-                                    : daysLeft <= 14
-                                      ? "#F59E0B"
-                                      : "var(--txt3)",
-                              }}
-                            >
-                              {daysLeft}d left
-                            </span>
-                          );
-                        })()}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => pauseSubscription(sub.id)}
-                      disabled={loading === sub.id}
-                      className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold disabled:opacity-50"
-                      style={{ color: "#F59E0B", borderColor: "rgba(245,158,11,0.3)" }}
-                    >
-                      <Pause size={10} /> Pause
-                    </button>
-                    <button
-                      onClick={() =>
-                        cancelSubscription(
-                          sub.id,
-                          sub.clients?.id || sub.client_id,
-                          sub.clients?.user?.email || ""
-                        )
-                      }
-                      disabled={loading === sub.id}
-                      className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold disabled:opacity-50"
-                      style={{ color: "#DC2626", borderColor: "rgba(220,38,38,0.3)" }}
-                    >
-                      {loading === sub.id ? (
-                        <Loader2 size={10} className="animate-spin" />
-                      ) : (
-                        <X size={10} />
-                      )}{" "}
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Paused subscriptions */}
-        {paused.length > 0 && (
-          <section className="mb-8">
-            <h3
-              className="mb-3 flex items-center gap-2 font-syne text-sm font-bold"
-              style={{ color: "var(--txt)" }}
-            >
-              <Pause size={16} style={{ color: "#F59E0B" }} /> Paused ({paused.length})
-            </h3>
-            <div className="space-y-2">
-              {paused.map((sub) => (
-                <div
-                  key={sub.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border p-3"
-                  style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-                >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
-                      style={{ background: "rgba(245,158,11,0.12)", color: "#F59E0B" }}
-                    >
-                      {sub.plan}
-                    </span>
-                    <span className="text-[12px]" style={{ color: "var(--txt)" }}>
-                      {sub.clients?.user?.email || sub.clients?.email || sub.client_id}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => resumeSubscription(sub.id)}
-                    disabled={loading === sub.id}
-                    className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold disabled:opacity-50"
-                    style={{ color: "#16A34A", borderColor: "rgba(22,163,74,0.3)" }}
-                  >
-                    <Play size={10} /> Resume
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Admin Create Subscription */}
-        <section
-          className="mb-6 rounded-xl border p-4"
-          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-        >
-          <h3
-            className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
-            style={{ color: "var(--txt)" }}
-          >
-            <Plus size={16} style={{ color: "#16A34A" }} /> Create Subscription for Client
-          </h3>
-          <CreateSubForm
-            subs={subs}
-            invoices={invoices}
-            onCreated={(sub: any) => {
-              setSubs((p) => [sub, ...p]);
-              toast.success("Subscription created!");
-            }}
+    <Panel title="PayPal link">
+      <form onSubmit={save} className="px-4 pb-4 sm:px-5">
+        <label htmlFor="paypal-link" className="mb-3 block text-[13px] text-[var(--txt2)]">
+          Customers pay plans, credits and orders here. With a paypal.me link the amount is filled
+          in for them.
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="paypal-link"
+            type="url"
+            required
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="https://paypal.me/yourname"
+            className="input min-w-0 flex-1"
           />
-        </section>
-
-        {/* Universal Payment Link */}
-        <section
-          className="mb-6 rounded-xl border p-4"
-          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-        >
-          <h3
-            className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
-            style={{ color: "var(--txt)" }}
+          <button
+            type="submit"
+            disabled={saving || value.trim() === (link ?? "")}
+            className={BTN_PRIMARY}
           >
-            <Link2 size={16} style={{ color: "#2563EB" }} /> Universal Subscription Payment Link
-          </h3>
-          <p className="mb-3 text-[12px]" style={{ color: "var(--txt3)" }}>
-            Set once — applied to all subscription invoices. Clients see this link to pay.
-          </p>
-          <div className="flex items-center gap-2">
-            <input
-              type="url"
-              placeholder="https://payoneer.com/your-payment-link"
-              value={linkInput}
-              onChange={(e) => setLinkInput(e.target.value)}
-              className="flex-1 rounded-lg border px-3 py-2 text-[12px] outline-none focus:border-[#2563EB]"
-              style={{
-                background: "var(--surface)",
-                borderColor: "var(--border2)",
-                color: "var(--txt)",
-              }}
-            />
-            <button
-              onClick={saveUniversalLink}
-              disabled={loading === "universal-link"}
-              className="cursor-pointer rounded-lg border-none px-4 py-2 text-[12px] font-bold text-white disabled:opacity-50"
-              style={{ background: "#2563EB" }}
-            >
-              {loading === "universal-link" ? (
-                <Loader2 size={12} className="animate-spin" />
-              ) : (
-                "Save"
-              )}
+            {saving ? "Saving" : "Save"}
+          </button>
+        </div>
+        {link && (
+          <a
+            href={link}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 inline-flex min-h-[40px] items-center text-[13px] font-semibold text-[#2563EB]"
+          >
+            Open the link to test it
+          </a>
+        )}
+      </form>
+    </Panel>
+  );
+}
+
+function AddPlan({
+  prices,
+  emails,
+  onCreated,
+}: {
+  prices: Record<string, number>;
+  emails: string[];
+  onCreated: () => void;
+}) {
+  const [email, setEmail] = useState("");
+  const [plan, setPlan] = useState("business");
+  const [busy, setBusy] = useState(false);
+
+  async function create(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const res = await post("/api/admin/subscriptions/create", { email: email.trim(), plan });
+    const data = await res?.json().catch(() => null);
+    setBusy(false);
+    if (!res?.ok) {
+      toast.error(data?.error || "Could not add the plan.");
+      return;
+    }
+    toast.success("Plan added");
+    setEmail("");
+    onCreated();
+  }
+
+  return (
+    <Panel title="Add a plan for a customer">
+      <form onSubmit={create} className="space-y-2 px-4 pb-4 sm:px-5">
+        <input
+          type="email"
+          required
+          list="client-emails"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          aria-label="Customer email"
+          placeholder="Customer email"
+          className="input w-full"
+        />
+        <datalist id="client-emails">
+          {emails.map((e) => (
+            <option key={e} value={e} />
+          ))}
+        </datalist>
+        <div className="flex gap-2">
+          <select
+            value={plan}
+            onChange={(e) => setPlan(e.target.value)}
+            aria-label="Plan"
+            className="input min-w-0 flex-1"
+          >
+            {PLANS.map((p) => (
+              <option key={p} value={p}>
+                {planLabel(p)}: {PLAN_CONFIG[p].designs} designs, ${prices[p]}
+              </option>
+            ))}
+          </select>
+          <button type="submit" disabled={busy} className={BTN_PRIMARY}>
+            {busy ? "Adding" : "Add plan"}
+          </button>
+        </div>
+      </form>
+    </Panel>
+  );
+}
+
+function PlanPrices({ prices, onSaved }: { prices: Record<string, number>; onSaved: () => void }) {
+  const saved = Object.fromEntries(PLANS.map((p) => [p, String(prices[p])]));
+  const [values, setValues] = useState<Record<string, string>>(saved);
+  const [saving, setSaving] = useState(false);
+  const changed = PLANS.filter((p) => Number(values[p]) !== prices[p]);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    const { error } = await createClient()
+      .from("platform_settings")
+      .upsert(
+        changed.map((p) => ({ key: `plan_${p}_price`, value: values[p] })),
+        { onConflict: "key" }
+      );
+    setSaving(false);
+    if (error) {
+      toast.error("Could not save the prices.");
+      return;
+    }
+    toast.success("Plan prices saved");
+    onSaved();
+  }
+
+  return (
+    <Panel title="Plan prices">
+      <form onSubmit={save} className="px-4 pb-4 sm:px-5">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {PLANS.map((p) => (
+            <label key={p} className="block text-sm font-semibold text-[var(--txt)]">
+              {planLabel(p)}
+              <span className="block text-[13px] font-normal text-[var(--txt2)]">
+                {PLAN_CONFIG[p].designs} designs a month
+              </span>
+              <span className="relative mt-1.5 block">
+                <span
+                  aria-hidden="true"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 font-normal text-[var(--txt2)]"
+                >
+                  $
+                </span>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  value={values[p]}
+                  onChange={(e) => setValues((v) => ({ ...v, [p]: e.target.value }))}
+                  className="input num w-full !pl-7 font-bold"
+                />
+              </span>
+            </label>
+          ))}
+        </div>
+        {changed.length > 0 && (
+          <div className="mt-4 flex gap-2">
+            <button type="submit" disabled={saving} className={BTN_PRIMARY}>
+              {saving ? "Saving" : "Save prices"}
+            </button>
+            <button type="button" onClick={() => setValues(saved)} className={BTN_QUIET}>
+              Undo
             </button>
           </div>
-          {universalLink && (
-            <div className="mt-2 flex items-center gap-2 text-[12px]" style={{ color: "#16A34A" }}>
-              <Check size={12} /> Active link:{" "}
-              <a
-                href={universalLink}
-                target="_blank"
-                rel="noreferrer"
-                className="underline"
-                style={{ color: "#2563EB" }}
-              >
-                {universalLink}
-              </a>
-            </div>
-          )}
-        </section>
-
-        {/* Plan Pricing — editable from admin */}
-        <section
-          className="mb-6 rounded-xl border p-4"
-          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-        >
-          <h3
-            className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
-            style={{ color: "var(--txt)" }}
-          >
-            <Crown size={16} style={{ color: "#F59E0B" }} /> Plan Pricing
-          </h3>
-          <PlanPricingGrid />
-          <p className="text-[12px]" style={{ color: txt3 }}>
-            100+ designs/month? Clients request via{" "}
-            <Link href="/contact" className="font-bold" style={{ color: "#2563EB" }}>
-              Contact
-            </Link>{" "}
-            — admin creates custom enterprise plan.
-          </p>
-        </section>
-
-        {/* Cancelled/Rejected history */}
-        {cancelled.length > 0 && (
-          <section>
-            <h3
-              className="mb-3 flex items-center gap-2 font-syne text-sm font-bold"
-              style={{ color: "var(--txt3)" }}
-            >
-              Cancelled / Rejected ({cancelled.length})
-            </h3>
-            <div className="space-y-2">
-              {cancelled.slice(0, 20).map((sub) => {
-                const reasonLabels: Record<string, string> = {
-                  too_expensive: "Too expensive",
-                  not_enough_designs: "Not enough designs",
-                  found_alternative: "Found alternative",
-                  not_using_enough: "Not using enough",
-                  poor_quality: "Quality concerns",
-                  cancelled_by_admin: "By admin",
-                  rejected_by_admin: "Rejected by admin",
-                  plan_change: "Changed plan",
-                  other: "Other",
-                };
-                const reasonLabel = sub.cancellation_reason
-                  ? reasonLabels[sub.cancellation_reason] || sub.cancellation_reason
-                  : null;
-                return (
-                  <div
-                    key={sub.id}
-                    className="rounded-xl p-3"
-                    style={{
-                      background: "var(--surface)",
-                      border: "1px solid var(--border)",
-                      opacity: 0.7,
-                    }}
-                  >
-                    <div className="mb-1 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
-                          style={{ background: "var(--border2)", color: "var(--txt3)" }}
-                        >
-                          {sub.plan}
-                        </span>
-                        <span className="text-[12px] font-medium" style={{ color: "var(--txt)" }}>
-                          {sub.clients?.user?.email || sub.clients?.email || sub.client_id}
-                        </span>
-                      </div>
-                      <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                        {new Date(sub.updated_at || sub.created_at).toLocaleDateString()}
-                      </span>
-                    </div>
-                    {reasonLabel && (
-                      <div className="mt-1 flex items-start gap-1.5">
-                        <span
-                          className="text-[12px] font-semibold"
-                          style={{ color: "var(--txt3)" }}
-                        >
-                          Reason:
-                        </span>
-                        <span className="text-[12px]" style={{ color: "var(--txt2)" }}>
-                          {reasonLabel}
-                        </span>
-                        {sub.cancellation_notes && (
-                          <span
-                            className="ml-1 text-[12px] italic"
-                            style={{ color: "var(--txt3)" }}
-                          >
-                            — "{sub.cancellation_notes}"
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
         )}
-      </div>
-    </div>
+      </form>
+    </Panel>
   );
 }
