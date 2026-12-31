@@ -162,7 +162,7 @@ export async function POST(req: NextRequest) {
       }
     }
     if (recipients.length > 0) {
-      emailRevisionRequested({
+      await emailRevisionRequested({
         to: recipients,
         clientName: clientFullName,
         orderNumber,

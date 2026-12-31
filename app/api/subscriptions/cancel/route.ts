@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
         const planNames = subs.map((s) => s.plan).join(", ");
         const { notifyRole } = await import("@/lib/notify-helpers");
         // Notify admins: review needed
-        notifyRole("admin", {
+        await notifyRole("admin", {
           type: "system",
           title: "Cancellation review needed",
           body: `${clientEmail} wants to cancel their ${planNames} subscription.${reason ? ` Reason: ${reason}` : ""}`,
@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
         // Send "request received" email to client
         const planLabel = subs[0].plan.toUpperCase();
         const { emailCancelRequested } = await import("@/lib/email/subscription");
-        emailCancelRequested(clientEmail, planLabel, reason || undefined, notes).catch((e) =>
+        await emailCancelRequested(clientEmail, planLabel, reason || undefined, notes).catch((e) =>
           console.error("[cancel] Email failed:", e)
         );
       }
@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
       const planLabel = subs[0].plan.toUpperCase();
       const reasonLabel = reason || "Not specified";
       const { emailSubscriptionCancelled } = await import("@/lib/email/subscription");
-      emailSubscriptionCancelled(clientEmail, planLabel, reasonLabel, notes).catch((e) =>
+      await emailSubscriptionCancelled(clientEmail, planLabel, reasonLabel, notes).catch((e) =>
         console.error("[cancel] Email failed:", e)
       );
     }

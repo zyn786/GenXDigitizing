@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
       // Notify client with web push
       if (clientUserId) {
         const { notifyUser } = await import("@/lib/notify-helpers");
-        notifyUser(clientUserId, {
+        await notifyUser(clientUserId, {
           type: "system",
           title: "Subscription cancelled",
           body: `Your ${planLabel} plan cancellation has been processed. Any extra credits have been cleared.`,
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
 
       // Send cancellation email
       const { emailSubscriptionCancelled } = await import("@/lib/email/subscription");
-      emailSubscriptionCancelled(clientEmail, planLabel, reason, notes).catch((e) =>
+      await emailSubscriptionCancelled(clientEmail, planLabel, reason, notes).catch((e) =>
         console.error("[cancel-review] Email failed:", e)
       );
 
@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
     // Notify client with web push
     if (clientUserId) {
       const { notifyUser } = await import("@/lib/notify-helpers");
-      notifyUser(clientUserId, {
+      await notifyUser(clientUserId, {
         type: "system",
         title: "Cancellation request denied",
         body: "Your cancellation request was denied. Your plan remains active. Contact support if you have questions.",

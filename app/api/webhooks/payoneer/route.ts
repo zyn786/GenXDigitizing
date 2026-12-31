@@ -4,8 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { alertCustomer, alertOwner } from "@/lib/whatsapp/alerts";
 import { createAdminClient } from "@/lib/supabase/server";
 import { verifyPayoneerWebhookSignature } from "@/lib/payoneer/client";
-import { generateInvoicePDF } from "@/lib/pdf/invoice";
-import { emailPaymentConfirmed, emailNewOrderAlert } from "@/lib/email";
+import { sendFilesReady } from "@/lib/email/files-ready";
 import type { PayoneerWebhookPayload } from "@/types";
 
 export async function POST(req: NextRequest) {
@@ -201,84 +200,14 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      // Generate invoice PDF and upload to storage
-      let pdfBuffer: Buffer | null = null;
-      let pdfUrl = invoice.pdf_url;
-
-      try {
-        const pdfData = {
-          invoiceNumber: invoice.invoice_number,
-          orderNumber: order?.order_number ?? order_id,
-          issuedAt: invoice.created_at ?? new Date().toISOString(),
-          dueAt: invoice.due_at ?? new Date().toISOString(),
-          paidAt: new Date().toISOString(),
-          status: "paid",
-          clientName: clientName,
-          clientEmail: clientEmail ?? "",
-          clientCompany: order?.clients?.company_name ?? "Client",
-          clientCountry: "",
-          serviceName: order?.service_tiers?.label ?? "Order",
-          serviceSize: order?.service_tiers?.size_desc ?? "",
-          turnaround: order?.turnaround ?? "standard",
-          outputFormat: order?.output_format ?? "",
-          amount: paidAmount,
-          currency: paidCurrency,
-          companyName: "genxdigitizing",
-          companyEmail: "support@genxdigitizing.com",
-          companyWebsite: "genxdigitizing.com",
-        };
-
-        pdfBuffer = await generateInvoicePDF(pdfData);
-
-        // Upload PDF to Supabase Storage
-        const { error: uploadErr } = await supabase.storage
-          .from("invoices")
-          .upload(`${invoice.id}.pdf`, pdfBuffer, {
-            contentType: "application/pdf",
-            upsert: true,
-          });
-
-        if (!uploadErr) {
-          const { data: urlData } = supabase.storage
-            .from("invoices")
-            .getPublicUrl(`${invoice.id}.pdf`);
-          pdfUrl = urlData?.publicUrl ?? null;
-
-          if (pdfUrl) {
-            await supabase
-              .from("invoices")
-              .update({ pdf_url: pdfUrl, updated_at: new Date().toISOString() })
-              .eq("id", invoice.id);
-          }
-        }
-      } catch (pdfErr) {
-        console.error("[payoneer-webhook] PDF generation failed:", pdfErr);
-        // Non-fatal: continue to send email without attachment
-      }
-
-      // Email with PDF attachment
-      emailPaymentConfirmed({
-        to: clientEmail,
-        clientName,
-        orderNumber: order?.order_number ?? order_id,
-        invoiceNumber: invoice.invoice_number,
-        amount: paidAmount,
-        currency: paidCurrency,
-        payoneerRef: payment_id,
-        pdfUrl: pdfUrl ?? undefined,
-        pdfAttachment: pdfBuffer
-          ? {
-              filename: `invoice-${invoice.invoice_number}.pdf`,
-              content: pdfBuffer,
-            }
-          : undefined,
-      }).catch(console.error);
+      // The receipt travels with the files. Paid early, it waits for them.
+      if (order?.status === "delivered") await sendFilesReady(supabase, invoice.id);
     }
 
     // Notify admins
     const { data: admins } = await supabase
       .from("users")
-      .select("id, email")
+      .select("id")
       .eq("role", "admin")
       .eq("is_active", true);
 
@@ -288,19 +217,10 @@ export async function POST(req: NextRequest) {
           user_id: a.id,
           type: "payment",
           title: `Payment received — ${order?.order_number}`,
-          body: `$${paidAmount} ${paidCurrency} via Payoneer. Order ready to assign.`,
+          body: `$${paidAmount} ${paidCurrency} via Payoneer.`,
           action_url: `/admin/orders`,
         }))
       );
-
-      emailNewOrderAlert({
-        to: admins.map((a) => a.email),
-        orderNumber: order?.order_number ?? order_id,
-        clientName: order?.clients?.company_name ?? "Client",
-        serviceName: order?.service_tier_id ?? "Order",
-        price: paidAmount,
-        turnaround: order?.turnaround ?? "standard",
-      }).catch(console.error);
     }
 
     await Promise.all([

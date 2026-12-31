@@ -114,7 +114,12 @@ export function verifyResendWebhook(
     return false;
   }
 
-  var expected = signResendWebhook(secret, id, timestamp, rawBody);
+  // Resend gives every webhook its own secret and this site has two, so the
+  // variable may hold several, separated by commas or spaces.
+  var expected = secret
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map((one) => signResendWebhook(one, id, timestamp, rawBody));
 
   // Header may carry several signatures; any match passes.
   var entries = signatureHeader.split(" ");
@@ -123,7 +128,7 @@ export function verifyResendWebhook(
     if (!entry) continue;
     var comma = entry.indexOf(",");
     var sig = comma === -1 ? entry : entry.slice(comma + 1);
-    if (safeEqual(sig, expected)) return true;
+    if (expected.some((e) => safeEqual(sig, e))) return true;
   }
 
   console.warn("[resend-webhook] No matching signature");

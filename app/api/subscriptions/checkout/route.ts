@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
 
     // Notify admins with push
     const { notifyRole, notifyUser } = await import("@/lib/notify-helpers");
-    notifyRole("admin", {
+    await notifyRole("admin", {
       type: "system",
       title: `New ${plan} subscription — ${user.email}`,
       body: `${user.email} requested ${plan} plan ($${config.price}/mo, ${config.designs} designs). Action: send payment link or activate directly.`,
@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Notify client with push
-    notifyUser(user.id, {
+    await notifyUser(user.id, {
       type: "system",
       title: "Plan requested — " + PLAN_CONFIG[plan].label + " Plan",
       body: `Your ${PLAN_CONFIG[plan].label} plan ($${config.price}/mo, ${config.designs} designs) is pending. Complete payment to activate your plan.`,
@@ -159,7 +159,7 @@ export async function POST(req: NextRequest) {
     const expiresAt = new Date(Date.now() + 72 * 3600000).toISOString();
 
     // Send welcome email
-    emailSubscriptionRequested(
+    await emailSubscriptionRequested(
       user.email!,
       PLAN_CONFIG[plan].label,
       config.price,

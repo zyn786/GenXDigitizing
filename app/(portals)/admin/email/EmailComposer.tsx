@@ -1963,7 +1963,7 @@ export function EmailComposer({
       });
   }
 
-  function syncFromResend() {
+  function syncFromResend(quiet?: boolean) {
     if (syncing) return;
     setSyncing(true);
     fetch("/api/admin/email/sync", { method: "POST" })
@@ -1975,7 +1975,7 @@ export function EmailComposer({
       .then(function (res) {
         var d = res.d || {};
         if (!res.ok || d.error) {
-          toast.error(d.error || "Sync failed");
+          if (!quiet) toast.error(d.error || "Sync failed");
           return;
         }
         if (d.imported > 0) {
@@ -1984,17 +1984,27 @@ export function EmailComposer({
           startTx(function () {
             router.refresh();
           });
-        } else {
+        } else if (!quiet) {
           toast.success("Already up to date — " + d.seen + " checked");
         }
       })
       .catch(function () {
-        toast.error("Sync failed");
+        if (!quiet) toast.error("Sync failed");
       })
       .finally(function () {
         setSyncing(false);
       });
   }
+
+  // Fetch new mail when the page opens, so a reply is not missed when the webhook
+  // is off or down. Says nothing unless something arrived.
+  var openedRef = useRef(false);
+  useEffect(function () {
+    if (openedRef.current) return;
+    openedRef.current = true;
+    syncFromResend(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function goToList() {
     setShowList(true);
@@ -2766,7 +2776,7 @@ export function EmailComposer({
                     )}
                     <button
                       type="button"
-                      onClick={syncFromResend}
+                      onClick={() => syncFromResend()}
                       disabled={syncing}
                       title="Import received mail from Resend"
                       style={{
@@ -2871,7 +2881,7 @@ export function EmailComposer({
                       {!search && folder === "inbox" && (
                         <button
                           type="button"
-                          onClick={syncFromResend}
+                          onClick={() => syncFromResend()}
                           disabled={syncing}
                           style={{
                             marginTop: 14,

@@ -364,26 +364,18 @@ export async function POST(req: NextRequest) {
     }
 
     // 10. Send order confirmation email to client
-    // "24h", not the retired "12–24h" range. slaHoursMap directly below
-    // schedules standard at 24, so the email was quoting a window the
-    // scheduler does not use.
-    const turnaroundLabels: Record<string, string> = {
-      standard: "24h",
-      rush: "6h",
-      urgent: "3h",
-    };
     const slaHoursMap: Record<string, number> = { standard: 24, rush: 6, urgent: 3 };
     const estDelivery = new Date(
       Date.now() + (slaHoursMap[turnaround || "standard"] || 24) * 3600000
     ).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
-    emailOrderSubmitted({
+    await emailOrderSubmitted({
       to: lead.email,
       clientName: lead.contact_name,
       orderNumber,
-      serviceName: design_name.trim(),
+      designName: design_name.trim(),
+      format: output_format || "DST",
       price: priceNumber,
-      turnaround: turnaroundLabels[turnaround || "standard"] || "24h",
       estimatedDelivery: estDelivery,
     }).catch((err) => console.error("[convert-to-order] Email failed:", err));
 

@@ -8,6 +8,7 @@ import { Topbar } from "@/components/portals/Topbar";
 import { isMissingColumn } from "@/lib/db-errors";
 import { stripTags, looksLikeHtml } from "@/lib/email-text";
 import { EmailComposer } from "./EmailComposer";
+import { FailedEmails } from "./FailedEmails";
 import { winBackDraft } from "@/lib/win-back";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 
@@ -273,6 +274,13 @@ export default async function AdminEmailPage(props: {
   const rp = searchParams.repliesPage ? parseInt(searchParams.repliesPage, 10) : 1;
   const history = await getEmailHistory(Math.max(1, sp), Math.max(1, ip), Math.max(1, rp));
 
+  const { data: failures } = await createAdminClient()
+    .from("email_failures")
+    .select("id, to_email, subject, error, created_at")
+    .eq("resolved", false)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
   // ?client=<id> opens a new message to that customer. Only the id travels in
   // the address; the email is looked up here, after the role check above.
   let draft;
@@ -288,7 +296,7 @@ export default async function AdminEmailPage(props: {
 
   return (
     <>
-      <Topbar title="Send Email" subtitle="Compose, sent history, and inbox" user={user} />
+      <Topbar title="Email" subtitle="Inbox, sent and new messages" user={user} />
 
       {/* New mail and new sends now appear on their own. Previously the only way
           to learn something had arrived was pressing "Sync from Resend", which
@@ -303,6 +311,8 @@ export default async function AdminEmailPage(props: {
         ]}
         debounceMs={600}
       />
+
+      <FailedEmails failures={failures ?? []} />
 
       {/* No `key` here on purpose. It used to force a full remount on every page
           change to clear the stale lists EmailComposer keeps in useState — which

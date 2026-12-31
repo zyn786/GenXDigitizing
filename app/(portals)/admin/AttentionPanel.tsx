@@ -22,6 +22,7 @@ const LEVEL = {
 const ACTION: Record<string, string> = {
   "High priority": "Reply",
   Payment: "Check payment",
+  Email: "See why",
   "Follow-up": "Follow up",
   "Order risk": "Open order",
   "Needs a person": "Follow up",

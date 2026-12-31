@@ -89,7 +89,7 @@ export async function GET(req: NextRequest) {
       const decision = decideFollowUp({
         stage: lead.stage,
         followUpAt: lead.follow_up_at,
-        attempts: count ?? 0,
+        attempts: attempts ?? 0,
         now,
       });
 
@@ -108,7 +108,7 @@ export async function GET(req: NextRequest) {
         else if (decision.action === "hand_to_human") handedOver.push(lead.id);
         else
           sent.push(
-            `${followUpKey(lead.id, (count ?? 0) + 1)} (dry run — FOLLOW_UPS_ENABLED is not "true")`
+            `${followUpKey(lead.id, (attempts ?? 0) + 1)} (dry run — FOLLOW_UPS_ENABLED is not "true")`
           );
         continue;
       }
@@ -147,7 +147,7 @@ export async function GET(req: NextRequest) {
         break;
       }
 
-      const sequence = (count ?? 0) + 1;
+      const sequence = (attempts ?? 0) + 1;
       const key = followUpKey(lead.id, sequence);
 
       if (!lead.email) {

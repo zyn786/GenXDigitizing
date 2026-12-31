@@ -8,11 +8,13 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
-import {
-  emailPaymentLinkSent,
-  emailSubscriptionApproved,
-  emailSubscriptionReceipt,
-} from "@/lib/email/subscription";
+import { emailPaymentLinkSent, emailSubscriptionApproved } from "@/lib/email/subscription";
+
+/** Say so when the email did not go, instead of always answering "success". */
+const reply = (r: { success: boolean }) =>
+  r.success
+    ? NextResponse.json({ success: true })
+    : NextResponse.json({ error: "The email could not be sent" }, { status: 502 });
 
 export async function POST(req: NextRequest) {
   const denied = await requireApiRole(ADMIN_ONLY);
@@ -27,34 +29,26 @@ export async function POST(req: NextRequest) {
       if (!email || !planLabel || !link) {
         return NextResponse.json({ error: "email, planLabel and link required" }, { status: 400 });
       }
-      await emailPaymentLinkSent(email, planLabel, Number(price) || 0, Number(designs) || 0, link);
-      return NextResponse.json({ success: true });
+      return reply(
+        await emailPaymentLinkSent(email, planLabel, Number(price) || 0, Number(designs) || 0, link)
+      );
     }
 
     if (kind === "approved") {
-      const { email, planLabel, price, designs, link, features, invoiceNumber } = body;
+      const { email, planLabel, price, designs, features, invoiceNumber } = body;
       if (!email || !planLabel) {
         return NextResponse.json({ error: "email and planLabel required" }, { status: 400 });
       }
-      await Promise.all([
-        emailSubscriptionApproved(
+      return reply(
+        await emailSubscriptionApproved(
           email,
           planLabel,
           Number(price) || 0,
           Number(designs) || 0,
-          link || undefined,
+          invoiceNumber || undefined,
           features
-        ),
-        emailSubscriptionReceipt(
-          email,
-          planLabel,
-          invoiceNumber || "N/A",
-          Number(price) || 0,
-          Number(designs) || 0,
-          features
-        ),
-      ]);
-      return NextResponse.json({ success: true });
+        )
+      );
     }
 
     return NextResponse.json({ error: "Unknown kind: " + kind }, { status: 400 });

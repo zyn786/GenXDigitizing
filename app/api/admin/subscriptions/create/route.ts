@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
 
     // Notify client
     const { notifyUser } = await import("@/lib/notify-helpers");
-    notifyUser(clientUser.id, {
+    await notifyUser(clientUser.id, {
       type: "system",
       title: "Subscription activated! 🎉",
       body: `Admin activated your ${config.label} plan — ${config.designs} designs/month. Start ordering!`,

@@ -25,7 +25,7 @@ import { computeDeadline } from "@/lib/sla";
 import { recordRedemption, validateCoupon } from "@/lib/coupons";
 import { getCreditCost } from "@/lib/plans";
 import { notifyUsers } from "@/lib/notify-server";
-import { emailOrderSubmitted } from "@/lib/email";
+import { emailNewOrderAlert, emailOrderSubmitted } from "@/lib/email";
 import { alertCustomer, alertOwner } from "@/lib/whatsapp/alerts";
 import { isMissingColumn } from "@/lib/db-errors";
 import { releaseCredits, reserveCredits } from "@/lib/credit-reservation";
@@ -392,10 +392,24 @@ export async function POST(req: NextRequest) {
     // This used to be a separate client fetch that a closed tab could skip.
     const { data: admins } = await db
       .from("users")
-      .select("id")
+      .select("id, email")
       .eq("role", "admin")
       .eq("is_active", true);
     if (admins?.length) {
+      const adminEmails = admins.map((a: any) => a.email).filter(Boolean);
+      if (adminEmails.length) {
+        await emailNewOrderAlert({
+          to: adminEmails,
+          orderId: order.id,
+          orderNumber,
+          clientName: clientUser?.full_name ?? "Client",
+          designName: design_name.trim(),
+          serviceName: `${tier.label}${qty > 1 ? ` ×${qty}` : ""}`,
+          price: use_credits ? "Paid with designs or credits" : `$${price.toFixed(2)}`,
+          turnaround: TURNAROUND_LABEL[turn] ?? turn,
+          warning: creditWarning ? `Credits were not deducted: ${creditWarning}` : null,
+        });
+      }
       await notifyUsers(
         admins.map((a: any) => a.id),
         {
@@ -425,10 +439,13 @@ export async function POST(req: NextRequest) {
         to: clientUser.email,
         clientName: clientUser.full_name ?? "there",
         orderNumber,
-        serviceName: tier.label,
+        designName: design_name.trim(),
+        serviceName: `${tier.label}${qty > 1 ? ` ×${qty}` : ""}`,
+        size: width_inches ? `${Number(width_inches)} × ${Number(height_inches)} in` : null,
+        format: [output_format || "DST", ...(additional_formats ?? [])].join(", "),
         price,
-        turnaround: TURNAROUND_LABEL[turn] ?? turn,
-        estimatedDelivery: estimated,
+        usesCredits: Boolean(use_credits),
+        estimatedDelivery: `within ${estimated}`,
       }).catch((e: unknown) => console.error("[orders/create] confirmation email failed:", e));
     }
 

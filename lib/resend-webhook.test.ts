@@ -125,3 +125,13 @@ describe("verifyResendWebhook", () => {
     expect(ok).toBe(true);
   });
 });
+
+describe("several signing secrets", () => {
+  const verify = (secret: string) =>
+    verifyResendWebhook(VECTOR.body, headers(), { secret, now: Number(VECTOR.timestamp) });
+
+  it("accepts a match on any of them, and nothing else", () => {
+    expect(verify(`whsec_b3RoZXI=, ${VECTOR.secret}`)).toBe(true);
+    expect(verify("whsec_b3RoZXI=,whsec_dGhpcmQ=")).toBe(false);
+  });
+});

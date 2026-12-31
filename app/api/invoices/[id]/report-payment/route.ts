@@ -54,7 +54,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
 
   const who = inv.clients.users.full_name ?? "A client";
   await Promise.all([
-    notifyRole("admin", {
+    await notifyRole("admin", {
       type: "payment",
       title: `Check payment for ${inv.invoice_number}`,
       body: `${who} says they sent $${Number(inv.amount).toFixed(2)}. Reference: ${reference || "none"}.`,

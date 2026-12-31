@@ -8,12 +8,12 @@ import { notifyUsers } from "@/lib/notify-server";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { initialInvoiceFields, needsPayment } from "@/lib/invoice-rules";
 import {
-  emailOrderDelivered,
+  emailFilesReady,
   emailDesignerTaskAssigned,
   emailRevisionRequested,
-  emailReviewRequest,
-  emailPaymentRequired,
+  emailOrderCancelled,
 } from "@/lib/email";
+import { sendFilesReady } from "@/lib/email/files-ready";
 
 /**
  * Terminal states map to an empty list, so nothing can leave them.
@@ -54,7 +54,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
       .from("orders")
       .select(
         `
-        id, order_number, status, turnaround, output_format, price, sla_deadline,
+        id, order_number, status, turnaround, output_format, price, sla_deadline, design_name,
         service_tier_id,
         service_tiers ( label ),
         clients (
@@ -201,7 +201,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
 
           if (admins?.length) {
             const { notifyRole } = await import("@/lib/notify-helpers");
-            notifyRole("admin", {
+            await notifyRole("admin", {
               type: "payment",
               title: `Invoice ready — ${order.order_number}`,
               body: `Order reached quality check. The invoice is ready and the client can pay it from their Invoices page.`,
@@ -229,7 +229,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
       const designerUserNew = (newDesigner as any)?.users;
       if (designerUserNew) {
         const { notifyUser } = await import("@/lib/notify-helpers");
-        notifyUser(designerUserNew.id, {
+        await notifyUser(designerUserNew.id, {
           type: "order_update",
           title: `New assignment — ${order.order_number}`,
           body: `${serviceName} · ${order.turnaround} turnaround`,
@@ -237,26 +237,14 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         }).catch(console.error);
 
         // Email designer
-        emailDesignerTaskAssigned({
+        await emailDesignerTaskAssigned({
           to: designerUserNew.email,
           designerName: designerUserNew.full_name ?? "Designer",
           orderNumber: order.order_number,
           serviceName,
           turnaround: order.turnaround,
-          deadline: order.sla_deadline ?? "Not set",
+          deadline: order.sla_deadline,
         }).catch(console.error);
-
-        // Email client: designer assigned
-        if (clientUser?.email) {
-          const designerName = designerUserNew.full_name ?? "a digitizing artist";
-          const { emailDesignerAssigned } = await import("@/lib/email");
-          emailDesignerAssigned({
-            to: clientUser.email,
-            clientName: (clientUser.full_name as string) ?? "there",
-            orderNumber: order.order_number,
-            designerName,
-          }).catch(console.error);
-        }
       }
     }
 
@@ -270,6 +258,16 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
           body: `Your ${serviceName} order has been cancelled. Contact support if you have questions.`,
           action_url: `/client/my-orders`,
         }).catch(console.error);
+      }
+      if (clientUser?.email) {
+        const inv = await findInvoice("status, amount");
+        await emailOrderCancelled({
+          to: clientUser.email,
+          clientName: clientUser.full_name ?? "there",
+          orderNumber: order.order_number,
+          designName: order.design_name,
+          paid: inv?.status === "paid" ? Number(inv.amount) : 0,
+        });
       }
       // Notify designer
       if (designerUser) {
@@ -306,7 +304,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
 
           if (admins?.length) {
             const { notifyRole } = await import("@/lib/notify-helpers");
-            notifyRole("admin", {
+            await notifyRole("admin", {
               type: "payment",
               title: `Waiting for payment — ${order.order_number}`,
               body: `Order delivered. The client can pay from their Invoices page, then download.`,
@@ -342,37 +340,21 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         action_url: `/client/my-orders`,
       }).catch(console.error);
 
-      // Send payment-required email if invoice is unpaid
-      if (invoiceForEmail && invoiceForEmail.status !== "paid") {
-        emailPaymentRequired({
-          to: clientUser.email,
-          clientName: clientUser.full_name ?? "there",
-          orderNumber: order.order_number,
-          serviceName,
-          amount: Number(order.price),
-          portalUrl: `${process.env.NEXT_PUBLIC_APP_URL}/client/my-orders`,
-        }).catch(console.error);
+      if (clientUser.email) {
+        if (invoiceForEmail) {
+          await sendFilesReady(supabase, invoiceForEmail.id, { revised: isRevisionDelivery });
+        } else {
+          // No invoice could be made. The order page still shows what to do.
+          await emailFilesReady({
+            to: clientUser.email,
+            clientName: clientUser.full_name ?? "there",
+            orderNumber: order.order_number,
+            designName: order.design_name,
+            revised: isRevisionDelivery,
+            invoice: null,
+          });
+        }
       }
-
-      // Also send delivery email with payment note
-      emailOrderDelivered({
-        to: clientUser.email,
-        clientName: clientUser.full_name ?? "there",
-        orderNumber: order.order_number,
-        serviceName,
-        downloadUrl: `${process.env.NEXT_PUBLIC_APP_URL}/client/my-orders`,
-      }).catch(console.error);
-
-      // Send review request
-      // emailReviewRequest takes serviceName, not reviewUrl — passing the wrong
-      // key left serviceName undefined, so the customer received
-      // "your undefined for order …" and the order number was dropped.
-      emailReviewRequest({
-        to: clientUser.email,
-        clientName: clientUser.full_name ?? "there",
-        orderNumber: order.order_number,
-        serviceName: (order as any).service_tiers?.label ?? "order",
-      }).catch(console.error);
     }
 
     if (newStatus === "delivered") {
@@ -437,11 +419,12 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
         if (notifyError)
           console.error("[status] Revision notification failed:", notifyError.message);
 
-        emailRevisionRequested({
+        await emailRevisionRequested({
           to: designerUser.email,
           clientName: (order.clients as any)?.company_name ?? "Client",
           orderNumber: order.order_number,
           revisionNotes: admin_notes ?? "See task details for revision instructions.",
+          path: "/designer/tasks",
         }).catch(console.error);
       }
     }
