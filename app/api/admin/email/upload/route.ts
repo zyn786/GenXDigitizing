@@ -16,7 +16,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { uploadToStorage } from "@/lib/storage";
 import { getAdminUser } from "@/lib/supabase/get-user";
 
-/** Keep in sync with MAX_ATTACHMENT_BYTES in EmailComposer. */
+/** Keep in sync with MAX_BYTES in the Email page's mail-actions.ts. */
 const MAX_BYTES = 4 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {

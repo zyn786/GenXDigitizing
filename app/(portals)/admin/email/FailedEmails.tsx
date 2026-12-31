@@ -14,7 +14,13 @@ export interface FailedEmail {
 }
 
 /** Emails that never reached the customer. Nothing shows when there are none. */
-export function FailedEmails({ failures }: { failures: FailedEmail[] }) {
+export function FailedEmails({
+  failures,
+  onWrite,
+}: {
+  failures: FailedEmail[];
+  onWrite: (failed: FailedEmail) => void;
+}) {
   const [done, setDone] = useState<string[]>([]);
   const open = failures.filter((f) => !done.includes(f.id));
   if (open.length === 0) return null;
@@ -30,7 +36,7 @@ export function FailedEmails({ failures }: { failures: FailedEmail[] }) {
   }
 
   return (
-    <details className="mx-4 mt-4 overflow-hidden rounded-xl border border-[#FECACA] bg-[var(--surface)] sm:mx-8">
+    <details className="mb-3 flex-shrink-0 overflow-hidden rounded-xl border border-[#FECACA] bg-[var(--surface)]">
       <summary className="cursor-pointer px-4 py-3 text-[13.5px] font-semibold text-[#B91C1C]">
         {open.length === 1 ? "1 email did not arrive" : `${open.length} emails did not arrive`}
       </summary>
@@ -38,9 +44,9 @@ export function FailedEmails({ failures }: { failures: FailedEmail[] }) {
         {open.map((f) => (
           <li
             key={f.id}
-            className="flex items-center gap-3 border-t border-[var(--border)] px-4 py-3"
+            className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--border)] px-4 py-3"
           >
-            <span className="min-w-0 flex-1 text-[12.5px] text-[var(--txt2)]">
+            <span className="min-w-0 flex-1 basis-52 text-[12.5px] text-[var(--txt2)]">
               <span className="block break-words text-[13.5px] font-semibold text-[var(--txt)]">
                 {f.to_email}
               </span>
@@ -49,6 +55,9 @@ export function FailedEmails({ failures }: { failures: FailedEmail[] }) {
               </span>
               <span className="line-clamp-2 block break-words">{f.error}</span>
             </span>
+            <button type="button" onClick={() => onWrite(f)} className={BTN}>
+              Write again
+            </button>
             <button type="button" onClick={() => markDone(f.id)} className={BTN}>
               Done
             </button>

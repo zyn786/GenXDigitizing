@@ -44,6 +44,7 @@ export const NAV_SECTIONS: Record<UserRole, NavSection[]> = {
           iconName: "MessageSquare",
           badgeKey: "messages",
         },
+        { label: "Email", href: "/admin/email", iconName: "Mail" },
         { label: "Leads", href: "/admin/leads", iconName: "TrendingUp" },
         { label: "Invoices", href: "/admin/invoices", iconName: "Receipt", badgeKey: "invoices" },
       ],
@@ -54,7 +55,6 @@ export const NAV_SECTIONS: Record<UserRole, NavSection[]> = {
         { label: "Clients", href: "/admin/clients", iconName: "Users" },
         { label: "Designers", href: "/admin/designers", iconName: "UserCircle" },
         { label: "Reviews", href: "/admin/reviews", iconName: "Star" },
-        { label: "Send Email", href: "/admin/email", iconName: "Mail" },
       ],
     },
     {

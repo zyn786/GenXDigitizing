@@ -1,0 +1,141 @@
+import { describe, expect, it, vi } from "vitest";
+import { buildConversations, cleanSearch, loadMailbox, replyAddress } from "./mailbox";
+import { splitQuoted } from "@/lib/email-text";
+
+const msg = (over: Record<string, unknown> = {}) =>
+  ({
+    id: "m1",
+    thread_id: "t1",
+    direction: "in",
+    at: "2026-12-30T10:00:00Z",
+    from_email: "Dana <dana@shop.com>",
+    sender_name: "Dana",
+    to_email: "orders@genxdigitizing.com",
+    subject: "Cap logo",
+    excerpt: "Hello",
+    ...over,
+  }) as any;
+
+/** A database that answers each table with fixed rows and records the filters. */
+function fakeDb(tables: Record<string, any[]>) {
+  const calls: [string, string, ...unknown[]][] = [];
+  const db = {
+    from(table: string) {
+      const rows = tables[table] ?? [];
+      const b: any = {
+        then: (ok: any, bad: any) =>
+          Promise.resolve({ data: rows, count: rows.length, error: null }).then(ok, bad),
+      };
+      for (const m of ["select", "eq", "gt", "in", "or", "not", "order", "range", "limit"]) {
+        b[m] = (...args: unknown[]) => (calls.push([table, m, ...args]), b);
+      }
+      return b;
+    },
+  };
+  return { db, calls };
+}
+
+describe("cleanSearch", () => {
+  it("removes what could change the filter", () => {
+    expect(cleanSearch('  a"b%*\\ c,(d) ')).toBe("a b c,(d)");
+    expect(cleanSearch(undefined)).toBe("");
+  });
+});
+
+describe("replyAddress", () => {
+  it("answers from the address the customer wrote to", () => {
+    expect(replyAddress([msg()])).toBe("orders@genxdigitizing.com");
+  });
+  it("uses support when that address is not ours or is not read", () => {
+    expect(replyAddress([msg({ to_email: "someone@else.com" })])).toBe(
+      "support@genxdigitizing.com"
+    );
+    expect(replyAddress([msg({ to_email: "noreply@genxdigitizing.com" })])).toBe(
+      "support@genxdigitizing.com"
+    );
+  });
+});
+
+describe("buildConversations", () => {
+  const threads = [{ thread_id: "t1", last_at: "2026-12-30T11:00:00Z", unread_count: "2" }];
+
+  it("puts messages in order and names the customer", () => {
+    const ours = msg({
+      id: "m2",
+      direction: "out",
+      at: "2026-12-30T11:00:00Z",
+      from_email: "support@genxdigitizing.com",
+      to_email: "dana@shop.com",
+      excerpt: "Hi Dana",
+    });
+    const [c] = buildConversations(threads, [ours, msg()], { "dana@shop.com": "c1" });
+    expect(c.messages.map((m) => m.id)).toEqual(["m1", "m2"]);
+    expect(c).toMatchObject({
+      name: "Dana",
+      email: "dana@shop.com",
+      preview: "Hi Dana",
+      answered: true,
+      unread: 2,
+      clientId: "c1",
+    });
+  });
+  it("leaves out a conversation with no messages", () => {
+    expect(buildConversations(threads, [])).toEqual([]);
+  });
+});
+
+describe("loadMailbox", () => {
+  it("marks automatic and bounced emails in Sent", async () => {
+    const { db } = fakeDb({
+      sent_emails: [
+        { id: "a", resend_id: "r1", sent_by: null, body: "<p>Hi</p>", sent_at: "x" },
+        { id: "b", resend_id: "r2", sent_by: "u1", body: "Hi", sent_at: "x" },
+      ],
+      email_events: [
+        { email_id: "r1", event_type: "email.bounced" },
+        { email_id: "r1", event_type: "email.delivered" },
+      ],
+    });
+    const { sent } = await loadMailbox(db, { box: "sent" });
+    expect(sent[0]).toMatchObject({ automatic: true, delivery: "bounced", excerpt: "Hi" });
+    expect(sent[1]).toMatchObject({ automatic: false, delivery: null });
+    expect(sent[0]).not.toHaveProperty("body");
+  });
+
+  it("searches all mail and stops when nothing matches", async () => {
+    const { db, calls } = fakeDb({});
+    const box = await loadMailbox(db, { box: "inbox", q: "cap" });
+    expect(box.conversations).toEqual([]);
+    expect(calls).toContainEqual([
+      "sent_emails",
+      "or",
+      'to_email.ilike."%cap%",subject.ilike."%cap%",body.ilike."%cap%"',
+    ]);
+  });
+
+  it("reports a failed read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { db } = fakeDb({});
+    const broken = {
+      from: (t: string) => {
+        const b: any = db.from(t);
+        b.then = (ok: any) => Promise.resolve({ data: null, error: { message: "down" } }).then(ok);
+        return b;
+      },
+    };
+    expect((await loadMailbox(broken, { box: "inbox" })).error).toBe("down");
+  });
+});
+
+describe("splitQuoted", () => {
+  it("separates the answer from the older messages", () => {
+    const { text, quoted } = splitQuoted(
+      "Yes please\n\nOn Mon, Dec 28 Support wrote:\n> Shall we?"
+    );
+    expect(text).toBe("Yes please");
+    expect(quoted).toContain("Shall we?");
+  });
+  it("keeps a message that only starts with On", () => {
+    expect(splitQuoted("On Monday we need it").quoted).toBe("");
+  });
+});

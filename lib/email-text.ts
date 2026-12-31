@@ -77,6 +77,28 @@ export function bodyTextOf(m: any): string {
 }
 
 /**
+ * Split a plain-text email into what was written and the older messages under it.
+ *
+ * Match a real attribution line (Gmail's "On … wrote:", Outlook's "-----Original
+ * Message-----" or its underscore divider) rather than any line starting with
+ * "On ", so a message that merely begins with the word "On" isn't cut.
+ */
+export function splitQuoted(text: string): { text: string; quoted: string } {
+  const markers = [
+    /\n\s*On .{5,300}?wrote:\s*\n/,
+    /\n-{2,}\s*Original Message\s*-{2,}\s*\n/i,
+    /\n_{10,}\s*\n/,
+  ];
+  let at = -1;
+  for (const marker of markers) {
+    const match = marker.exec(text);
+    if (match && (at === -1 || match.index < at)) at = match.index;
+  }
+  if (at <= 0) return { text, quoted: "" };
+  return { text: text.slice(0, at).trim(), quoted: text.slice(at).trim() };
+}
+
+/**
  * Gmail-style quoted reply: the original message, prefixed with `>` per line,
  * under an attribution line.
  */
@@ -85,21 +107,8 @@ export function buildQuote(m: any, maxChars: number = 4000): string {
   var text = bodyTextOf(m).trim();
   if (!text) return "";
 
-  // Don't re-quote the original's own quoted history. Match a real attribution
-  // line (Gmail's "On … wrote:", Outlook's "-----Original Message-----" or its
-  // underscore divider) rather than any line starting with "On ", so a message
-  // that merely begins with the word "On" isn't truncated.
-  var markers = [
-    /\n\s*On .{5,300}?wrote:\s*\n/,
-    /\n-{2,}\s*Original Message\s*-{2,}\s*\n/i,
-    /\n_{10,}\s*\n/,
-  ];
-  var cut = -1;
-  for (var i = 0; i < markers.length; i++) {
-    var match = markers[i].exec(text);
-    if (match && (cut === -1 || match.index < cut)) cut = match.index;
-  }
-  if (cut > 0) text = text.slice(0, cut).trim();
+  // Don't re-quote the original's own quoted history.
+  text = splitQuoted(text).text;
 
   if (text.length > maxChars) text = text.slice(0, maxChars) + "…";
 
@@ -155,7 +164,7 @@ export function buildQuoteHtml(m: any, maxChars: number = 4000): string {
     .join("\n");
 
   return (
-    '<div style="margin-top:24px">' +
+    '<div class="gmail_quote" style="margin-top:24px">' +
     '<div style="font-size:13px;color:#64748B;margin-bottom:10px">' +
     escapeHtml(attribution(m)) +
     "</div>" +
