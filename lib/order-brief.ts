@@ -1,4 +1,4 @@
-import { notesText } from "@/lib/utils";
+import { notesText, sizeText } from "@/lib/utils";
 
 export interface OrderBrief {
   /** What the customer filled in, by the label the upload form wrote. */
@@ -73,4 +73,73 @@ export function orderBrief(notes?: string | null): OrderBrief {
 export function placementText(value?: string | null): string {
   const words = (value ?? "").replace(/_/g, " ").trim();
   return words && words[0].toUpperCase() + words.slice(1);
+}
+
+interface OrderLike {
+  design_name?: string | null;
+  placement_notes?: string | null;
+  width_inches?: string | number | null;
+  height_inches?: string | number | null;
+  output_format?: string | null;
+  additional_formats?: string[] | null;
+  color_count?: number | null;
+  service_tiers?: { label?: string | null; size_desc?: string | null } | null;
+}
+
+export type Fact = [label: string, value: string];
+
+/**
+ * What to make, for anyone who opens the order. Holds no contact details:
+ * designers see this too, and the customer's phone number is not for them.
+ */
+export function orderFacts(order: OrderLike) {
+  const { fields: asked, fileFormats, text } = orderBrief(order.placement_notes);
+  const formats = [order.output_format, ...(order.additional_formats ?? [])].filter(
+    Boolean
+  ) as string[];
+  const same = (a: string, b?: string | null) =>
+    a.trim().toLowerCase() === (b ?? "").trim().toLowerCase();
+  const known = (format: string) => formats.some((f) => same(f, format));
+  const filled = (rows: [string, unknown][]) =>
+    rows.filter(([, v]) => v).map(([label, v]): Fact => [label, String(v)]);
+
+  const perFile =
+    fileFormats.some((f) => !known(f.format)) || new Set(fileFormats.map((f) => f.format)).size > 1;
+  const size = (v?: string | number | null) => (v ? String(v) : null);
+
+  return {
+    facts: filled([
+      ["Design", order.design_name || asked.Design],
+      ["Placement", placementText(asked.Placement)],
+      ["Size", sizeText(size(order.width_inches), size(order.height_inches)) || asked.Size],
+      ["File formats", formats.join(", ") || asked.Format],
+      ...(perFile ? fileFormats.map((f): [string, string] => [f.name, f.format]) : []),
+      ["Colors", order.color_count || asked.Colors],
+      ["Garment", asked.Garment],
+      ["Fabric", asked.Fabric],
+      [
+        "Service",
+        [order.service_tiers?.label, order.service_tiers?.size_desc].filter(Boolean).join(", "),
+      ],
+    ]),
+    /** Where the order no longer says what the customer first asked for. */
+    differs: filled([
+      [
+        "Design in the request",
+        order.design_name && asked.Design && !same(asked.Design, order.design_name) && asked.Design,
+      ],
+      [
+        "Format in the request",
+        formats.length && asked.Format && !known(asked.Format) && asked.Format,
+      ],
+    ]),
+    /** The upload form's other answers, for us only. */
+    asked,
+    text,
+  };
+}
+
+/** The notes without the customer's phone number, which designers do not need. */
+export function notesForDesigner(notes?: string | null): string | null {
+  return notes?.replace(/^Phone \/ WhatsApp: .*(\r?\n|$)/gm, "") ?? null;
 }

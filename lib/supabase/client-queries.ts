@@ -3,6 +3,7 @@
  * Client & Designer Portal — Server-side data fetching.
  * All functions use the standard server client (RLS enforced).
  */
+import { notesForDesigner } from "@/lib/order-brief";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { loadPlanPrices } from "@/lib/plan-prices";
 import { LIVE_SUB_STATUSES } from "@/lib/plans";
@@ -308,7 +309,11 @@ export async function getDesignerActiveTasks(designerId: string) {
     orders.map(async (order: any) => {
       const files = (order.order_files ?? []) as any[];
       const signedFiles = await Promise.all(files.map((f: any) => signFileUrl(f)));
-      return { ...order, order_files: signedFiles };
+      return {
+        ...order,
+        placement_notes: notesForDesigner(order.placement_notes),
+        order_files: signedFiles,
+      };
     })
   );
 
@@ -354,7 +359,11 @@ export async function getDesignerCompletedOrders(designerId: string) {
     data.map(async (order: any) => {
       const files = (order.order_files ?? []) as any[];
       const signedFiles = await Promise.all(files.map((f: any) => signFileUrl(f)));
-      return { ...order, order_files: signedFiles };
+      return {
+        ...order,
+        placement_notes: notesForDesigner(order.placement_notes),
+        order_files: signedFiles,
+      };
     })
   );
 

@@ -1,7 +1,7 @@
 // @ts-nocheck
 "use client";
 import { Glyph } from "@/components/ui/Glyph";
-import { useState, useTransition, useRef, useEffect } from "react";
+import { Fragment, useState, useTransition, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -31,12 +31,12 @@ import {
   TURNAROUND_OPTIONS,
   hoursUntilDeadline,
   slaStatusColor,
-  notesText,
 } from "@/lib/utils";
 import { SITE_INFO, whatsappLink } from "@/lib/site-config";
 import { StatusPill } from "@/components/portals/Dash";
 import { BTN, BTN_PRIMARY, Tag } from "@/components/portals/ListTools";
 import { OrderMessages } from "@/components/portals/OrderMessages";
+import { orderFacts } from "@/lib/order-brief";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
 import { ORDER_STEPS, orderProgress } from "@/lib/order-progress";
 import { OrderAddOns } from "@/components/upsell/OrderAddOns";
@@ -329,6 +329,7 @@ export function OrderDetail({ order, tiers = [], userId, clientId, messages }: a
   const [editW, setEditW] = useState(order.width_inches?.toString() ?? "");
   const [editH, setEditH] = useState(order.height_inches?.toString() ?? "");
   const [editCol, setEditCol] = useState(order.color_count?.toString() ?? "");
+  const brief = orderFacts(order);
   const [editNotes, setEditNotes] = useState(order.placement_notes ?? "");
   const [editFile, setEditFile] = useState<File | null>(null);
   const [editSaving, setEditSaving] = useState(false);
@@ -689,50 +690,19 @@ export function OrderDetail({ order, tiers = [], userId, clientId, messages }: a
                 Order Details
               </h3>
               <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-[13px]">
-                {order.design_name && (
-                  <>
-                    <span style={{ color: txt3 }}>Design</span>
-                    <span className="text-right font-medium" style={{ color: txt }}>
-                      {order.design_name}
+                {brief.facts.map(([label, value]) => (
+                  <Fragment key={label}>
+                    <span className="min-w-0 break-words" style={{ color: txt3 }}>
+                      {label}
                     </span>
-                  </>
-                )}
-                <span style={{ color: txt3 }}>Service</span>
-                <span className="text-right font-medium" style={{ color: txt }}>
-                  {order.service_tiers?.label}
-                </span>
-                <span style={{ color: txt3 }}>Size</span>
-                <span className="text-right font-medium" style={{ color: txt }}>
-                  {order.service_tiers?.size_desc}
-                </span>
-                <span style={{ color: txt3 }}>Format</span>
-                <span className="text-right font-mono font-medium" style={{ color: txt }}>
-                  {order.output_format}
-                </span>
-                {order.additional_formats?.length > 0 && (
-                  <>
-                    <span style={{ color: txt3 }}>Extra</span>
-                    <span className="text-right font-mono font-medium" style={{ color: txt }}>
-                      {order.additional_formats.join(", ")}
+                    <span
+                      className="min-w-0 break-words text-right font-medium"
+                      style={{ color: txt }}
+                    >
+                      {value}
                     </span>
-                  </>
-                )}
-                {order.width_inches && order.height_inches && (
-                  <>
-                    <span style={{ color: txt3 }}>Dimensions</span>
-                    <span className="text-right font-medium" style={{ color: txt }}>
-                      {order.width_inches}" × {order.height_inches}"
-                    </span>
-                  </>
-                )}
-                {order.color_count > 0 && (
-                  <>
-                    <span style={{ color: txt3 }}>Colors</span>
-                    <span className="text-right font-medium" style={{ color: txt }}>
-                      {order.color_count}
-                    </span>
-                  </>
-                )}
+                  </Fragment>
+                ))}
                 {order.stitch_count > 0 && (
                   <>
                     <span style={{ color: txt3 }}>Stitches</span>
@@ -741,7 +711,7 @@ export function OrderDetail({ order, tiers = [], userId, clientId, messages }: a
                     </span>
                   </>
                 )}
-                {order.placement_notes && (
+                {brief.text && (
                   <>
                     <span className="col-span-2" style={{ color: txt3 }}>
                       Notes
@@ -750,7 +720,7 @@ export function OrderDetail({ order, tiers = [], userId, clientId, messages }: a
                       className="col-span-2 min-w-0 whitespace-pre-line break-words"
                       style={{ color: txt }}
                     >
-                      {notesText(order.placement_notes)}
+                      {brief.text}
                     </span>
                   </>
                 )}
