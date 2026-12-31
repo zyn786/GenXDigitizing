@@ -1,128 +1,94 @@
-// @ts-nocheck
 export const dynamic = "force-dynamic";
 
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Star } from "lucide-react";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { createClient } from "@/lib/supabase/server";
 import { Topbar } from "@/components/portals/Topbar";
-import { redirect } from "next/navigation";
-import { Star } from "lucide-react";
+import { BTN_PRIMARY, EmptyNote, Tag } from "@/components/portals/ListTools";
+import { cn, formatDate } from "@/lib/utils";
 
 export default async function MyReviewsPage() {
   const user = await getAdminUser();
-  if (!user.client_id) {
-    redirect("/client");
-  }
+  if (!user.client_id) redirect("/client");
 
-  const supabase = createClient();
-  const { data: reviews } = await supabase
+  const { data, error } = await createClient()
     .from("reviews")
-    .select("id, stars, text, is_published, created_at, orders(order_number, service_tiers(label))")
+    .select(
+      "id, stars, text, is_published, created_at, orders(id, order_number, design_name, service_tiers(label))"
+    )
     .eq("client_id", user.client_id)
     .order("created_at", { ascending: false });
-
-  const list = reviews ?? [];
-  const avgRating =
-    list.length > 0 ? (list.reduce((s, r) => s + r.stars, 0) / list.length).toFixed(1) : "0";
+  if (error) throw new Error(`[my-reviews] ${error.message}`);
+  const reviews = (data ?? []) as any[];
 
   return (
     <>
-      <Topbar
-        title="My Reviews"
-        subtitle={`${list.length} review${list.length === 1 ? "" : "s"} submitted`}
-        user={user}
-      />
+      <Topbar title="My Reviews" subtitle="What you said about our work" user={user as any} />
       <div className="portal-content" style={{ background: "var(--bg)" }}>
-        {/* Header */}
-        <div className="mb-4 sm:mb-5">
-          <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
-            {avgRating} ⭐ avg rating
-          </p>
+        <div className="mx-auto w-full max-w-[860px]">
+          {reviews.length === 0 ? (
+            <EmptyNote
+              title="No reviews yet"
+              body="You can rate an order once its files are delivered."
+            >
+              <Link href="/client/my-orders" className={BTN_PRIMARY}>
+                See my orders
+              </Link>
+            </EmptyNote>
+          ) : (
+            <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+              {reviews.map((r) => (
+                <li key={r.id} className="p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <Stars n={r.stars} />
+                    <Tag tone={r.is_published ? "green" : "gray"}>
+                      {r.is_published ? "On our website" : "Private"}
+                    </Tag>
+                  </div>
+                  {r.text && (
+                    <p className="mt-2.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-[var(--txt)]">
+                      {r.text}
+                    </p>
+                  )}
+                  <p className="mt-2 text-[13px] text-[var(--txt2)]">
+                    {r.orders && (
+                      <>
+                        <Link
+                          href={`/client/my-orders/${r.orders.id}`}
+                          className="font-semibold text-[#2563EB]"
+                        >
+                          {r.orders.design_name || r.orders.service_tiers?.label || "Order"}
+                        </Link>
+                        {" · "}
+                        <span className="whitespace-nowrap">{r.orders.order_number}</span>
+                        {" · "}
+                      </>
+                    )}
+                    {formatDate(r.created_at)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-
-        {list.length === 0 ? (
-          <div
-            className="rounded-xl border py-16 text-center"
-            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-          >
-            <div
-              className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl"
-              style={{ background: "rgba(245,158,11,0.1)" }}
-            >
-              <Star size={22} style={{ color: "#F59E0B" }} />
-            </div>
-            <p className="mb-1 font-syne text-base font-bold" style={{ color: "var(--txt)" }}>
-              No reviews yet
-            </p>
-            <p className="text-sm" style={{ color: "var(--txt3)" }}>
-              Reviews appear after delivered orders — find them in My Orders
-            </p>
-          </div>
-        ) : (
-          list.map((r) => (
-            <div
-              key={r.id}
-              className="mb-3 rounded-xl border p-4 sm:p-5"
-              style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-            >
-              <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <div className="mb-1 font-mono text-xs font-bold" style={{ color: "#1D4ED8" }}>
-                    {r.orders?.order_number}
-                  </div>
-                  <div
-                    className="text-[13px] font-semibold sm:text-sm"
-                    style={{ color: "var(--txt)" }}
-                  >
-                    {r.orders?.service_tiers?.label ?? "—"}
-                  </div>
-                  <div className="mt-0.5 text-[12px]" style={{ color: "var(--txt3)" }}>
-                    {new Date(r.created_at).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 sm:gap-3">
-                  <div className="flex items-center gap-0.5 text-lg">
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <span key={i} style={{ color: i <= r.stars ? "#F59E0B" : "#D1D5DB" }}>
-                        ★
-                      </span>
-                    ))}
-                  </div>
-                  <span
-                    className="rounded-full border px-2.5 py-0.5 text-[12px] font-semibold"
-                    style={{
-                      background: r.is_published
-                        ? "rgba(16,185,129,0.08)"
-                        : "rgba(148,163,184,0.08)",
-                      color: r.is_published ? "#047857" : "var(--txt3)",
-                      borderColor: r.is_published
-                        ? "rgba(16,185,129,0.25)"
-                        : "rgba(148,163,184,0.25)",
-                    }}
-                  >
-                    {r.is_published ? "✓ Published" : "Hidden"}
-                  </span>
-                </div>
-              </div>
-              {r.text && (
-                <p
-                  className="rounded-xl p-3 text-[13px] italic leading-relaxed"
-                  style={{
-                    background: "var(--elevated)",
-                    color: "var(--txt2)",
-                    borderLeft: "3px solid #2563EB",
-                  }}
-                >
-                  &ldquo;{r.text}&rdquo;
-                </p>
-              )}
-            </div>
-          ))
-        )}
       </div>
     </>
+  );
+}
+
+function Stars({ n }: { n: number }) {
+  return (
+    <span role="img" aria-label={`${n} out of 5 stars`} className="flex gap-0.5">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star
+          key={i}
+          size={18}
+          aria-hidden="true"
+          className={cn(i <= n ? "fill-[#F59E0B] text-[#F59E0B]" : "text-[var(--border3)]")}
+        />
+      ))}
+    </span>
   );
 }

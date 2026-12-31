@@ -446,30 +446,38 @@ const PAGES: Record<string, { title: string; body: ReactNode }> = {
   "/client/new-order": {
     title: "New Order",
     body: (
-      <div className="mx-auto max-w-[600px] space-y-4">
-        <Bar className="h-20 rounded-xl" />
-        <Tabs n={3} />
-        <div className="grid grid-cols-3 gap-2">
-          {TIMES(3).map((i) => (
-            <Bar key={i} className="h-20 rounded-lg" />
+      <div className="mx-auto max-w-[720px] space-y-4">
+        <Bar className="h-5" />
+        <div className={cn(CARD, "space-y-5 p-4 sm:p-5")}>
+          {TIMES(2).map((i) => (
+            <div key={i}>
+              <Bar className="mb-2.5 w-32" />
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {TIMES(3).map((k) => (
+                  <span
+                    key={k}
+                    className="block h-14 rounded-lg border border-[var(--border)] sm:h-24"
+                  />
+                ))}
+              </div>
+            </div>
           ))}
+          <Bar className="h-12 rounded-lg" />
         </div>
-        <Fields n={3} />
       </div>
     ),
   },
   "/client/subscribe": {
     title: "Plans & Billing",
     body: (
-      <div className="space-y-5">
-        <Bar className="mx-auto h-7 w-60" />
+      <div className="mx-auto max-w-[1000px] space-y-5">
         <div className={cn(CARD, "space-y-4 p-5")}>
-          <Bar className="h-4 w-1/2 max-w-[260px]" />
-          <Bar className="h-9 rounded-lg" />
-          <Bar className="mx-auto h-10 w-36 rounded-lg" />
+          <Bar className="h-4 w-1/2 max-w-[200px]" />
+          <Bar className="h-2.5" />
+          <Bar className={cn(BUTTON, "w-28")} />
         </div>
         <Rows n={4}>
-          <PanelTitle />
+          <PanelTitle link />
         </Rows>
       </div>
     ),
@@ -477,18 +485,15 @@ const PAGES: Record<string, { title: string; body: ReactNode }> = {
   "/client/my-reviews": {
     title: "My Reviews",
     body: (
-      <>
-        <Bar className="mb-5 w-24" />
-        <div className="space-y-3">
-          {TIMES(3).map((i) => (
-            <div key={i} className={cn(CARD, "space-y-3 p-5")}>
-              <Bar className="w-28" />
-              <Bar className="w-36" />
-              <Bar className="h-10 rounded-lg" />
-            </div>
-          ))}
-        </div>
-      </>
+      <div className={cn(CARD, "mx-auto max-w-[860px] divide-y divide-[var(--border)]")}>
+        {TIMES(3).map((i) => (
+          <div key={i} className="space-y-3.5 p-5">
+            <Bar className="h-4 w-24" />
+            <Bar className="h-3.5 w-3/5" />
+            <Bar className="w-44" />
+          </div>
+        ))}
+      </div>
     ),
   },
   "/client/notifications": { title: "Notifications", body: NOTICES },

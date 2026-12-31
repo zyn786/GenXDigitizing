@@ -12,6 +12,8 @@ describe("bestPlan", () => {
 
   it("quotes the real plan price and saving", () => {
     expect(bestPlan(10, 7)).toMatchObject({ id: "starter", monthlyCost: 59, saving: 11, extra: 0 });
+    // A price saved on the admin page wins over the built-in one.
+    expect(bestPlan(10, 7, { starter: 49 })).toMatchObject({ monthlyCost: 49, saving: 21 });
     expect(bestPlan(30, 7)).toMatchObject({ id: "business", monthlyCost: 169, saving: 41 });
   });
 

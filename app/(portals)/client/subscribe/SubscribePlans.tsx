@@ -1,79 +1,23 @@
 // @ts-nocheck
 "use client";
 
-import { formatCurrency, formatDate } from "@/lib/utils";
-import { Glyph } from "@/components/ui/Glyph";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import {
-  Check,
-  Crown,
-  ArrowRight,
-  Sparkles,
-  Shield,
-  Zap,
-  Clock,
-  Headphones,
-  Loader2,
-  XCircle,
-  Calendar,
-  CreditCard,
-  FileText,
-  BarChart3,
-  TrendingUp,
-  Download,
-  MessageSquare,
-  AlertTriangle,
-} from "lucide-react";
+import { Check } from "lucide-react";
+import { Panel } from "@/components/portals/Dash";
+import { Field, INPUT, TEXTAREA } from "@/components/portals/FormParts";
+import { BTN, BTN_PRIMARY, BTN_QUIET, ConfirmButton, Tag } from "@/components/portals/ListTools";
 import { LIVE_SUB_STATUSES, PLAN_CONFIG } from "@/lib/plans";
 import { CREDIT_PACKS } from "@/lib/credit-packs";
+import { planHistory } from "@/lib/plan-history";
 import { CANCELLATION_REASONS, type CancellationReason } from "@/types";
 
-interface PlanUI {
-  id: string;
-  name: string;
-  emoji: string;
-  designs: number;
-  desc: string;
-  features: string[];
-  savings: string;
-  popular?: boolean;
-}
-
-const PLANS: PlanUI[] = [
-  {
-    id: "starter",
-    ...PLAN_CONFIG.starter,
-    name: PLAN_CONFIG.starter.label,
-    desc: "Perfect for small businesses.",
-    savings: `Save ${PLAN_CONFIG.starter.savings}`,
-  },
-  {
-    id: "business",
-    ...PLAN_CONFIG.business,
-    name: PLAN_CONFIG.business.label,
-    popular: true,
-    desc: "Ideal for growing embroidery businesses.",
-    savings: "Save More Every Month",
-  },
-  {
-    id: "pro",
-    ...PLAN_CONFIG.pro,
-    name: PLAN_CONFIG.pro.label,
-    desc: "For heavy production businesses.",
-    savings: "Best Value",
-  },
-  {
-    id: "pro_max",
-    ...PLAN_CONFIG.pro_max,
-    name: PLAN_CONFIG.pro_max.label,
-    desc: "For large-scale production & agencies.",
-    savings: "Maximum Output",
-  },
-];
+const PLANS = Object.entries(PLAN_CONFIG).map(([id, config]) => ({ id, ...config }));
+const planName = (id: string) => `${PLAN_CONFIG[id]?.label ?? id} plan`;
 
 export function SubscribePlans({
   profile,
@@ -88,7 +32,7 @@ export function SubscribePlans({
   const [supabase] = useState(createClient);
   const [currentSub, setCurrentSub] = useState(subscription);
   const [buying, setBuying] = useState(null);
-  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [cancelReason, setCancelReason] = useState<CancellationReason | "">("");
   const [cancelNotes, setCancelNotes] = useState("");
   const [showPlans, setShowPlans] = useState(false);
@@ -155,7 +99,7 @@ export function SubscribePlans({
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Failed");
+        toast.error(data.error || "Could not start the plan. Please try again.");
         return;
       }
       // Show downgrade warning if switching to smaller plan
@@ -164,6 +108,28 @@ export function SubscribePlans({
       }
       // Show pending state immediately
       if (data.subscription) setCurrentSub(data.subscription);
+      router.push(data.invoiceId ? `/client/invoices?pay=${data.invoiceId}` : "/client/invoices");
+    } catch {
+      toast.error("Network error");
+    } finally {
+      setBuying(null);
+    }
+  }
+
+  async function buyCredits(pack) {
+    if (!profile?.id || buying) return;
+    setBuying(`credits-${pack.count}`);
+    try {
+      const res = await fetch("/api/subscriptions/extra-credits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId: profile.id, credits: pack.count, amount: pack.price }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || "Could not add the credits. Please try again.");
+        return;
+      }
       router.push(data.invoiceId ? `/client/invoices?pay=${data.invoiceId}` : "/client/invoices");
     } catch {
       toast.error("Network error");
@@ -188,7 +154,7 @@ export function SubscribePlans({
           }
         : null
     );
-    setShowCancelModal(false);
+    setCancelling(false);
     setCancelReason("");
     setCancelNotes("");
     toast.success("Cancellation requested. Our team will review and confirm.");
@@ -250,1038 +216,352 @@ export function SubscribePlans({
     }
   }
 
-  const planPrice = (plan: string) => (prices[plan] ? `$${prices[plan]}` : "—");
-
-  // Labels for display
-  const reasonLabels: Record<string, string> = {
-    too_expensive: "Too expensive",
-    not_enough_designs: "Not enough designs",
-    found_alternative: "Found an alternative",
-    not_using_enough: "Not using it enough",
-    poor_quality: "Quality concerns",
-    other: "Other",
-  };
+  const status = currentSub?.status;
+  const active = status === "active";
+  const price = (plan: string) => (prices[plan] ? formatCurrency(prices[plan]) : "—");
+  const extra = profile?.credit_balance || 0;
+  const rolled = currentSub?.designs_rolled_over || 0;
+  const used = currentSub?.designs_used || 0;
+  const total = (currentSub?.designs_total || 0) + rolled + extra;
+  const planCredits = Math.max(0, total - extra - used);
+  // The invoice for this request, not one from an earlier plan.
+  const invoice =
+    status === "pending" &&
+    invoices.find(
+      (i: any) =>
+        /subscription/i.test(i.notes ?? "") &&
+        ["pending", "paid"].includes(i.status) &&
+        new Date(i.created_at).getTime() > new Date(currentSub.created_at).getTime() - 300_000
+    );
+  const history = planHistory(subHistory, invoices);
+  const plansOpen = !currentSub || showPlans;
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      <div className="mx-auto max-w-[960px]">
-        {/* Header */}
-        <div className="mb-6 text-center sm:mb-8">
-          <Crown size={28} className="mx-auto mb-2" style={{ color: "#F59E0B" }} />
-          <h2
-            className="mb-2 font-syne text-2xl font-bold sm:text-3xl"
-            style={{ color: "var(--txt)" }}
-          >
-            {!currentSub
-              ? "Choose Your Plan"
-              : currentSub.status === "active"
-                ? "Your Subscription"
-                : currentSub.status === "pending"
-                  ? "Awaiting Approval"
-                  : currentSub.status === "cancellation_requested"
-                    ? "Cancellation Under Review"
-                    : "Choose Your Plan"}
-          </h2>
-          <p className="text-[13px] sm:text-sm" style={{ color: "var(--txt2)" }}>
-            {!currentSub
-              ? "Get fixed pricing, faster turnaround, and priority support"
-              : currentSub.status === "active"
-                ? "Manage your plan, credits, and billing"
-                : currentSub.status === "pending"
-                  ? "Your plan is being reviewed by our team"
-                  : currentSub.status === "cancellation_requested"
-                    ? "Our team is reviewing your cancellation request"
-                    : "Get fixed pricing, faster turnaround, and priority support"}
-          </p>
-        </div>
-
-        {/* ═══ Subscription Dashboard ═══ */}
-        {currentSub &&
-          currentSub.status === "active" &&
-          (() => {
-            const extraCredits = profile?.credit_balance || 0;
-            const remaining =
-              currentSub.designs_total -
-              currentSub.designs_used +
-              (currentSub.designs_rolled_over || 0) +
-              extraCredits;
-            const total =
-              currentSub.designs_total + (currentSub.designs_rolled_over || 0) + extraCredits;
-            const pct = total > 0 ? Math.round((currentSub.designs_used / total) * 100) : 0;
-            const renewalDate = new Date(currentSub.current_period_end).toLocaleDateString(
-              "en-US",
-              { month: "long", day: "numeric", year: "numeric" }
-            );
-            return (
-              <div className="mb-6 space-y-4">
-                {/* Status Card */}
-                <div
-                  className="rounded-xl border p-4 sm:p-5"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, rgba(245,158,11,0.06), rgba(59,130,246,0.04))",
-                    borderColor: "rgba(245,158,11,0.25)",
-                  }}
-                >
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Crown size={20} style={{ color: "#F59E0B" }} />
-                      <div>
-                        <h3
-                          className="font-syne text-[16px] font-bold sm:text-[18px]"
-                          style={{ color: "var(--txt)" }}
-                        >
-                          {currentSub.plan.toUpperCase()} Plan
-                        </h3>
-                        <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                          {planPrice(currentSub.plan)}/month · {currentSub.designs_total} designs/mo
-                        </p>
-                      </div>
-                    </div>
-                    <span
-                      className="rounded-full px-2.5 py-1 text-[12px] font-bold"
-                      style={{
-                        background: "rgba(22,163,74,0.1)",
-                        color: "#16A34A",
-                        border: "1px solid rgba(22,163,74,0.25)",
-                      }}
-                    >
-                      ● Active
-                    </span>
-                  </div>
-
-                  {/* Usage Bar */}
-                  <div className="mb-3">
-                    <div
-                      className="mb-1.5 flex justify-between text-[12px]"
-                      style={{ color: "var(--txt2)" }}
-                    >
-                      <span>
-                        <strong style={{ color: "var(--txt)" }}>{remaining}</strong> credits
-                        remaining
-                      </span>
-                      <span>
-                        {currentSub.designs_used} of {total} used
-                      </span>
-                    </div>
-                    <div
-                      className="h-2.5 overflow-hidden rounded-full"
-                      style={{ background: "var(--border2)" }}
-                    >
-                      <div
-                        className="h-full rounded-full transition-all duration-700"
-                        style={{
-                          width: `${Math.min(pct, 100)}%`,
-                          background: pct > 80 ? "#F97316" : pct > 50 ? "#F59E0B" : "#2563EB",
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Stats Row */}
-                  <div className="mb-4 grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-5">
-                    {[
-                      [Crown, "Plan Credits", `${remaining} left of ${total}`],
-                      [Calendar, "Renews", renewalDate],
-                      [BarChart3, "Orders", `${orderCount} this period`],
-                      [TrendingUp, "Rollover", `${currentSub.designs_rolled_over || 0} credits`],
-                      [CreditCard, "Extra Credits", `${profile?.credit_balance || 0} credits`],
-                    ].map(([Icon, label, value]) => (
-                      <div
-                        key={label}
-                        className="group relative rounded-xl p-2.5 text-center"
-                        style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-                      >
-                        <Icon
-                          size={13}
-                          style={{
-                            color:
-                              label === "Extra Credits"
-                                ? "#F59E0B"
-                                : label === "Plan Designs"
-                                  ? "#2563EB"
-                                  : "#2563EB",
-                          }}
-                          className="mx-auto mb-1"
-                        />
-                        <p className="text-[12px] font-semibold" style={{ color: "var(--txt3)" }}>
-                          {label}
-                        </p>
-                        <p className="text-[12px] font-bold" style={{ color: "var(--txt)" }}>
-                          {value}
-                        </p>
-                        {label === "Extra Credits" && (
-                          <p className="mt-0.5 text-[12px]" style={{ color: "var(--txt3)" }}>
-                            <a
-                              onClick={(e) => {
-                                e.preventDefault();
-                                document
-                                  .getElementById("extra-credits")
-                                  ?.scrollIntoView({ behavior: "smooth" });
-                              }}
-                              style={{
-                                color: "#F59E0B",
-                                cursor: "pointer",
-                                textDecoration: "underline",
-                              }}
-                            >
-                              Buy more ↓
-                            </a>
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => {
-                        setCancelReason("");
-                        setCancelNotes("");
-                        setShowCancelModal(true);
-                      }}
-                      disabled={false}
-                      className="flex-1 cursor-pointer rounded-xl border py-2.5 text-[12px] font-semibold transition-all disabled:opacity-50"
-                      style={{ color: "#DC2626", borderColor: "rgba(220,38,38,0.3)" }}
-                    >
-                      <XCircle size={12} className="mr-1 inline" />
-                      Cancel Plan
-                    </button>
-                  </div>
-                </div>
-
-                {/* Billing History */}
-                {invoices.length > 0 && (
-                  <div
-                    className="rounded-xl border p-4 sm:p-5"
-                    style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-                  >
-                    <h4
-                      className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
-                      style={{ color: "var(--txt)" }}
-                    >
-                      <FileText size={16} style={{ color: "#2563EB" }} /> Billing & Credits History
-                    </h4>
-                    <div className="space-y-1.5">
-                      {invoices.slice(0, 5).map((inv: any) => {
-                        const notes: string = inv.notes || "";
-                        const isSubscription = notes.toLowerCase().includes("subscription");
-                        const isExtraCredits = notes.toLowerCase().includes("extra credits");
-                        const creditMatch = notes.match(/Extra credits:\s*(\d+)\s*design credits/i);
-                        const typeLabel = isSubscription
-                          ? "Plan"
-                          : isExtraCredits
-                            ? "Credits"
-                            : "Order";
-                        const typeIcon = isSubscription ? "📦" : isExtraCredits ? "⚡" : "🧾";
-                        const typeColor = isSubscription
-                          ? "#2563EB"
-                          : isExtraCredits
-                            ? "#F59E0B"
-                            : "#2563EB";
-                        return (
-                          <div
-                            key={inv.id}
-                            className="flex items-center justify-between rounded-lg p-2.5"
-                            style={{ borderBottom: "1px solid var(--border)" }}
-                          >
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <span className="text-xs">
-                                <Glyph e={typeIcon} />
-                              </span>
-                              <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <p
-                                    className="text-[12px] font-semibold"
-                                    style={{ color: "var(--txt)" }}
-                                  >
-                                    {inv.invoice_number || "INV-—"} ·{" "}
-                                    {formatCurrency(Number(inv.amount))}
-                                  </p>
-                                  <span
-                                    className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
-                                    style={{ background: `${typeColor}15`, color: typeColor }}
-                                  >
-                                    {typeLabel}
-                                  </span>
-                                </div>
-                                <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                                  {formatDate(inv.created_at)}
-                                  {isExtraCredits && creditMatch && (
-                                    <span style={{ color: "#F59E0B" }}>
-                                      {" "}
-                                      · +{creditMatch[1]} credits
-                                    </span>
-                                  )}
-                                  {isSubscription && (
-                                    <span style={{ color: "#2563EB" }}>
-                                      {" "}
-                                      ·{" "}
-                                      {notes.split("—")[0]?.replace("Subscription:", "").trim() ||
-                                        ""}
-                                    </span>
-                                  )}
-                                  <span> · </span>
-                                  <span
-                                    style={{
-                                      color:
-                                        inv.status === "paid"
-                                          ? "#16A34A"
-                                          : inv.status === "pending"
-                                            ? "#F59E0B"
-                                            : "var(--txt3)",
-                                    }}
-                                  >
-                                    {inv.status}
-                                  </span>
-                                </p>
-                              </div>
-                            </div>
-                            <a
-                              href={`/api/invoices/${inv.id}/pdf`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex-shrink-0 rounded-lg p-2 transition-all hover:bg-[var(--elevated)]"
-                              style={{ color: "#2563EB" }}
-                              title="Download PDF"
-                            >
-                              <Download size={14} />
-                            </a>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {invoices.length > 5 && (
-                      <Link
-                        href="/client/invoices"
-                        className="mt-3 block text-center text-[12px] font-semibold"
-                        style={{ color: "#2563EB" }}
-                      >
-                        View all {invoices.length} invoices →
-                      </Link>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-        {currentSub && currentSub.status === "pending" && (
-          <div
-            className="mb-6 rounded-xl border p-4 sm:p-5"
-            style={{ background: "rgba(245,158,11,0.04)", borderColor: "rgba(245,158,11,0.3)" }}
-          >
-            <div className="mb-3 flex items-center gap-3">
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-xl"
-                style={{ background: "rgba(245,158,11,0.15)" }}
-              >
-                <Clock size={20} style={{ color: "#F59E0B" }} />
-              </div>
+      <div className="mx-auto w-full max-w-[1000px] space-y-5">
+        {currentSub && (
+          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h3
-                  className="font-syne text-[14px] font-bold sm:text-[15px]"
-                  style={{ color: "var(--txt)" }}
-                >
-                  {currentSub.plan.toUpperCase()} Plan — Awaiting Approval
-                </h3>
-                <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                  {planPrice(currentSub.plan)}/month · {currentSub.designs_total} designs/mo
+                <h2 className="font-syne text-lg font-bold leading-snug text-[var(--txt)]">
+                  {planName(currentSub.plan)}
+                </h2>
+                <p className="mt-0.5 text-sm text-[var(--txt2)]">
+                  {price(currentSub.plan)} a month, {currentSub.designs_total} designs
                 </p>
               </div>
-            </div>
-            {/* Progress steps — derive from actual invoice state */}
-            {(() => {
-              const subInv = invoices.find(
-                (inv: any) =>
-                  inv.client_id === profile?.id &&
-                  inv.notes?.toLowerCase().includes("subscription") &&
-                  (inv.status === "pending" || inv.status === "paid")
-              );
-              // Payable as soon as the invoice exists. No waiting for a link.
-              const linkSent = !!subInv;
-              const paymentConfirmed = subInv?.status === "paid";
-              const currentStepIdx = linkSent && paymentConfirmed ? 3 : linkSent ? 2 : 1;
-              const steps = [
-                { icon: "✓", label: "Requested", done: true },
-                { icon: linkSent ? "✓" : "●", label: "Invoice", done: linkSent },
-                {
-                  icon: paymentConfirmed ? "✓" : linkSent ? "●" : "○",
-                  label: "Payment",
-                  done: paymentConfirmed,
-                },
-                { icon: "○", label: "Activated", done: false },
-              ];
-              const doneBg = "rgba(22,163,74,0.08)";
-              const doneColor = "#16A34A";
-              const activeBg = "rgba(37,99,235,0.08)";
-              const activeColor = "#2563EB";
-              return (
-                <>
-                  <div className="mb-3 flex items-center gap-1">
-                    {steps.map((step, i) => {
-                      const isDone = step.done;
-                      const isCurrent = i === currentStepIdx && !isDone;
-                      const bg = isDone ? doneBg : isCurrent ? activeBg : "var(--elevated)";
-                      const clr = isDone ? doneColor : isCurrent ? activeColor : "var(--txt3)";
-                      return (
-                        <div key={step.label} className="flex flex-1 items-center gap-1">
-                          <div
-                            className="flex-1 rounded-lg py-1.5 text-center text-[12px] font-semibold"
-                            style={{ background: bg, color: clr }}
-                          >
-                            <Glyph e={step.icon} /> {step.label}
-                          </div>
-                          {i < steps.length - 1 && (
-                            <span style={{ color: "var(--border2)" }}>→</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <p className="mb-2 text-center text-[12px]" style={{ color: "var(--txt3)" }}>
-                    {!linkSent
-                      ? "Your invoice is being prepared."
-                      : !paymentConfirmed
-                        ? "Pay this invoice to activate your plan."
-                        : "Payment confirmed! Your plan will be activated shortly."}
-                  </p>
-                  {linkSent && !paymentConfirmed && (
-                    <div className="text-center">
-                      <a
-                        href={`/client/invoices?pay=${subInv.id}`}
-                        className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-[12px] font-bold text-white no-underline transition-all active:scale-[0.98]"
-                        style={{ background: "#2563EB" }}
-                      >
-                        <CreditCard size={14} /> Pay Now — {planPrice(currentSub.plan)}
-                      </a>
-                    </div>
-                  )}
-                </>
-              );
-            })()}
-          </div>
-        )}
-
-        {currentSub && currentSub.status === "cancellation_requested" && (
-          <div
-            className="mb-6 rounded-xl border p-4 sm:p-5"
-            style={{ background: "rgba(245,158,11,0.04)", borderColor: "rgba(245,158,11,0.3)" }}
-          >
-            <div className="mb-3 flex items-center gap-3">
-              <div
-                className="flex h-10 w-10 items-center justify-center rounded-xl"
-                style={{ background: "rgba(245,158,11,0.15)" }}
-              >
-                <Clock size={20} style={{ color: "#F59E0B" }} />
-              </div>
-              <div>
-                <h3
-                  className="font-syne text-[14px] font-bold sm:text-[15px]"
-                  style={{ color: "var(--txt)" }}
-                >
-                  Cancellation Requested — Under Review
-                </h3>
-                <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                  {currentSub.plan.toUpperCase()} Plan · {planPrice(currentSub.plan)}/month ·{" "}
-                  {currentSub.designs_total} designs/mo
-                </p>
-              </div>
-            </div>
-            {currentSub.cancellation_reason && (
-              <div
-                className="mb-3 rounded-xl p-3"
-                style={{ background: "var(--elevated)", border: "1px solid var(--border2)" }}
-              >
-                <p className="mb-0.5 text-[12px] font-semibold" style={{ color: "var(--txt3)" }}>
-                  Your reason:
-                </p>
-                <p className="text-[12px]" style={{ color: "var(--txt)" }}>
-                  {reasonLabels[currentSub.cancellation_reason] || currentSub.cancellation_reason}
-                  {currentSub.cancellation_notes && (
-                    <span className="ml-1 italic" style={{ color: "var(--txt3)" }}>
-                      — "{currentSub.cancellation_notes}"
-                    </span>
-                  )}
-                </p>
-              </div>
-            )}
-            <p className="mb-3 text-[12px]" style={{ color: "var(--txt3)" }}>
-              Our team will review your request. Your plan remains active until confirmed.
-            </p>
-            <button
-              onClick={withdrawRequest}
-              disabled={false}
-              className="cursor-pointer rounded-xl border px-4 py-2.5 text-[12px] font-semibold transition-all disabled:opacity-50"
-              style={{ color: "var(--txt)", borderColor: "var(--border2)" }}
-            >
-              Withdraw Request
-            </button>
-          </div>
-        )}
-
-        {/* Plan cards — collapsed if client already subscribed */}
-        {currentSub ? (
-          <div className="mb-6">
-            <button
-              onClick={() => setShowPlans(!showPlans)}
-              className="flex w-full cursor-pointer items-center justify-between rounded-xl border p-3 transition-all hover:border-[#2563EB]/30"
-              style={{
-                background: "var(--surface)",
-                borderColor: "var(--border2)",
-                color: "var(--txt)",
-              }}
-            >
-              <span className="flex items-center gap-2 text-[13px] font-semibold">
-                <ArrowRight
-                  size={14}
-                  style={{
-                    transform: showPlans ? "rotate(90deg)" : "rotate(0deg)",
-                    transition: "transform 0.2s",
-                  }}
-                />
-                {showPlans ? "Hide Plans" : "Upgrade / Change Plan"}
-              </span>
-              <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                4 plans available
-              </span>
-            </button>
-          </div>
-        ) : null}
-        {(!currentSub || showPlans) && (
-          <div className="mb-8 grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {PLANS.map((plan) => {
-              const isCurrent = currentSub?.plan === plan.id && currentSub?.status === "active";
-              const isPending = currentSub?.plan === plan.id && currentSub?.status === "pending";
-              const isCancelRequested =
-                currentSub?.plan === plan.id && currentSub?.status === "cancellation_requested";
-              const isDisabled = isCurrent || isPending || isCancelRequested;
-              return (
-                <div
-                  key={plan.id}
-                  id={`plan-card-${plan.id}`}
-                  className={`relative flex flex-col rounded-xl border-2 p-5 transition-all sm:p-6 ${
-                    plan.popular
-                      ? "border-[#2563EB] bg-[#2563EB]/[0.03] shadow-[0_4px_20px_rgba(37,99,235,0.1)]"
-                      : "border-[var(--border2)] bg-[var(--surface)]"
-                  } ${preselectedPlan === plan.id ? "ring-2 ring-[#F59E0B] ring-offset-2" : ""}`}
-                >
-                  {plan.popular && !isCurrent && !isPending && (
-                    <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#2563EB] px-3 py-1 text-[12px] font-bold text-white">
-                      <Sparkles size={10} /> Most Popular
-                    </span>
-                  )}
-                  {isCurrent && (
-                    <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#F59E0B] px-3 py-1 text-[12px] font-bold text-white">
-                      <Crown size={10} /> Current Plan
-                    </span>
-                  )}
-                  {isPending && (
-                    <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#F97316] px-3 py-1 text-[12px] font-bold text-white">
-                      <Loader2 size={10} className="animate-spin" /> Pending Approval
-                    </span>
-                  )}
-
-                  <div className="mb-4 text-center">
-                    <span className="text-2xl sm:text-3xl">
-                      <Glyph e={plan.emoji} />
-                    </span>
-                    <h3
-                      className="mb-1 mt-2 font-syne text-[18px] font-bold sm:text-[20px]"
-                      style={{ color: "var(--txt)" }}
-                    >
-                      {plan.name}
-                    </h3>
-                    <p className="text-[12px]" style={{ color: "var(--txt2)" }}>
-                      {plan.designs} designs/month
-                    </p>
-                  </div>
-
-                  <div className="mb-4 text-center">
-                    <span
-                      className="font-syne text-[30px] font-bold sm:text-[36px]"
-                      style={{ color: "var(--txt)" }}
-                    >
-                      {planPrice(plan.id)}
-                    </span>
-                    <span className="text-[13px]" style={{ color: "var(--txt3)" }}>
-                      /month
-                    </span>
-                  </div>
-
-                  <p className="mb-4 text-center text-[12px]" style={{ color: "var(--txt2)" }}>
-                    {plan.desc}
-                  </p>
-
-                  <ul className="mb-5 flex-1 space-y-2">
-                    {plan.features.map((f) => (
-                      <li
-                        key={f}
-                        className="flex items-start gap-2 text-[12px]"
-                        style={{ color: "var(--txt2)" }}
-                      >
-                        <Check size={13} className="mt-0.5 flex-shrink-0 text-[#16A34A]" /> {f}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mb-3 text-center">
-                    <span
-                      className="inline-block rounded-full px-3 py-1 text-[12px] font-semibold sm:text-[12px]"
-                      style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}
-                    >
-                      <Glyph e="💰" /> {plan.savings}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={() => requestPlan(plan.id)}
-                    disabled={buying === plan.id || isDisabled}
-                    className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none py-3 text-[13px] font-bold text-white transition-all active:scale-[0.98] disabled:opacity-50 sm:text-[14px]"
-                    style={{
-                      background: isDisabled ? "var(--border2)" : "#2563EB",
-                    }}
-                  >
-                    {isCurrent ? (
-                      "Current Plan"
-                    ) : isPending ? (
-                      "Awaiting Approval"
-                    ) : isCancelRequested ? (
-                      "Under Review"
-                    ) : buying === plan.id ? (
-                      "Requesting…"
-                    ) : (
-                      <>
-                        Request Plan <ArrowRight size={14} />
-                      </>
-                    )}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Buy Extra Credits — one-time add-on */}
-        {currentSub && currentSub.status === "active" && (
-          <div
-            id="extra-credits"
-            className="mb-6 rounded-xl border p-4 text-center sm:p-5"
-            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-          >
-            {/* Credit cost guide */}
-            <div
-              className="mb-4 rounded-xl p-3 text-left"
-              style={{ background: "var(--elevated)", border: "1px solid var(--border2)" }}
-            >
-              <p className="mb-1.5 text-[12px] font-bold" style={{ color: "var(--txt)" }}>
-                <Glyph e="📐" /> How Credits Work
-              </p>
-              <div className="space-y-1 text-[12px]" style={{ color: "var(--txt2)" }}>
-                <p>
-                  • <strong>1 credit</strong> = 1 standard design (left chest, cap, simple logo)
-                </p>
-                <p>
-                  • <strong>2 credits</strong> = 1 complex design (jacket back, large print)
-                </p>
-                <p>
-                  • <strong>3 credits</strong> = 1 extra-complex design (high stitch count,
-                  detailed)
-                </p>
-              </div>
-              {currentSub && (
-                <p className="mt-1.5 text-[12px]" style={{ color: "var(--txt3)" }}>
-                  Your {currentSub.plan.toUpperCase()} plan: big designs cost{" "}
-                  {PLAN_CONFIG[currentSub.plan]?.creditCostBigDesign || "—"} credit(s) each
-                </p>
+              {active ? (
+                <Tag tone="green">Active</Tag>
+              ) : status === "pending" ? (
+                <Tag tone="amber">
+                  {invoice && invoice.status === "pending"
+                    ? "Waiting for payment"
+                    : "Starting soon"}
+                </Tag>
+              ) : (
+                <Tag tone="amber">Cancellation requested</Tag>
               )}
             </div>
-            <h3
-              className="mb-1 font-syne text-[14px] font-bold sm:text-[15px]"
-              style={{ color: "var(--txt)" }}
-            >
-              <Sparkles size={14} className="mr-1 inline text-[#F59E0B]" /> Top Up Your Credits
-            </h3>
-            <p className="mb-4 text-[12px]" style={{ color: "var(--txt3)" }}>
-              One-time packs — no subscription needed, credits never expire
-            </p>
-            <div className="mx-auto grid max-w-[600px] grid-cols-1 gap-3 sm:grid-cols-3">
-              {CREDIT_PACKS.map((pkg) => (
-                <button
-                  key={pkg.count}
-                  onClick={async () => {
-                    if (!profile?.id) return;
-                    try {
-                      const res = await fetch("/api/subscriptions/extra-credits", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          clientId: profile.id,
-                          credits: pkg.count,
-                          amount: pkg.price,
-                        }),
-                      });
-                      if (res.ok) {
-                        const data = await res.json();
-                        router.push(
-                          data.invoiceId
-                            ? `/client/invoices?pay=${data.invoiceId}`
-                            : "/client/invoices"
-                        );
-                      } else {
-                        const d = await res.json();
-                        toast.error(d.error || "Failed");
-                      }
-                    } catch {
-                      toast.error("Network error");
-                    }
-                  }}
-                  className={`relative cursor-pointer rounded-xl border-2 p-4 text-center transition-all active:scale-[0.98] ${
-                    pkg.popular
-                      ? "border-[#F59E0B] bg-[#F59E0B]/5 hover:shadow-[0_4px_16px_rgba(245,158,11,0.2)]"
-                      : pkg.bestValue
-                        ? "border-[#2563EB] bg-[#2563EB]/5 hover:shadow-[0_4px_16px_rgba(37,99,235,0.2)]"
-                        : "border-[var(--border2)] bg-[var(--elevated)] hover:border-[#2563EB]/30"
-                  }`}
-                >
-                  {pkg.popular && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#F59E0B] px-2.5 py-0.5 text-[12px] font-bold text-white">
-                      Most Popular
-                    </span>
-                  )}
-                  {pkg.bestValue && !pkg.popular && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[12px] font-bold text-white">
-                      Best Value
-                    </span>
-                  )}
-                  <span className="mb-2 block text-2xl">
-                    <Glyph e={pkg.icon} />
-                  </span>
-                  <p
-                    className="mb-0.5 font-syne text-[20px] font-bold sm:text-[24px]"
-                    style={{ color: "var(--txt)" }}
-                  >
-                    +{pkg.count}
-                  </p>
-                  <p className="mb-2 text-[12px] font-medium" style={{ color: "var(--txt3)" }}>
-                    {pkg.label}
-                  </p>
-                  <p
-                    className="mb-1 text-[22px] font-bold"
-                    style={{
-                      color: pkg.popular ? "#F59E0B" : pkg.bestValue ? "#2563EB" : "#2563EB",
-                    }}
-                  >
-                    ${pkg.price}
-                  </p>
-                  <p className="text-[12px] font-medium" style={{ color: "var(--txt3)" }}>
-                    ${(pkg.price / pkg.count).toFixed(2)}/credit
-                    {pkg.count === 5
-                      ? " · $5.00"
-                      : pkg.count === 10
-                        ? " · save 10%"
-                        : " · save 21%"}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
 
-        {/* Subscription & Activity History */}
-        {(subHistory.length > 0 ||
-          invoices.some((inv: any) => /extra credits/i.test(inv.notes || ""))) && (
-          <div
-            className="mb-6 rounded-xl border p-4 sm:p-5"
-            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-          >
-            <h3
-              className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold sm:text-[16px]"
-              style={{ color: "var(--txt)" }}
-            >
-              <Clock size={16} style={{ color: "#2563EB" }} /> Subscription & Activity History
-            </h3>
-            <div className="space-y-1.5">
-              {/* Subscription entries */}
-              {subHistory.map((sub: any) => {
-                const statusColors: Record<string, { bg: string; color: string; label: string }> = {
-                  active: { bg: "rgba(22,163,74,0.1)", color: "#16A34A", label: "Active" },
-                  pending: { bg: "rgba(245,158,11,0.1)", color: "#F59E0B", label: "Pending" },
-                  paused: { bg: "rgba(245,158,11,0.1)", color: "#F59E0B", label: "Paused" },
-                  cancelled: { bg: "rgba(220,38,38,0.08)", color: "#DC2626", label: "Cancelled" },
-                  expired: { bg: "rgba(156,163,175,0.1)", color: "#9CA3AF", label: "Expired" },
-                  cancellation_requested: {
-                    bg: "rgba(249,115,22,0.1)",
-                    color: "#F97316",
-                    label: "Under Review",
-                  },
-                };
-                const sc = statusColors[sub.status] || {
-                  bg: "var(--elevated)",
-                  color: "var(--txt3)",
-                  label: sub.status,
-                };
-                const started = formatDate(sub.current_period_start);
-                const ended = formatDate(sub.current_period_end);
-                const reasonLabels: Record<string, string> = {
-                  too_expensive: "Too expensive",
-                  not_enough_designs: "Not enough designs",
-                  found_alternative: "Found alternative",
-                  not_using_enough: "Not using enough",
-                  poor_quality: "Quality concerns",
-                  plan_change: "Changed plan",
-                  cancelled_by_admin: "By admin",
-                  rejected_by_admin: "Rejected",
-                  request_denied: "Request denied",
-                  other: "Other",
-                };
-                return (
-                  <div
-                    key={`sub-${sub.id}`}
-                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg p-2.5"
-                    style={{ borderBottom: "1px solid var(--border)" }}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
-                        style={{ background: sc.bg, color: sc.color }}
-                      >
-                        {sub.plan}
-                      </span>
-                      <span
-                        className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
-                        style={{ background: sc.bg, color: sc.color }}
-                      >
-                        {sc.label}
-                      </span>
-                      {sub.subscription_number && (
-                        <span className="font-mono text-[12px]" style={{ color: "var(--txt3)" }}>
-                          {sub.subscription_number}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3">
-                      {sub.cancellation_reason && (
-                        <span
-                          className="hidden text-[12px] italic sm:inline"
-                          style={{ color: "var(--txt3)" }}
-                        >
-                          {reasonLabels[sub.cancellation_reason] || sub.cancellation_reason}
-                        </span>
-                      )}
-                      <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                        {started} —{" "}
-                        {sub.status === "active" || sub.status === "cancellation_requested"
-                          ? "Present"
-                          : ended}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-              {/* Extra credit purchases */}
-              {invoices
-                .filter((inv: any) => (inv.notes || "").toLowerCase().includes("extra credits"))
-                .slice(0, 5)
-                .map((inv: any) => {
-                  const creditMatch = (inv.notes || "").match(
-                    /Extra credits:\s*(\d+)\s*design credits/i
-                  );
-                  const creditCount = creditMatch ? creditMatch[1] : "?";
-                  return (
-                    <div
-                      key={`credit-${inv.id}`}
-                      className="flex items-center justify-between rounded-lg p-2.5"
-                      style={{ borderBottom: "1px solid var(--border)" }}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
-                          style={{ background: "rgba(245,158,11,0.1)", color: "#F59E0B" }}
-                        >
-                          +{creditCount}
-                        </span>
-                        <span
-                          className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
-                          style={{
-                            background: "rgba(22,163,74,0.08)",
-                            color: inv.status === "paid" ? "#16A34A" : "#F59E0B",
-                          }}
-                        >
-                          {inv.status === "paid" ? "Credited" : "Pending"}
-                        </span>
-                        <span className="font-mono text-[12px]" style={{ color: "var(--txt3)" }}>
-                          {inv.invoice_number}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-[12px] font-semibold" style={{ color: "var(--txt)" }}>
-                          {formatCurrency(Number(inv.amount))}
-                        </span>
-                        <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                          {formatDate(inv.created_at)}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        )}
-
-        {/* Why subscribe — only for non-subscribers */}
-        {!currentSub && (
-          <div className="mb-6 text-center">
-            <h3
-              className="mb-4 font-syne text-[18px] font-bold sm:text-[22px]"
-              style={{ color: "var(--txt)" }}
-            >
-              Why Subscribe?
-            </h3>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {[
-                [Zap, "Lower price per design"],
-                [Clock, "Priority turnaround"],
-                [Headphones, "Dedicated support"],
-                [Shield, "Consistent quality"],
-                [Sparkles, "Roll over 30 days"],
-              ].map(([Icon, text]) => (
-                <div
-                  key={text}
-                  className="flex flex-col items-center gap-1.5 rounded-xl p-3"
-                  style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-                >
-                  <Icon size={18} style={{ color: "#2563EB" }} />
-                  <span
-                    className="text-center text-[12px] font-semibold sm:text-[12px]"
-                    style={{ color: "var(--txt2)" }}
-                  >
-                    {text}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Cancel Confirmation Modal */}
-        {showCancelModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            {/* Backdrop */}
-            <div
-              className="absolute inset-0 bg-black/50"
-              onClick={() => setShowCancelModal(false)}
-            />
-            {/* Modal */}
-            <div
-              className="relative w-full max-w-[420px] animate-fade-in-up rounded-xl p-5 shadow-2xl sm:p-6"
-              style={{ background: "var(--surface)", border: "1px solid var(--border2)" }}
-            >
-              <div className="mb-5 text-center">
-                <div
-                  className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full"
-                  style={{ background: "rgba(220,38,38,0.1)" }}
-                >
-                  <AlertTriangle size={24} style={{ color: "#DC2626" }} />
-                </div>
-                <h3
-                  className="font-syne text-[16px] font-bold sm:text-[18px]"
-                  style={{ color: "var(--txt)" }}
-                >
-                  Cancel {currentSub?.plan?.toUpperCase()} Plan?
-                </h3>
-                <p className="mt-1 text-[12px]" style={{ color: "var(--txt3)" }}>
-                  Your cancellation will be reviewed by our team before processing. Your plan
-                  remains active until confirmed.
+            {active && (
+              <>
+                <p className="mt-5 text-sm text-[var(--txt2)]">
+                  <strong className="num text-3xl font-bold text-[var(--txt)]">
+                    {planCredits + extra}
+                  </strong>{" "}
+                  of {total} credits left
                 </p>
-              </div>
-
-              {/* Reason selector */}
-              <div className="mb-4">
-                <label
-                  className="mb-2 block text-[12px] font-semibold"
-                  style={{ color: "var(--txt2)" }}
+                <div
+                  aria-hidden="true"
+                  className="mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--border)]"
                 >
-                  <MessageSquare size={12} className="mr-1 inline" />
-                  Why are you cancelling?
-                </label>
-                <div className="space-y-1.5">
-                  {CANCELLATION_REASONS.map(({ value, label }) => (
-                    <label
-                      key={value}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 text-[12px] font-medium transition-all ${
-                        cancelReason === value
-                          ? "border-[#DC2626]/30 bg-[#DC2626]/5"
-                          : "border-transparent hover:bg-[var(--elevated)]"
-                      }`}
-                      style={{ color: cancelReason === value ? "#DC2626" : "var(--txt2)" }}
-                    >
-                      <input
-                        type="radio"
-                        name="cancelReason"
-                        value={value}
-                        checked={cancelReason === value}
-                        onChange={(e) => setCancelReason(e.target.value as CancellationReason)}
-                        className="sr-only"
-                      />
-                      <div
-                        className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border-2 ${
-                          cancelReason === value ? "border-[#DC2626]" : "border-[var(--border2)]"
-                        }`}
-                      >
-                        {cancelReason === value && (
-                          <div className="h-2 w-2 rounded-full bg-[#DC2626]" />
-                        )}
-                      </div>
-                      {label}
-                    </label>
-                  ))}
+                  <div
+                    className="h-full rounded-full bg-[#2563EB]"
+                    style={{
+                      width: `${total > 0 ? Math.min(100, ((planCredits + extra) / total) * 100) : 0}%`,
+                    }}
+                  />
                 </div>
-              </div>
+                <p className="mt-2 text-[13px] text-[var(--txt2)]">
+                  {[
+                    currentSub.current_period_end &&
+                      `Renews ${formatDate(currentSub.current_period_end)}`,
+                    `${orderCount} ${orderCount === 1 ? "order" : "orders"} this period`,
+                    rolled > 0 && `${rolled} carried over from last month`,
+                    extra > 0 && `${extra} extra`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                {!cancelling && (
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <Link href="/client/new-order" className={BTN_PRIMARY}>
+                      New order
+                    </Link>
+                    <a href="#extra-credits" className={cn(BTN, "hidden sm:inline-flex")}>
+                      Get more credits
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setCancelling(true)}
+                      className={cn(BTN_QUIET, "ml-auto")}
+                    >
+                      Cancel plan
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
 
-              {/* Optional notes */}
-              <div className="mb-5">
-                <label
-                  className="mb-1.5 block text-[12px] font-semibold"
-                  style={{ color: "var(--txt2)" }}
-                >
-                  Additional feedback (optional)
-                </label>
-                <textarea
-                  value={cancelNotes}
-                  onChange={(e) => setCancelNotes(e.target.value)}
-                  placeholder="Tell us more about your experience..."
-                  rows={2}
-                  className="w-full resize-none rounded-xl p-2.5 text-[12px] outline-none transition-all"
-                  style={{
-                    background: "var(--elevated)",
-                    border: "1px solid var(--border2)",
-                    color: "var(--txt)",
-                  }}
+            {status === "pending" && (
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-[var(--txt2)]">
+                  {!invoice
+                    ? "We are preparing your invoice. You will get a message when it is ready."
+                    : invoice.status === "paid"
+                      ? "Payment received, thank you. We are switching your plan on."
+                      : "Pay the invoice and your plan starts once we confirm the payment."}
+                </p>
+                {invoice && invoice.status === "pending" && (
+                  <Link href={`/client/invoices?pay=${invoice.id}`} className={BTN_PRIMARY}>
+                    Pay {formatCurrency(Number(invoice.amount))}
+                  </Link>
+                )}
+              </div>
+            )}
+
+            {status === "cancellation_requested" && (
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-[var(--txt2)]">
+                  We are looking at your request. Your plan keeps working until we confirm it.
+                </p>
+                <button type="button" onClick={withdrawRequest} className={BTN}>
+                  Keep my plan
+                </button>
+              </div>
+            )}
+
+            {active && cancelling && (
+              <form
+                className="mt-5 space-y-4 border-t border-[var(--border)] pt-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  cancelPlan(cancelReason || undefined, cancelNotes || undefined);
+                }}
+              >
+                <p className="text-sm text-[var(--txt2)]">
+                  We check each request first. Your plan keeps working until we confirm it.
+                </p>
+                <Field label="Why are you cancelling?">
+                  <select
+                    value={cancelReason}
+                    onChange={(e) => setCancelReason(e.target.value as CancellationReason)}
+                    className={INPUT}
+                  >
+                    <option value="">Choose a reason (optional)</option>
+                    {CANCELLATION_REASONS.map((r) => (
+                      <option key={r.value} value={r.value}>
+                        {r.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Anything we should know? (optional)">
+                  <textarea
+                    value={cancelNotes}
+                    onChange={(e) => setCancelNotes(e.target.value)}
+                    rows={2}
+                    className={TEXTAREA}
+                  />
+                </Field>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => setCancelling(false)} className={BTN}>
+                    Keep my plan
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-[40px] items-center rounded-lg bg-[#B91C1C] px-3.5 text-[13px] font-semibold text-white hover:bg-[#991B1B]"
+                  >
+                    Ask to cancel
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
+        )}
+
+        <section aria-labelledby="plans-heading">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="plans-heading" className="font-syne text-lg font-bold text-[var(--txt)]">
+              {currentSub ? "Other plans" : "Choose a plan"}
+            </h2>
+            {currentSub && (
+              <button
+                type="button"
+                aria-expanded={showPlans}
+                onClick={() => setShowPlans(!showPlans)}
+                className={BTN}
+              >
+                {showPlans ? "Hide plans" : "Compare plans"}
+              </button>
+            )}
+          </div>
+          {!currentSub && (
+            <p className="-mt-1 mb-4 text-sm text-[var(--txt2)]">
+              One price a month, faster turnaround and priority support.
+            </p>
+          )}
+          {plansOpen && active && (
+            <p className="mb-4 rounded-lg bg-[#FFF3E8] px-4 py-3 text-sm text-[#9A3412]">
+              Switching ends your current plan right away, before you pay for the new one.{" "}
+              {planCredits > 0 &&
+                `You would lose the ${planCredits} plan ${planCredits === 1 ? "credit" : "credits"} you have left.`}
+            </p>
+          )}
+          {plansOpen && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {PLANS.map((plan) => (
+                <PlanCard
+                  key={plan.id}
+                  plan={plan}
+                  price={price(plan.id)}
+                  each={prices[plan.id] ? formatCurrency(prices[plan.id] / plan.designs) : null}
+                  picked={preselectedPlan === plan.id}
+                  current={currentSub?.plan === plan.id}
+                  switching={active}
+                  busy={buying === plan.id}
+                  disabled={!!buying}
+                  onPick={() => requestPlan(plan.id)}
                 />
-              </div>
+              ))}
+            </div>
+          )}
+        </section>
 
-              {/* Actions */}
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setShowCancelModal(false)}
-                  disabled={false}
-                  className="flex-1 cursor-pointer rounded-xl border py-2.5 text-[12px] font-semibold transition-all disabled:opacity-50"
-                  style={{ borderColor: "var(--border2)", color: "var(--txt2)" }}
-                >
-                  Keep Plan
-                </button>
-                <button
-                  onClick={() => cancelPlan(cancelReason || undefined, cancelNotes || undefined)}
-                  className="flex-1 cursor-pointer rounded-xl border-none py-2.5 text-[12px] font-bold text-white transition-all"
-                  style={{ background: "#DC2626" }}
-                >
-                  Confirm Cancel
-                </button>
+        {active && (
+          <Panel title="Extra credits" className="scroll-mt-4">
+            <div id="extra-credits" className="px-4 pb-4 sm:px-5 sm:pb-5">
+              <p className="text-sm text-[var(--txt2)]">
+                Bought once, and they never expire. A standard design uses 1 credit. Larger ones use
+                more, shown when you order.
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+                {CREDIT_PACKS.map((pack) => (
+                  <button
+                    key={pack.count}
+                    type="button"
+                    disabled={!!buying}
+                    onClick={() => buyCredits(pack)}
+                    className="flex min-h-[60px] items-center justify-between gap-3 rounded-lg border border-[var(--border2)] px-4 py-3 text-left transition-colors hover:border-[#2563EB] disabled:opacity-60"
+                  >
+                    <span>
+                      <span className="block text-sm font-semibold text-[var(--txt)]">
+                        {pack.count} credits
+                      </span>
+                      <span className="block text-[13px] text-[var(--txt2)]">
+                        {formatCurrency(pack.price / pack.count)} each
+                      </span>
+                    </span>
+                    <span className="num text-lg font-bold text-[#2563EB]">
+                      {buying === `credits-${pack.count}`
+                        ? "Adding…"
+                        : `Buy, ${formatCurrency(pack.price)}`}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
-          </div>
+          </Panel>
+        )}
+
+        {history.length > 0 && (
+          <Panel title="History" link={{ label: "All invoices", href: "/client/invoices" }}>
+            <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+              {history.map((entry) => (
+                <li key={entry.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-[var(--txt)]">{entry.title}</p>
+                    <p className="mt-0.5 text-[13px] text-[var(--txt2)]">{entry.detail}</p>
+                  </div>
+                  <Tag tone={entry.tone}>{entry.state}</Tag>
+                </li>
+              ))}
+            </ul>
+          </Panel>
         )}
       </div>
     </div>
+  );
+}
+
+function PlanCard({ plan, price, each, picked, current, switching, busy, disabled, onPick }: any) {
+  const [open, setOpen] = useState(false);
+  const popular = plan.id === "business";
+  const pickClass = cn(BTN_PRIMARY, "min-h-[44px] w-full");
+  return (
+    <article
+      id={`plan-card-${plan.id}`}
+      className={cn(
+        "flex flex-col rounded-xl border bg-[var(--surface)] p-4 sm:p-5",
+        picked || popular ? "border-[#2563EB]" : "border-[var(--border)]",
+        picked && "ring-2 ring-[#2563EB]/25"
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="font-syne text-base font-bold text-[var(--txt)]">{plan.label}</h3>
+        {current ? (
+          <Tag tone="green">Your plan</Tag>
+        ) : (
+          popular && <Tag tone="blue">Most popular</Tag>
+        )}
+      </div>
+      <p className="mt-2 text-sm text-[var(--txt2)]">
+        <strong className="num text-[28px] font-bold leading-none text-[var(--txt)]">
+          {price}
+        </strong>{" "}
+        a month
+      </p>
+      <p className="mt-1.5 text-sm text-[var(--txt2)]">
+        {plan.designs} designs{each && `, ${each} each`}
+      </p>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="mt-1 self-start text-[13px] font-semibold text-[#2563EB] md:hidden"
+      >
+        {open ? "Show less" : "What you get"}
+      </button>
+      <ul
+        className={cn(
+          "mt-1 flex-1 space-y-1.5 text-[13px] text-[var(--txt2)] md:mt-4 md:block",
+          !open && "hidden"
+        )}
+      >
+        {plan.features.map((f: string) => (
+          <li key={f} className="flex items-start gap-2">
+            <Check size={14} aria-hidden="true" className="mt-0.5 flex-shrink-0 text-[#15803D]" />
+            {f}
+          </li>
+        ))}
+      </ul>
+      {!current && (
+        <div className="mt-4">
+          {switching ? (
+            <ConfirmButton
+              label={busy ? "Starting…" : `Switch to ${plan.label}`}
+              ask="End plan, switch"
+              onConfirm={onPick}
+              disabled={disabled}
+              className={pickClass}
+            />
+          ) : (
+            <button type="button" disabled={disabled} onClick={onPick} className={pickClass}>
+              {busy ? "Starting…" : `Choose ${plan.label}`}
+            </button>
+          )}
+        </div>
+      )}
+    </article>
   );
 }
