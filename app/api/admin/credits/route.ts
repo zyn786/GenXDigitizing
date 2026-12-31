@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/server";
+import { splitPlans } from "@/lib/subscriptions";
 
 /**
  * GET /api/admin/credits?clientId=xxx
@@ -15,13 +16,13 @@ export async function GET(req: NextRequest) {
   if (!clientId) return NextResponse.json({ error: "clientId required" }, { status: 400 });
 
   const admin = createAdminClient();
-  const { data: sub } = await admin
+  const { data: subs } = await admin
     .from("client_subscriptions")
     .select("*")
     .eq("client_id", clientId)
     .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(20);
+  const sub = splitPlans<any>(subs ?? []).running ?? subs?.[0];
 
   const { data: client } = await admin
     .from("clients")

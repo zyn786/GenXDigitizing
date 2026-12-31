@@ -6,6 +6,8 @@ import { PLAN_CONFIG } from "@/lib/plans";
 import { loadPlanPrices } from "@/lib/plan-prices";
 import { emailSubscriptionRequested } from "@/lib/email/subscription";
 import { loadPaypalLink } from "@/lib/payments/options";
+import { reportedPayment } from "@/lib/payments/method";
+import { RUNNING, dropOlderRequests, requestedPlan } from "@/lib/subscriptions";
 
 export async function POST(req: NextRequest) {
   try {
@@ -41,7 +43,7 @@ export async function POST(req: NextRequest) {
     // data, and the cooldown was silently skipped.
     const { data: recentRows, error: cooldownErr } = await admin
       .from("client_subscriptions")
-      .select("id, plan, status, updated_at")
+      .select("id, plan, status, updated_at, cancellation_reason")
       .eq("client_id", clientId)
       .in("status", ["cancelled", "cancellation_requested"])
       .eq("plan", plan)
@@ -56,8 +58,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (recentRows && recentRows.length > 0) {
-      const isPendingReview = recentRows.some((r) => r.status === "cancellation_requested");
+    // A request that was replaced before it was paid never ran, so it does not count.
+    const recent = (recentRows ?? []).filter((r) => r.cancellation_reason !== "request_replaced");
+    if (recent.length > 0) {
+      const isPendingReview = recent.some((r) => r.status === "cancellation_requested");
       return NextResponse.json(
         {
           error: isPendingReview
@@ -68,32 +72,45 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Check for downgrade (fewer designs than current plan)
-    let downgradeWarning: string | null = null;
-    const { data: activeRows } = await admin
-      .from("client_subscriptions")
-      .select("plan, designs_total, designs_used")
-      .eq("client_id", clientId)
-      .in("status", ["active"])
-      .order("created_at", { ascending: false })
-      .limit(1);
-    const currentSub = activeRows?.[0] ?? null;
-    if (currentSub && config.designs < currentSub.designs_total) {
-      downgradeWarning = `Downgrading from ${currentSub.plan.toUpperCase()} (${currentSub.designs_total} designs) to ${config.label} (${config.designs} designs). You will lose ${Math.max(0, currentSub.designs_total - currentSub.designs_used)} unused credits.`;
+    const [running, open] = await Promise.all([
+      admin
+        .from("client_subscriptions")
+        .select("plan")
+        .eq("client_id", clientId)
+        .in("status", RUNNING),
+      admin
+        .from("invoices")
+        .select("id, notes")
+        .eq("client_id", clientId)
+        .eq("status", "pending")
+        .ilike("notes", "Subscription:%"),
+    ]);
+    if (running.error || open.error) {
+      console.error("[subscriptions/checkout] open plans:", running.error ?? open.error);
+      return NextResponse.json(
+        { error: "Could not check your current plan. Please try again." },
+        { status: 500 }
+      );
+    }
+    if (running.data.some((s) => s.plan === plan)) {
+      return NextResponse.json(
+        { error: `You are already on the ${config.label} plan.` },
+        { status: 409 }
+      );
+    }
+    const unpaid = open.data.filter((i) => requestedPlan(i.notes));
+    if (unpaid.some((i) => reportedPayment(i.notes) !== null)) {
+      return NextResponse.json(
+        {
+          error:
+            "We are still checking a plan payment you reported. Please message us to change it.",
+        },
+        { status: 409 }
+      );
     }
 
-    // Cancel any existing active/pending subscriptions (plan change)
-    await admin
-      .from("client_subscriptions")
-      .update({
-        status: "cancelled",
-        updated_at: new Date().toISOString(),
-        cancellation_reason: "plan_change",
-      })
-      .eq("client_id", clientId)
-      .in("status", ["active", "pending"]);
-
-    // Create new subscription — use admin client to bypass RLS
+    // Create new subscription, waiting for payment. The running plan is left
+    // alone: it ends when this one starts (lib/payments/settle.ts).
     const { data: sub, error: subErr } = await admin
       .from("client_subscriptions")
       .insert({
@@ -127,7 +144,27 @@ export async function POST(req: NextRequest) {
       })
       .select("id")
       .single();
-    if (invErr) console.error("[subscriptions/checkout] Invoice insert error:", invErr);
+    if (invErr) {
+      // A request nobody can pay is no use: take it back and keep the earlier one.
+      console.error("[subscriptions/checkout] Invoice insert error:", invErr);
+      const { error: undoErr } = await admin
+        .from("client_subscriptions")
+        .update({ status: "cancelled", cancellation_reason: "request_replaced" })
+        .eq("id", sub.id);
+      if (undoErr) console.error("[subscriptions/checkout] undo:", undoErr.message);
+      return NextResponse.json(
+        { error: "Could not create the invoice. Please try again." },
+        { status: 500 }
+      );
+    }
+
+    // An earlier request that was never paid would only be confusing now.
+    await dropOlderRequests(
+      admin,
+      clientId,
+      sub.id,
+      unpaid.map((i) => i.id)
+    ).catch((e) => console.error("[subscriptions/checkout] older requests:", e));
 
     // Notify admins with push
     const { notifyRole, notifyUser } = await import("@/lib/notify-helpers");
@@ -183,7 +220,6 @@ export async function POST(req: NextRequest) {
       invoiceId: invoice?.id ?? null,
       paymentLink: payLink,
       paymentLinkExpiresAt: payLink ? expiresAt : null,
-      downgradeWarning: downgradeWarning || null,
     });
   } catch (err) {
     console.error("[subscriptions/checkout]", err);

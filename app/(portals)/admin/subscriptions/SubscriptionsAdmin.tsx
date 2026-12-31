@@ -16,6 +16,7 @@ import {
 import { logAuditEvent } from "@/lib/audit-log";
 import { linkForAmount, paypalUrl } from "@/lib/payments/link";
 import { PLAN_CONFIG } from "@/lib/plans";
+import { endOtherPlans, requestedPlan } from "@/lib/subscriptions";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/utils";
 
@@ -31,6 +32,8 @@ const REASON: Record<string, string> = {
   cancelled_by_admin: "Cancelled by you",
   rejected_by_admin: "Rejected by you",
   plan_change: "Changed plan",
+  request_replaced: "Chose another plan before paying",
+  refunded: "Refunded",
   other: "Other",
 };
 
@@ -89,11 +92,9 @@ export function SubscriptionsAdmin({
   const setStatus = (id: string, status: string) =>
     setSubs((list) => list.map((s) => (s.id === id ? { ...s, status } : s)));
 
-  /** The newest plan invoice of a customer. */
+  /** The newest invoice for the plan a customer asked for, not a renewal. */
   const invoiceOf = (sub) =>
-    invoices.find(
-      (i) => i.client_id === clientIdOf(sub) && i.notes?.toLowerCase().includes("subscription")
-    );
+    invoices.find((i) => i.client_id === clientIdOf(sub) && requestedPlan(i.notes) === sub.plan);
 
   /** Runs one action at a time and reports a failure in plain words. */
   async function run(id: string, failed: string, action: () => Promise<void>) {
@@ -161,6 +162,10 @@ export function SubscriptionsAdmin({
         return;
       }
       setStatus(sub.id, "active");
+      await endOtherPlans(supabase, clientIdOf(sub), sub.id).catch((e) => {
+        console.error("[subscriptions] old plan:", e);
+        toast.error("The new plan started, but the old one is still running. Please cancel it.");
+      });
       logAuditEvent({
         action: "subscription_approved",
         entity: "subscription",
@@ -212,6 +217,7 @@ export function SubscriptionsAdmin({
       const res = await post("/api/subscriptions/cancel", {
         clientId: clientIdOf(sub),
         clientEmail: emailOf(sub),
+        subId: sub.id,
         reason,
       });
       if (!res?.ok) throw new Error("cancel failed");
@@ -257,6 +263,7 @@ export function SubscriptionsAdmin({
   const leaving = by("cancellation_requested");
   const running = [...by("active"), ...by("paused")];
   const ended = by("cancelled");
+  const replaces = (sub) => [...running, ...leaving].find((s) => clientIdOf(s) === clientIdOf(sub));
   const row = (sub) => ({ sub, price: priceOf(sub), dim: busy === sub.id });
 
   return (
@@ -265,7 +272,16 @@ export function SubscriptionsAdmin({
         <Panel title={`Waiting for payment (${pending.length})`}>
           <ul>
             {pending.map((sub) => (
-              <SubRow key={sub.id} {...row(sub)} detail={`asked ${formatDate(sub.created_at)}`}>
+              <SubRow
+                key={sub.id}
+                {...row(sub)}
+                detail={[
+                  `asked ${formatDate(sub.created_at)}`,
+                  replaces(sub) && `replaces ${planLabel(replaces(sub).plan)} once paid`,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              >
                 {payLink && emailOf(sub) && (
                   <button
                     type="button"

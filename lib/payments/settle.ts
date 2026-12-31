@@ -11,6 +11,7 @@
  */
 import { findCreditPack } from "@/lib/credit-packs";
 import { PLAN_CONFIG } from "@/lib/plans";
+import { endOtherPlans } from "@/lib/subscriptions";
 import { emailPaymentConfirmed } from "@/lib/email";
 import { sendFilesReady } from "@/lib/email/files-ready";
 import { notifyRole, notifyUser } from "@/lib/notify-helpers";
@@ -157,6 +158,7 @@ export async function settleInvoice(
   const plan = planFromNotes(before.notes);
   const planPaid = plan !== null && amount >= planPriceFromNotes(before.notes);
   let planActive = false;
+  let startedId: string | null = null;
 
   await step("update the customer balance", async () => {
     if (!client?.id) return;
@@ -192,7 +194,12 @@ export async function settleInvoice(
       if (error) throw new Error(error.message);
       planActive = Boolean(data?.length);
       if (!planActive) throw new Error("no pending subscription for this plan");
+      startedId = data[0].id;
     });
+    // Only once the new plan runs, so the customer is never left without one.
+    if (startedId) {
+      await step("end the previous plan", () => endOtherPlans(db, before.client_id, startedId));
+    }
   }
 
   const delivered = order?.status === "delivered";

@@ -7,6 +7,7 @@ import { notesForDesigner } from "@/lib/order-brief";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { loadPlanPrices } from "@/lib/plan-prices";
 import { LIVE_SUB_STATUSES } from "@/lib/plans";
+import { splitPlans } from "@/lib/subscriptions";
 import { getDesignerTurnaroundHours } from "@/lib/supabase/admin-queries";
 import {
   extractS3Key,
@@ -204,9 +205,9 @@ export async function getClientDashboard(clientId: string) {
       .from("client_subscriptions")
       .select("plan, status, designs_total, designs_used, designs_rolled_over, current_period_end")
       .eq("client_id", clientId)
-      .in("status", ["active", "pending", "cancellation_requested"])
+      .in("status", LIVE_SUB_STATUSES)
       .order("created_at", { ascending: false })
-      .limit(1),
+      .limit(10),
     db.from("clients").select("credit_balance").eq("id", clientId).maybeSingle(),
   ]);
 
@@ -214,6 +215,7 @@ export async function getClientDashboard(clientId: string) {
     if (r.error) console.error("[getClientDashboard]", r.error.message);
   }
 
+  const { running, waiting } = splitPlans<any>(sub.data ?? []);
   const statuses = (statusRows.data ?? []).map((o: any) => o.status);
   const awaitingReview = (unreviewed.data ?? []).filter((o: any) => {
     const r = o.reviews;
@@ -230,7 +232,7 @@ export async function getClientDashboard(clientId: string) {
     recentOrders: recent.data ?? [],
     awaitingReview,
     unpaidInvoices: unpaid.data ?? [],
-    subscription: sub.data?.[0] ?? null,
+    subscription: running ?? waiting,
     extraCredits: Number(client.data?.credit_balance ?? 0),
   };
 }
@@ -405,20 +407,21 @@ export async function getClientPlans(clientId: string) {
       .then(must),
     loadPlanPrices(supabase),
   ]);
-  const sub = subs?.find((s: any) => LIVE_SUB_STATUSES.includes(s.status)) ?? null;
+  const { running, waiting } = splitPlans<any>(subs ?? []);
   // Only an active plan shows how many orders it covered.
   const orders =
-    sub?.status === "active"
+    running?.status === "active"
       ? await supabase
           .from("orders")
           .select("id", { count: "exact", head: true })
           .eq("client_id", clientId)
-          .gte("created_at", sub.current_period_start)
+          .gte("created_at", running.current_period_start)
       : null;
   if (orders?.error) console.error("[getClientPlans] order count:", orders.error.message);
   return {
     profile: client,
-    subscription: sub,
+    subscription: running,
+    waiting,
     history: (subs ?? []).slice(0, 20),
     invoices: invoices ?? [],
     orderCount: orders?.count ?? 0,

@@ -16,6 +16,8 @@ const REASON: Record<string, string> = {
   not_using_enough: "Not using it enough",
   poor_quality: "Quality concerns",
   plan_change: "Changed plan",
+  request_replaced: "Chose another plan",
+  refunded: "Refunded",
   cancelled_by_admin: "Ended by our team",
   rejected_by_admin: "Not approved",
   request_denied: "Not approved",

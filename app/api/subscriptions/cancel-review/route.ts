@@ -4,7 +4,8 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 
 /**
  * POST /api/subscriptions/cancel-review
- * Admin-only: approve or deny a client's cancellation request.
+ * Admins approve or deny a client's cancellation request. A client can deny
+ * their own, which withdraws it.
  * Body: { subId: string, action: "approve" | "deny" }
  */
 export async function POST(req: NextRequest) {
@@ -22,9 +23,7 @@ export async function POST(req: NextRequest) {
       .eq("id", user.id)
       .single();
 
-    if (!callerProfile || callerProfile.role !== "admin") {
-      return NextResponse.json({ error: "Admin only" }, { status: 403 });
-    }
+    const isAdmin = callerProfile?.role === "admin";
 
     const { subId, action } = await req.json();
     if (!subId || !["approve", "deny"].includes(action)) {
@@ -32,6 +31,10 @@ export async function POST(req: NextRequest) {
         { error: "Missing subId or invalid action (approve|deny)" },
         { status: 400 }
       );
+    }
+
+    if (!isAdmin && action !== "deny") {
+      return NextResponse.json({ error: "Admin only" }, { status: 403 });
     }
 
     const admin = createAdminClient();
@@ -51,6 +54,9 @@ export async function POST(req: NextRequest) {
 
     const clientEmail = (sub.clients as any)?.user?.email || "";
     const clientUserId = (sub.clients as any)?.user_id;
+    if (!isAdmin && clientUserId !== user.id) {
+      return NextResponse.json({ error: "Cancellation request not found" }, { status: 404 });
+    }
     const planLabel = sub.plan.toUpperCase();
     const reason = sub.cancellation_reason || "Not specified";
     const notes = sub.cancellation_notes || null;
@@ -90,15 +96,31 @@ export async function POST(req: NextRequest) {
     }
 
     // action === "deny"
-    await admin
+    const { error: keepErr } = await admin
       .from("client_subscriptions")
       .update({
         status: "active",
-        cancellation_reason: "request_denied",
+        cancellation_reason: isAdmin ? "request_denied" : null,
         cancellation_notes: null,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", subId);
+      .eq("id", subId)
+      .eq("status", "cancellation_requested");
+    if (keepErr) {
+      console.error("[cancel-review] Keep error:", keepErr.message);
+      return NextResponse.json({ error: "Could not keep the plan" }, { status: 500 });
+    }
+
+    if (!isAdmin) {
+      const { notifyRole } = await import("@/lib/notify-helpers");
+      await notifyRole("admin", {
+        type: "system",
+        title: "Customer keeps their plan",
+        body: `${clientEmail} withdrew the request to cancel their ${planLabel} plan.`,
+        action_url: "/admin/subscriptions",
+      }).catch((e) => console.error("[cancel-review] Admin notify error:", e));
+      return NextResponse.json({ ok: true, status: "active" });
+    }
 
     // Notify client with web push
     if (clientUserId) {
