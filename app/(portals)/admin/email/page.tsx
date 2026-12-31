@@ -14,14 +14,11 @@ export default async function AdminEmailPage(props: {
   searchParams: Promise<{ box?: string; q?: string; page?: string; client?: string }>;
 }) {
   const { box, q, page, client: clientId } = await props.searchParams;
-  const user = await getAdminUser();
-
-  // Required: the reads below use the service-role client, which skips the
-  // database's own access rules, and getAdminUser() accepts every role.
-  if (user.role !== "admin") redirect("/login");
-
   const db = createAdminClient();
-  const [mailbox, { data: failures }, { data: client }] = await Promise.all([
+  // Together, because each trip to the database is slow. Nothing read here
+  // leaves the server before the role check below.
+  const [user, mailbox, { data: failures }, { data: client }] = await Promise.all([
+    getAdminUser(),
     loadMailbox(db, {
       box: BOXES.includes(box) ? box : "inbox",
       q: typeof q === "string" ? q : "",
@@ -39,6 +36,10 @@ export default async function AdminEmailPage(props: {
       ? db.from("clients").select("users(full_name, email)").eq("id", clientId).maybeSingle()
       : { data: null },
   ]);
+  // Required: these reads use the service-role client, which skips the
+  // database's own access rules, and getAdminUser() accepts every role.
+  if (user.role !== "admin") redirect("/login");
+
   const person = client?.users;
   const draft = person?.email ? { to: person.email, ...winBackDraft(person.full_name) } : undefined;
 
