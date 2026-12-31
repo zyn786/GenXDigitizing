@@ -17,6 +17,7 @@ const db = {
       select: () => b,
       update: (p: Row) => ((patch = p), b),
       eq: (k: string, v: any) => (f.push((r) => r[k] === v), b),
+      neq: (k: string, v: any) => (f.push((r) => r[k] !== v), b),
       in: (k: string, v: any[]) => (f.push((r) => v.includes(r[k])), b),
       gt: (k: string, v: any) => (f.push((r) => r[k] > v), b),
       lte: (k: string, v: any) => (f.push((r) => r[k] <= v), b),
@@ -164,6 +165,29 @@ describe("settleInvoice", () => {
     ];
     await settleInvoice(db, { invoiceId: "i1", method: "paypal", reference: "C" });
     expect(tables.client_subscriptions.map((s) => s.status)).toEqual(["active", "cancelled"]);
+  });
+
+  it("ends the old plan when the new one is paid, and not when it is paid short", async () => {
+    for (const [amount, statuses] of [
+      [289, ["cancelled", "cancelled", "active", "active"]],
+      [10, ["active", "cancellation_requested", "pending", "active"]],
+    ] as const) {
+      tables.invoices = [
+        invoice({
+          orders: null,
+          amount,
+          notes: "Subscription: pro plan (50 designs/mo) — $289/month",
+        }),
+      ];
+      tables.client_subscriptions = [
+        { id: "s1", client_id: "c1", plan: "starter", status: "active" },
+        { id: "s2", client_id: "c1", plan: "business", status: "cancellation_requested" },
+        { id: "s3", client_id: "c1", plan: "pro", status: "pending" },
+        { id: "s4", client_id: "c2", plan: "starter", status: "active" },
+      ];
+      await settleInvoice(db, { invoiceId: "i1", method: "bank" });
+      expect(tables.client_subscriptions.map((s) => s.status)).toEqual(statuses);
+    }
   });
 
   it("starts a plan sold at a price the admin set, but not one paid short", async () => {

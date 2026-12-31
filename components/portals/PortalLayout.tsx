@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { splitPlans } from "@/lib/subscriptions";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -59,15 +60,16 @@ async function SidebarWithCounts({ user }) {
     };
   }
   if (user.role === "client" && user.client_id) {
-    // Newest live row; maybeSingle() returned null whenever two rows matched.
+    // The running plan, or the one waiting when nothing runs yet.
     const { data: subs } = await supabase
       .from("client_subscriptions")
       .select("status")
       .eq("client_id", user.client_id)
       .in("status", ["active", "pending", "cancellation_requested"])
       .order("created_at", { ascending: false })
-      .limit(1);
-    subscriptionStatus = subs?.[0]?.status || null;
+      .limit(10);
+    const { running, waiting } = splitPlans<{ status: string }>(subs ?? []);
+    subscriptionStatus = (running ?? waiting)?.status ?? null;
   }
 
   return <Sidebar user={user} badgeCounts={badgeCounts} subscriptionStatus={subscriptionStatus} />;

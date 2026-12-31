@@ -10,10 +10,11 @@ import { createClient } from "@/lib/supabase/client";
 import { Check } from "lucide-react";
 import { Panel } from "@/components/portals/Dash";
 import { Field, INPUT, TEXTAREA } from "@/components/portals/FormParts";
-import { BTN, BTN_PRIMARY, BTN_QUIET, ConfirmButton, Tag } from "@/components/portals/ListTools";
-import { LIVE_SUB_STATUSES, PLAN_CONFIG } from "@/lib/plans";
+import { BTN, BTN_PRIMARY, BTN_QUIET, Tag } from "@/components/portals/ListTools";
+import { PLAN_CONFIG } from "@/lib/plans";
 import { CREDIT_PACKS } from "@/lib/credit-packs";
 import { planHistory } from "@/lib/plan-history";
+import { requestedPlan } from "@/lib/subscriptions";
 import { CANCELLATION_REASONS, type CancellationReason } from "@/types";
 
 const PLANS = Object.entries(PLAN_CONFIG).map(([id, config]) => ({ id, ...config }));
@@ -22,6 +23,7 @@ const planName = (id: string) => `${PLAN_CONFIG[id]?.label ?? id} plan`;
 export function SubscribePlans({
   profile,
   subscription,
+  waiting,
   history: subHistory,
   invoices,
   orderCount,
@@ -37,7 +39,9 @@ export function SubscribePlans({
   const [cancelNotes, setCancelNotes] = useState("");
   const [showPlans, setShowPlans] = useState(false);
   const preselectedPlan = searchParams.get("plan");
-  // Real-time: listen for subscription status changes (admin approve/deny cancel, etc.)
+  useEffect(() => setCurrentSub(subscription), [subscription]);
+
+  // A payment we confirm, or an answer to a cancellation, shows by itself.
   useEffect(() => {
     if (!profile?.id) return;
     const channel = supabase
@@ -45,37 +49,18 @@ export function SubscribePlans({
       .on(
         "postgres_changes",
         {
-          event: "UPDATE",
+          event: "*",
           schema: "public",
           table: "client_subscriptions",
           filter: `client_id=eq.${profile.id}`,
         },
-        (payload) => {
-          setCurrentSub((prev) => {
-            if (!prev || prev.id !== payload.new.id) return prev;
-            // A plan that was cancelled or expired is no longer current.
-            if (!LIVE_SUB_STATUSES.includes(payload.new.status)) return null;
-            return { ...prev, ...payload.new };
-          });
-        }
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "client_subscriptions",
-          filter: `client_id=eq.${profile.id}`,
-        },
-        (payload) => {
-          setCurrentSub(payload.new);
-        }
+        () => router.refresh()
       )
       .subscribe();
-
     return () => {
       supabase.removeChannel(channel);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id]);
 
   // Scroll to the plan picked on the public page
@@ -102,12 +87,6 @@ export function SubscribePlans({
         toast.error(data.error || "Could not start the plan. Please try again.");
         return;
       }
-      // Show downgrade warning if switching to smaller plan
-      if (data.downgradeWarning) {
-        toast.warning(data.downgradeWarning, { duration: 8000 });
-      }
-      // Show pending state immediately
-      if (data.subscription) setCurrentSub(data.subscription);
       router.push(data.invoiceId ? `/client/invoices?pay=${data.invoiceId}` : "/client/invoices");
     } catch {
       toast.error("Network error");
@@ -226,15 +205,16 @@ export function SubscribePlans({
   const planCredits = Math.max(0, total - extra - used);
   // The invoice for this request, not one from an earlier plan.
   const invoice =
-    status === "pending" &&
+    waiting &&
     invoices.find(
       (i: any) =>
-        /subscription/i.test(i.notes ?? "") &&
+        requestedPlan(i.notes) === waiting.plan &&
         ["pending", "paid"].includes(i.status) &&
-        new Date(i.created_at).getTime() > new Date(currentSub.created_at).getTime() - 300_000
+        new Date(i.created_at).getTime() > new Date(waiting.created_at).getTime() - 300_000
     );
   const history = planHistory(subHistory, invoices);
-  const plansOpen = !currentSub || showPlans;
+  const hasPlan = Boolean(currentSub || waiting);
+  const plansOpen = !hasPlan || showPlans;
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
@@ -252,12 +232,6 @@ export function SubscribePlans({
               </div>
               {active ? (
                 <Tag tone="green">Active</Tag>
-              ) : status === "pending" ? (
-                <Tag tone="amber">
-                  {invoice && invoice.status === "pending"
-                    ? "Waiting for payment"
-                    : "Starting soon"}
-                </Tag>
               ) : (
                 <Tag tone="amber">Cancellation requested</Tag>
               )}
@@ -313,27 +287,11 @@ export function SubscribePlans({
               </>
             )}
 
-            {status === "pending" && (
-              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-[var(--txt2)]">
-                  {!invoice
-                    ? "We are preparing your invoice. You will get a message when it is ready."
-                    : invoice.status === "paid"
-                      ? "Payment received, thank you. We are switching your plan on."
-                      : "Pay the invoice and your plan starts once we confirm the payment."}
-                </p>
-                {invoice && invoice.status === "pending" && (
-                  <Link href={`/client/invoices?pay=${invoice.id}`} className={BTN_PRIMARY}>
-                    Pay {formatCurrency(Number(invoice.amount))}
-                  </Link>
-                )}
-              </div>
-            )}
-
             {status === "cancellation_requested" && (
               <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-[var(--txt2)]">
-                  We are looking at your request. Your plan keeps working until we confirm it.
+                  We are looking at your request. Plan credits are on hold until then. Keep your
+                  plan to use them.
                 </p>
                 <button type="button" onClick={withdrawRequest} className={BTN}>
                   Keep my plan
@@ -350,7 +308,9 @@ export function SubscribePlans({
                 }}
               >
                 <p className="text-sm text-[var(--txt2)]">
-                  We check each request first. Your plan keeps working until we confirm it.
+                  We check each request first. Plan credits are on hold while we do.
+                  {extra > 0 &&
+                    ` Your ${extra} extra ${extra === 1 ? "credit is" : "credits are"} removed when the plan ends.`}
                 </p>
                 <Field label="Why are you cancelling?">
                   <select
@@ -390,12 +350,46 @@ export function SubscribePlans({
           </section>
         )}
 
+        {waiting && (
+          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="font-syne text-lg font-bold leading-snug text-[var(--txt)]">
+                  {currentSub ? `Next: ${planName(waiting.plan)}` : planName(waiting.plan)}
+                </h2>
+                <p className="mt-0.5 text-sm text-[var(--txt2)]">
+                  {price(waiting.plan)} a month, {waiting.designs_total} designs
+                </p>
+              </div>
+              <Tag tone="amber">
+                {invoice?.status === "pending" ? "Waiting for payment" : "Starting soon"}
+              </Tag>
+            </div>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-[var(--txt2)]">
+                {!invoice
+                  ? "We are preparing your invoice. You will get a message when it is ready."
+                  : invoice.status === "paid"
+                    ? "Payment received, thank you. We are switching your plan on."
+                    : active
+                      ? `Starts once we confirm your payment. Until then your ${planName(currentSub.plan)} keeps running.`
+                      : "Pay the invoice and your plan starts once we confirm the payment."}
+              </p>
+              {invoice?.status === "pending" && (
+                <Link href={`/client/invoices?pay=${invoice.id}`} className={BTN_PRIMARY}>
+                  Pay {formatCurrency(Number(invoice.amount))}
+                </Link>
+              )}
+            </div>
+          </section>
+        )}
+
         <section aria-labelledby="plans-heading">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 id="plans-heading" className="font-syne text-lg font-bold text-[var(--txt)]">
-              {currentSub ? "Other plans" : "Choose a plan"}
+              {hasPlan ? "Other plans" : "Choose a plan"}
             </h2>
-            {currentSub && (
+            {hasPlan && (
               <button
                 type="button"
                 aria-expanded={showPlans}
@@ -406,16 +400,18 @@ export function SubscribePlans({
               </button>
             )}
           </div>
-          {!currentSub && (
+          {!hasPlan && (
             <p className="-mt-1 mb-4 text-sm text-[var(--txt2)]">
               One price a month, faster turnaround and priority support.
             </p>
           )}
-          {plansOpen && active && (
-            <p className="mb-4 rounded-lg bg-[#FFF3E8] px-4 py-3 text-sm text-[#9A3412]">
-              Switching ends your current plan right away, before you pay for the new one.{" "}
-              {planCredits > 0 &&
-                `You would lose the ${planCredits} plan ${planCredits === 1 ? "credit" : "credits"} you have left.`}
+          {plansOpen && currentSub && (
+            <p className="mb-4 text-sm text-[var(--txt2)]">
+              Your {planName(currentSub.plan)} keeps running until the new plan is paid. Then the
+              new one takes over
+              {planCredits > 0
+                ? ", and plan credits you have not used are lost. Extra credits stay."
+                : "."}
             </p>
           )}
           {plansOpen && (
@@ -428,7 +424,8 @@ export function SubscribePlans({
                   each={prices[plan.id] ? formatCurrency(prices[plan.id] / plan.designs) : null}
                   picked={preselectedPlan === plan.id}
                   current={currentSub?.plan === plan.id}
-                  switching={active}
+                  waiting={waiting?.plan === plan.id}
+                  switching={!!currentSub}
                   busy={buying === plan.id}
                   disabled={!!buying}
                   onPick={() => requestPlan(plan.id)}
@@ -442,8 +439,8 @@ export function SubscribePlans({
           <Panel title="Extra credits" className="scroll-mt-4">
             <div id="extra-credits" className="px-4 pb-4 sm:px-5 sm:pb-5">
               <p className="text-sm text-[var(--txt2)]">
-                Bought once, and they never expire. A standard design uses 1 credit. Larger ones use
-                more, shown when you order.
+                Bought once and yours while you have a plan. A standard design uses 1 credit. Larger
+                ones use more, shown when you order.
               </p>
               <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
                 {CREDIT_PACKS.map((pack) => (
@@ -494,10 +491,20 @@ export function SubscribePlans({
   );
 }
 
-function PlanCard({ plan, price, each, picked, current, switching, busy, disabled, onPick }: any) {
+function PlanCard({
+  plan,
+  price,
+  each,
+  picked,
+  current,
+  waiting,
+  switching,
+  busy,
+  disabled,
+  onPick,
+}: any) {
   const [open, setOpen] = useState(false);
   const popular = plan.id === "business";
-  const pickClass = cn(BTN_PRIMARY, "min-h-[44px] w-full");
   return (
     <article
       id={`plan-card-${plan.id}`}
@@ -511,6 +518,8 @@ function PlanCard({ plan, price, each, picked, current, switching, busy, disable
         <h3 className="font-syne text-base font-bold text-[var(--txt)]">{plan.label}</h3>
         {current ? (
           <Tag tone="green">Your plan</Tag>
+        ) : waiting ? (
+          <Tag tone="amber">Waiting</Tag>
         ) : (
           popular && <Tag tone="blue">Most popular</Tag>
         )}
@@ -545,22 +554,15 @@ function PlanCard({ plan, price, each, picked, current, switching, busy, disable
           </li>
         ))}
       </ul>
-      {!current && (
-        <div className="mt-4">
-          {switching ? (
-            <ConfirmButton
-              label={busy ? "Starting…" : `Switch to ${plan.label}`}
-              ask="End plan, switch"
-              onConfirm={onPick}
-              disabled={disabled}
-              className={pickClass}
-            />
-          ) : (
-            <button type="button" disabled={disabled} onClick={onPick} className={pickClass}>
-              {busy ? "Starting…" : `Choose ${plan.label}`}
-            </button>
-          )}
-        </div>
+      {!current && !waiting && (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onPick}
+          className={cn(BTN_PRIMARY, "mt-4 min-h-[44px] w-full")}
+        >
+          {busy ? "Starting…" : `${switching ? "Switch to" : "Choose"} ${plan.label}`}
+        </button>
       )}
     </article>
   );
