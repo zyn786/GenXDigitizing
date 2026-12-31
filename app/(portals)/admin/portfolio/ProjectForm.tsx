@@ -3,15 +3,16 @@
 import { useState } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { X } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
   SUB_CATEGORIES,
   type PortfolioCategory,
   type PortfolioImage,
   type PortfolioItem,
 } from "@/components/portfolio/data";
+import { PortfolioModal } from "@/components/portfolio/PortfolioModal";
 import { Panel } from "@/components/portals/Dash";
-import { BTN_PRIMARY, ConfirmButton, Tag } from "@/components/portals/ListTools";
+import { BTN, BTN_PRIMARY, BTN_QUIET, ConfirmButton, Tag } from "@/components/portals/ListTools";
 import {
   Chips,
   Field,
@@ -24,6 +25,7 @@ import {
   parseKeywords,
   slugify,
   useUnsavedWarning,
+  type UploadedPhoto,
 } from "@/components/portals/FormParts";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +35,12 @@ const ALL_PLACES = new Set(Object.values(SUB_CATEGORIES).flat());
 
 const kindOf = (img: PortfolioImage) =>
   img.isSewout ? "sewout" : img.isBefore ? "before" : "design";
+
+const KINDS = [
+  { value: "design", label: "Design" },
+  { value: "before", label: "Before" },
+  { value: "sewout", label: "Real sew-out" },
+];
 
 /** The photo on the card comes first, the way the website reads it. */
 function mainFirst(images: PortfolioImage[]) {
@@ -63,6 +71,8 @@ export function ProjectForm({
     tags: project?.tags ?? [],
   });
   const [photos, setPhotos] = useState<PortfolioImage[]>(() => mainFirst(project?.images ?? []));
+  const [active, setActive] = useState(0);
+  const [preview, setPreview] = useState(false);
   /** Raw text while typing, so a comma is not eaten; parsed on save. */
   const [keywordsText, setKeywordsText] = useState((project?.keywords ?? []).join(", "));
   const [uploads, setUploads] = useState(0);
@@ -93,14 +103,39 @@ export function ProjectForm({
     });
   }
 
-  function setKind(img: PortfolioImage, kind: string) {
+  const at = Math.min(active, photos.length - 1);
+  const photo = photos[at];
+
+  function setKind(kind: string) {
     changePhotos((all) =>
-      kind === "main"
-        ? [img, ...all.filter((x) => x !== img)]
-        : all.map((x) =>
-            x === img ? { ...x, isBefore: kind === "before", isSewout: kind === "sewout" } : x
-          )
+      all.map((x, i) =>
+        i === at ? { ...x, isBefore: kind === "before", isSewout: kind === "sewout" } : x
+      )
     );
+  }
+
+  /** Puts the open photo at another place. The first place is the main photo. */
+  function move(to: number) {
+    changePhotos((all) => {
+      const next = all.filter((_, i) => i !== at);
+      next.splice(to, 0, all[at]);
+      return next;
+    });
+    setActive(to);
+  }
+
+  function addPhotos(added: UploadedPhoto[]) {
+    setActive(photos.length);
+    changePhotos((all) => [
+      ...all,
+      ...added.map((p, k) => ({
+        ...p,
+        alt: `${form.title || "Photo"} ${all.length + k + 1}`,
+        sortOrder: 0,
+        isBefore: false,
+        isSewout: false,
+      })),
+    ]);
   }
 
   async function save(e: React.FormEvent) {
@@ -155,196 +190,256 @@ export function ProjectForm({
   }
 
   return (
-    <form onSubmit={save}>
-      <FormBar dirty={dirty} onClose={onClose}>
-        <button
-          type="submit"
-          disabled={saving || uploads > 0 || (Boolean(project) && !dirty)}
-          className={BTN_PRIMARY}
-        >
-          {uploads > 0
-            ? "Uploading…"
-            : saving
-              ? "Saving…"
-              : project
-                ? "Save changes"
-                : "Add project"}
-        </button>
-      </FormBar>
+    <>
+      <form onSubmit={save}>
+        <FormBar dirty={dirty} onClose={onClose}>
+          <button
+            type="button"
+            disabled={photos.length === 0}
+            onClick={() => setPreview(true)}
+            className={BTN}
+          >
+            Preview
+          </button>
+          <button
+            type="submit"
+            disabled={saving || uploads > 0 || (Boolean(project) && !dirty)}
+            className={BTN_PRIMARY}
+          >
+            {uploads > 0
+              ? "Uploading…"
+              : saving
+                ? "Saving…"
+                : project
+                  ? "Save changes"
+                  : "Add project"}
+          </button>
+        </FormBar>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <Panel title="Photos">
-          <div className="px-4 pb-4 sm:px-5 sm:pb-5">
-            <p className="mb-3 text-[13px] text-[var(--txt2)]">
-              The main photo is on the card. All of them show when a visitor opens the project.
-            </p>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-              {photos.map((img, i) => (
-                <li key={img.id ?? img.url}>
-                  <div
-                    className={cn(
-                      "relative aspect-square overflow-hidden rounded-lg border bg-[var(--elevated)]",
-                      i === 0 ? "border-2 border-[#2563EB]" : "border-[var(--border)]"
-                    )}
-                  >
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <Panel title={photos.length ? `Photos (${photos.length})` : "Photos"}>
+            <div className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
+              {photo && (
+                <>
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--elevated)]">
                     <Image
                       fill
-                      src={img.url}
-                      alt={`Photo ${i + 1}`}
-                      className="object-cover"
-                      sizes="(max-width: 640px) 50vw, 240px"
+                      src={photo.url}
+                      alt={`Photo ${at + 1}`}
+                      className="object-contain"
+                      sizes="(max-width: 1024px) 100vw, 640px"
                     />
-                    {i === 0 && (
-                      <span className="absolute left-1.5 top-1.5">
-                        <Tag tone="blue">Main</Tag>
+                    {at === 0 && (
+                      <span className="absolute left-2 top-2">
+                        <Tag tone="blue">Main photo, shown on the card</Tag>
                       </span>
+                    )}
+                  </div>
+                  <Chips
+                    label={`Photo ${at + 1} of ${photos.length} shows`}
+                    options={KINDS}
+                    isOn={(k) => k === kindOf(photo)}
+                    onPick={setKind}
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    {at > 0 && (
+                      <button type="button" onClick={() => move(0)} className={BTN}>
+                        Make main
+                      </button>
+                    )}
+                    {photos.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={at === 0}
+                          onClick={() => move(at - 1)}
+                          aria-label="Move photo earlier"
+                          className={BTN}
+                        >
+                          <ArrowLeft size={15} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={at === photos.length - 1}
+                          onClick={() => move(at + 1)}
+                          aria-label="Move photo later"
+                          className={BTN}
+                        >
+                          <ArrowRight size={15} aria-hidden="true" />
+                        </button>
+                      </>
                     )}
                     <button
                       type="button"
-                      onClick={() => changePhotos((all) => all.filter((x) => x !== img))}
-                      aria-label={`Remove photo ${i + 1}`}
-                      className="absolute right-1.5 top-1.5 flex h-10 w-10 items-center justify-center rounded-lg bg-white/95 text-[#111827] shadow-sm hover:text-[#B91C1C]"
+                      onClick={() => changePhotos((all) => all.filter((_, i) => i !== at))}
+                      className={cn(BTN_QUIET, "ml-auto")}
                     >
-                      <X size={16} aria-hidden="true" />
+                      Remove photo
                     </button>
                   </div>
-                  <select
-                    aria-label={`What photo ${i + 1} shows`}
-                    value={kindOf(img)}
-                    onChange={(e) => setKind(img, e.target.value)}
-                    className={cn(INPUT, "mt-1.5 px-2 text-[13px]")}
-                  >
-                    <option value="design">Design</option>
-                    <option value="before">Before</option>
-                    <option value="sewout">Real sew-out</option>
-                    {i > 0 && <option value="main">Use as main photo</option>}
-                  </select>
-                </li>
-              ))}
-              <li>
-                <PhotoDrop
-                  multiple
-                  label="Add photos"
-                  onBusy={(on) => setUploads((n) => n + (on ? 1 : -1))}
-                  onUploaded={(added) =>
-                    changePhotos((all) => [
-                      ...all,
-                      ...added.map((p, k) => ({
-                        ...p,
-                        alt: `${form.title || "Photo"} ${all.length + k + 1}`,
-                        sortOrder: 0,
-                        isBefore: false,
-                        isSewout: false,
-                      })),
-                    ])
-                  }
-                  className="aspect-square flex-col"
-                />
-              </li>
-            </ul>
-          </div>
-        </Panel>
-
-        <div className="space-y-4">
-          <Panel title="Details">
-            <div className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
-              <ShowSwitch on={form.visible} onChange={(visible) => set({ visible })} />
-              <Field label="Title">
-                <input
-                  required
-                  value={form.title}
-                  onChange={(e) =>
-                    set({
-                      title: e.target.value,
-                      // A shared link must keep working after a new title.
-                      ...(project ? {} : { slug: slugify(e.target.value) }),
-                    })
-                  }
-                  className={INPUT}
-                />
-              </Field>
-              <Field label="Category">
-                <select
-                  required
-                  value={form.categoryId}
-                  onChange={(e) => pickCategory(e.target.value)}
-                  className={INPUT}
-                >
-                  <option value="">Choose one</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              {places.length > 0 && (
-                <Chips
-                  label="Used for"
-                  options={places.map((p) => ({ value: p, label: p }))}
-                  isOn={(p) => form.tags.includes(p)}
-                  onPick={(p) =>
-                    set({
-                      tags: form.tags.includes(p)
-                        ? form.tags.filter((t) => t !== p)
-                        : [...form.tags, p],
-                    })
-                  }
-                />
+                </>
               )}
-              <Field label="Description">
-                <textarea
-                  rows={4}
-                  value={form.description}
-                  onChange={(e) => set({ description: e.target.value })}
-                  className={TEXTAREA}
-                />
-              </Field>
+              <ul
+                className={cn(
+                  "grid gap-2",
+                  photo ? "grid-cols-4 sm:grid-cols-6 lg:grid-cols-5 xl:grid-cols-6" : "grid-cols-1"
+                )}
+              >
+                {photos.map((img, i) => (
+                  <li key={img.id ?? img.url}>
+                    <button
+                      type="button"
+                      aria-label={`Open photo ${i + 1}`}
+                      aria-pressed={i === at}
+                      onClick={() => setActive(i)}
+                      className={cn(
+                        "relative block aspect-square w-full overflow-hidden rounded-lg border-2 bg-[var(--elevated)]",
+                        i === at
+                          ? "border-[#2563EB]"
+                          : "border-[var(--border)] hover:border-[var(--border3)]"
+                      )}
+                    >
+                      <Image
+                        fill
+                        src={img.thumbnailUrl || img.url}
+                        alt=""
+                        className="object-cover"
+                        sizes="120px"
+                      />
+                    </button>
+                  </li>
+                ))}
+                <li>
+                  <PhotoDrop
+                    multiple
+                    label={photo ? "Add" : "Add photos. The first one is shown on the card."}
+                    onBusy={(on) => setUploads((n) => n + (on ? 1 : -1))}
+                    onUploaded={addPhotos}
+                    className={cn("flex-col gap-1", photo ? "aspect-square p-1" : "aspect-[4/3]")}
+                  />
+                </li>
+              </ul>
             </div>
           </Panel>
 
-          <Fold
-            title="Google"
-            summary={
-              keywords.length
-                ? `${keywords.length} search ${keywords.length === 1 ? "phrase" : "phrases"}`
-                : "No search phrases yet"
-            }
-          >
-            <Field label="Search phrases, with commas between">
-              <textarea
-                rows={3}
-                value={keywordsText}
-                onChange={(e) => {
-                  setDirty(true);
-                  setKeywordsText(e.target.value);
-                }}
-                placeholder="cap embroidery, puff 3D logo"
-                className={TEXTAREA}
-              />
-            </Field>
-            <Field
-              label="Name in links"
-              hint={project && "Links you shared before stop working if you change it."}
-            >
-              <input
-                value={form.slug}
-                onChange={(e) => set({ slug: e.target.value })}
-                className={INPUT}
-              />
-            </Field>
-          </Fold>
+          <div className="space-y-4">
+            <Panel title="Details">
+              <div className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
+                <ShowSwitch on={form.visible} onChange={(visible) => set({ visible })} />
+                <Field label="Title">
+                  <input
+                    required
+                    value={form.title}
+                    onChange={(e) =>
+                      set({
+                        title: e.target.value,
+                        // A shared link must keep working after a new title.
+                        ...(project ? {} : { slug: slugify(e.target.value) }),
+                      })
+                    }
+                    className={INPUT}
+                  />
+                </Field>
+                <Field label="Category">
+                  <select
+                    required
+                    value={form.categoryId}
+                    onChange={(e) => pickCategory(e.target.value)}
+                    className={INPUT}
+                  >
+                    <option value="">Choose one</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                {places.length > 0 && (
+                  <Chips
+                    label="Used for"
+                    options={places.map((p) => ({ value: p, label: p }))}
+                    isOn={(p) => form.tags.includes(p)}
+                    onPick={(p) =>
+                      set({
+                        tags: form.tags.includes(p)
+                          ? form.tags.filter((t) => t !== p)
+                          : [...form.tags, p],
+                      })
+                    }
+                  />
+                )}
+                <Field label="Description">
+                  <textarea
+                    rows={4}
+                    value={form.description}
+                    onChange={(e) => set({ description: e.target.value })}
+                    className={TEXTAREA}
+                  />
+                </Field>
+              </div>
+            </Panel>
 
-          {project && (
-            <ConfirmButton
-              label="Delete project"
-              ask="Delete for good"
-              disabled={saving}
-              onConfirm={remove}
-            />
-          )}
+            <Fold
+              title="Search phrases and link"
+              summary={keywords.join(", ") || "No search phrases yet"}
+            >
+              <Field label="Search phrases, with commas between">
+                <textarea
+                  rows={3}
+                  value={keywordsText}
+                  onChange={(e) => {
+                    setDirty(true);
+                    setKeywordsText(e.target.value);
+                  }}
+                  placeholder="cap embroidery, puff 3D logo"
+                  className={TEXTAREA}
+                />
+              </Field>
+              <Field
+                label="Name in links"
+                hint={project && "Links you shared before stop working if you change it."}
+              >
+                <input
+                  value={form.slug}
+                  onChange={(e) => set({ slug: e.target.value })}
+                  className={INPUT}
+                />
+              </Field>
+            </Fold>
+
+            {project && (
+              <ConfirmButton
+                label="Delete project"
+                ask="Delete for good"
+                disabled={saving}
+                onConfirm={remove}
+              />
+            )}
+          </div>
         </div>
-      </div>
-    </form>
+      </form>
+      <PortfolioModal
+        item={
+          preview
+            ? {
+                colors: 1,
+                outputFormat: "",
+                turnaround: "",
+                designSize: "",
+                accent: "",
+                featured: false,
+                sortOrder: 0,
+                ...project,
+                ...form,
+                id: project?.id ?? "new",
+                category: categories.find((c) => c.id === form.categoryId),
+                images: photos,
+              }
+            : null
+        }
+        onClose={() => setPreview(false)}
+      />
+    </>
   );
 }

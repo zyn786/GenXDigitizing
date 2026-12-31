@@ -38,7 +38,8 @@ const NOTIF_COLORS: Record<NotifType, { border: string; bg: string; dot: string 
 interface TopbarProps {
   title: string;
   subtitle?: string;
-  user: AuthUser;
+  /** Only the role is known while the page is still loading. */
+  user: Pick<AuthUser, "role"> & Partial<AuthUser>;
 }
 
 export function Topbar({ title, subtitle, user }: TopbarProps) {

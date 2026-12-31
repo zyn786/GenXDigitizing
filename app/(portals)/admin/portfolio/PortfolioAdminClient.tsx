@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import type { PortfolioCategory } from "@/components/portfolio/data";
 import { PortfolioModal } from "@/components/portfolio/PortfolioModal";
 import { BTN, BTN_PRIMARY, EmptyNote, FilterTabs, Tag } from "@/components/portals/ListTools";
+import { BodySkeleton } from "@/components/portals/PageSkeleton";
 import { cn } from "@/lib/utils";
 import { ProjectForm, type Project } from "./ProjectForm";
 
@@ -87,20 +88,16 @@ export function PortfolioAdminClient() {
     toast.success(p.visible ? "Hidden from the website" : "Shown on the website");
   }
 
-  if (state !== "ready") {
+  if (state === "loading") return <BodySkeleton path="/admin/portfolio" />;
+
+  if (state === "failed") {
     return (
       <div className="portal-content">
-        {state === "loading" ? (
-          <p role="status" className="py-16 text-center text-sm text-[var(--txt2)]">
-            Loading projects…
-          </p>
-        ) : (
-          <EmptyNote title="The projects did not load">
-            <button type="button" onClick={load} className={BTN}>
-              Try again
-            </button>
-          </EmptyNote>
-        )}
+        <EmptyNote title="The projects did not load">
+          <button type="button" onClick={load} className={BTN}>
+            Try again
+          </button>
+        </EmptyNote>
       </div>
     );
   }
