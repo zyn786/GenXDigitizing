@@ -17,6 +17,7 @@ import {
   formatStitchCount,
   STATUS_LABEL,
   clientName,
+  notesText,
   TURNAROUND_OPTIONS,
   hoursUntilDeadline,
 } from "@/lib/utils";
@@ -80,7 +81,7 @@ function FileCard({
             <img
               src={url}
               alt={file.file_name}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
               loading="lazy"
               onError={(e: any) => {
                 e.target.style.display = "none";
@@ -422,8 +423,7 @@ export function AdminOrderDetail({
   ].filter(([, value]) => value);
 
   const notes = [
-    // Older orders were saved as `2" × "` when only the width was given.
-    ["Customer notes", order.placement_notes?.replace(/(Size: [\d.]+") × "(?!\d)/, "$1 wide")],
+    ["Customer notes", notesText(order.placement_notes)],
     ["Your notes", order.status === "revision" ? null : order.admin_notes],
   ].filter(([, value]) => value);
 

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import NextImage from "next/image";
 import { uploadOutputFiles } from "@/lib/upload-output-client";
+import { notesText } from "@/lib/utils";
 
 const OUTPUT_FORMATS = [
   "DST",
@@ -431,8 +432,10 @@ export function DesignerUploadUI({
         </div>
 
         {selTask && (selTask.service_tiers?.size_desc || selTask.placement_notes) && (
-          <p className="mb-4 rounded-lg bg-[var(--elevated)] px-4 py-3 text-sm leading-relaxed text-[var(--txt)]">
-            {[selTask.service_tiers?.size_desc, selTask.placement_notes].filter(Boolean).join(". ")}
+          <p className="mb-4 whitespace-pre-line break-words rounded-lg bg-[var(--elevated)] px-4 py-3 text-sm leading-relaxed text-[var(--txt)]">
+            {[selTask.service_tiers?.size_desc, notesText(selTask.placement_notes)]
+              .filter(Boolean)
+              .join("\n")}
           </p>
         )}
 

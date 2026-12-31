@@ -18,7 +18,14 @@ import {
   FileText,
   X,
 } from "lucide-react";
-import { formatDate, formatCurrency, hoursUntilDeadline, TURNAROUND_OPTIONS } from "@/lib/utils";
+import {
+  formatDate,
+  formatCurrency,
+  hoursUntilDeadline,
+  notesText,
+  sizeText,
+  TURNAROUND_OPTIONS,
+} from "@/lib/utils";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
 import { uploadOutputFiles } from "@/lib/upload-output-client";
 
@@ -56,17 +63,8 @@ const txt = "var(--txt)",
 function SLABadge({ deadline, turnaround }: { deadline: string; turnaround: string }) {
   const h = hoursUntilDeadline(deadline);
   const t = TURNAROUND_OPTIONS[turnaround] ?? TURNAROUND_OPTIONS.standard;
-  const col =
-    h === null
-      ? "#94A3B8"
-      : h <= 0
-        ? "#EF4444"
-        : h <= 2
-          ? "#EF4444"
-          : h <= 6
-            ? "#F59E0B"
-            : "#10B981";
-  const text = h === null ? t.time : h <= 0 ? "OVERDUE" : `${h}h left`;
+  const col = h === null ? "#94A3B8" : h <= 2 ? "#EF4444" : h <= 6 ? "#F59E0B" : "#10B981";
+  const text = h === null ? t.time : h < 0 ? "OVERDUE" : h === 0 ? "Under 1h left" : `${h}h left`;
   return (
     <span
       style={{
@@ -405,7 +403,7 @@ export function DesignerTasksClient({
                           className="mb-1 text-[14px] font-semibold sm:text-[15px]"
                           style={{ color: txt }}
                         >
-                          {o.clients?.company_name || "—"}
+                          {o.design_name || o.clients?.company_name || o.order_number}
                         </h3>
                         <div
                           className="flex flex-wrap items-center gap-3 text-[12px]"
@@ -418,8 +416,8 @@ export function DesignerTasksClient({
                           >
                             {o.output_format}
                           </span>
-                          {o.design_name && (
-                            <span className="hidden sm:inline">{o.design_name}</span>
+                          {o.design_name && o.clients?.company_name && (
+                            <span>{o.clients.company_name}</span>
                           )}
                         </div>
                         {!isOpen && o.placement_notes && (
@@ -427,7 +425,7 @@ export function DesignerTasksClient({
                             className="mt-1.5 max-w-[280px] truncate text-[12px]"
                             style={{ color: txt3 }}
                           >
-                            <Glyph e="📝" /> {o.placement_notes}
+                            {notesText(o.placement_notes)}
                           </p>
                         )}
                       </div>
@@ -487,10 +485,10 @@ export function DesignerTasksClient({
                     >
                       {o.placement_notes && (
                         <div
-                          className="mb-3 rounded-xl p-3 text-[12px]"
+                          className="mb-3 whitespace-pre-line break-words rounded-xl p-3 text-[13px]"
                           style={{ background: "var(--elevated)", color: txt2, lineHeight: 1.5 }}
                         >
-                          <Glyph e="📝" /> {o.placement_notes}
+                          {notesText(o.placement_notes)}
                         </div>
                       )}
                       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -500,8 +498,17 @@ export function DesignerTasksClient({
                           </p>
                           {[
                             ["Service", o.service_tiers?.label],
-                            ["Size", o.service_tiers?.size_desc],
-                            ["Output", o.output_format],
+                            [
+                              "Size",
+                              sizeText(o.width_inches, o.height_inches) ||
+                                o.service_tiers?.size_desc,
+                            ],
+                            [
+                              "Output",
+                              [o.output_format, ...(o.additional_formats ?? [])]
+                                .filter(Boolean)
+                                .join(", "),
+                            ],
                             ["Colors", o.color_count ?? "—"],
                             [
                               "Assigned",
@@ -917,7 +924,7 @@ export function DesignerTasksClient({
                         </span>
                       </div>
                       <h3 className="mb-1 text-[14px] font-semibold" style={{ color: txt }}>
-                        {o.clients?.company_name || "—"}
+                        {o.design_name || o.clients?.company_name || o.order_number}
                       </h3>
                       <div
                         className="flex flex-wrap items-center gap-3 text-[12px]"

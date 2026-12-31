@@ -113,7 +113,7 @@ export function DesignerCompletedClient({
                         )}
                       </div>
                       <h3 className="mb-1 text-sm font-semibold" style={{ color: "var(--txt)" }}>
-                        {o.clients?.company_name || "—"}
+                        {o.design_name || o.clients?.company_name || o.order_number}
                       </h3>
                       <div
                         className="flex flex-wrap items-center gap-3 text-xs"

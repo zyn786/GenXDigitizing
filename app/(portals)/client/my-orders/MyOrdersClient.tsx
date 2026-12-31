@@ -255,7 +255,7 @@ export function MyOrdersClient({ orders, userId }: any) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[var(--txt)]">
-                    {o.service_tiers?.label ?? o.order_number}
+                    {o.design_name || o.service_tiers?.label || o.order_number}
                     <StatusPill status={o.status} />
                     {(o.turnaround === "rush" || o.turnaround === "urgent") && (
                       <Tag tone="amber">{t.label}</Tag>
