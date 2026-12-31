@@ -29,6 +29,13 @@ import {
   TIMING_UNITS,
   UNANSWERED_LEAD_MS,
 } from "@/lib/lead-timing";
+import { REPORTED, reportedPayment } from "@/lib/payments/method";
+import {
+  customersToWinBack,
+  emailedAddresses,
+  WIN_BACK_REST_DAYS,
+  type WinBackCustomer,
+} from "@/lib/win-back";
 
 export { INACTIVE_CLIENT_DAYS, QUOTE_CHASE_MS, STALE_LEAD_MS, UNANSWERED_LEAD_MS };
 
@@ -37,12 +44,12 @@ const { MINUTE, HOUR, DAY } = TIMING_UNITS;
 /** Open stages — a lead in one of these is still winnable. */
 const OPEN_LEAD_STAGES = ["lead", "contacted", "quote_sent", "negotiation"];
 
-export type AttentionLevel = "critical" | "warning" | "opportunity";
+export type AttentionLevel = "critical" | "warning";
 
 export interface AttentionAlert {
   id: string;
   level: AttentionLevel;
-  /** Short kind label: "High priority", "Follow-up", "Order risk", "Opportunity". */
+  /** Short kind label: "High priority", "Payment", "Follow-up", "Order risk". */
   kind: string;
   title: string;
   detail: string;
@@ -64,6 +71,8 @@ export interface AttentionCounts {
 export interface AttentionReport {
   counts: AttentionCounts;
   alerts: AttentionAlert[];
+  /** Past customers to email. Kept apart: nobody is waiting on these. */
+  winBack: WinBackCustomer[];
   /** Set when a query failed; the panel says so rather than showing zeros. */
   degraded: string | null;
 }
@@ -111,7 +120,7 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
   const staleBefore = new Date(now - STALE_LEAD_MS).toISOString();
   const chaseBefore = new Date(now - QUOTE_CHASE_MS).toISOString();
   const warnDeadline = new Date(now + SLA_WARNING_MS).toISOString();
-  const inactiveBefore = new Date(now - INACTIVE_CLIENT_DAYS * DAY).toISOString();
+  const restingSince = new Date(now - WIN_BACK_REST_DAYS * DAY).toISOString();
 
   const [
     newLeadsRes,
@@ -122,6 +131,8 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
     deliveredRes,
     abandonedRes,
     inactiveRes,
+    emailedRes,
+    reportedRes,
   ] = await Promise.all([
     // Created today and still untouched.
     db.from("crm_leads").select("id", { count: "exact", head: true }).gte("created_at", sinceToday),
@@ -191,10 +202,22 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
     // customer, and emailing them as one would be wrong.
     db
       .from("clients")
-      .select("id, company_name, ltv, users(full_name, email), orders(created_at)")
+      .select("id, company_name, ltv, users(full_name, email), orders(created_at, status)")
       .gt("ltv", 0)
       .order("ltv", { ascending: false })
       .limit(50),
+
+    // Who has already been emailed lately, so nobody is chased twice.
+    db.from("sent_emails").select("to_email").gte("sent_at", restingSince).limit(1000),
+
+    // A customer pressed "I have paid". The order waits until someone confirms.
+    db
+      .from("invoices")
+      .select("id, invoice_number, amount, notes, created_at, clients(company_name)")
+      .eq("status", "pending")
+      .ilike("notes", `%${REPORTED}%`)
+      .order("created_at", { ascending: true })
+      .limit(20),
   ]);
 
   const firstError =
@@ -205,7 +228,9 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
     atRiskRes.error ||
     deliveredRes.error ||
     abandonedRes.error ||
-    inactiveRes.error;
+    inactiveRes.error ||
+    emailedRes.error ||
+    reportedRes.error;
 
   const unanswered = unansweredRes.data ?? [];
   const quotes = quotesRes.data ?? [];
@@ -213,8 +238,25 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
 
   const alerts: AttentionAlert[] = [];
 
+  // ── Payment: the customer says it is sent ──────────────────
+  for (const inv of reportedRes.data ?? []) {
+    alerts.push({
+      id: `payment-${inv.id}`,
+      level: "critical",
+      kind: "Payment",
+      title: `${inv.clients?.company_name || "A customer"} says they paid $${Number(inv.amount).toFixed(2)}`,
+      detail: [inv.invoice_number, reportedPayment(inv.notes)].filter(Boolean).join(", "),
+      href: `/admin/invoices?filter=check&record=${inv.id}`,
+      meta: { invoiceId: inv.id },
+    });
+  }
+
+  // One lead can match several rules below; it is still one job.
+  const listed = new Set<string>();
+
   // ── High priority: a lead nobody has answered ──────────────
   for (const lead of unanswered) {
+    listed.add(lead.id);
     const age = now - new Date(lead.created_at).getTime();
     alerts.push({
       id: `unanswered-${lead.id}`,
@@ -222,13 +264,14 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       kind: "High priority",
       title: `${lead.contact_name || lead.email} has not been answered for ${humanAge(age)}`,
       detail: `${lead.company || lead.email} · came in via ${(lead.source || "website").replace("_", " ")}`,
-      href: "/admin/leads",
+      href: `/admin/leads?lead=${lead.id}`,
       meta: { leadId: lead.id, ageMs: age },
     });
   }
 
   // ── Follow-up: quote sent, no reply ────────────────────────
   for (const lead of quotes) {
+    listed.add(lead.id);
     const age = now - new Date(lead.updated_at).getTime();
     alerts.push({
       id: `quote-${lead.id}`,
@@ -236,7 +279,7 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       kind: "Follow-up",
       title: `Quote sent to ${lead.contact_name || lead.email} ${humanAge(age)} ago with no response`,
       detail: lead.deal_value ? `Worth $${lead.deal_value}` : "No value recorded",
-      href: "/admin/leads",
+      href: `/admin/leads?lead=${lead.id}`,
       meta: { leadId: lead.id, ageMs: age },
     });
   }
@@ -260,43 +303,35 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
 
   // ── Nobody is chasing these ────────────────────────────────
   for (const lead of abandonedRes.data ?? []) {
+    if (listed.has(lead.id)) continue;
     const age = now - new Date(lead.updated_at).getTime();
     alerts.push({
       id: `abandoned-${lead.id}`,
       level: "warning",
       kind: "Needs a person",
-      title: `${lead.contact_name || lead.email} has had no activity for ${humanAge(age)} and nothing is scheduled`,
-      detail: `${lead.company || lead.email} · ${lead.stage} · no follow-up date set`,
-      href: "/admin/leads",
+      title: `${lead.contact_name || lead.email} has heard nothing for ${humanAge(age)}`,
+      detail: lead.company || lead.email || "",
+      href: `/admin/leads?lead=${lead.id}`,
       meta: { leadId: lead.id, ageMs: age },
     });
   }
 
-  // ── Opportunity: a customer who has gone quiet ─────────────
-  const inactive = (inactiveRes.data ?? []).filter((c) => {
-    const orders = c.orders ?? [];
-    if (!orders.length) return false;
-    const last = Math.max(...orders.map((o) => new Date(o.created_at).getTime()));
-    return Number.isFinite(last) && last < new Date(inactiveBefore).getTime();
-  });
-
-  for (const client of inactive.slice(0, 10)) {
-    const orders = client.orders ?? [];
-    const last = Math.max(...orders.map((o) => new Date(o.created_at).getTime()));
+  // ── Follow-up dates that have come due ─────────────────────
+  const followUpsDue = followUpRes.count ?? 0;
+  if (followUpsDue > 0) {
     alerts.push({
-      id: `inactive-${client.id}`,
-      level: "opportunity",
-      kind: "Opportunity",
-      title: `${client.company_name || client.users?.full_name || "A customer"} has not ordered in ${humanAge(now - last)}`,
-      detail: `${orders.length} order${orders.length === 1 ? "" : "s"} historically · lifetime $${Math.round(client.ltv)}`,
-      href: "/admin/clients",
-      meta: { clientId: client.id, lastOrderMs: last },
+      id: "follow-ups-due",
+      level: "warning",
+      kind: "Follow-up",
+      title: followUpsDue === 1 ? "1 follow-up is due" : `${followUpsDue} follow-ups are due`,
+      detail: "Leads with a follow-up date of today or earlier",
+      href: "/admin/leads",
     });
   }
 
   // Loudest first, then oldest first inside a level — the item that has been
   // waiting longest is the one doing the damage.
-  const rank: Record<AttentionLevel, number> = { critical: 0, warning: 1, opportunity: 2 };
+  const rank: Record<AttentionLevel, number> = { critical: 0, warning: 1 };
   alerts.sort((a, b) => rank[a.level] - rank[b.level]);
 
   return {
@@ -309,6 +344,11 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       deliveredToday: deliveredRes.count ?? 0,
     },
     alerts,
+    winBack: customersToWinBack(
+      inactiveRes.data ?? [],
+      emailedAddresses(emailedRes.data ?? []),
+      now
+    ),
     degraded: firstError ? firstError.message : null,
   };
 }

@@ -62,7 +62,7 @@ export async function getAdminStats() {
     { count: totalClients },
     { data: openOrders },
     { data: ratingData },
-    { data: weeklyData },
+    { data: unpaid },
   ] = await Promise.all([
     supabase.from("orders").select("*", { count: "exact", head: true }).gte("created_at", mtdStart),
     supabase
@@ -80,13 +80,10 @@ export async function getAdminStats() {
     supabase.from("clients").select("*", { count: "exact", head: true }),
     supabase
       .from("orders")
-      .select("status")
+      .select("id, status")
       .in("status", ["submitted", "assigned", "in_progress", "review", "revision", "approved"]),
     supabase.from("reviews").select("stars"),
-    supabase
-      .from("orders")
-      .select("created_at")
-      .gte("created_at", new Date(Date.now() - 7 * 86400000).toISOString()),
+    supabase.from("invoices").select("amount, orders(status)").eq("status", "pending"),
   ]);
 
   const revenue_mtd = revMTD?.reduce((s, r) => s + Number(r.amount), 0) ?? 0;
@@ -96,20 +93,14 @@ export async function getAdminStats() {
     : 0;
 
   const open_by_status: Record<string, number> = {};
+  const open_example: Record<string, string> = {};
   for (const o of openOrders ?? []) {
     open_by_status[o.status] = (open_by_status[o.status] ?? 0) + 1;
+    open_example[o.status] = o.id;
   }
 
-  // Build weekly bar data (last 7 days)
-  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const weekly = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(Date.now() - (6 - i) * 86400000);
-    const label = days[d.getDay()];
-    const count =
-      weeklyData?.filter((o) => new Date(o.created_at).toDateString() === d.toDateString())
-        .length ?? 0;
-    return { day: label, orders: count };
-  });
+  // A cancelled order's invoice can stay "pending"; nobody owes it.
+  const owed = (unpaid ?? []).filter((i: any) => i.orders?.status !== "cancelled");
 
   return {
     orders_mtd: ordersMTD ?? 0,
@@ -118,9 +109,11 @@ export async function getAdminStats() {
     revenue_prev,
     active_clients: totalClients ?? 0,
     open_by_status,
+    open_example,
     avg_rating: Math.round(avg_rating * 10) / 10,
     total_reviews: ratingData?.length ?? 0,
-    weekly,
+    unpaid_total: owed.reduce((s, i: any) => s + Number(i.amount), 0),
+    unpaid_count: owed.length,
   };
 }
 

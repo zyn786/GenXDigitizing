@@ -1629,10 +1629,13 @@ export function LeadsUI({
   leads: initial,
   userId,
   fetchError,
+  openLeadId,
 }: {
   leads: any[];
   userId: string;
   fetchError?: string;
+  /** From ?lead=, so a dashboard line opens the lead it is about. */
+  openLeadId?: string;
 }) {
   const router = useRouter();
   const supabase = createClient();
@@ -1641,7 +1644,9 @@ export function LeadsUI({
   const [showAdd, setShowAdd] = useState(false);
   const [contactLead, setContactLead] = useState<any>(null);
   const [convertToOrderLead, setConvertToOrderLead] = useState<any>(null);
-  const [selectedLead, setSelectedLead] = useState<any>(null);
+  const [selectedLead, setSelectedLead] = useState<any>(
+    () => initial.find((l) => l.id === openLeadId) ?? null
+  );
   const [stageFilter, setStageFilter] = useState<string>("all");
   const [lostPrompt, setLostPrompt] = useState<{ id: string; fromStage: string | null } | null>(
     null

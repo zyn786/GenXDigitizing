@@ -1133,10 +1133,13 @@ interface Props {
   inboxPage: number;
   repliesPage?: number;
   pageSize: number;
+  /** Opens a new message, filled in and ready to edit. */
+  draft?: { to: string; subject: string; message: string };
 }
 
 export function EmailComposer({
   userId,
+  draft,
   sentEmails: initSent,
   receivedEmails: initRecv,
   // Default to a shared constant rather than a fresh `[]`. A new array literal
@@ -1164,7 +1167,7 @@ export function EmailComposer({
   var [isPending, startTx] = useTransition();
 
   /* state */
-  var [folder, setFolder] = useState("inbox");
+  var [folder, setFolder] = useState(draft ? "compose" : "inbox");
   var [openThreadId, setOpenThreadId] = useState<string | null>(null);
   var [openSentId, setOpenSentId] = useState<string | null>(null);
   var [search, setSearch] = useState("");
@@ -1173,10 +1176,10 @@ export function EmailComposer({
   var [sidebarOpen, setSidebarOpen] = useState(false);
 
   /* compose */
-  var [to, setTo] = useState("");
+  var [to, setTo] = useState(draft?.to ?? "");
   var [from, setFrom] = useState(FROM_OPTIONS[0].email);
-  var [subject, setSubject] = useState("");
-  var [message, setMessage] = useState("");
+  var [subject, setSubject] = useState(draft?.subject ?? "");
+  var [message, setMessage] = useState(draft?.message ?? "");
   var [sending, setSending] = useState(false);
   var [sentOk, setSentOk] = useState(false);
   var [attachments, setAttachments] = useState<AttachFile[]>([]);

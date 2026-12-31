@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/utils";
 import type { LeadSummary } from "@/lib/lead-stages";
 import type { AttentionReport } from "@/lib/supabase/attention";
 import { AttentionPanel } from "./AttentionPanel";
+import { WinBackPanel } from "./WinBackPanel";
 
 interface Stats {
   orders_mtd: number;
@@ -13,9 +14,12 @@ interface Stats {
   revenue_prev: number;
   active_clients: number;
   open_by_status: Record<string, number>;
+  /** One order id per status, to link straight to it when it is the only one. */
+  open_example: Record<string, string>;
   avg_rating: number;
   total_reviews: number;
-  weekly: { day: string; orders: number }[];
+  unpaid_total: number;
+  unpaid_count: number;
 }
 
 interface Props {
@@ -23,7 +27,6 @@ interface Props {
   /** Null when leads could not be loaded. */
   leads: LeadSummary | null;
   recentOrders: any[];
-  breakdown: { label: string; count: number; pct: number }[];
   attention: AttentionReport;
 }
 
@@ -43,6 +46,20 @@ function pctDelta(curr: number, prev: number) {
 }
 
 function OrderSteps({ counts }: { counts: Record<string, number> }) {
+  // Six zeros say nothing. One line says it.
+  if (!STEPS.some((s) => counts[s.status])) {
+    return (
+      <p className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 text-[13.5px] text-[var(--txt2)] sm:px-5">
+        No orders in progress.
+        <Link
+          href="/admin/orders"
+          className="text-[13px] font-semibold text-[#2563EB] no-underline hover:underline"
+        >
+          All orders
+        </Link>
+      </p>
+    );
+  }
   return (
     <Panel
       title="Orders by step"
@@ -143,28 +160,21 @@ const STAGES = [
 ] as const;
 
 function LeadsPanel({ leads }: { leads: LeadSummary | null }) {
-  const max = Math.max(1, ...STAGES.map((s) => leads?.byStage[s.key] ?? 0));
+  const stages = STAGES.filter((s) => leads?.byStage[s.key]);
+  const max = Math.max(1, ...stages.map((s) => leads?.byStage[s.key] ?? 0));
   return (
-    <Panel title="Open leads" link={{ label: "Open board", href: "/admin/leads" }}>
+    <Panel title="Open leads" link={{ label: "All leads", href: "/admin/leads" }}>
       <div className="px-4 pb-4 sm:px-5">
         {!leads ? (
-          <p className="text-[13px] text-[var(--txt3)]">
+          <p className="text-[13px] text-[var(--txt2)]">
             Leads could not be loaded. Refresh to try again.
           </p>
+        ) : stages.length === 0 ? (
+          <p className="text-[13px] text-[var(--txt2)]">No open leads right now.</p>
         ) : (
           <>
-            <p className="mb-3 text-[12.5px] text-[var(--txt2)]">
-              {[
-                `${leads.open} open`,
-                leads.openValue > 0 && `worth ${formatCurrency(leads.openValue)}`,
-                `${leads.newThisWeek} new this week`,
-                leads.winRate !== null && `${leads.winRate}% won`,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-            </p>
             <ul className="space-y-3">
-              {STAGES.map((s) => (
+              {stages.map((s) => (
                 <Bar
                   key={s.key}
                   label={s.label}
@@ -173,6 +183,11 @@ function LeadsPanel({ leads }: { leads: LeadSummary | null }) {
                 />
               ))}
             </ul>
+            {leads.openValue > 0 && (
+              <p className="mt-3 text-[13px] text-[var(--txt2)]">
+                Worth {formatCurrency(leads.openValue)} if won
+              </p>
+            )}
           </>
         )}
       </div>
@@ -194,42 +209,15 @@ function Bar({ label, value, pct }: { label: string; value: number; pct: number 
   );
 }
 
-function WeekChart({ weekly }: { weekly: Stats["weekly"] }) {
-  const max = Math.max(...weekly.map((d) => d.orders), 1);
-  const total = weekly.reduce((s, d) => s + d.orders, 0);
-  return (
-    <Panel title="Orders this week">
-      <div className="px-4 pb-4 sm:px-5">
-        <p className="mb-3 text-[12.5px] text-[var(--txt2)]">{total} in the last 7 days</p>
-        <ul className="flex items-end gap-2">
-          {weekly.map((d, i) => {
-            const today = i === weekly.length - 1;
-            return (
-              <li key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                <span className="num text-[12px] font-semibold text-[var(--txt2)]">{d.orders}</span>
-                <span
-                  aria-hidden="true"
-                  className="w-full rounded-sm"
-                  style={{
-                    height: Math.max(3, Math.round((d.orders / max) * 72)),
-                    background: today ? "#2563EB" : "var(--elevated2)",
-                  }}
-                />
-                <span className="text-[12px] text-[var(--txt3)]">{today ? "Today" : d.day}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </Panel>
-  );
-}
-
-export function AdminDashClient({ stats, leads, recentOrders, breakdown, attention }: Props) {
+export function AdminDashClient({ stats, leads, recentOrders, attention }: Props) {
   return (
     <div className="portal-content bg-[var(--bg)]">
       {/* What to do, then where every order is, then how the month is going. */}
-      <AttentionPanel report={attention} />
+      <AttentionPanel
+        report={attention}
+        orderCounts={stats.open_by_status}
+        orderExample={stats.open_example}
+      />
       <OrderSteps counts={stats.open_by_status} />
 
       <StatRow
@@ -243,6 +231,12 @@ export function AdminDashClient({ stats, leads, recentOrders, breakdown, attenti
             href: "/admin/invoices",
           },
           {
+            label: "Waiting for payment",
+            value: formatCurrency(stats.unpaid_total),
+            sub: `${stats.unpaid_count} unpaid invoice${stats.unpaid_count === 1 ? "" : "s"}`,
+            href: "/admin/invoices?filter=pending",
+          },
+          {
             label: "Orders this month",
             value: stats.orders_mtd.toLocaleString("en-US"),
             delta: pctDelta(stats.orders_mtd, stats.orders_prev),
@@ -252,14 +246,11 @@ export function AdminDashClient({ stats, leads, recentOrders, breakdown, attenti
           {
             label: "Customers",
             value: stats.active_clients.toLocaleString("en-US"),
-            sub: "registered",
+            sub:
+              stats.total_reviews > 0
+                ? `rated ${stats.avg_rating} of 5 in ${stats.total_reviews} review${stats.total_reviews === 1 ? "" : "s"}`
+                : "no reviews yet",
             href: "/admin/clients",
-          },
-          {
-            label: "Rating",
-            value: stats.avg_rating > 0 ? `${stats.avg_rating} / 5` : "None yet",
-            sub: `${stats.total_reviews} review${stats.total_reviews === 1 ? "" : "s"}`,
-            href: "/admin/reviews",
           },
         ]}
       />
@@ -268,20 +259,7 @@ export function AdminDashClient({ stats, leads, recentOrders, breakdown, attenti
         <RecentOrders orders={recentOrders} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
           <LeadsPanel leads={leads} />
-          <WeekChart weekly={stats.weekly} />
-          <Panel title="Popular services" link={{ label: "Reports", href: "/admin/reports" }}>
-            <div className="px-4 pb-4 sm:px-5">
-              {breakdown.length === 0 ? (
-                <p className="text-[13px] text-[var(--txt3)]">No orders in the last 30 days.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {breakdown.map((s) => (
-                    <Bar key={s.label} label={s.label} value={s.count} pct={s.pct} />
-                  ))}
-                </ul>
-              )}
-            </div>
-          </Panel>
+          <WinBackPanel customers={attention.winBack} />
         </div>
       </div>
     </div>
