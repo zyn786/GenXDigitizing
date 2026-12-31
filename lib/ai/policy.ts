@@ -91,7 +91,7 @@ export const BUSINESS_POLICIES: PolicyEntry[] = [
     // the old one. Every number a customer sees must come from
     // get_service_prices, which reads the database.
     statement:
-      "There is a standard per-design price, with volume discounts at 5+ and 10+ designs. The figure for any specific design must come from get_service_prices, which reads the live pricing configuration — never state a price that did not come from there.",
+      "There is a standard per-design price. No volume discount is published: for a large order the team quotes a price, so never state a percentage. The figure for any specific design must come from get_service_prices, which reads the live pricing configuration — never state a price that did not come from there.",
     publishedAt: "/pricing; lib/supabase (service_tiers) is the source of truth",
   },
   {

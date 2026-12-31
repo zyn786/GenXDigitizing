@@ -3,13 +3,11 @@ import { Footer } from "@/components/marketing/Footer";
 import { TopBar } from "@/components/marketing/TopBar";
 import { BackToTop } from "@/components/shared/BackToTop";
 import { ExitIntent } from "@/components/shared/ExitIntent";
-import { OfferBanner } from "@/components/marketing/OfferBanner";
 import { WhatsAppWidget } from "@/components/marketing/WhatsAppWidget";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <OfferBanner />
       <TopBar />
       <Nav topOffset="36px" />
       <ExitIntent />

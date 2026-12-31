@@ -74,7 +74,8 @@ export function CouponInput({
                 onKeyDown={(e) => {
                   if (e.key === "Enter") onApply();
                 }}
-                placeholder="Enter code (e.g. FIRST50)"
+                placeholder="Enter code"
+                aria-label="Coupon code"
                 maxLength={20}
                 className="flex-1 rounded-xl border border-[var(--border2)] bg-[var(--surface)] px-4 py-2.5 font-mono text-[13px] uppercase tracking-wide text-[var(--txt)] outline-none transition-all placeholder:text-[var(--txt3)] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 sm:py-3 sm:text-[14px]"
               />
@@ -99,39 +100,6 @@ export function CouponInput({
                 </p>
               )}
             </>
-
-            <p className="mt-1.5 text-[10px] text-[var(--txt3)] sm:text-[11px]">
-              Try:{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  onChange("FIRST50");
-                }}
-                className="font-mono underline hover:text-[var(--txt)]"
-              >
-                FIRST50
-              </button>
-              {" · "}
-              <button
-                type="button"
-                onClick={() => {
-                  onChange("BULK20");
-                }}
-                className="font-mono underline hover:text-[var(--txt)]"
-              >
-                BULK20
-              </button>
-              {" · "}
-              <button
-                type="button"
-                onClick={() => {
-                  onChange("RUSHFREE");
-                }}
-                className="font-mono underline hover:text-[var(--txt)]"
-              >
-                RUSHFREE
-              </button>
-            </p>
           </div>
         )}
       </>
