@@ -30,6 +30,7 @@ import {
   TURNAROUND_OPTIONS,
   hoursUntilDeadline,
   slaStatusColor,
+  notesText,
 } from "@/lib/utils";
 import { StatusPill } from "@/components/portals/Dash";
 import { BTN, BTN_PRIMARY, Tag } from "@/components/portals/ListTools";
@@ -739,9 +740,14 @@ export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages
                 )}
                 {order.placement_notes && (
                   <>
-                    <span style={{ color: txt3 }}>Notes</span>
-                    <span className="text-right font-medium" style={{ color: txt }}>
-                      {order.placement_notes}
+                    <span className="col-span-2" style={{ color: txt3 }}>
+                      Notes
+                    </span>
+                    <span
+                      className="col-span-2 min-w-0 whitespace-pre-line break-words"
+                      style={{ color: txt }}
+                    >
+                      {notesText(order.placement_notes)}
                     </span>
                   </>
                 )}

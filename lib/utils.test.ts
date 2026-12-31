@@ -18,6 +18,7 @@ import {
   OUTPUT_FORMATS,
   DEFAULT_PRICES,
   sizeText,
+  notesText,
 } from "./utils";
 
 describe("cn", () => {
@@ -120,6 +121,15 @@ describe("hoursUntilDeadline", () => {
     const past = new Date(Date.now() - 3600000).toISOString();
     const h = hoursUntilDeadline(past);
     expect(h).toBeLessThan(0);
+  });
+
+  it("tells just late from almost due, and counts only full hours", () => {
+    const at = (minutes: number) =>
+      hoursUntilDeadline(new Date(Date.now() + minutes * 60_000 + 1000).toISOString());
+    expect(at(-20)).toBe(-1);
+    expect(at(20)).toBe(0);
+    expect(at(-160)).toBe(-2);
+    expect(at(110)).toBe(1);
   });
 
   it("returns null for null", () => {
@@ -267,6 +277,14 @@ describe("DEFAULT_PRICES", () => {
     expect(DEFAULT_PRICES.digitizing_large).toBe(18);
     expect(DEFAULT_PRICES.vector_basic).toBe(8);
     expect(DEFAULT_PRICES.sewout_large).toBe(10);
+  });
+});
+
+describe("notesText", () => {
+  it("repairs a size saved with only the width, and nothing else", () => {
+    expect(notesText('Size: 2" × "\nColors: 1')).toBe('Size: 2" wide\nColors: 1');
+    expect(notesText('Size: 2" × 3"')).toBe('Size: 2" × 3"');
+    expect(notesText(null)).toBe("");
   });
 });
 

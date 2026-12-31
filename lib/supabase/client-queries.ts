@@ -301,6 +301,7 @@ export async function getDesignerActiveTasks(designerId: string) {
     .select(
       `
       id, order_number, design_name, status, turnaround, price, output_format,
+      additional_formats, width_inches, height_inches, color_count,
       stitch_count, placement_notes, admin_notes, sla_deadline, created_at, assigned_at,
       clients ( company_name ),
       service_tiers ( label, category, size_desc, is_big_design ),

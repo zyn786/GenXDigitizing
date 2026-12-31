@@ -219,6 +219,11 @@ export function sizeText(width?: string | null, height?: string | null): string 
   return height ? `${height}" tall` : "";
 }
 
+/** Customer notes for display. Older orders saved a width on its own as `2" × "`. */
+export function notesText(notes?: string | null): string {
+  return (notes ?? "").replace(/(Size: [\d.]+") × "(?!\d)/, "$1 wide").trim();
+}
+
 export function getInitials(name: string): string {
   return name
     .trim()
@@ -238,11 +243,17 @@ export function isOverdue(deadline?: string | null): boolean {
   return new Date(deadline) < new Date();
 }
 
+/**
+ * Whole hours left: 0 means under an hour left, and anything negative is late.
+ * Not rounded to the nearest hour, which called an order that was 20 minutes
+ * late "0", the same as one with 20 minutes to go.
+ */
 export function hoursUntilDeadline(deadline?: string | null): number | null {
   if (!deadline) {
     return null;
   }
-  return Math.round((new Date(deadline).getTime() - Date.now()) / 3_600_000);
+  const hours = (new Date(deadline).getTime() - Date.now()) / 3_600_000;
+  return hours < 0 ? Math.min(-1, Math.ceil(hours)) : Math.floor(hours);
 }
 
 export function slaStatusColor(deadline?: string | null): string {
