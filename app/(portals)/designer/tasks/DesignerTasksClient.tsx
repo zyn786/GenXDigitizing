@@ -22,10 +22,10 @@ import {
   formatDate,
   formatCurrency,
   hoursUntilDeadline,
-  notesText,
   sizeText,
   TURNAROUND_OPTIONS,
 } from "@/lib/utils";
+import { orderFacts } from "@/lib/order-brief";
 import { CUSTOMER_CHANGE } from "@/lib/order-messages";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
 import { uploadOutputFiles } from "@/lib/upload-output-client";
@@ -339,6 +339,8 @@ export function DesignerTasksClient({
                   ? "Your work, soonest deadline first"
                   : null;
 
+            const brief = orderFacts(o);
+
             return (
               <Fragment key={o.id}>
                 {heading && (
@@ -421,12 +423,12 @@ export function DesignerTasksClient({
                             <span>{o.clients.company_name}</span>
                           )}
                         </div>
-                        {!isOpen && o.placement_notes && (
+                        {!isOpen && brief.text && (
                           <p
                             className="mt-1.5 max-w-[280px] truncate text-[12px]"
                             style={{ color: txt3 }}
                           >
-                            {notesText(o.placement_notes)}
+                            {brief.text}
                           </p>
                         )}
                       </div>
@@ -484,12 +486,12 @@ export function DesignerTasksClient({
                       className="px-4 py-4 sm:px-5"
                       style={{ borderTop: "1px solid var(--border)" }}
                     >
-                      {o.placement_notes && (
+                      {brief.text && (
                         <div
                           className="mb-3 whitespace-pre-line break-words rounded-xl p-3 text-[13px]"
                           style={{ background: "var(--elevated)", color: txt2, lineHeight: 1.5 }}
                         >
-                          {notesText(o.placement_notes)}
+                          {brief.text}
                         </div>
                       )}
                       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -498,19 +500,8 @@ export function DesignerTasksClient({
                             Order Details
                           </p>
                           {[
-                            ["Service", o.service_tiers?.label],
-                            [
-                              "Size",
-                              sizeText(o.width_inches, o.height_inches) ||
-                                o.service_tiers?.size_desc,
-                            ],
-                            [
-                              "Output",
-                              [o.output_format, ...(o.additional_formats ?? [])]
-                                .filter(Boolean)
-                                .join(", "),
-                            ],
-                            ["Colors", o.color_count ?? "—"],
+                            ...brief.facts,
+                            ...brief.differs,
                             [
                               "Assigned",
                               o.assigned_at ? new Date(o.assigned_at).toLocaleString() : "—",
@@ -518,11 +509,16 @@ export function DesignerTasksClient({
                           ].map(([l, v]) => (
                             <div
                               key={l}
-                              className="flex justify-between py-1.5 text-[12px]"
+                              className="flex justify-between gap-4 py-1.5 text-[13px]"
                               style={{ borderBottom: "1px solid var(--border)" }}
                             >
                               <span style={{ color: txt3 }}>{l}</span>
-                              <span style={{ color: txt }}>{v ?? "—"}</span>
+                              <span
+                                className="min-w-0 break-words text-right"
+                                style={{ color: txt }}
+                              >
+                                {v}
+                              </span>
                             </div>
                           ))}
                         </div>

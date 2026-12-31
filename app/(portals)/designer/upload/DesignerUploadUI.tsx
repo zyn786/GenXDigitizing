@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import NextImage from "next/image";
 import { uploadOutputFiles } from "@/lib/upload-output-client";
-import { notesText } from "@/lib/utils";
+import { orderFacts } from "@/lib/order-brief";
 
 const OUTPUT_FORMATS = [
   "DST",
@@ -149,6 +149,7 @@ export function DesignerUploadUI({
   const [entries, setEntries] = useState<FileEntry[]>([]);
 
   const selTask = tasks.find((t: any) => t.id === selOrder);
+  const selBrief = selTask && orderFacts(selTask);
 
   function addFiles(files: FileList | File[]) {
     const arr = Array.from(files);
@@ -431,12 +432,20 @@ export function DesignerUploadUI({
           </div>
         </div>
 
-        {selTask && (selTask.service_tiers?.size_desc || selTask.placement_notes) && (
-          <p className="mb-4 whitespace-pre-line break-words rounded-lg bg-[var(--elevated)] px-4 py-3 text-sm leading-relaxed text-[var(--txt)]">
-            {[selTask.service_tiers?.size_desc, notesText(selTask.placement_notes)]
-              .filter(Boolean)
-              .join("\n")}
-          </p>
+        {selBrief && (
+          <div className="mb-4 rounded-lg bg-[var(--elevated)] px-4 py-3 text-sm leading-relaxed text-[var(--txt)]">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+              {[...selBrief.facts, ...selBrief.differs].map(([label, value]) => (
+                <div key={label} className="flex min-w-0 justify-between gap-4">
+                  <dt className="text-[var(--txt2)]">{label}</dt>
+                  <dd className="min-w-0 break-words text-right font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {selBrief.text && (
+              <p className="mt-2 whitespace-pre-line break-words">{selBrief.text}</p>
+            )}
+          </div>
         )}
 
         {/* ── Main drop zone ── */}

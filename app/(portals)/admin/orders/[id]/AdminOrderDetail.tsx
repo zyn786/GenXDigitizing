@@ -10,7 +10,7 @@ import { Panel, StatusPill } from "@/components/portals/Dash";
 import { BTN, BTN_PRIMARY, Tag } from "@/components/portals/ListTools";
 import { OrderMessages } from "@/components/portals/OrderMessages";
 import { CUSTOMER_CHANGE, type OrderMessage } from "@/lib/order-messages";
-import { orderBrief, placementText } from "@/lib/order-brief";
+import { orderFacts } from "@/lib/order-brief";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
 import {
   formatCurrency,
@@ -23,7 +23,6 @@ import {
   TURNAROUND_OPTIONS,
   hoursUntilDeadline,
   cn,
-  sizeText,
 } from "@/lib/utils";
 
 const STATUSES = [
@@ -465,36 +464,10 @@ export function AdminOrderDetail({
     }
   }
 
-  const brief = orderBrief(order.placement_notes);
-  const asked = brief.fields;
-  const formats = [order.output_format, ...(order.additional_formats ?? [])].filter(Boolean);
-  const same = (a: any, b: any) =>
-    String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  const { facts: make, differs, asked, text } = orderFacts(order);
   const facts = [
-    ["Design", order.design_name],
-    // The order is what we work from. Say so only where the customer wrote something else.
-    [
-      "Design in the request",
-      asked.Design && !same(asked.Design, order.design_name) && asked.Design,
-    ],
-    ["Placement", placementText(asked.Placement)],
-    ["Size", sizeText(order.width_inches, order.height_inches) || asked.Size],
-    ["File formats", formats.join(", ")],
-    [
-      "Formats in the request",
-      asked.Format && !formats.some((f) => same(f, asked.Format)) && asked.Format,
-    ],
-    ...(brief.fileFormats.some((f) => !formats.some((known) => same(known, f.format))) ||
-    new Set(brief.fileFormats.map((f) => f.format)).size > 1
-      ? brief.fileFormats.map((f) => [f.name, f.format])
-      : []),
-    ["Colors", order.color_count ?? asked.Colors],
-    ["Garment", asked.Garment],
-    ["Fabric", asked.Fabric],
-    [
-      "Service",
-      [order.service_tiers?.label, order.service_tiers?.size_desc].filter(Boolean).join(", "),
-    ],
+    ...make,
+    ...differs,
     ["Stitches", order.stitch_count ? formatStitchCount(order.stitch_count) : null],
     ["Also quote for", asked["ALSO QUOTE FOR"]],
     ["Upload failed for", asked["UPLOAD FAILED for"]],
@@ -503,7 +476,7 @@ export function AdminOrderDetail({
   ].filter(([, value]) => value);
 
   const notes = [
-    ["Customer notes", brief.text],
+    ["Customer notes", text],
     [
       order.admin_notes?.startsWith(CUSTOMER_CHANGE)
         ? "Change the customer asked for"
@@ -530,6 +503,8 @@ export function AdminOrderDetail({
       order.admin_notes || "Read it, then pass it to the designer.",
     ],
   }[order.status];
+
+  const heading = [order.design_name, clientName(client)].filter(Boolean).join(", ");
 
   const finishedFiles = (
     <Panel title="Finished files">
@@ -585,36 +560,38 @@ export function AdminOrderDetail({
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
       <div className="mx-auto w-full max-w-[1100px]">
-        <Link href="/admin/orders" className={BTN}>
-          <ArrowLeft size={15} aria-hidden="true" /> All orders
-        </Link>
-
-        <div className="mb-4 mt-4 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-bold text-[var(--txt)]">{order.order_number}</h2>
-              <StatusPill status={order.status} />
-              {(order.turnaround === "rush" || order.turnaround === "urgent") && (
-                <Tag tone={order.turnaround === "urgent" ? "red" : "amber"}>{t.label}</Tag>
-              )}
-              {late && (
-                <Tag tone={slaH < 0 ? "red" : "gray"}>
-                  {slaH < 0
-                    ? `${Math.abs(slaH)}h late`
-                    : slaH === 0
-                      ? "Due within the hour"
-                      : `Due in ${slaH}h`}
-                </Tag>
-              )}
-            </div>
-            <p className="mt-1 text-sm text-[var(--txt2)]">
-              {[order.design_name, clientName(client)].filter(Boolean).join(", ")}
+        {/* One row. On a phone the tags drop below. */}
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap">
+          <Link
+            href="/admin/orders"
+            aria-label="All orders"
+            title="All orders"
+            className={`${BTN} flex-shrink-0`}
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+          </Link>
+          <div className="min-w-0 flex-1 sm:flex-initial">
+            <h2 className="truncate text-xl font-bold leading-tight text-[var(--txt)] sm:text-2xl">
+              {order.order_number}
+            </h2>
+            <p className="mt-0.5 truncate text-[13px] text-[var(--txt2)]" title={heading}>
+              {heading}
             </p>
           </div>
-          <p className="flex flex-shrink-0 flex-col items-end gap-1">
-            <span className="num text-2xl font-bold text-[var(--txt)]">
-              {formatCurrency(Number(order.price || 0))}
-            </span>
+          <div className="order-last flex w-full flex-wrap items-center gap-2 sm:order-none sm:w-auto sm:flex-shrink-0 sm:flex-nowrap">
+            <StatusPill status={order.status} />
+            {(order.turnaround === "rush" || order.turnaround === "urgent") && (
+              <Tag tone={order.turnaround === "urgent" ? "red" : "amber"}>{t.label}</Tag>
+            )}
+            {late && (
+              <Tag tone={slaH < 0 ? "red" : "gray"}>
+                {slaH < 0
+                  ? `${Math.abs(slaH)}h late`
+                  : slaH === 0
+                    ? "Due within the hour"
+                    : `Due in ${slaH}h`}
+              </Tag>
+            )}
             {invoice && (
               <Tag tone={invoice.status === "paid" ? "green" : "amber"}>
                 {invoice.status === "pending"
@@ -624,7 +601,10 @@ export function AdminOrderDetail({
                     : invoice.status}
               </Tag>
             )}
-          </p>
+          </div>
+          <span className="num ml-auto flex-shrink-0 text-xl font-bold text-[var(--txt)]">
+            {formatCurrency(Number(order.price || 0))}
+          </span>
         </div>
 
         <section className="mb-4 flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
