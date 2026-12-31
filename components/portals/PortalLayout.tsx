@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { PORTAL_HOME, PORTAL_PATH_HEADER, salesCanOpen } from "@/lib/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { loadSignedIn } from "@/lib/supabase/get-user";
 import { Sidebar } from "@/components/portals/Sidebar";
 import { PortalProviders } from "@/components/portals/PortalClientWrapper";
 import {
@@ -37,59 +38,15 @@ interface PortalLayoutProps {
   requiredRole: Role;
 }
 
-export async function PortalLayout({ children, requiredRole }: PortalLayoutProps) {
+/**
+ * The menu with its numbers. They load after the page has started, so counting
+ * them never holds the page back.
+ */
+async function SidebarWithCounts({ user }) {
   const supabase = createClient();
-
-  // 1. Check auth
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-  if (!authUser) redirect(`/login?redirect=/${requiredRole}`);
-
-  // 2. Fetch profile
-  const { data: profile } = await supabase
-    .from("users")
-    .select("id, email, full_name, role, avatar_url, is_active")
-    .eq("id", authUser.id)
-    .single();
-
-  if (!profile) redirect("/login?error=profile_missing");
-  if (!profile.is_active) redirect("/login?error=account_disabled");
-
-  // 3. Role check
-  // Sales staff may open their own pages inside the admin panel, nothing else.
-  const salesPage =
-    profile.role === "crm" &&
-    requiredRole === "admin" &&
-    salesCanOpen((await headers()).get(PORTAL_PATH_HEADER));
-  if (profile.role !== requiredRole && profile.role !== "admin" && !salesPage) {
-    redirect(PORTAL_HOME[profile.role as Role] ?? "/client");
-  }
-
-  // 4. Fetch extended IDs
-  let clientId: string | undefined;
-  let designerId: string | undefined;
-  if (profile.role === "client") {
-    const { data } = await supabase
-      .from("clients")
-      .select("id")
-      .eq("user_id", authUser.id)
-      .single();
-    clientId = data?.id;
-  }
-  if (profile.role === "designer") {
-    const { data } = await supabase
-      .from("designers")
-      .select("id")
-      .eq("user_id", authUser.id)
-      .single();
-    designerId = data?.id;
-  }
-
-  // 5. Fetch badge counts for admin, subscription status for client
   let badgeCounts: Record<string, number> = {};
   let subscriptionStatus: string | null = null;
-  if (profile.role === "admin") {
+  if (user.role === "admin") {
     // One failed badge query must not error every admin page: allSettled +
     // null fallback keeps the layout alive while the badge shows 0.
     const settled = await Promise.allSettled([
@@ -98,7 +55,7 @@ export async function PortalLayout({ children, requiredRole }: PortalLayoutProps
         .from("messages")
         .select("*", { count: "exact", head: true })
         .eq("is_read", false)
-        .neq("from_user", authUser.id),
+        .neq("from_user", user.id),
       supabase
         .from("reviews")
         .select("*", { count: "exact", head: true })
@@ -107,7 +64,7 @@ export async function PortalLayout({ children, requiredRole }: PortalLayoutProps
         .from("notifications")
         .select("*", { count: "exact", head: true })
         .eq("is_read", false)
-        .eq("user_id", authUser.id),
+        .eq("user_id", user.id),
       supabase
         .from("order_edit_log")
         .select("*", { count: "exact", head: true })
@@ -130,26 +87,48 @@ export async function PortalLayout({ children, requiredRole }: PortalLayoutProps
       leads: 0,
     };
   }
-  if (profile.role === "client" && clientId) {
+  if (user.role === "client" && user.client_id) {
     // Newest live row; maybeSingle() returned null whenever two rows matched.
     const { data: subs } = await supabase
       .from("client_subscriptions")
       .select("status")
-      .eq("client_id", clientId)
+      .eq("client_id", user.client_id)
       .in("status", ["active", "pending", "cancellation_requested"])
       .order("created_at", { ascending: false })
       .limit(1);
     subscriptionStatus = subs?.[0]?.status || null;
   }
 
+  return <Sidebar user={user} badgeCounts={badgeCounts} subscriptionStatus={subscriptionStatus} />;
+}
+
+export async function PortalLayout({ children, requiredRole }: PortalLayoutProps) {
+  // 1. Check auth. The page inside shares this read.
+  const signedIn = await loadSignedIn();
+  if (!signedIn.user) redirect(`/login?redirect=/${requiredRole}`);
+
+  // 2. Check the profile
+  const { profile } = signedIn;
+  if (!profile) redirect("/login?error=profile_missing");
+  if (!profile.is_active) redirect("/login?error=account_disabled");
+
+  // 3. Role check
+  // Sales staff may open their own pages inside the admin panel, nothing else.
+  const salesPage =
+    profile.role === "crm" &&
+    requiredRole === "admin" &&
+    salesCanOpen((await headers()).get(PORTAL_PATH_HEADER));
+  if (profile.role !== requiredRole && profile.role !== "admin" && !salesPage) {
+    redirect(PORTAL_HOME[profile.role as Role] ?? "/client");
+  }
   const user = {
     id: profile.id,
     email: profile.email,
     full_name: profile.full_name ?? "",
     role: profile.role as Role,
     avatar_url: profile.avatar_url ?? undefined,
-    client_id: clientId,
-    designer_id: designerId,
+    client_id: signedIn.client_id,
+    designer_id: signedIn.designer_id,
   };
 
   return (
@@ -161,7 +140,9 @@ export async function PortalLayout({ children, requiredRole }: PortalLayoutProps
     >
       <div className="portal-layout">
         <div className="hidden flex-shrink-0 lg:flex">
-          <Sidebar user={user} badgeCounts={badgeCounts} subscriptionStatus={subscriptionStatus} />
+          <Suspense fallback={<Sidebar user={user} />}>
+            <SidebarWithCounts user={user} />
+          </Suspense>
         </div>
         <main className="portal-main">
           <Suspense fallback={<PortalContentSkeleton />}>{children}</Suspense>

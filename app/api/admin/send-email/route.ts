@@ -19,6 +19,7 @@ import { Resend } from "resend";
 import { baseLayout, htmlToText } from "@/lib/email/layout";
 import { isMissingColumn } from "@/lib/db-errors";
 import { toHtmlBody } from "@/lib/email-text";
+import { unpack } from "@/lib/email/packed";
 import { bareAddress, composeFrom, composeReplyTo, isAllowedSender } from "@/lib/email/address";
 
 // Address handling lives in lib/email/address so this route, lib/email/index.ts
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    var body = await request.json();
+    var body = unpack(await request.json());
     var to = body.to;
     var subject = body.subject;
     var message = body.message;

@@ -1,6 +1,8 @@
 // @ts-nocheck
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { readSignedIn } from "@/lib/supabase/signed-in";
 import type { UserRole } from "@/types";
 
 export interface SimpleUser {
@@ -14,47 +16,42 @@ export interface SimpleUser {
 }
 
 /**
+ * The signed-in user, their profile and their client or designer id. The
+ * portal frame and the page inside it both need this, and share one read for
+ * each request.
+ */
+export const loadSignedIn = cache(async () => {
+  const supabase = createClient();
+  const { user, profile } = await readSignedIn(
+    supabase,
+    "id, email, full_name, role, avatar_url, is_active"
+  );
+  const own = async (table: "clients" | "designers") =>
+    (await supabase.from(table).select("id").eq("user_id", user.id).single()).data?.id;
+  return {
+    user,
+    profile,
+    client_id: profile?.role === "client" ? await own("clients") : undefined,
+    designer_id: profile?.role === "designer" ? await own("designers") : undefined,
+  };
+});
+
+/**
  * Fetches the current user's profile from public.users.
  * Redirects to /login if not authenticated or profile is missing.
  * Works for ALL roles — admin, crm, client, designer.
  */
 export async function getAdminUser(): Promise<SimpleUser> {
-  const supabase = createClient();
-
-  let user = null;
+  let signedIn = null;
   try {
-    const { data } = await supabase.auth.getUser();
-    user = data.user;
+    signedIn = await loadSignedIn();
   } catch {
     // stale / invalid session — redirect to login
   }
 
-  if (!user) redirect("/login");
-
-  const { data: p } = await supabase
-    .from("users")
-    .select("id, email, full_name, role, avatar_url")
-    .eq("id", user.id)
-    .single();
-
+  if (!signedIn?.user) redirect("/login");
+  const { profile: p, client_id, designer_id } = signedIn;
   if (!p) redirect("/login?error=profile_missing");
-
-  // Fetch extended ID if needed
-  let client_id: string | undefined;
-  let designer_id: string | undefined;
-
-  if (p.role === "client") {
-    const { data: c } = await supabase.from("clients").select("id").eq("user_id", user.id).single();
-    client_id = c?.id;
-  }
-  if (p.role === "designer") {
-    const { data: d } = await supabase
-      .from("designers")
-      .select("id")
-      .eq("user_id", user.id)
-      .single();
-    designer_id = d?.id;
-  }
 
   return {
     id: p.id,

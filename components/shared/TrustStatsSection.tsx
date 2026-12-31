@@ -23,8 +23,8 @@ export const MIN_LIVE_COUNT = 10;
 
 /** All-time order totals shown on the homepage. Owner-set; update here. */
 export const ORDER_TOTALS = {
-  delivered: "1000+",
-  placed: "400+",
+  delivered: "10,000+",
+  placed: "9,867+",
 } as const;
 
 function TrustStat({
@@ -148,7 +148,7 @@ export function TrustStatsSection({ stats }: { stats?: LiveStats }) {
                   key={s.label}
                   className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"
                 >
-                  <span className="flex-shrink-0 text-lg">
+                  <span className="flex-shrink-0 text-lg text-white">
                     <Glyph e={s.icon} />
                   </span>
                   <div className="min-w-0">
