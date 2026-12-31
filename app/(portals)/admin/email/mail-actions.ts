@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { pack } from "@/lib/email/packed";
 import { hasBlank } from "@/lib/email/quick-replies";
 
 /** Must match MAX_BYTES in app/api/admin/email/upload. */
@@ -93,20 +94,24 @@ export async function sendMail(
     const res = await fetch("/api/admin/send-email", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        to: m.to.trim(),
-        from: m.from,
-        subject: m.subject.trim(),
-        message: m.message ?? m.text.trim(),
-        inReplyTo: m.inReplyTo,
-        references: m.references,
-        threadId: m.threadId,
-        attachments,
-      }),
+      body: JSON.stringify(
+        pack({
+          to: m.to.trim(),
+          from: m.from,
+          subject: m.subject.trim(),
+          message: m.message ?? m.text.trim(),
+          inReplyTo: m.inReplyTo,
+          references: m.references,
+          threadId: m.threadId,
+          attachments,
+        })
+      ),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.error) {
-      toast.error(`Not sent. ${data.error ?? "Try again."}`);
+      // Our own server always gives a reason. Without one, the request was
+      // stopped before it got there.
+      toast.error(`Not sent. ${data.error ?? `The server refused it (error ${res.status}).`}`);
       return null;
     }
     return {
