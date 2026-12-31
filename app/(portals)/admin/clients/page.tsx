@@ -6,7 +6,8 @@ import { AdminClientsClient } from "./ClientsClient";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminClientsPage() {
+export default async function AdminClientsPage({ searchParams }) {
+  const { client } = await searchParams;
   const supabase = createClient();
   const user = await getAdminUser();
 
@@ -60,7 +61,7 @@ export default async function AdminClientsPage() {
         subtitle={`${enriched.length} registered clients`}
         user={user}
       />
-      <AdminClientsClient clients={enriched} />
+      <AdminClientsClient clients={enriched} openId={client} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 // @ts-nocheck
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatCurrency, formatDate, formatRelative, getInitials, clientName } from "@/lib/utils";
 
 const TIER_LABEL: Record<string, string> = { vip: "VIP", active: "Active", new: "New" };
-export function AdminClientsClient({ clients }: { clients: any[] }) {
+export function AdminClientsClient({ clients, openId }: { clients: any[]; openId?: string }) {
   const router = useRouter();
   const supabase = createClient();
   const [, startTx] = useTransition();
@@ -47,6 +47,12 @@ export function AdminClientsClient({ clients }: { clients: any[] }) {
     setOrders(data ?? []);
     setLoadingDetail(false);
   }
+
+  // ?client=<id> opens that customer, as the Email page links to.
+  useEffect(() => {
+    if (openId && clients.some((c) => c.id === openId)) void openDetail({ id: openId });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId]);
 
   async function toggleActive(client: any) {
     const { error } = await supabase
