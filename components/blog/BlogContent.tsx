@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Clock, Calendar, ArrowLeft } from "lucide-react";
 import type { BlogPost } from "@/lib/blog-data";
+import { splitLists } from "@/lib/text-edit";
 import { GradientOrb } from "@/components/shared/GradientOrb";
 import { AnimatedSection } from "@/components/shared/AnimatedSection";
 import { Button } from "@/components/ui/Button";
@@ -303,7 +304,7 @@ export default function BlogContent({
                         />
                       </div>
                       <div className="text-[15px] leading-relaxed text-[var(--txt2)] sm:text-base">
-                        {section.body.split(/\n{2,}/).map((block, j) => (
+                        {splitLists(section.body).map((block, j) => (
                           <SectionBlock key={j} block={block} />
                         ))}
                       </div>
@@ -314,7 +315,7 @@ export default function BlogContent({
                   {section.layout === "image-right" && section.image && (
                     <div className="mb-5 grid items-start gap-4 sm:grid-cols-2 sm:gap-5">
                       <div className="order-2 text-[15px] leading-relaxed text-[var(--txt2)] sm:order-1 sm:text-base">
-                        {section.body.split(/\n{2,}/).map((block, j) => (
+                        {splitLists(section.body).map((block, j) => (
                           <SectionBlock key={j} block={block} />
                         ))}
                       </div>
@@ -433,7 +434,7 @@ export default function BlogContent({
                   {/* Only render body here for layouts that don't already render it */}
                   {section.layout !== "image-left" && section.layout !== "image-right" && (
                     <div className="space-y-3 sm:space-y-4">
-                      {section.body.split(/\n{2,}/).map((block, j) => (
+                      {splitLists(section.body).map((block, j) => (
                         <SectionBlock key={j} block={block} />
                       ))}
                     </div>

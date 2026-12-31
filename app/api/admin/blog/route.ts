@@ -3,6 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireApiRole, ADMIN_ONLY } from "@/lib/api-auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
+const saveError = (error: { code?: string }) =>
+  error.code === "23505"
+    ? "Another post already uses that web address."
+    : "The post was not saved. Please try again.";
+
 // GET — list all posts (including unpublished for admin)
 export async function GET(req: NextRequest) {
   const denied = await requireApiRole(ADMIN_ONLY);
@@ -50,7 +55,7 @@ export async function POST(req: NextRequest) {
 
   if (error) {
     console.error("[admin/blog] error:", error);
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    return NextResponse.json({ error: saveError(error) }, { status: 400 });
   }
   return NextResponse.json({ post: data }, { status: 201 });
 }
@@ -84,7 +89,7 @@ export async function PUT(req: NextRequest) {
 
   if (error) {
     console.error("[admin/blog] error:", error);
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    return NextResponse.json({ error: saveError(error) }, { status: 400 });
   }
   return NextResponse.json({ post: data });
 }

@@ -10,11 +10,7 @@ export default async function AdminPortfolioPage() {
 
   return (
     <>
-      <Topbar
-        title="Portfolio"
-        subtitle="Manage showcase projects, images, and categories"
-        user={user}
-      />
+      <Topbar title="Portfolio" subtitle="Your work on the website" user={user} />
       <PortfolioAdminClient />
     </>
   );

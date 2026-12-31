@@ -10,11 +10,7 @@ export default async function AdminBlogPage() {
 
   return (
     <>
-      <Topbar
-        title="Blog"
-        subtitle="Manage blog posts — create, edit, publish content"
-        user={user}
-      />
+      <Topbar title="Blog" subtitle="Posts and reader comments" user={user} />
       <AdminBlogClient />
     </>
   );

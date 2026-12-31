@@ -9,7 +9,7 @@ export default async function AdminNotificationsPage() {
   const user = await getAdminUser();
   return (
     <>
-      <Topbar title="Notifications" subtitle="All alerts and updates" user={user} />
+      <Topbar title="Notifications" subtitle="The last 50" user={user} />
       <NotificationsPage
         userName={user.full_name ?? undefined}
         userAvatar={user.avatar_url}

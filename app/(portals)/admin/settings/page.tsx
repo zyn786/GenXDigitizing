@@ -9,7 +9,12 @@ import { composeFrom, composeReplyTo } from "@/lib/email/address";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminSettingsPage() {
+export default async function AdminSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab } = await searchParams;
   const user = await getAdminUser();
 
   // Sender identity lives in the deployment environment, not the database, and
@@ -32,7 +37,7 @@ export default async function AdminSettingsPage() {
   return (
     <>
       <Topbar title="Settings" subtitle="Your account, payments and emails" user={user} />
-      <AdminSettingsUI user={user} sender={sender} paypalEnv={paypal} />
+      <AdminSettingsUI user={user} sender={sender} paypalEnv={paypal} startTab={tab} />
     </>
   );
 }
