@@ -1,7 +1,7 @@
 // @ts-nocheck
 "use client";
 
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -28,7 +28,7 @@ import {
   MessageSquare,
   AlertTriangle,
 } from "lucide-react";
-import { PLAN_CONFIG, getPlanPrice } from "@/lib/plans";
+import { LIVE_SUB_STATUSES, PLAN_CONFIG } from "@/lib/plans";
 import { CREDIT_PACKS } from "@/lib/credit-packs";
 import { CANCELLATION_REASONS, type CancellationReason } from "@/types";
 
@@ -36,7 +36,6 @@ interface PlanUI {
   id: string;
   name: string;
   emoji: string;
-  price: number;
   designs: number;
   desc: string;
   features: string[];
@@ -50,7 +49,7 @@ const PLANS: PlanUI[] = [
     ...PLAN_CONFIG.starter,
     name: PLAN_CONFIG.starter.label,
     desc: "Perfect for small businesses.",
-    savings: "Save 20%",
+    savings: `Save ${PLAN_CONFIG.starter.savings}`,
   },
   {
     id: "business",
@@ -76,112 +75,24 @@ const PLANS: PlanUI[] = [
   },
 ];
 
-/** Subscription statuses that still count as the customer's current plan. */
-const LIVE_SUB_STATUSES = ["active", "pending", "cancellation_requested"];
-
-export function SubscribePlans() {
+export function SubscribePlans({
+  profile,
+  subscription,
+  history: subHistory,
+  invoices,
+  orderCount,
+  prices,
+}: any) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const supabase = createClient();
-  const [profile, setProfile] = useState(null);
-  const [currentSub, setCurrentSub] = useState(null);
-  const [subHistory, setSubHistory] = useState<any[]>([]);
-  const [invoices, setInvoices] = useState([]);
-  const [orderCount, setOrderCount] = useState(0);
+  const [supabase] = useState(createClient);
+  const [currentSub, setCurrentSub] = useState(subscription);
   const [buying, setBuying] = useState(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState<CancellationReason | "">("");
   const [cancelNotes, setCancelNotes] = useState("");
   const [showPlans, setShowPlans] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const preselectedPlan = searchParams.get("plan");
-
-  useEffect(() => {
-    async function load() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        router.push("/login");
-        return;
-      }
-
-      // Load plan price overrides from platform_settings (admin may have customized prices)
-      const { data: settings } = await supabase
-        .from("platform_settings")
-        .select("key, value")
-        .in("key", [
-          "plan_starter_price",
-          "plan_business_price",
-          "plan_pro_price",
-          "plan_pro_max_price",
-        ]);
-      if (settings?.length) {
-        for (const row of settings) {
-          const plan = row.key.replace("plan_", "").replace("_price", "");
-          const val = parseInt(row.value);
-          if (plan && !isNaN(val) && val > 0 && PLAN_CONFIG[plan]) {
-            PLAN_CONFIG[plan].price = val;
-          }
-        }
-      }
-
-      const { data: client } = await supabase
-        .from("clients")
-        .select("id, tier, company_name, credit_balance")
-        .eq("user_id", user.id)
-        .single();
-      setProfile({
-        id: client?.id,
-        email: user.email,
-        company: client?.company_name,
-        tier: client?.tier,
-        credit_balance: client?.credit_balance ?? 0,
-      });
-      if (client?.id) {
-        // Newest live row. maybeSingle() errors (and returned null) when two
-        // rows match, e.g. a plan awaiting cancellation plus a new pending
-        // one, which showed "Choose Your Plan" to a paying subscriber.
-        const { data: subs } = await supabase
-          .from("client_subscriptions")
-          .select("*")
-          .eq("client_id", client.id)
-          .in("status", LIVE_SUB_STATUSES)
-          .order("created_at", { ascending: false })
-          .limit(1);
-        const sub = subs?.[0] ?? null;
-        setCurrentSub(sub);
-        // Subscription history (all past + current)
-        const { data: history } = await supabase
-          .from("client_subscriptions")
-          .select("*")
-          .eq("client_id", client.id)
-          .order("created_at", { ascending: false })
-          .limit(20);
-        setSubHistory(history || []);
-        // Billing history
-        const { data: invs } = await supabase
-          .from("invoices")
-          .select("*")
-          .eq("client_id", client.id)
-          .order("created_at", { ascending: false })
-          .limit(20);
-        setInvoices(invs || []);
-        // Orders this period
-        if (sub) {
-          const { count } = await supabase
-            .from("orders")
-            .select("*", { count: "exact", head: true })
-            .eq("client_id", client.id)
-            .gte("created_at", sub.current_period_start);
-          setOrderCount(count || 0);
-        }
-      }
-      setLoaded(true);
-    }
-    load();
-  }, []);
-
   // Real-time: listen for subscription status changes (admin approve/deny cancel, etc.)
   useEffect(() => {
     if (!profile?.id) return;
@@ -223,16 +134,13 @@ export function SubscribePlans() {
     };
   }, [profile?.id]);
 
-  // Scroll to preselected plan on load
+  // Scroll to the plan picked on the public page
   useEffect(() => {
-    if (preselectedPlan && loaded) {
-      setTimeout(() => {
-        const el = document.getElementById(`plan-card-${preselectedPlan}`);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 300);
-    }
-  }, [preselectedPlan, loaded]);
-
+    if (!preselectedPlan) return;
+    document
+      .getElementById(`plan-card-${preselectedPlan}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [preselectedPlan]);
   async function requestPlan(planId) {
     if (!profile?.id) {
       toast.error("Profile not loaded");
@@ -342,12 +250,7 @@ export function SubscribePlans() {
     }
   }
 
-  if (!loaded)
-    return (
-      <div className="portal-content flex items-center justify-center">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#2563EB] border-t-transparent" />
-      </div>
-    );
+  const planPrice = (plan: string) => (prices[plan] ? `$${prices[plan]}` : "—");
 
   // Labels for display
   const reasonLabels: Record<string, string> = {
@@ -431,8 +334,7 @@ export function SubscribePlans() {
                           {currentSub.plan.toUpperCase()} Plan
                         </h3>
                         <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                          {getPlanPrice(currentSub.plan)}/month · {currentSub.designs_total}{" "}
-                          designs/mo
+                          {planPrice(currentSub.plan)}/month · {currentSub.designs_total} designs/mo
                         </p>
                       </div>
                     </div>
@@ -604,7 +506,7 @@ export function SubscribePlans() {
                                   </span>
                                 </div>
                                 <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                                  {new Date(inv.created_at).toLocaleDateString()}
+                                  {formatDate(inv.created_at)}
                                   {isExtraCredits && creditMatch && (
                                     <span style={{ color: "#F59E0B" }}>
                                       {" "}
@@ -683,7 +585,7 @@ export function SubscribePlans() {
                   {currentSub.plan.toUpperCase()} Plan — Awaiting Approval
                 </h3>
                 <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                  {getPlanPrice(currentSub.plan)}/month · {currentSub.designs_total} designs/mo
+                  {planPrice(currentSub.plan)}/month · {currentSub.designs_total} designs/mo
                 </p>
               </div>
             </div>
@@ -750,7 +652,7 @@ export function SubscribePlans() {
                         className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-[12px] font-bold text-white no-underline transition-all active:scale-[0.98]"
                         style={{ background: "#2563EB" }}
                       >
-                        <CreditCard size={14} /> Pay Now — {getPlanPrice(currentSub.plan)}
+                        <CreditCard size={14} /> Pay Now — {planPrice(currentSub.plan)}
                       </a>
                     </div>
                   )}
@@ -780,7 +682,7 @@ export function SubscribePlans() {
                   Cancellation Requested — Under Review
                 </h3>
                 <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                  {currentSub.plan.toUpperCase()} Plan · {getPlanPrice(currentSub.plan)}/month ·{" "}
+                  {currentSub.plan.toUpperCase()} Plan · {planPrice(currentSub.plan)}/month ·{" "}
                   {currentSub.designs_total} designs/mo
                 </p>
               </div>
@@ -899,7 +801,7 @@ export function SubscribePlans() {
                       className="font-syne text-[30px] font-bold sm:text-[36px]"
                       style={{ color: "var(--txt)" }}
                     >
-                      ${plan.price}
+                      {planPrice(plan.id)}
                     </span>
                     <span className="text-[13px]" style={{ color: "var(--txt3)" }}>
                       /month
@@ -1086,7 +988,8 @@ export function SubscribePlans() {
         )}
 
         {/* Subscription & Activity History */}
-        {(subHistory.length > 0 || invoices.length > 0) && (
+        {(subHistory.length > 0 ||
+          invoices.some((inv: any) => /extra credits/i.test(inv.notes || ""))) && (
           <div
             className="mb-6 rounded-xl border p-4 sm:p-5"
             style={{ background: "var(--surface)", borderColor: "var(--border)" }}
@@ -1117,8 +1020,8 @@ export function SubscribePlans() {
                   color: "var(--txt3)",
                   label: sub.status,
                 };
-                const started = new Date(sub.current_period_start).toLocaleDateString();
-                const ended = new Date(sub.current_period_end).toLocaleDateString();
+                const started = formatDate(sub.current_period_start);
+                const ended = formatDate(sub.current_period_end);
                 const reasonLabels: Record<string, string> = {
                   too_expensive: "Too expensive",
                   not_enough_designs: "Not enough designs",
@@ -1134,7 +1037,7 @@ export function SubscribePlans() {
                 return (
                   <div
                     key={`sub-${sub.id}`}
-                    className="flex items-center justify-between rounded-lg p-2.5"
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg p-2.5"
                     style={{ borderBottom: "1px solid var(--border)" }}
                   >
                     <div className="flex items-center gap-2.5">
@@ -1215,7 +1118,7 @@ export function SubscribePlans() {
                           {formatCurrency(Number(inv.amount))}
                         </span>
                         <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
-                          {new Date(inv.created_at).toLocaleDateString()}
+                          {formatDate(inv.created_at)}
                         </span>
                       </div>
                     </div>

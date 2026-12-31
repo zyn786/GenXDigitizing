@@ -98,6 +98,17 @@ describe("buildFunnelReport", () => {
     expect(report.leadToWon.denominator).toBe(MIN_SAMPLE_FOR_RATE);
   });
 
+  it("counts a lead once, by how it ended", () => {
+    const report = buildFunnelReport([
+      ev("a", "created", 0),
+      ev("a", "stage_change", 1, { from_stage: "lead", to_stage: "lost" }),
+      ev("a", "stage_change", 2, { from_stage: "lost", to_stage: "won" }),
+      ev("older", "email_sent", 1), // from before leads were logged on arrival
+      ev("older", "stage_change", 3, { from_stage: "contacted", to_stage: "lost" }),
+    ]);
+    expect(report.totals).toMatchObject({ leads: 2, contacted: 2, won: 1, lost: 1 });
+  });
+
   it("returns an empty report rather than throwing on no events", () => {
     const report = buildFunnelReport([]);
     expect(report.timeToFirstContact.medianHours).toBeNull();

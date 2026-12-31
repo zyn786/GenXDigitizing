@@ -18,6 +18,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { PLAN_CONFIG } from "@/lib/plans";
+import { loadPlanPrices } from "@/lib/plan-prices";
 import {
   emailSubscriptionExpiring,
   emailSubscriptionRenewed,
@@ -42,6 +43,9 @@ export async function GET(req: NextRequest) {
 
     const supabase = createAdminClient();
     const now = new Date();
+    const prices = await loadPlanPrices(supabase);
+    const planFor = (plan: string) =>
+      PLAN_CONFIG[plan] && { ...PLAN_CONFIG[plan], price: prices[plan] };
     const graceStart = new Date(now.getTime() - GRACE_DAYS * 24 * 3600000);
     const abandonStart = new Date(now.getTime() - ABANDON_DAYS * 24 * 3600000);
 
@@ -67,7 +71,7 @@ export async function GET(req: NextRequest) {
     const adminAlertLines: string[] = [];
 
     for (const sub of renewingSoon ?? []) {
-      const planCfg = PLAN_CONFIG[sub.plan];
+      const planCfg = planFor(sub.plan);
       if (!planCfg) continue;
 
       const clientUser = (sub.clients as any)?.user_id;
@@ -131,7 +135,7 @@ export async function GET(req: NextRequest) {
     if (justEndedError) throw new Error(justEndedError.message);
 
     for (const sub of justEnded ?? []) {
-      const planConfig = PLAN_CONFIG[sub.plan];
+      const planConfig = planFor(sub.plan);
       if (!planConfig) continue;
 
       const maxRollover = Math.floor(sub.designs_total / 2);

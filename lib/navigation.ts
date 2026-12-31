@@ -38,12 +38,6 @@ export const NAV_SECTIONS: Record<UserRole, NavSection[]> = {
       items: [
         { label: "Dashboard", href: "/admin", iconName: "LayoutDashboard" },
         { label: "Orders", href: "/admin/orders", iconName: "FileText", badgeKey: "orders" },
-        {
-          label: "Messages",
-          href: "/admin/messages",
-          iconName: "MessageSquare",
-          badgeKey: "messages",
-        },
         { label: "Email", href: "/admin/email", iconName: "Mail" },
         { label: "Leads", href: "/admin/leads", iconName: "TrendingUp" },
         { label: "Invoices", href: "/admin/invoices", iconName: "Receipt", badgeKey: "invoices" },
@@ -93,12 +87,6 @@ export const NAV_SECTIONS: Record<UserRole, NavSection[]> = {
       items: [
         { label: "Leads", href: "/admin/leads", iconName: "TrendingUp" },
         { label: "Clients", href: "/admin/clients", iconName: "Users" },
-        {
-          label: "Messages",
-          href: "/admin/messages",
-          iconName: "MessageSquare",
-          badgeKey: "messages",
-        },
       ],
     },
     {
@@ -121,12 +109,6 @@ export const NAV_SECTIONS: Record<UserRole, NavSection[]> = {
         { label: "Dashboard", href: "/client", iconName: "LayoutDashboard" },
         { label: "New Order", href: "/client/new-order", iconName: "PlusCircle" },
         { label: "My Orders", href: "/client/my-orders", iconName: "FileText" },
-        {
-          label: "Messages",
-          href: "/client/messages",
-          iconName: "MessageSquare",
-          badgeKey: "messages",
-        },
       ],
     },
     {
@@ -160,7 +142,6 @@ export const NAV_SECTIONS: Record<UserRole, NavSection[]> = {
     {
       title: "Account",
       items: [
-        { label: "Messages", href: "/designer/messages", iconName: "MessageSquare" },
         { label: "Notifications", href: "/designer/notifications", iconName: "Bell" },
         { label: "Settings", href: "/designer/settings", iconName: "Settings" },
       ],
@@ -177,30 +158,30 @@ export const MOBILE_TABS: Record<UserRole, MobileTab[]> = {
     { href: "/admin", label: "Home", iconName: "Home" },
     { href: "/admin/orders", label: "Orders", iconName: "ShoppingCart", badgeKey: "orders" },
     { href: "/admin/leads", label: "Leads", iconName: "TrendingUp" },
-    { href: "/admin/messages", label: "Messages", iconName: "MessageSquare", badgeKey: "messages" },
+    { href: "/admin/email", label: "Email", iconName: "Mail" },
     { label: "Menu", iconName: "Menu" },
   ],
   client: [
     { href: "/client", label: "Home", iconName: "Home" },
     { href: "/client/my-orders", label: "My Orders", iconName: "ClipboardList" },
     { href: "/client/new-order", label: "New Order", iconName: "PlusCircle", highlight: true },
-    { href: "/client/messages", label: "Messages", iconName: "MessageSquare" },
+    { href: "/client/invoices", label: "Invoices", iconName: "Receipt" },
     { label: "Menu", iconName: "Menu" },
   ],
   crm: [
     { href: "/admin/leads", label: "Leads", iconName: "TrendingUp" },
     { href: "/admin/clients", label: "Clients", iconName: "Users" },
-    { href: "/admin/messages", label: "Messages", iconName: "MessageSquare", badgeKey: "messages" },
+    { href: "/admin/reviews", label: "Reviews", iconName: "Star" },
     { label: "Menu", iconName: "Menu" },
   ],
   designer: [
     { href: "/designer/tasks", label: "My Tasks", iconName: "ClipboardList", badgeKey: "orders" },
     { href: "/designer/completed", label: "Completed", iconName: "CheckCircle2" },
     {
-      href: "/designer/messages",
-      label: "Messages",
-      iconName: "MessageSquare",
-      badgeKey: "messages",
+      href: "/designer/notifications",
+      label: "Notifications",
+      iconName: "Bell",
+      badgeKey: "notifications",
     },
     { label: "Menu", iconName: "Menu" },
   ],
@@ -250,13 +231,7 @@ export const PORTAL_HOME: Record<UserRole, string> = {
  * Everything else under /admin (orders, invoices, pricing, settings...) stays
  * admin-only. Enforced in middleware.ts and again in PortalLayout.
  */
-const SALES_PATHS = [
-  "/admin/leads",
-  "/admin/clients",
-  "/admin/messages",
-  "/admin/reviews",
-  "/admin/notifications",
-];
+const SALES_PATHS = ["/admin/leads", "/admin/clients", "/admin/reviews", "/admin/notifications"];
 
 export function salesCanOpen(pathname: string | null | undefined): boolean {
   if (!pathname) return false;

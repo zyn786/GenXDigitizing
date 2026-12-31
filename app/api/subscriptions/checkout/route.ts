@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { alertOwner } from "@/lib/whatsapp/alerts";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { PLAN_CONFIG } from "@/lib/plans";
+import { loadPlanPrices } from "@/lib/plan-prices";
 import { emailSubscriptionRequested } from "@/lib/email/subscription";
 
 export async function POST(req: NextRequest) {
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest) {
     if (!clientId) return NextResponse.json({ error: "Client ID required" }, { status: 400 });
 
     const admin = createAdminClient();
-    const config = PLAN_CONFIG[plan];
+    const config = { ...PLAN_CONFIG[plan], price: (await loadPlanPrices(admin))[plan] };
 
     // Verify client belongs to this user
     const { data: client } = await admin

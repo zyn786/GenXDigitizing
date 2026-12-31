@@ -75,7 +75,7 @@ function StatusTimeline({ status }: any) {
   );
 }
 
-export function MyOrdersClient({ orders, userId }: any) {
+export function MyOrdersClient({ orders, userId, newMessages = [] }: any) {
   const router = useRouter();
   const supabase = createClient();
   const [, startTx] = useTransition();
@@ -260,6 +260,7 @@ export function MyOrdersClient({ orders, userId }: any) {
                     {(o.turnaround === "rush" || o.turnaround === "urgent") && (
                       <Tag tone="amber">{t.label}</Tag>
                     )}
+                    {newMessages.includes(o.id) && <Tag tone="red">New message</Tag>}
                   </p>
                   <p className="mt-1 text-[13px] text-[var(--txt2)]">
                     {[

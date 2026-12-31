@@ -6,6 +6,7 @@ import { alertOwner } from "@/lib/whatsapp/alerts";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { emailRevisionRequested } from "@/lib/email";
+import { CUSTOMER_CHANGE } from "@/lib/order-messages";
 
 const REVISION_ALLOWED_STATUSES = ["delivered", "approved"];
 
@@ -106,7 +107,12 @@ export async function POST(req: NextRequest) {
     // 6. Update order status to revision
     await admin
       .from("orders")
-      .update({ status: "revision", updated_at: new Date().toISOString() })
+      .update({
+        status: "revision",
+        // What the admin reads on the order, and the designer on the task.
+        admin_notes: `${CUSTOMER_CHANGE}${revisionNotes}`,
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", orderId);
 
     // 7. Build display info
@@ -117,7 +123,7 @@ export async function POST(req: NextRequest) {
       "Client";
     const designerUser = orderData.designers?.users;
 
-    // 8. Messages to all active admins
+    // 8. Keep the request with the order, where the customer can read it back
     const { data: allAdmins } = await admin
       .from("users")
       .select("id")

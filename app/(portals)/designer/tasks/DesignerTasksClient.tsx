@@ -26,6 +26,7 @@ import {
   sizeText,
   TURNAROUND_OPTIONS,
 } from "@/lib/utils";
+import { CUSTOMER_CHANGE } from "@/lib/order-messages";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
 import { uploadOutputFiles } from "@/lib/upload-output-client";
 
@@ -444,13 +445,13 @@ export function DesignerTasksClient({
                     o.status === "in_progress" ||
                     o.status === "revision") && (
                     <div className="px-4 pb-4 sm:px-5">
-                      {o.status === "revision" && (
+                      {(o.status === "revision" || o.admin_notes?.startsWith(CUSTOMER_CHANGE)) && (
                         <p
-                          className="mb-3 rounded-lg p-3 text-[13px] leading-relaxed"
+                          className="mb-3 whitespace-pre-line break-words rounded-lg p-3 text-[13px] leading-relaxed"
                           style={{ background: "#FEF2F2", color: "#B91C1C" }}
                         >
                           <strong>Changes needed.</strong>{" "}
-                          {o.admin_notes || "Open Messages if you are not sure what to fix."}
+                          {o.admin_notes || "Ask the office what to fix."}
                         </p>
                       )}
                       <button

@@ -65,15 +65,6 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
       action_url: "/designer/tasks",
     });
 
-    // Send message to designer
-    await admin.from("messages").insert({
-      from_user: user.id,
-      to_user: designerUser.id,
-      order_id: orderId,
-      body: `Revision assigned for order ${orderData.order_number}\n\nClient: ${clientName}\n\nPlease review the revision notes and update the files.`,
-      is_read: false,
-    });
-
     // Back into production. The original sla_deadline predates delivery, so it is
     // stale by now — reset it from the turnaround the customer actually paid for,
     // otherwise the order surfaces as instantly overdue the moment it re-enters

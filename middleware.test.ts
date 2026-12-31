@@ -32,7 +32,7 @@ beforeEach(() => {
 describe("portal access", () => {
   it("opens only the sales pages of the admin panel to sales staff", async () => {
     profile = { role: "crm", is_active: true };
-    for (const p of ["leads", "clients", "messages", "reviews", "notifications"])
+    for (const p of ["leads", "clients", "reviews", "notifications"])
       expect(await visit(`/admin/${p}`)).toBe("open");
     for (const p of ["", "/orders", "/orders/1", "/settings", "/invoices", "/pricing", "/leadsx"])
       expect(await visit(`/admin${p}`)).toBe("/admin/leads");

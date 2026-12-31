@@ -642,15 +642,6 @@ textarea,
       transform: scale(0.4);
     }
   }
-  /* Chat "typing…" dots */
-  .typing-dot {
-    animation: gx-typing 0.6s ease-in-out infinite;
-  }
-  @keyframes gx-typing {
-    50% {
-      transform: translateY(-4px);
-    }
-  }
   [data-anim="toast-in"] {
     animation: gx-toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }

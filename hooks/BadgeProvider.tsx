@@ -8,16 +8,11 @@ import { useNotificationContext } from "./NotificationProvider";
 interface BadgeState {
   orders: number;
   invoices: number;
-  messages: number;
   notifications: number;
   total: number;
 }
 
-interface BadgeContextType extends BadgeState {
-  markMessagesRead: () => void;
-}
-
-const Ctx = createContext<BadgeContextType | null>(null);
+const Ctx = createContext<BadgeState | null>(null);
 
 export function useBadges() {
   const c = useContext(Ctx);
@@ -37,7 +32,6 @@ export function BadgeProvider({
   const [badges, setBadges] = useState<BadgeState>({
     orders: 0,
     invoices: 0,
-    messages: 0,
     notifications: 0,
     total: 0,
   });
@@ -51,28 +45,21 @@ export function BadgeProvider({
 
   const fetchCounts = useCallback(async () => {
     if (!userId) return;
-    const [{ count: pendingOrders }, { count: unreadMsgs }, { count: pendingInvoices }] =
-      await Promise.all([
-        supabase.current
-          .from("orders")
-          .select("*", { count: "exact", head: true })
-          .eq("status", "submitted"),
-        supabase.current
-          .from("messages")
-          .select("*", { count: "exact", head: true })
-          .eq("is_read", false)
-          .neq("from_user", userId),
-        supabase.current
-          .from("invoices")
-          .select("*", { count: "exact", head: true })
-          .eq("status", "pending"),
-      ]);
+    const [{ count: pendingOrders }, { count: pendingInvoices }] = await Promise.all([
+      supabase.current
+        .from("orders")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "submitted"),
+      supabase.current
+        .from("invoices")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "pending"),
+    ]);
     setBadges((p) => ({
       orders: pendingOrders ?? 0,
       invoices: pendingInvoices ?? 0,
-      messages: unreadMsgs ?? 0,
       notifications: p.notifications,
-      total: (pendingOrders ?? 0) + (pendingInvoices ?? 0) + (unreadMsgs ?? 0) + p.notifications,
+      total: (pendingOrders ?? 0) + (pendingInvoices ?? 0) + p.notifications,
     }));
   }, [userId]);
 
@@ -90,11 +77,6 @@ export function BadgeProvider({
     channel
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, refetch)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, refetch)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `to_user=eq.${userId}` },
-        refetch
-      )
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "invoices" }, refetch)
       .subscribe((status: string) => {
         if (status === "CLOSED" || status === "CHANNEL_ERROR") {
@@ -131,9 +113,5 @@ export function BadgeProvider({
     };
   }, [userId, fetchCounts]);
 
-  const markMessagesRead = useCallback(() => {
-    setBadges((p) => ({ ...p, messages: 0 }));
-  }, []);
-
-  return <Ctx.Provider value={{ ...badges, markMessagesRead }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={badges}>{children}</Ctx.Provider>;
 }

@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { getClientOrders } from "@/lib/supabase/client-queries";
+import { ordersWithNewMessages } from "@/lib/supabase/order-messages";
 import { Topbar } from "@/components/portals/Topbar";
 import { MyOrdersClient } from "./MyOrdersClient";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
@@ -14,7 +15,10 @@ export default async function MyOrdersPage() {
     redirect("/client");
   }
 
-  const orders = await getClientOrders(user.client_id);
+  const [orders, newMessages] = await Promise.all([
+    getClientOrders(user.client_id),
+    ordersWithNewMessages(user.id),
+  ]);
   const orderIds = orders.map((o) => o.id);
 
   return (
@@ -24,7 +28,7 @@ export default async function MyOrdersPage() {
         subtitle={`${orders.length} orders total · Reviews earn free priority`}
         user={user}
       />
-      <MyOrdersClient orders={orders} userId={user.id} />
+      <MyOrdersClient orders={orders} userId={user.id} newMessages={newMessages} />
       {orderIds.length > 0 && (
         <RealtimeRefresher
           configs={[
@@ -38,6 +42,7 @@ export default async function MyOrdersPage() {
               filter: `order_id=in.(${orderIds.join(",")})`,
               events: ["UPDATE"],
             },
+            { table: "messages", filter: `to_user=eq.${user.id}`, events: ["INSERT"] },
           ]}
         />
       )}

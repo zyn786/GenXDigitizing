@@ -99,14 +99,12 @@ async function handleRequest(request: NextRequest) {
   const isApiRoute = pathname.startsWith("/api/");
   const isAdminApiRoute = pathname.startsWith("/api/admin/");
   const isCrmApiRoute = pathname.startsWith("/api/crm/");
-  // Auth/chat endpoints that need at minimum authentication
+  // Endpoints that need at minimum authentication
   const isProtectedApi =
     pathname.startsWith("/api/auth/auto-confirm") ||
     pathname.startsWith("/api/auth/send-welcome") ||
     pathname.startsWith("/api/chat/upload") ||
-    pathname.startsWith("/api/review-notify") ||
-    pathname.startsWith("/api/message-notify") ||
-    pathname.startsWith("/api/chat/notify");
+    pathname.startsWith("/api/review-notify");
 
   // ── Auth check only for portal + auth routes ───────────────
   const isPortalRoute = PORTAL_PREFIXES.some((p) => pathname.startsWith(p));

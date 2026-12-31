@@ -97,10 +97,14 @@ const nextConfig = {
     return [
       { source: "/crm/contacts", destination: "/admin/clients", permanent: false },
       {
-        source: "/crm/:page(messages|reviews|notifications)",
+        source: "/crm/:page(reviews|notifications)",
         destination: "/admin/:page",
         permanent: false,
       },
+      // Messages now live on each order. Old notifications still link to the chat.
+      { source: "/admin/messages", destination: "/admin/orders", permanent: false },
+      { source: "/client/messages", destination: "/client/my-orders", permanent: false },
+      { source: "/designer/messages", destination: "/designer/tasks", permanent: false },
       { source: "/crm/:path*", destination: "/admin/leads", permanent: false },
     ];
   },

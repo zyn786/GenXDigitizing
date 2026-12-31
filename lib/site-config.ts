@@ -102,3 +102,8 @@ export const SITE_INFO = {
 export function fmt(n: number): string {
   return n.toLocaleString("en-US");
 }
+
+/** Opens a WhatsApp chat with us, with the first message already written. */
+export function whatsappLink(text: string): string {
+  return `https://wa.me/${SITE_INFO.whatsapp}?text=${encodeURIComponent(text)}`;
+}

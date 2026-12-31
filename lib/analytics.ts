@@ -122,7 +122,8 @@ export function buildFunnelReport(events: EventRow[]): FunnelReport {
 
   for (const list of grouped.values()) {
     const created = list.find((e) => e.type === "created");
-    if (created) leads++;
+    // Older leads have no `created` row. They are leads all the same.
+    leads++;
 
     const firstContact = list.find(
       (e) => CONTACT_EVENT.has(e.type) || (e.type === "stage_change" && e.from_stage === "lead")
@@ -137,14 +138,15 @@ export function buildFunnelReport(events: EventRow[]): FunnelReport {
     if (quote) quotesSent++;
 
     const win = list.find((e) => e.type === "stage_change" && e.to_stage === "won");
-    if (win) won++;
+    // A lead marked lost and later won is won, not both.
+    const now = list.findLast((e) => e.type === "stage_change")?.to_stage;
+    if (now === "won") won++;
+    if (now === "lost") lost++;
 
     if (quote && win) {
       const h = hoursBetween(quote.created_at, win.created_at);
       if (h !== null) quoteToWonHours.push(h);
     }
-
-    if (list.some((e) => e.type === "stage_change" && e.to_stage === "lost")) lost++;
   }
 
   // Note on follow-up effectiveness: the engine records its sends as `note`

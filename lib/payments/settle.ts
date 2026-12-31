@@ -33,6 +33,17 @@ export function planFromNotes(notes: string | null | undefined): string | null {
   return plan && PLAN_CONFIG[plan] ? plan : null;
 }
 
+/**
+ * The price a plan was sold at, which checkout wrote on the invoice's first
+ * line. A price changed since then must not cost the customer their plan.
+ */
+export function planPriceFromNotes(notes: string | null | undefined): number | null {
+  const plan = planFromNotes(notes);
+  if (!plan) return null;
+  const quoted = /\$(\d+(?:\.\d+)?)\/month/.exec((notes ?? "").split("\n")[0])?.[1];
+  return Number(quoted) || PLAN_CONFIG[plan].price;
+}
+
 export function creditsFromNotes(notes: string | null | undefined, amount: number): number | null {
   const count = /^Extra credits:\s*(\d+)\s*design credits/i.exec(notes ?? "")?.[1];
   const pack = count ? findCreditPack(count) : null;
@@ -144,6 +155,7 @@ export async function settleInvoice(
   const label = order?.order_number ?? before.invoice_number;
   const credits = creditsFromNotes(before.notes, amount);
   const plan = planFromNotes(before.notes);
+  const planPaid = plan !== null && amount >= planPriceFromNotes(before.notes);
   let planActive = false;
 
   await step("update the customer balance", async () => {
@@ -156,14 +168,14 @@ export async function settleInvoice(
   const first = before.notes ?? "";
   if (
     (/^Extra credits:/i.test(first) && !credits) ||
-    (/^Subscription:/i.test(first) && !(plan && amount >= PLAN_CONFIG[plan].price))
+    (/^Subscription:/i.test(first) && !planPaid)
   ) {
     await step("grant what was bought", async () => {
       throw new Error("the invoice does not match a current plan or credit pack");
     });
   }
 
-  if (plan && amount >= PLAN_CONFIG[plan].price) {
+  if (planPaid) {
     await step("activate the plan", async () => {
       const { data, error } = await db
         .from("client_subscriptions")
