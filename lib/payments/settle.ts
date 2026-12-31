@@ -12,6 +12,7 @@
 import { findCreditPack } from "@/lib/credit-packs";
 import { PLAN_CONFIG } from "@/lib/plans";
 import { endOtherPlans } from "@/lib/subscriptions";
+import { dropRenewalBills, renewalPlan, startNextMonth } from "@/lib/plan-renewal";
 import { emailPaymentConfirmed } from "@/lib/email";
 import { sendFilesReady } from "@/lib/email/files-ready";
 import { notifyRole, notifyUser } from "@/lib/notify-helpers";
@@ -28,7 +29,7 @@ const SELECT = `
   clients ( id, ltv, credit_balance, users ( id, full_name, email ) )
 `;
 
-/** "Subscription: starter plan (...)" from checkout. Renewals are already active. */
+/** "Subscription: starter plan (...)" from checkout. Renewals are read by renewalPlan. */
 export function planFromNotes(notes: string | null | undefined): string | null {
   const plan = /^Subscription:\s*(\w+) plan/i.exec(notes ?? "")?.[1]?.toLowerCase();
   return plan && PLAN_CONFIG[plan] ? plan : null;
@@ -39,8 +40,8 @@ export function planFromNotes(notes: string | null | undefined): string | null {
  * line. A price changed since then must not cost the customer their plan.
  */
 export function planPriceFromNotes(notes: string | null | undefined): number | null {
-  const plan = planFromNotes(notes);
-  if (!plan) return null;
+  const plan = planFromNotes(notes) ?? renewalPlan(notes);
+  if (!plan || !PLAN_CONFIG[plan]) return null;
   const quoted = /\$(\d+(?:\.\d+)?)\/month/.exec((notes ?? "").split("\n")[0])?.[1];
   return Number(quoted) || PLAN_CONFIG[plan].price;
 }
@@ -157,7 +158,11 @@ export async function settleInvoice(
   const credits = creditsFromNotes(before.notes, amount);
   const plan = planFromNotes(before.notes);
   const planPaid = plan !== null && amount >= planPriceFromNotes(before.notes);
+  const renewal = renewalPlan(before.notes);
+  const renewalPrice = renewal && planPriceFromNotes(before.notes);
+  const renewalPaid = Boolean(renewalPrice) && amount >= renewalPrice;
   let planActive = false;
+  let renewed = false;
   let startedId: string | null = null;
 
   await step("update the customer balance", async () => {
@@ -170,7 +175,8 @@ export async function settleInvoice(
   const first = before.notes ?? "";
   if (
     (/^Extra credits:/i.test(first) && !credits) ||
-    (/^Subscription:/i.test(first) && !planPaid)
+    (/^Subscription:/i.test(first) && !planPaid) ||
+    (renewal && !renewalPaid)
   ) {
     await step("grant what was bought", async () => {
       throw new Error("the invoice does not match a current plan or credit pack");
@@ -198,8 +204,18 @@ export async function settleInvoice(
     });
     // Only once the new plan runs, so the customer is never left without one.
     if (startedId) {
-      await step("end the previous plan", () => endOtherPlans(db, before.client_id, startedId));
+      await step("end the previous plan", async () => {
+        await endOtherPlans(db, before.client_id, startedId);
+        await dropRenewalBills(db, before.client_id);
+      });
     }
+  }
+
+  if (renewalPaid) {
+    await step("start the next month of the plan", async () => {
+      await startNextMonth(db, before.client_id, renewal);
+      renewed = true;
+    });
   }
 
   const delivered = order?.status === "delivered";
@@ -207,9 +223,11 @@ export async function settleInvoice(
     ? `We received your payment. ${credits} design credits are in your account.`
     : planActive
       ? `We received your payment. Your ${PLAN_CONFIG[plan].label} plan is active.`
-      : delivered
-        ? `Your payment for ${label} has been received. Your digitized files are ready to download.`
-        : `Your payment for ${label} has been received. We will tell you when your files are ready.`;
+      : renewed
+        ? `We received your payment. The next month of your ${PLAN_CONFIG[renewal].label} plan is ready.`
+        : delivered
+          ? `Your payment for ${label} has been received. Your digitized files are ready to download.`
+          : `Your payment for ${label} has been received. We will tell you when your files are ready.`;
   const adminBody = delivered
     ? `$${amount.toFixed(2)} by ${PAYMENT_METHODS[input.method]}. The client can now download the output files.`
     : `$${amount.toFixed(2)} by ${PAYMENT_METHODS[input.method]}.`;
@@ -252,7 +270,9 @@ export async function settleInvoice(
           ? `${credits} design credits`
           : plan
             ? `${PLAN_CONFIG[plan].label} plan`
-            : "Your plan",
+            : PLAN_CONFIG[renewal]
+              ? `${PLAN_CONFIG[renewal].label} plan, next month`
+              : "Your plan",
         invoiceNumber: before.invoice_number,
         amount,
         currency: before.currency ?? "USD",

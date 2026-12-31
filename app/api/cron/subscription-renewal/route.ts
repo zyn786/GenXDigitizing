@@ -3,299 +3,170 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Subscription Renewal Cron — runs daily via Vercel Cron.
+ * Plan renewal, once a day (.github/workflows/schedule.yml). Pay first:
  *
- * Lifecycle:
- *   Day -3:     Pre-renewal alert → client reminder + admin summary
- *   Day 0:      Period ends → auto-renew with rollover + new invoice
- *   Day 1-7:    Grace period → reminder notifications
- *   Day 7:      Grace expired → pause subscription
- *   Day 30:     Abandoned → cancel/expire
+ *   3 days before the month ends: invoice for the next month
+ *   4 to 6 days after it was due:  a reminder a day
+ *   7 days after it was due:       plan paused
+ *   30 days after it was due:      plan ended
  *
- * Secure with CRON_SECRET env var.
+ * The new designs are added when the invoice is paid (lib/payments/settle.ts).
+ * Safe to run twice: each step first looks at what is already there.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { PLAN_CONFIG } from "@/lib/plans";
 import { loadPlanPrices } from "@/lib/plan-prices";
+import { emailPlanPaused, emailPlanRenewing, emailPlanUnpaid } from "@/lib/email/subscription";
 import {
-  emailSubscriptionExpiring,
-  emailSubscriptionRenewed,
-  emailSubscriptionRenewing,
-} from "@/lib/email/subscription";
+  billDue,
+  billsFrom,
+  daysToPause,
+  dropRenewalBills,
+  renewalPlan,
+  renewalStep,
+} from "@/lib/plan-renewal";
 import { notifyUser, notifyRole } from "@/lib/notify-helpers";
 import { createCronMonitor } from "@/lib/cron-monitor";
 import { isAuthorizedCron } from "@/lib/cron-auth";
-
-const GRACE_DAYS = 7;
-const ABANDON_DAYS = 30;
-const PRE_RENEWAL_DAYS = 3; // Alert 3 days before period ends
+import { formatDate } from "@/lib/utils";
 
 export async function GET(req: NextRequest) {
+  if (!isAuthorizedCron(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   const monitor = createCronMonitor("subscription-renewal");
   try {
-    // Vercel Cron sends `Authorization: Bearer $CRON_SECRET`; this used to read
-    // only x-cron-secret and fail open when the secret was unset. See lib/cron-auth.
-    if (!isAuthorizedCron(req)) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const supabase = createAdminClient();
-    const now = new Date();
-    const prices = await loadPlanPrices(supabase);
-    const planFor = (plan: string) =>
-      PLAN_CONFIG[plan] && { ...PLAN_CONFIG[plan], price: prices[plan] };
-    const graceStart = new Date(now.getTime() - GRACE_DAYS * 24 * 3600000);
-    const abandonStart = new Date(now.getTime() - ABANDON_DAYS * 24 * 3600000);
-
-    // Pre-renewal tracking
-    const preRenewalAlert: string[] = [];
-    const renewed: string[] = [];
-    const reminded: string[] = [];
-    const paused: string[] = [];
-    const expired: string[] = [];
-
-    // ── Phase 0: Pre-renewal alerts (3 days before period ends) ──
-    const preRenewalStart = new Date(now.getTime() + PRE_RENEWAL_DAYS * 24 * 3600000);
-    const preRenewalEnd = new Date(now.getTime() + (PRE_RENEWAL_DAYS + 1) * 24 * 3600000);
-
-    const { data: renewingSoon, error: renewingSoonError } = await supabase
+    const db = createAdminClient();
+    const now = Date.now();
+    const prices = await loadPlanPrices(db);
+    const { data: subs, error } = await db
       .from("client_subscriptions")
       .select("*, clients:client_id(user_id, company_name, users(email))")
-      .eq("status", "active")
-      .gte("current_period_end", preRenewalStart.toISOString())
-      .lt("current_period_end", preRenewalEnd.toISOString());
-    if (renewingSoonError) throw new Error(renewingSoonError.message);
+      .in("status", ["active", "paused"])
+      .not("current_period_end", "is", null)
+      .order("current_period_end", { ascending: true });
+    if (error) throw new Error(error.message);
 
-    const adminAlertLines: string[] = [];
+    const done = { bill: 0, remind: 0, pause: 0, end: 0 };
+    const billed: string[] = [];
+    const failed: string[] = [];
 
-    for (const sub of renewingSoon ?? []) {
-      const planCfg = planFor(sub.plan);
-      if (!planCfg) continue;
-
-      const clientUser = (sub.clients as any)?.user_id;
-      const clientEmail = (sub.clients as any)?.users?.email;
-      const company = (sub.clients as any)?.company_name || "Unknown";
-      const remaining =
-        (sub.designs_total || 0) - (sub.designs_used || 0) + (sub.designs_rolled_over || 0);
-
-      // Notify client
-      if (clientUser) {
-        await notifyUser(clientUser, {
-          type: "system",
-          title: `📅 Subscription renews in ${PRE_RENEWAL_DAYS} days — ${sub.plan.toUpperCase()}`,
-          body: `Your ${planCfg.label} plan (${planCfg.designs} designs/mo) renews at $${planCfg.price} on ${new Date(sub.current_period_end).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. ${remaining} designs remaining — use them before they reset!`,
-          action_url: "/client/subscribe",
-        }).catch((e) => console.error("[cron] Pre-renewal notify error:", e));
+    // One at a time, and one plan that fails must not stop the others.
+    for (const sub of subs ?? []) {
+      try {
+        const step = await renew(sub);
+        if (step) done[step]++;
+      } catch (e) {
+        console.error("[renewal]", sub.id, e);
+        failed.push(sub.id);
       }
-
-      // Email client
-      if (clientEmail) {
-        await emailSubscriptionRenewing(
-          clientEmail,
-          planCfg.label,
-          planCfg.price,
-          PRE_RENEWAL_DAYS,
-          remaining
-        );
-      }
-
-      // Build admin summary line
-      const endDate = new Date(sub.current_period_end).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-      adminAlertLines.push(
-        `• ${company} — ${planCfg.label} ($${planCfg.price}/mo) → renews ${endDate}, ${remaining} designs left`
-      );
-
-      preRenewalAlert.push(sub.id);
     }
 
-    // Batched admin alert
-    if (adminAlertLines.length > 0) {
-      const count = adminAlertLines.length;
-      const summary = `${count} subscription${count > 1 ? "s" : ""} renewing in ${PRE_RENEWAL_DAYS} days:\n${adminAlertLines.join("\n")}`;
+    async function renew(sub) {
+      const plan = PLAN_CONFIG[sub.plan];
+      if (!plan) return null;
+      const { data: bills, error: billErr } = await db
+        .from("invoices")
+        .select("id, status, due_at, notes, created_at, amount")
+        .eq("client_id", sub.client_id)
+        .gte("created_at", new Date(billsFrom(sub)).toISOString())
+        .ilike("notes", "Subscription renewal:%")
+        .order("created_at", { ascending: false });
+      if (billErr) throw new Error(billErr.message);
+      const bill = bills.find((b) => renewalPlan(b.notes) === sub.plan) ?? null;
+      const step = renewalStep(sub, bill, now);
+      if (!step) return null;
+
+      const email = sub.clients?.users?.email;
+      const left = Math.max(
+        0,
+        sub.designs_total - (sub.designs_used || 0) + (sub.designs_rolled_over || 0)
+      );
+      const setStatus = async (status) => {
+        const { error: updErr } = await db
+          .from("client_subscriptions")
+          .update({ status, updated_at: new Date(now).toISOString() })
+          .eq("id", sub.id)
+          .eq("status", sub.status)
+          // Paid a moment ago: the month has moved on, so leave it running.
+          .eq("current_period_end", sub.current_period_end);
+        if (updErr) throw new Error(updErr.message);
+      };
+      // A message that fails must not repeat or undo the step itself.
+      const tell = async (title, body, mail, action_url = "/client/invoices") => {
+        const results = await Promise.allSettled([
+          sub.clients?.user_id &&
+            notifyUser(sub.clients.user_id, { type: "system", title, body, action_url }),
+          email && mail?.(),
+        ]);
+        for (const r of results) {
+          if (r.status === "rejected") console.error("[renewal] message", sub.id, r.reason);
+        }
+      };
+
+      if (step === "bill") {
+        const price = prices[sub.plan];
+        const due = billDue(sub, now);
+        const { error: insErr } = await db.from("invoices").insert({
+          client_id: sub.client_id,
+          amount: price,
+          currency: "USD",
+          status: "pending",
+          due_at: new Date(due).toISOString(),
+          notes: `Subscription renewal: ${sub.plan} plan (${plan.designs} designs/mo) — $${price}/month`,
+        });
+        if (insErr) throw new Error(insErr.message);
+        const day = formatDate(new Date(due).toISOString());
+        billed.push(
+          `${sub.clients?.company_name || email || "Customer"}: ${plan.label}, $${price}`
+        );
+        await tell(
+          `Your next month: ${plan.label} plan`,
+          `Pay $${price} by ${day} to get your next ${plan.designs} designs.`,
+          () => emailPlanRenewing(email, plan.label, price, plan.designs, day, left)
+        );
+      }
+      if (step === "remind") {
+        const days = daysToPause(bill, now);
+        const when = `${days} ${days === 1 ? "day" : "days"}`;
+        await tell(
+          `Your ${plan.label} plan pauses in ${when}`,
+          "The invoice for your next month is not paid yet.",
+          () => emailPlanUnpaid(email, plan.label, Number(bill.amount), when)
+        );
+      }
+      if (step === "pause") {
+        await setStatus("paused");
+        await tell(
+          `Your ${plan.label} plan is paused`,
+          "The invoice for your next month is not paid. Pay it to start the plan again.",
+          () => emailPlanPaused(email, plan.label, Number(bill.amount))
+        );
+      }
+      if (step === "end") {
+        await setStatus("expired");
+        await dropRenewalBills(db, sub.client_id);
+        await tell(
+          `Your ${plan.label} plan has ended`,
+          "It was paused for a while. You can start a plan again at any time.",
+          null,
+          "/client/subscribe"
+        );
+      }
+      return step;
+    }
+
+    if (billed.length) {
       await notifyRole("admin", {
         type: "system",
-        title: `📅 ${count} subscription${count > 1 ? "s" : ""} renewing in ${PRE_RENEWAL_DAYS} days`,
-        body: summary,
+        title: `${billed.length} plan ${billed.length === 1 ? "renewal" : "renewals"} invoiced`,
+        body: billed.join("\n"),
         action_url: "/admin/subscriptions",
-      }).catch((e) => console.error("[cron] Admin pre-renewal alert error:", e));
+      }).catch((e) => console.error("[renewal] admin notice:", e));
     }
-
-    // ── Phase 1: Auto-renew subscriptions that just ended ──────
-    const { data: justEnded, error: justEndedError } = await supabase
-      .from("client_subscriptions")
-      .select("*, clients:client_id(user_id, users(email))")
-      .eq("status", "active")
-      .lte("current_period_end", now.toISOString())
-      .gte("current_period_end", graceStart.toISOString());
-    if (justEndedError) throw new Error(justEndedError.message);
-
-    for (const sub of justEnded ?? []) {
-      const planConfig = planFor(sub.plan);
-      if (!planConfig) continue;
-
-      const maxRollover = Math.floor(sub.designs_total / 2);
-      const totalAvailable = sub.designs_total + (sub.designs_rolled_over || 0);
-      const unused = totalAvailable - (sub.designs_used || 0);
-      const rolledOver = Math.max(0, Math.min(unused, maxRollover));
-
-      const newStart = new Date(
-        Math.max(new Date(sub.current_period_end).getTime(), now.getTime())
-      );
-      const newEnd = new Date(newStart.getTime() + 30 * 24 * 3600000);
-
-      await supabase
-        .from("client_subscriptions")
-        .update({
-          designs_used: 0,
-          designs_rolled_over: rolledOver,
-          current_period_start: newStart.toISOString(),
-          current_period_end: newEnd.toISOString(),
-          updated_at: now.toISOString(),
-        })
-        .eq("id", sub.id);
-
-      // New invoice
-      const invoiceAmount = planConfig.price;
-      await supabase.from("invoices").insert({
-        client_id: sub.client_id,
-        amount: invoiceAmount,
-        currency: "USD",
-        status: "pending",
-        due_at: new Date(now.getTime() + 7 * 24 * 3600000).toISOString(),
-        notes: `Subscription renewal: ${sub.plan} plan (${planConfig.designs} designs/mo) — $${invoiceAmount}/month${rolledOver > 0 ? `. ${rolledOver} designs rolled over.` : ""}`,
-      });
-
-      // Notify client
-      const clientUser = (sub.clients as any)?.user_id;
-      const clientEmail = (sub.clients as any)?.users?.email;
-      if (clientUser) {
-        const rolloverNote = rolledOver > 0 ? ` ${rolledOver} unused designs carried over.` : "";
-        await notifyUser(clientUser, {
-          type: "system",
-          title: `Subscription renewed — ${sub.plan.toUpperCase()}`,
-          body: `Your plan renewed. ${planConfig.designs} designs available.${rolloverNote} Invoice: $${invoiceAmount}.`,
-          action_url: "/client/subscribe",
-        }).catch((e) => console.error("[cron] Renewal notify error:", e));
-      }
-      // Send renewal email
-      if (clientEmail) {
-        await emailSubscriptionRenewed(
-          clientEmail,
-          planConfig.label,
-          planConfig.price,
-          planConfig.designs
-        );
-      }
-
-      renewed.push(sub.id);
-    }
-
-    // ── Phase 2: Grace period reminders (3 days before suspension) ──
-    const threeDaysBeforeSuspend = new Date(now.getTime() - 4 * 24 * 3600000); // ended 4+ days ago
-    const { data: inGrace, error: inGraceError } = await supabase
-      .from("client_subscriptions")
-      .select("*, clients:client_id(user_id, users(email))")
-      .eq("status", "active")
-      .lte("current_period_end", threeDaysBeforeSuspend.toISOString())
-      .gte("current_period_end", graceStart.toISOString());
-    if (inGraceError) throw new Error(inGraceError.message);
-
-    for (const sub of inGrace ?? []) {
-      const clientUser = (sub.clients as any)?.user_id;
-      const daysLeft = Math.max(
-        1,
-        Math.ceil(
-          (new Date(sub.current_period_end).getTime() + GRACE_DAYS * 24 * 3600000 - now.getTime()) /
-            (24 * 3600000)
-        )
-      );
-
-      if (clientUser) {
-        await notifyUser(clientUser, {
-          type: "system",
-          title: `Subscription expiring — ${daysLeft} day${daysLeft > 1 ? "s" : ""} left`,
-          body: `Your ${sub.plan.toUpperCase()} plan's grace period ends in ${daysLeft} day${daysLeft > 1 ? "s" : ""}. Renew now to keep your credits.`,
-          action_url: "/client/subscribe",
-        }).catch((e) => console.error("[cron] Grace notify error:", e));
-        reminded.push(sub.id);
-      }
-
-      // Email reminder
-      const userEmail = (sub.clients as any)?.users?.email;
-      if (userEmail) {
-        const remaining = sub.designs_total - sub.designs_used + (sub.designs_rolled_over || 0);
-        await emailSubscriptionExpiring(
-          userEmail,
-          sub.plan.toUpperCase(),
-          daysLeft,
-          remaining
-        ).catch(() => {});
-      }
-    }
-
-    // ── Phase 3: Suspend after grace period expires ──
-    const { data: graceExpired, error: graceExpiredError } = await supabase
-      .from("client_subscriptions")
-      .select("*, clients:client_id(user_id, users(email))")
-      .eq("status", "active")
-      .lte("current_period_end", graceStart.toISOString())
-      .gte("current_period_end", abandonStart.toISOString());
-    if (graceExpiredError) throw new Error(graceExpiredError.message);
-
-    for (const sub of graceExpired ?? []) {
-      await supabase
-        .from("client_subscriptions")
-        .update({
-          status: "paused",
-          updated_at: now.toISOString(),
-        })
-        .eq("id", sub.id);
-
-      const clientUser = (sub.clients as any)?.user_id;
-      if (clientUser) {
-        await notifyUser(clientUser, {
-          type: "system",
-          title: "Subscription paused — grace period expired",
-          body: `Your ${sub.plan.toUpperCase()} plan has been paused. Reactivate within ${ABANDON_DAYS - GRACE_DAYS} days to keep your rolled-over credits.`,
-          action_url: "/client/subscribe",
-        }).catch((e) => console.error("[cron] Pause notify error:", e));
-      }
-      paused.push(sub.id);
-    }
-
-    // ── Phase 4: Cancel abandoned subscriptions ──
-    const { data: abandoned, error: abandonedError } = await supabase
-      .from("client_subscriptions")
-      .select("*")
-      .in("status", ["paused", "active"])
-      .lte("current_period_end", abandonStart.toISOString());
-    if (abandonedError) throw new Error(abandonedError.message);
-
-    for (const sub of abandoned ?? []) {
-      await supabase
-        .from("client_subscriptions")
-        .update({
-          status: "expired",
-          designs_rolled_over: 0,
-          updated_at: now.toISOString(),
-        })
-        .eq("id", sub.id);
-
-      expired.push(sub.id);
-    }
-
-    return monitor.success({
-      preRenewalAlerts: preRenewalAlert.length,
-      renewed: renewed.length,
-      reminded: reminded.length,
-      paused: paused.length,
-      expired: expired.length,
-    });
+    if (failed.length) throw new Error(`${failed.length} plans could not be renewed`);
+    return monitor.success(done);
   } catch (err) {
     return monitor.error(err);
   }

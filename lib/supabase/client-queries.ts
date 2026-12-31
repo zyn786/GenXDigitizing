@@ -407,7 +407,8 @@ export async function getClientPlans(clientId: string) {
       .then(must),
     loadPlanPrices(supabase),
   ]);
-  const { running, waiting } = splitPlans<any>(subs ?? []);
+  const { running: inUse, waiting } = splitPlans<any>(subs ?? []);
+  const running = inUse ?? subs?.find((s: any) => s.status === "paused") ?? null;
   // Only an active plan shows how many orders it covered.
   const orders =
     running?.status === "active"

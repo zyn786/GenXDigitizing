@@ -75,9 +75,9 @@ export async function POST(req: NextRequest) {
     const [running, open] = await Promise.all([
       admin
         .from("client_subscriptions")
-        .select("plan")
+        .select("plan, status")
         .eq("client_id", clientId)
-        .in("status", RUNNING),
+        .in("status", [...RUNNING, "paused"]),
       admin
         .from("invoices")
         .select("id, notes")
@@ -92,9 +92,15 @@ export async function POST(req: NextRequest) {
         { status: 500 }
       );
     }
-    if (running.data.some((s) => s.plan === plan)) {
+    const same = running.data.find((s) => s.plan === plan);
+    if (same) {
       return NextResponse.json(
-        { error: `You are already on the ${config.label} plan.` },
+        {
+          error:
+            same.status === "paused"
+              ? `Your ${config.label} plan is paused. Pay its invoice, or message us, to start it again.`
+              : `You are already on the ${config.label} plan.`,
+        },
         { status: 409 }
       );
     }
