@@ -405,7 +405,7 @@ export function DesignerTasksClient({
                           className="mb-1 text-[14px] font-semibold sm:text-[15px]"
                           style={{ color: txt }}
                         >
-                          {o.clients?.company_name ?? "—"}
+                          {o.clients?.company_name || "—"}
                         </h3>
                         <div
                           className="flex flex-wrap items-center gap-3 text-[12px]"
@@ -917,7 +917,7 @@ export function DesignerTasksClient({
                         </span>
                       </div>
                       <h3 className="mb-1 text-[14px] font-semibold" style={{ color: txt }}>
-                        {o.clients?.company_name ?? "—"}
+                        {o.clients?.company_name || "—"}
                       </h3>
                       <div
                         className="flex flex-wrap items-center gap-3 text-[12px]"

@@ -212,6 +212,13 @@ export function clientName(
   return c?.company_name?.trim() || c?.users?.full_name?.trim() || c?.users?.email?.trim() || "—";
 }
 
+/** Design size in words. Customers often fill in only one side. */
+export function sizeText(width?: string | null, height?: string | null): string {
+  if (width && height) return `${width}" × ${height}"`;
+  if (width) return `${width}" wide`;
+  return height ? `${height}" tall` : "";
+}
+
 export function getInitials(name: string): string {
   return name
     .trim()

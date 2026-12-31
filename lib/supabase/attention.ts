@@ -30,6 +30,7 @@ import {
   UNANSWERED_LEAD_MS,
 } from "@/lib/lead-timing";
 import { REPORTED, reportedPayment } from "@/lib/payments/method";
+import { STATUS_LABEL, clientName } from "@/lib/utils";
 import {
   customersToWinBack,
   emailedAddresses,
@@ -169,7 +170,9 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
     // Orders we still owe, inside the warning window or already past it.
     db
       .from("orders")
-      .select("id, order_number, status, sla_deadline, design_name, clients(company_name)")
+      .select(
+        "id, order_number, status, sla_deadline, design_name, clients(company_name, users(full_name, email))"
+      )
       .in("status", SLA_ACTIVE_STATUSES)
       .not("sla_deadline", "is", null)
       .lte("sla_deadline", warnDeadline)
@@ -214,7 +217,9 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
     // A customer pressed "I have paid". The order waits until someone confirms.
     db
       .from("invoices")
-      .select("id, invoice_number, amount, notes, created_at, clients(company_name)")
+      .select(
+        "id, invoice_number, amount, notes, created_at, clients(company_name, users(full_name, email))"
+      )
       .eq("status", "pending")
       .ilike("notes", `%${REPORTED}%`)
       .order("created_at", { ascending: true })
@@ -248,7 +253,7 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       id: `payment-${inv.id}`,
       level: "critical",
       kind: "Payment",
-      title: `${inv.clients?.company_name || "A customer"} says they paid $${Number(inv.amount).toFixed(2)}`,
+      title: `${inv.clients?.company_name || inv.clients?.users?.full_name || "A customer"} says they paid $${Number(inv.amount).toFixed(2)}`,
       detail: [inv.invoice_number, reportedPayment(inv.notes)].filter(Boolean).join(", "),
       href: `/admin/invoices?filter=check&record=${inv.id}`,
       meta: { invoiceId: inv.id },
@@ -313,7 +318,7 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       title: overdue
         ? `Order ${order.order_number} is ${humanAge(-remaining)} past its deadline`
         : `Order ${order.order_number} is due in ${humanAge(remaining)}`,
-      detail: `${order.design_name || "Untitled"} · ${order.status} · ${order.clients?.company_name || "—"}`,
+      detail: `${order.design_name || "Untitled"} · ${STATUS_LABEL[order.status] ?? order.status} · ${clientName(order.clients)}`,
       href: `/admin/orders/${order.id}`,
       meta: { orderId: order.id, remainingMs: remaining },
     });

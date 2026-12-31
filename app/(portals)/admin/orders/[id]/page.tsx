@@ -8,6 +8,7 @@ import { Topbar } from "@/components/portals/Topbar";
 import { AdminOrderDetail } from "./AdminOrderDetail";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 import { notFound } from "next/navigation";
+import { clientName } from "@/lib/utils";
 
 export default async function AdminOrderDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -41,8 +42,10 @@ export default async function AdminOrderDetailPage(props: { params: Promise<{ id
   return (
     <>
       <Topbar
-        title="Order Detail"
-        subtitle={`${order.order_number} · ${order.service_tiers?.label ?? ""} · ${order.clients?.company_name ?? "Unknown client"}`}
+        title={order.order_number}
+        subtitle={[order.service_tiers?.label, clientName(order.clients)]
+          .filter(Boolean)
+          .join(" · ")}
         user={user}
       />
       <AdminOrderDetail order={order} designers={designers ?? []} editLogs={editLogs ?? []} />

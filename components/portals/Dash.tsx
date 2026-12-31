@@ -31,7 +31,7 @@ export function Panel({
         {link && (
           <Link
             href={link.href}
-            className="inline-flex flex-shrink-0 items-center gap-1 text-[13px] font-semibold text-[#2563EB] no-underline hover:underline"
+            className="-my-3 inline-flex min-h-[44px] flex-shrink-0 items-center gap-1 text-[13px] font-semibold text-[#2563EB] no-underline hover:underline"
           >
             {link.label} <ArrowUpRight size={13} aria-hidden="true" />
           </Link>

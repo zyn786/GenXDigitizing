@@ -421,7 +421,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
 
         await emailRevisionRequested({
           to: designerUser.email,
-          clientName: (order.clients as any)?.company_name ?? "Client",
+          clientName: (order.clients as any)?.company_name || "Client",
           orderNumber: order.order_number,
           revisionNotes: admin_notes ?? "See task details for revision instructions.",
           path: "/designer/tasks",

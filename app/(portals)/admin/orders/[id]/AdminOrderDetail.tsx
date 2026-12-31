@@ -16,6 +16,7 @@ import {
   formatFileSize,
   formatStitchCount,
   STATUS_LABEL,
+  clientName,
   TURNAROUND_OPTIONS,
   hoursUntilDeadline,
 } from "@/lib/utils";
@@ -72,7 +73,7 @@ function FileCard({
           <button
             type="button"
             title={"Preview " + file.file_name}
-            className="relative h-10 w-10 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg"
+            className="relative h-16 w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg"
             style={{ background: "var(--elevated2)", padding: 0, border: "none" }}
             onClick={() => onPreview?.(url, file.file_name, "image")}
           >
@@ -92,7 +93,7 @@ function FileCard({
           </span>
         )}
         <div className="min-w-0">
-          <div className="truncate text-xs font-medium" style={{ color: "var(--txt)" }}>
+          <div className="truncate text-[13px] font-medium" style={{ color: "var(--txt)" }}>
             {file.file_name}
           </div>
           <div className="mt-0.5 text-[12px]" style={{ color: "var(--txt2)" }}>
@@ -418,13 +419,22 @@ export function AdminOrderDetail({
     ],
     ["Colors", order.color_count],
     ["Stitches", order.stitch_count ? formatStitchCount(order.stitch_count) : null],
-    ["Customer notes", order.placement_notes],
+  ].filter(([, value]) => value);
+
+  const notes = [
+    // Older orders were saved as `2" × "` when only the width was given.
+    ["Customer notes", order.placement_notes?.replace(/(Size: [\d.]+") × "(?!\d)/, "$1 wide")],
     ["Your notes", order.status === "revision" ? null : order.admin_notes],
   ].filter(([, value]) => value);
 
   const late = activeStatuses.includes(order.status) && slaH !== null;
   const nextStep = {
     submitted: ["Assign a designer", "Pick one under Designer and they are told straight away."],
+    assigned: ["Waiting for the designer", "They have been told, but have not started yet."],
+    in_progress: [
+      outputFiles.length ? "The designer is working on it" : "Waiting for the finished files",
+      "The designer uploads them, or you can add them below.",
+    ],
     review: ["Check the finished files", "Approve them, or tell the designer what to change."],
     approved: [
       "Send it to the customer",
@@ -451,18 +461,18 @@ export function AdminOrderDetail({
               {(order.turnaround === "rush" || order.turnaround === "urgent") && (
                 <Tag tone={order.turnaround === "urgent" ? "red" : "amber"}>{t.label}</Tag>
               )}
+              {late && (
+                <Tag tone={slaH < 0 ? "red" : "gray"}>
+                  {slaH < 0
+                    ? `${Math.abs(slaH)}h late`
+                    : slaH === 0
+                      ? "Due within the hour"
+                      : `Due in ${slaH}h`}
+                </Tag>
+              )}
             </div>
             <p className="mt-1 text-sm text-[var(--txt2)]">
-              {client?.company_name ?? clientUser?.full_name ?? "Unknown client"}
-              {late && (
-                <span className={slaH < 0 ? "font-semibold text-[#B91C1C]" : ""}>
-                  {slaH < 0
-                    ? `, ${Math.abs(slaH)}h late`
-                    : slaH === 0
-                      ? ", due within the hour"
-                      : `, due in ${slaH}h`}
-                </span>
-              )}
+              {[order.design_name, clientName(client)].filter(Boolean).join(", ")}
             </p>
           </div>
           <p className="flex flex-shrink-0 flex-col items-end gap-1">
@@ -481,9 +491,9 @@ export function AdminOrderDetail({
           </p>
         </div>
 
-        <section className="mb-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+        <section className="mb-4 flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
           {nextStep && (
-            <div className="mb-4 border-b border-[var(--border)] pb-4">
+            <div className="min-w-0 flex-1 border-b border-[var(--border)] pb-4 lg:border-b-0 lg:pb-0">
               <h3 className="font-syne text-base font-bold text-[var(--txt)]">{nextStep[0]}</h3>
               <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-[var(--txt2)]">
                 {nextStep[1]}
@@ -550,7 +560,7 @@ export function AdminOrderDetail({
               )}
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3 sm:max-w-[460px]">
+          <div className="grid grid-cols-2 gap-3 sm:w-[420px] sm:max-w-full sm:flex-shrink-0">
             <label className="text-[13px] font-medium text-[var(--txt2)]">
               Designer
               <select
@@ -585,7 +595,7 @@ export function AdminOrderDetail({
           </div>
         </section>
 
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div className="space-y-4">
             <Panel title="Finished files">
               <div className="border-t border-[var(--border)] p-4 sm:px-5">
@@ -660,6 +670,21 @@ export function AdminOrderDetail({
               </div>
             </Panel>
 
+            <Panel title="Order">
+              <Facts rows={facts} />
+              {notes.map(([label, value]) => (
+                <div
+                  key={label}
+                  className="border-t border-[var(--border)] px-4 py-3 text-sm sm:px-5"
+                >
+                  <p className="text-[var(--txt2)]">{label}</p>
+                  <p className="mt-1 whitespace-pre-line break-words leading-relaxed text-[var(--txt)]">
+                    {value}
+                  </p>
+                </div>
+              ))}
+            </Panel>
+
             {editLogs.length > 0 && (
               <Panel title="Changes by the customer">
                 <ul className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
@@ -694,10 +719,6 @@ export function AdminOrderDetail({
           </div>
 
           <div className="space-y-4">
-            <Panel title="Order">
-              <Facts rows={facts} />
-            </Panel>
-
             <Panel title="Customer" link={{ label: "All clients", href: "/admin/clients" }}>
               <Facts
                 rows={[
