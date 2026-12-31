@@ -22,7 +22,11 @@ export default async function AdminLeadsPage(props: { searchParams: Promise<{ le
     <>
       <Topbar
         title="Leads"
-        subtitle={fetchError ? "Error loading leads" : `${leads.length} leads in pipeline`}
+        subtitle={
+          fetchError
+            ? "Error loading leads"
+            : `${leads.filter((l) => l.stage !== "won" && l.stage !== "lost").length} open, ${leads.filter((l) => l.stage === "won").length} won`
+        }
         user={user}
       />
       <LeadsUI leads={leads} userId={user.id} fetchError={fetchError} openLeadId={lead} />

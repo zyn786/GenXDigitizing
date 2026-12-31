@@ -5,7 +5,7 @@ import { Glyph } from "@/components/ui/Glyph";
 import { useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { BTN_PRIMARY, FilterTabs, TH } from "@/components/portals/ListTools";
+import { BTN_PRIMARY, EmptyNote, FilterTabs, SearchBox, Tag } from "@/components/portals/ListTools";
 import { createClient } from "@/lib/supabase/client";
 import {
   Plus,
@@ -28,7 +28,7 @@ import {
   Sparkles,
   UserCircle,
 } from "lucide-react";
-import { formatDate, getInitials } from "@/lib/utils";
+import { cn, formatDate, getInitials } from "@/lib/utils";
 import { recordLeadEvent } from "@/lib/lead-events";
 import { summariseStageChange } from "@/lib/lead-stages";
 import { nextFollowUpAt } from "@/lib/follow-up";
@@ -117,73 +117,16 @@ const inpStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-function LeadCard({ lead, onClick }: { lead: any; onClick: () => void }) {
-  const stage = stageOf(lead.stage);
-  const sc = clr[stage.ci];
-  return (
-    <div
-      onClick={onClick}
-      className="cursor-pointer rounded-xl p-4 transition-all active:opacity-80"
-      style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-    >
-      <div className="mb-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div
-            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
-            style={{ background: sc.bgSoft, color: sc.text, border: `1px solid ${sc.border}` }}
-          >
-            {getInitials(lead.contact_name)}
-          </div>
-          <div>
-            <div className="text-sm font-semibold" style={{ color: txt }}>
-              {lead.contact_name}
-            </div>
-            <div className="text-[12px]" style={{ color: txt2 }}>
-              {lead.company ?? lead.email}
-            </div>
-          </div>
-        </div>
-        {lead.deal_value > 0 && (
-          <div
-            className="flex flex-shrink-0 items-center gap-0.5 text-sm font-bold"
-            style={{ color: clr[1].text }}
-          >
-            <DollarSign size={11} />
-            {lead.deal_value}
-          </div>
-        )}
-      </div>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span
-            className="rounded-md border px-2 py-0.5 text-[12px] font-semibold"
-            style={{ background: sc.bgSoft, color: sc.text, borderColor: sc.border }}
-          >
-            <Glyph e={stage.icon} /> {stage.label}
-          </span>
-          <span className="text-[12px] capitalize" style={{ color: txt2 }}>
-            {lead.source?.replace("_", " ")}
-          </span>
-          {/* An open lead with no owner is the one that goes unanswered. Flag it
-              on the card so it is visible without opening anything. */}
-          {!lead.assigned_to && lead.stage !== "lost" && lead.stage !== "won" && (
-            <span
-              className="rounded-md border px-1.5 py-0.5 text-[12px] font-semibold"
-              style={{
-                background: clr[5].bgSoft,
-                color: clr[5].text,
-                borderColor: clr[5].border,
-              }}
-            >
-              Unassigned
-            </span>
-          )}
-        </div>
-        <ChevronRight size={14} style={{ color: txt3 }} />
-      </div>
-    </div>
-  );
-}
+const SOURCE_LABEL: Record<string, string> = {
+  website: "Contact form",
+  upload_wizard: "Upload form",
+  cold_outreach: "Our outreach",
+};
+const sourceText = (s?: string | null) =>
+  !s ? "" : (SOURCE_LABEL[s] ?? s[0].toUpperCase() + s.slice(1).replace(/_/g, " "));
+
+/** Still winnable: not won and not lost. */
+const isOpen = (l: any) => l.stage !== "won" && l.stage !== "lost";
 
 function AddLeadModal({
   onClose,
@@ -1647,7 +1590,10 @@ export function LeadsUI({
   const [selectedLead, setSelectedLead] = useState<any>(
     () => initial.find((l) => l.id === openLeadId) ?? null
   );
-  const [stageFilter, setStageFilter] = useState<string>("all");
+  const [stageFilter, setStageFilter] = useState<string>(() =>
+    initial.some(isOpen) ? "open" : "all"
+  );
+  const [search, setSearch] = useState("");
   const [lostPrompt, setLostPrompt] = useState<{ id: string; fromStage: string | null } | null>(
     null
   );
@@ -1680,8 +1626,12 @@ export function LeadsUI({
     };
   }, []);
 
-  const filteredLeads =
-    stageFilter === "all" ? leads : leads.filter((l) => l.stage === stageFilter);
+  const q = search.trim().toLowerCase();
+  const filteredLeads = leads.filter(
+    (l) =>
+      (stageFilter === "all" || (stageFilter === "open" ? isOpen(l) : l.stage === stageFilter)) &&
+      (!q || [l.contact_name, l.email, l.company].some((v) => v?.toLowerCase().includes(q)))
+  );
 
   if (fetchError) {
     return (
@@ -1861,119 +1811,107 @@ export function LeadsUI({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      <div className="mb-4 flex flex-col-reverse gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0">
-          <FilterTabs
-            label="Filter leads by stage"
-            value={stageFilter}
-            onChange={setStageFilter}
-            tabs={[
-              { key: "all", label: "All", count: leads.length },
-              ...STAGES.map((s) => ({
-                key: s.id,
-                label: s.label,
-                count: leads.filter((l) => l.stage === s.id).length,
-              })),
-            ]}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowAdd(true)}
-          className={`${BTN_PRIMARY} self-start lg:self-auto`}
-        >
-          <Plus size={15} aria-hidden="true" /> Add lead
-        </button>
-      </div>
-
-      {/* Mobile: cards */}
-      <div className="flex flex-col gap-2 sm:hidden">
-        {filteredLeads.length === 0 ? (
-          <div className="py-12 text-center text-sm font-medium" style={{ color: txt3 }}>
-            {stageFilter === "all" ? "No leads yet." : "No leads in this stage."}
+      <div className="mb-4 space-y-3">
+        <div className="flex gap-2">
+          <div className="min-w-0 flex-1">
+            <SearchBox value={search} onChange={setSearch} placeholder="Search name or email" />
           </div>
-        ) : (
-          filteredLeads.map((lead) => (
-            <LeadCard key={lead.id} lead={lead} onClick={() => setSelectedLead(lead)} />
-          ))
-        )}
+          <button
+            type="button"
+            onClick={() => setShowAdd(true)}
+            className={`${BTN_PRIMARY} min-h-[44px]`}
+          >
+            <Plus size={15} aria-hidden="true" /> Add lead
+          </button>
+        </div>
+        <FilterTabs
+          label="Filter leads by stage"
+          value={stageFilter}
+          onChange={setStageFilter}
+          tabs={[
+            { key: "all", label: "All", count: leads.length },
+            { key: "open", label: "Open", count: leads.filter(isOpen).length },
+            ...STAGES.map((s) => ({
+              key: s.id,
+              label: s.label,
+              count: leads.filter((l) => l.stage === s.id).length,
+            })),
+          ]}
+        />
       </div>
 
-      <div className="hidden overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] sm:block">
-        {filteredLeads.length === 0 ? (
-          <p className="py-16 text-center text-sm text-[var(--txt2)]">
-            {stageFilter === "all"
-              ? "No leads yet. Messages from the contact form appear here."
-              : "No leads in this stage."}
-          </p>
-        ) : (
-          <table className="w-full border-collapse">
-            <thead>
-              <tr>
-                {["Name", "Company", "Added", "Owner", "Stage"].map((h) => (
-                  <th key={h} className={TH}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)]">
-              {filteredLeads.map((lead) => {
-                const owner = staff.find((p) => p.id === lead.assigned_to);
-                return (
-                  <tr
-                    key={lead.id}
-                    onClick={() => setSelectedLead(lead)}
-                    className="cursor-pointer transition-colors hover:bg-[var(--elevated)]"
-                  >
-                    <td className="max-w-[260px] px-4 py-3">
-                      <button
-                        type="button"
-                        className="block max-w-full truncate text-left text-sm font-semibold text-[var(--txt)]"
-                      >
-                        {lead.contact_name || lead.email || "No name"}
-                      </button>
-                      <span className="block truncate text-[13px] text-[var(--txt2)]">
-                        {lead.email || "—"}
-                      </span>
-                    </td>
-                    <td className="max-w-[220px] truncate px-4 py-3 text-sm text-[var(--txt2)]">
-                      {lead.company || "—"}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-sm text-[var(--txt2)]">
-                      {formatDate(lead.created_at, { month: "short", day: "numeric" })}
-                      <span className="block text-[13px] capitalize">
-                        {lead.source?.replace(/_/g, " ")}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-[var(--txt2)]">
-                      {owner
-                        ? owner.full_name || owner.email
-                        : lead.assigned_to
-                          ? "Assigned"
-                          : "Nobody"}
-                    </td>
-                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
-                      <select
-                        value={lead.stage}
-                        onChange={(e) => moveLead(lead.id, e.target.value)}
-                        aria-label={`Stage of ${lead.contact_name || lead.email || "lead"}`}
-                        className="min-h-[40px] w-[150px] cursor-pointer rounded-lg border border-[var(--border2)] bg-[var(--surface)] px-2.5 text-[13px] text-[var(--txt)]"
-                      >
-                        {STAGES.map((st) => (
-                          <option key={st.id} value={st.id}>
-                            {st.label}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
+      {filteredLeads.length === 0 ? (
+        <EmptyNote
+          title={leads.length === 0 ? "No leads yet" : "No leads match"}
+          body={
+            leads.length === 0
+              ? "Messages from the contact and upload forms appear here."
+              : "Try another filter or a shorter search."
+          }
+        />
+      ) : (
+        <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          {filteredLeads.map((lead) => {
+            const name = lead.contact_name || lead.email || "No name";
+            const owner = staff.find((p) => p.id === lead.assigned_to);
+            const company =
+              lead.company && lead.company !== lead.contact_name ? lead.company : null;
+            return (
+              <li
+                key={lead.id}
+                className="relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--elevated)] sm:px-5"
+              >
+                <div className="grid min-w-0 flex-1 gap-x-4 gap-y-0.5 md:grid-cols-[minmax(0,1fr)_150px_150px] md:items-center">
+                  <div className="min-w-0">
+                    {/* Covers the whole row; the stage box sits above it. */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedLead(lead)}
+                      className="block !min-h-0 max-w-full truncate text-left text-[15px] font-semibold text-[var(--txt)] after:absolute after:inset-0 after:content-['']"
+                    >
+                      {name}
+                    </button>
+                    <p className="truncate text-[13px] text-[var(--txt2)]">
+                      {[company, lead.email !== name && lead.email].filter(Boolean).join(", ")}
+                    </p>
+                  </div>
+                  <p className="text-[13px] text-[var(--txt2)]">
+                    {formatDate(lead.created_at)}
+                    <span className="md:hidden">, </span>
+                    <span className="md:block">{sourceText(lead.source)}</span>
+                  </p>
+                  <p className="truncate text-[13px] text-[var(--txt2)]">
+                    {owner ? (
+                      owner.full_name || owner.email
+                    ) : isOpen(lead) && !lead.assigned_to ? (
+                      <Tag tone="amber">No owner</Tag>
+                    ) : null}
+                  </p>
+                </div>
+                <select
+                  value={lead.stage}
+                  onChange={(e) => moveLead(lead.id, e.target.value)}
+                  aria-label={`Stage of ${name}`}
+                  className={cn(
+                    "relative z-10 min-h-[40px] w-[142px] flex-shrink-0 cursor-pointer rounded-lg border px-2 text-[13px] font-semibold",
+                    lead.stage === "won"
+                      ? "border-green-200 bg-green-50 text-green-700"
+                      : lead.stage === "lost"
+                        ? "border-gray-200 bg-gray-100 text-gray-600"
+                        : "border-blue-200 bg-blue-50 text-blue-700"
+                  )}
+                >
+                  {STAGES.map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.label}
+                    </option>
+                  ))}
+                </select>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {showAdd && <AddLeadModal onClose={() => setShowAdd(false)} onAdd={addLead} />}
       {selectedLead && !contactLead && !convertToOrderLead && (

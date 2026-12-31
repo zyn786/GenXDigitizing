@@ -8,7 +8,7 @@ import { looksLikeHtml, stripTags } from "@/lib/email-text";
  * checked that the user is an admin.
  */
 
-export const BOXES = ["inbox", "unread", "replies", "automatic", "sent"] as const;
+export const BOXES = ["inbox", "customers", "unread", "replies", "automatic", "sent"] as const;
 export type Box = (typeof BOXES)[number];
 
 const PAGE_SIZE = 30;
@@ -92,11 +92,17 @@ export function cleanSearch(q: string | undefined): string {
 const matching = (columns: string[], q: string) =>
   columns.map((c) => `${c}.ilike."%${q}%"`).join(",");
 
-function excerpt(text: string | null | undefined): string {
-  return String(text ?? "")
+/** One line for the list: what this email says, without links and older emails. */
+export function excerpt(text: string | null | undefined): string {
+  const line = String(text ?? "")
+    .replace(/<(https?:|mailto:)[^>]*>|\[cid:[^\]]*\]/gi, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, EXCERPT);
+    .trim();
+  // "On Thu, Dec 31, 2026 ... wrote:" and forwarded headers start the older email.
+  const older = line.search(
+    /On (Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*, [A-Z][a-z]{2,8} \d{1,2}, \d{4}|-{5,} ?(Forwarded|Original) message|From: .{1,120}\[mailto:/i
+  );
+  return (older > 0 ? line.slice(0, older) : line).trim().slice(0, EXCERPT);
 }
 
 function inbound({ body_html, body_text, received_at, ...m }: Row): MailMessage {
@@ -237,6 +243,40 @@ async function loadBox(db: any, opts: { box: Box; q?: string; page?: number }): 
   }
 
   let found: string[] | null = null;
+  if (opts.box === "customers") {
+    const { data: customers, error: noCustomers } = await db
+      .from("clients")
+      .select("users!inner(email)")
+      .limit(500);
+    if (noCustomers) return fail(noCustomers);
+    const emails = [
+      ...new Set<string>(
+        customers.map((c: Row) => cleanSearch(bareAddress(c.users?.email))).filter(Boolean)
+      ),
+    ];
+    // In groups, because every address travels in the request.
+    const groups = Array.from({ length: Math.ceil(emails.length / 50) }, (_, i) =>
+      emails.slice(i * 50, i * 50 + 50)
+    );
+    const mail = await Promise.all(
+      groups.map((group) =>
+        db
+          .from("received_emails")
+          .select("thread_id, received_at")
+          .not("thread_id", "is", null)
+          .or(group.map((e) => `from_email.ilike."%${e}%"`).join(","))
+          .order("received_at", { ascending: false })
+          .limit(500)
+      )
+    );
+    const failed = mail.find((m) => m.error);
+    if (failed) return fail(failed.error);
+    const newest = mail
+      .flatMap((m) => m.data as Row[])
+      .sort((a, b) => Date.parse(b.received_at) - Date.parse(a.received_at));
+    found = [...new Set(newest.map((r) => r.thread_id as string))].slice(0, MAX_SEARCH_THREADS);
+    if (found.length === 0) return result;
+  }
   if (q) {
     const [received, sent] = await Promise.all([
       db
@@ -256,9 +296,14 @@ async function loadBox(db: any, opts: { box: Box; q?: string; page?: number }): 
     ]);
     const error = received.error ?? sent.error;
     if (error) return fail(error);
-    found = [
+    const matches = [
       ...new Set<string>([...received.data, ...sent.data].map((r: Row) => r.thread_id)),
-    ].slice(0, MAX_SEARCH_THREADS);
+    ];
+    const customers = found;
+    found = (customers ? matches.filter((id) => customers.includes(id)) : matches).slice(
+      0,
+      MAX_SEARCH_THREADS
+    );
     if (found.length === 0) return result;
   }
 

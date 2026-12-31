@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildConversations, cleanSearch, loadMailbox, replyAddress } from "./mailbox";
+import { buildConversations, cleanSearch, excerpt, loadMailbox, replyAddress } from "./mailbox";
 import { splitQuoted } from "@/lib/email-text";
 
 const msg = (over: Record<string, unknown> = {}) =>
@@ -39,6 +39,24 @@ describe("cleanSearch", () => {
   it("removes what could change the filter", () => {
     expect(cleanSearch('  a"b%*\\ c,(d) ')).toBe("a b c,(d)");
     expect(cleanSearch(undefined)).toBe("");
+  });
+});
+
+describe("excerpt", () => {
+  it("shows what this email says, not its links or the one before", () => {
+    expect(excerpt("Shall we start?On Thu, Dec 31, 2026, 8:41 PM GenX wrote:\n> Hi")).toBe(
+      "Shall we start?"
+    );
+    expect(excerpt("Hi <https://track.example/abc?x=1>\n there [cid:image001.jpg@01]")).toBe(
+      "Hi there"
+    );
+    expect(excerpt("Following up. From: Angie [mailto:a@b.com] Sent: Monday")).toBe(
+      "Following up."
+    );
+  });
+  it("keeps an ordinary sentence whole", () => {
+    expect(excerpt("On Monday we need 3 < 4 caps")).toBe("On Monday we need 3 < 4 caps");
+    expect(excerpt("On Thu, Dec 31, 2026 Ann wrote: hi")).toContain("Ann wrote");
   });
 });
 
@@ -100,6 +118,21 @@ describe("loadMailbox", () => {
     expect(sent[0]).toMatchObject({ automatic: true, delivery: "bounced", excerpt: "Hi" });
     expect(sent[1]).toMatchObject({ automatic: false, delivery: null });
     expect(sent[0]).not.toHaveProperty("body");
+  });
+
+  it("lists only conversations with customers in Customers", async () => {
+    const { db, calls } = fakeDb({
+      clients: [{ users: { email: "Dana@shop.com" } }],
+      received_emails: [{ thread_id: "t1", received_at: "2026-12-30T10:00:00Z" }],
+    });
+    await loadMailbox(db, { box: "customers" });
+    expect(calls).toContainEqual(["received_emails", "or", 'from_email.ilike."%dana@shop.com%"']);
+    expect(calls).toContainEqual(["email_thread_summary", "in", "thread_id", ["t1"]]);
+  });
+
+  it("does not list everyone's mail when there are no customers", async () => {
+    const { db } = fakeDb({ email_thread_summary: [{ thread_id: "t1" }] });
+    expect((await loadMailbox(db, { box: "customers" })).conversations).toEqual([]);
   });
 
   it("searches all mail and stops when nothing matches", async () => {

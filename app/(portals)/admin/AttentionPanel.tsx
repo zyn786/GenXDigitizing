@@ -20,6 +20,7 @@ const LEVEL = {
 
 /** What to do about each kind of alert, in the words you would say out loud. */
 const ACTION: Record<string, string> = {
+  Message: "Reply",
   "High priority": "Reply",
   Payment: "Check payment",
   Email: "See why",

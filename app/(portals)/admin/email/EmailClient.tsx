@@ -12,6 +12,7 @@ import {
   SearchBox,
   Tag,
 } from "@/components/portals/ListTools";
+import { isAllowedSender } from "@/lib/email/address";
 import type { Box, Conversation, Mailbox, MailMessage, SentMail } from "@/lib/email/mailbox";
 import { cn } from "@/lib/utils";
 import { parseAttachments } from "./Attachments";
@@ -28,6 +29,7 @@ import {
 
 const EMPTY: Record<Box, [string, string]> = {
   inbox: ["No emails yet", "New emails from customers appear here."],
+  customers: ["No emails from customers", "Emails from people with an order appear here."],
   unread: ["Nothing unread", "You have read every email."],
   replies: ["No replies yet", "When a customer answers an email you sent, it appears here."],
   automatic: [
@@ -269,11 +271,14 @@ export function EmailClient({
           </div>
           <button type="button" onClick={() => write()} className={cn(BTN_PRIMARY, "min-h-[44px]")}>
             <PenLine size={15} aria-hidden="true" />
-            {isBlank(mail) ? "New email" : "Open draft"}
+            <span>
+              {isBlank(mail) ? "New" : "Draft"}
+              <span className="sr-only sm:not-sr-only"> email</span>
+            </span>
           </button>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="min-w-0 max-w-full">
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
             <FilterTabs
               label="Choose emails"
               value={tab}
@@ -283,6 +288,7 @@ export function EmailClient({
               }}
               tabs={[
                 { key: "inbox", label: "Inbox" },
+                { key: "customers", label: "Customers" },
                 { key: "unread", label: "Unread", count: unread },
                 { key: "replies", label: "Replies" },
                 { key: "sent", label: "Sent" },
@@ -290,27 +296,29 @@ export function EmailClient({
               ]}
             />
           </div>
-          <div className="ml-auto flex gap-2">
-            {box !== "sent" && box !== "automatic" && unread > 0 && (
-              <button type="button" onClick={markAllRead} className={BTN}>
-                Mark all read
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => checkMail(false)}
-              disabled={checking}
-              className={BTN}
-            >
-              <RefreshCw
-                size={14}
-                aria-hidden="true"
-                className={checking ? "animate-spin" : undefined}
-              />
+          <button
+            type="button"
+            onClick={() => checkMail(false)}
+            disabled={checking}
+            aria-label={checking ? "Checking for new emails" : "Check for new emails"}
+            title="Check for new emails"
+            className={cn(BTN, "flex-shrink-0")}
+          >
+            <RefreshCw
+              size={15}
+              aria-hidden="true"
+              className={checking ? "animate-spin" : undefined}
+            />
+            <span aria-hidden="true" className="hidden md:inline">
               {checking ? "Checking" : "Check mail"}
-            </button>
-          </div>
+            </span>
+          </button>
         </div>
+        {box === "unread" && unread > 0 && (
+          <button type="button" onClick={markAllRead} className={BTN}>
+            Mark all {unread} as read
+          </button>
+        )}
       </div>
 
       {mailbox.error && (
@@ -378,7 +386,7 @@ export function EmailClient({
                           onClick={() => setOpen({ kind: "thread", item: c })}
                           className={rowClass(thread?.id === c.id)}
                         >
-                          <span className="flex items-baseline justify-between gap-3">
+                          <span className="flex items-center gap-2">
                             <span
                               className={cn(
                                 "min-w-0 truncate text-sm text-[var(--txt)]",
@@ -401,7 +409,12 @@ export function EmailClient({
                                 </span>
                               )}
                             </span>
-                            <When iso={c.lastAt} />
+                            {c.clientId && <Tag tone="blue">Customer</Tag>}
+                            {isAllowedSender(c.email) && <Tag>Our notice</Tag>}
+                            {replies[c.id]?.text.trim() && <Tag tone="amber">Draft</Tag>}
+                            <span className="ml-auto flex-shrink-0">
+                              <When iso={c.lastAt} />
+                            </span>
                           </span>
                           <span
                             className={cn(
@@ -426,12 +439,6 @@ export function EmailClient({
                               {c.preview}
                             </span>
                           </span>
-                          {(c.clientId || replies[c.id]?.text.trim()) && (
-                            <span className="mt-1.5 flex gap-1.5">
-                              {c.clientId && <Tag tone="blue">Customer</Tag>}
-                              {replies[c.id]?.text.trim() && <Tag tone="amber">Draft</Tag>}
-                            </span>
-                          )}
                         </button>
                       </li>
                     );
