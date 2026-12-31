@@ -21,8 +21,8 @@ const CONTACT_INFO = [
   },
   {
     emoji: "💬",
-    title: "Live Chat Available",
-    desc: "Already a client? Message us directly from your portal",
+    title: "WhatsApp",
+    desc: "Message us there for a quick answer",
   },
   { emoji: "📧", title: "Email Support", desc: `${SITE_INFO.email} — detailed questions welcome` },
 ];

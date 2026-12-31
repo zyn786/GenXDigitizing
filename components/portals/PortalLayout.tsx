@@ -52,11 +52,6 @@ async function SidebarWithCounts({ user }) {
     const settled = await Promise.allSettled([
       supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "submitted"),
       supabase
-        .from("messages")
-        .select("*", { count: "exact", head: true })
-        .eq("is_read", false)
-        .neq("from_user", user.id),
-      supabase
         .from("reviews")
         .select("*", { count: "exact", head: true })
         .eq("is_published", false),
@@ -75,13 +70,11 @@ async function SidebarWithCounts({ user }) {
         ? (settled[i] as PromiseFulfilledResult<{ count: number | null }>).value.count
         : null;
     const pendingOrders = pick(0);
-    const unreadMessages = pick(1);
-    const pendingReviews = pick(2);
-    const unreadNotifications = pick(3);
-    const unreviewedEdits = pick(4);
+    const pendingReviews = pick(1);
+    const unreadNotifications = pick(2);
+    const unreviewedEdits = pick(3);
     badgeCounts = {
       orders: (pendingOrders ?? 0) + (unreviewedEdits ?? 0),
-      messages: unreadMessages ?? 0,
       reviews: pendingReviews ?? 0,
       notifications: unreadNotifications ?? 0,
       leads: 0,

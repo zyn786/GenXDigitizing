@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { getClientOrderById, getServiceTiers } from "@/lib/supabase/client-queries";
 import { createAdminClient } from "@/lib/supabase/server";
+import { changeRequests } from "@/lib/order-changes";
 import { Topbar } from "@/components/portals/Topbar";
 import { OrderDetail } from "./OrderDetail";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
@@ -24,19 +25,11 @@ export default async function OrderDetailPage(props: { params: Promise<{ id: str
   // Offered once the work is delivered, never while the customer is waiting.
   const tiers = order.status === "delivered" ? await getServiceTiers() : [];
 
-  // Fetch messages for this order involving this user
-  const admin = createAdminClient();
-  const { data: orderMessages } = await admin
+  const { data: sent } = await createAdminClient()
     .from("messages")
-    .select(
-      `
-      id, body, is_read, created_at,
-      sender:from_user ( id, full_name, role ),
-      recipient:to_user ( id, full_name, role )
-    `
-    )
+    .select("id, body, created_at")
     .eq("order_id", params.id)
-    .or(`from_user.eq.${user.id},to_user.eq.${user.id}`)
+    .eq("from_user", user.id)
     .order("created_at", { ascending: true });
 
   return (
@@ -51,7 +44,7 @@ export default async function OrderDetailPage(props: { params: Promise<{ id: str
         tiers={tiers ?? []}
         userId={user.id}
         clientId={user.client_id}
-        orderMessages={orderMessages ?? []}
+        changes={changeRequests(sent ?? [])}
       />
       <RealtimeRefresher
         configs={[

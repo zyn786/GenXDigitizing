@@ -2,19 +2,19 @@
 export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
-import { uploadToStorage, signStorageUrl } from "@/lib/storage";
+import { signStorageUrl } from "@/lib/storage";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit, cleanupRateLimit } from "@/lib/rate-limit";
 import { isServableKey } from "@/lib/storage-keys";
 
 /**
- * Chat / lead attachment storage.
+ * Lead artwork and old chat attachments. The chat itself is gone; its files stay readable.
  *
  * SECURITY: this route signs storage URLs with the service-role client, which
  * bypasses storage RLS. It is therefore the only gate in front of these files.
  * Two rules keep that safe:
  *
- *   1. Only the prefixes below may be read or written here. Order artwork/output
+ *   1. Only the prefixes below may be read here. Order artwork/output
  *      (orders/<id>/artwork|output/...) and email-attachments/ are deliberately
  *      excluded — those belong to their own authorized routes and must never be
  *      signable from a URL parameter alone.
@@ -22,7 +22,7 @@ import { isServableKey } from "@/lib/storage-keys";
  *      chat attachments are readable only by the two users on the owning message.
  */
 
-/** Prefixes this endpoint is allowed to serve/accept. */
+/** Prefixes this endpoint is allowed to serve. */
 const ALLOWED_PREFIXES = ["chat/", "guest-uploads/", "requests/"];
 
 /** Lead/contact artwork — uploaded before the sender has an account, so staff-only. */
@@ -41,58 +41,6 @@ function storedKey(fileUrl: string | null): string {
     return decodeURIComponent(m[1]);
   } catch {
     return m[1];
-  }
-}
-
-export async function POST(req: NextRequest) {
-  try {
-    // Auth — this route writes into shared storage.
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-    if (!checkRateLimit("chat-file-post", user.id, 30, 60 * 1000)) {
-      return NextResponse.json(
-        { error: "Too many uploads. Please wait a moment." },
-        { status: 429 }
-      );
-    }
-
-    const formData = await req.formData();
-    const file = formData.get("file") as File | null;
-
-    if (!file) {
-      return NextResponse.json({ error: "No file provided" }, { status: 400 });
-    }
-
-    if (file.size > 250 * 1024 * 1024) {
-      return NextResponse.json(
-        { error: "File too large. Maximum 250MB allowed." },
-        { status: 413 }
-      );
-    }
-
-    const buffer = Buffer.from(await file.arrayBuffer());
-    // Always land under chat/ so the GET authorization below applies uniformly.
-    // The uploader id adds entropy on top of the timestamp.
-    const key = `chat/${Date.now()}-${user.id.slice(0, 8)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    const contentType = file.type || "application/octet-stream";
-
-    await uploadToStorage(buffer, key, contentType);
-
-    // Permanent URL — resolves via this API to a fresh signed URL
-    const permanentUrl = `/api/chat/upload?key=${encodeURIComponent(key)}`;
-
-    return NextResponse.json({
-      url: permanentUrl,
-      path: key,
-      fileName: file.name,
-      size: file.size,
-    });
-  } catch (err: any) {
-    return NextResponse.json({ error: err?.message ?? "Upload failed" }, { status: 500 });
   }
 }
 

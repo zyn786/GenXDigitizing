@@ -97,10 +97,14 @@ const nextConfig = {
     return [
       { source: "/crm/contacts", destination: "/admin/clients", permanent: false },
       {
-        source: "/crm/:page(messages|reviews|notifications)",
+        source: "/crm/:page(reviews|notifications)",
         destination: "/admin/:page",
         permanent: false,
       },
+      // The chat was removed. Old notifications and emails still link to it.
+      { source: "/admin/messages", destination: "/admin", permanent: false },
+      { source: "/client/messages", destination: "/client", permanent: false },
+      { source: "/designer/messages", destination: "/designer/tasks", permanent: false },
       { source: "/crm/:path*", destination: "/admin/leads", permanent: false },
     ];
   },

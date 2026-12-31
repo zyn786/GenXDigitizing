@@ -95,11 +95,7 @@ export function NotificationsPage({
       {filtered.length === 0 ? (
         <EmptyNote
           title={filter === "all" ? "No notifications yet" : "Nothing here"}
-          body={
-            filter === "all"
-              ? "Order updates and messages will show up here."
-              : "Try another filter."
-          }
+          body={filter === "all" ? "Order updates will show up here." : "Try another filter."}
         />
       ) : (
         <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">

@@ -36,8 +36,8 @@ describe("portal menus", () => {
       expect(new Set(hrefs).size).toBe(hrefs.length);
       expect(MOBILE_TABS[role].some((t) => !t.href)).toBe(true);
     }
-    expect(NAV_SECTIONS.admin.flatMap((s) => s.items)).toHaveLength(17);
-    expect(NAV_SECTIONS.crm.flatMap((s) => s.items)).toHaveLength(5);
-    expect(NAV_SECTIONS.client.flatMap((s) => s.items)).toHaveLength(8);
+    expect(NAV_SECTIONS.admin.flatMap((s) => s.items)).toHaveLength(16);
+    expect(NAV_SECTIONS.crm.flatMap((s) => s.items)).toHaveLength(4);
+    expect(NAV_SECTIONS.client.flatMap((s) => s.items)).toHaveLength(7);
   });
 });

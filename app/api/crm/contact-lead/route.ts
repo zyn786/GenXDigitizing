@@ -108,30 +108,6 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // A lead with an account gets the same message in their portal chat, from the
-    // person who wrote it.
-    if (emailSent && staff?.id) {
-      const { data: leadUser } = await admin
-        .from("users")
-        .select("id")
-        .eq("email", to)
-        .maybeSingle();
-      if (leadUser?.id) {
-        const { error: chatError } = await admin
-          .from("messages")
-          .insert({ from_user: staff.id, to_user: leadUser.id, body: message });
-        if (chatError) console.error("[contact-lead] chat copy failed:", chatError.message);
-        else
-          await admin.from("notifications").insert({
-            user_id: leadUser.id,
-            type: "message",
-            title: "New message from our team",
-            body: subject,
-            action_url: "/client/messages",
-          });
-      }
-    }
-
     return NextResponse.json({
       success: true,
       emailSent,

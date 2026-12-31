@@ -244,23 +244,6 @@ export async function getServiceTiers() {
   return data ?? [];
 }
 
-export async function getClientMessages(userId: string) {
-  const supabase = createClient();
-  const { data } = await supabase
-    .from("messages")
-    .select(
-      `
-      id, body, is_read, created_at, order_id,
-      sender:from_user   ( id, full_name, role ),
-      recipient:to_user  ( id, full_name, role )
-    `
-    )
-    .or(`from_user.eq.${userId},to_user.eq.${userId}`)
-    .order("created_at", { ascending: true })
-    .limit(100);
-  return data ?? [];
-}
-
 export async function getClientInvoices(clientId: string) {
   const supabase = createClient();
   const { data } = await supabase
@@ -383,23 +366,6 @@ export async function getDesignerCompletedOrders(designerId: string) {
   });
 
   return signed;
-}
-
-export async function getDesignerMessages(userId: string) {
-  const supabase = createClient();
-  const { data } = await supabase
-    .from("messages")
-    .select(
-      `
-      id, body, is_read, created_at, order_id,
-      sender:from_user   ( id, full_name, role ),
-      recipient:to_user  ( id, full_name, role )
-    `
-    )
-    .or(`from_user.eq.${userId},to_user.eq.${userId}`)
-    .order("created_at", { ascending: true })
-    .limit(200);
-  return data ?? [];
 }
 
 /**

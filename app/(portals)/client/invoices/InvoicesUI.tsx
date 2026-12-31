@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Check, Copy, Download, Landmark, Lock, Receipt, X } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { decodePayment, reportedPayment } from "@/lib/payments/method";
+import { whatsappLink } from "@/lib/site-config";
 import { linkForAmount } from "@/lib/payments/link";
 import type { PaymentOptions } from "@/lib/payments/options";
 
@@ -380,7 +381,14 @@ function DueInvoice({
                 </div>
               ) : options.paypalLink ? null : (
                 <p className="text-sm text-[var(--txt2)]">
-                  <a href="/client/messages" className="font-semibold text-[var(--blue)]">
+                  <a
+                    href={whatsappLink(
+                      `Hi, how do I pay invoice ${inv.invoice_number} by transfer?`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[var(--blue)]"
+                  >
                     Message us
                   </a>{" "}
                   for transfer details. Already sent it? Tell us below.

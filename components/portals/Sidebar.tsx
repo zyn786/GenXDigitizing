@@ -34,7 +34,6 @@ export function Sidebar({ user, badgeCounts = {}, subscriptionStatus }: SidebarP
       ...badgeCounts,
       orders: b.orders || badgeCounts.orders || 0,
       invoices: b.invoices || badgeCounts.invoices || 0,
-      messages: b.messages || badgeCounts.messages || 0,
       notifications: b.notifications || badgeCounts.notifications || 0,
     };
   } catch {}

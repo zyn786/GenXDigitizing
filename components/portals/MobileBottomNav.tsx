@@ -201,7 +201,6 @@ function MobileBottomNavInner({
   const badgeCounts: Record<string, number> = {
     orders: badges.orders || 0,
     invoices: badges.invoices || 0,
-    messages: badges.messages || 0,
     notifications: badges.notifications || 0,
     total: badges.total || 0,
   };

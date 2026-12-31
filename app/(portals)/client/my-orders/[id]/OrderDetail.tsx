@@ -18,6 +18,7 @@ import {
   ChevronDown,
   Settings,
   MessageSquare,
+  Mail,
   X,
 } from "lucide-react";
 import {
@@ -32,6 +33,7 @@ import {
   slaStatusColor,
   notesText,
 } from "@/lib/utils";
+import { SITE_INFO, whatsappLink } from "@/lib/site-config";
 import { StatusPill } from "@/components/portals/Dash";
 import { BTN, BTN_PRIMARY, Tag } from "@/components/portals/ListTools";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
@@ -292,7 +294,7 @@ function FileCard({ file, icon, onPreview, onDownload }: any) {
   );
 }
 
-export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages }: any) {
+export function OrderDetail({ order, tiers = [], userId, clientId, changes = [] }: any) {
   const router = useRouter();
   const supabase = createClient();
   const [, startTx] = useTransition();
@@ -821,57 +823,30 @@ export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages
               )}
             </div>
 
-            {/* Revision Messages */}
-            {orderMessages?.length > 0 && (
+            {changes.length > 0 && (
               <div
                 className="mb-3 rounded-xl p-3.5 sm:p-5 lg:mb-0"
                 style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
               >
                 <h3
-                  className="mb-2.5 flex items-center gap-2 font-syne text-[13px] font-bold sm:text-sm"
+                  className="mb-2.5 font-syne text-[13px] font-bold sm:text-sm"
                   style={{ color: txt }}
                 >
-                  <MessageSquare size={14} style={{ color: CLR.orange.icon }} /> Revision Messages
+                  Changes you asked for
                 </h3>
-                {orderMessages.map((msg: any) => {
-                  const isMe = msg.sender?.id === userId;
-                  return (
-                    <div
-                      key={msg.id}
-                      className="mb-2 rounded-xl p-3"
-                      style={{
-                        background: isMe ? CLR.purple.bgSoft : "var(--elevated)",
-                        border: `1px solid ${isMe ? CLR.purple.border : "var(--border)"}`,
-                      }}
+                {changes.map((c: any) => (
+                  <div key={c.id} className="mb-2 rounded-xl bg-[var(--elevated)] p-3">
+                    <p className="text-[12px]" style={{ color: txt3 }}>
+                      {formatDate(c.created_at)}
+                    </p>
+                    <p
+                      className="whitespace-pre-line break-words text-[13px] leading-relaxed"
+                      style={{ color: txt }}
                     >
-                      <div className="mb-1 flex items-center justify-between gap-2">
-                        <span
-                          className="text-[12px] font-semibold"
-                          style={{ color: isMe ? CLR.purple.text : CLR.orange.text }}
-                        >
-                          {isMe ? "You" : msg.sender?.full_name || "Support"}
-                          {msg.sender?.role === "admin" && (
-                            <span
-                              className="ml-1 rounded px-1.5 py-0.5 text-[12px]"
-                              style={{ background: CLR.orange.bgSoft, color: CLR.orange.text }}
-                            >
-                              Admin
-                            </span>
-                          )}
-                        </span>
-                        <span className="text-[12px]" style={{ color: txt3 }}>
-                          {formatDate(msg.created_at)}
-                        </span>
-                      </div>
-                      <p
-                        className="whitespace-pre-wrap text-[12px] leading-relaxed"
-                        style={{ color: txt2 }}
-                      >
-                        {msg.body}
-                      </p>
-                    </div>
-                  );
-                })}
+                      {c.text}
+                    </p>
+                  </div>
+                ))}
               </div>
             )}
 
@@ -1126,12 +1101,24 @@ export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages
                 Need help?
               </h3>
               <p className="mb-3 text-[12px]" style={{ color: txt2 }}>
-                Have questions about your order? Message our support team — we typically reply
-                within 1 hour.
+                Questions about this order? Write to us, we usually answer within 1 hour.
               </p>
-              <Link href={`/client/messages?order=${order.id}`} className={`${BTN} w-full`}>
-                <MessageSquare size={15} /> Message Support
-              </Link>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={whatsappLink(`Hi, I have a question about order ${order.order_number}.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${BTN} w-full`}
+                >
+                  <MessageSquare size={15} aria-hidden="true" /> WhatsApp
+                </a>
+                <a
+                  href={`mailto:${SITE_INFO.email}?subject=${encodeURIComponent(`Order ${order.order_number}`)}`}
+                  className={`${BTN} w-full`}
+                >
+                  <Mail size={15} aria-hidden="true" /> Email
+                </a>
+              </div>
             </div>
 
             {/* Review */}
