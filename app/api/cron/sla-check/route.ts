@@ -8,7 +8,9 @@ export const dynamic = "force-dynamic";
  * Stages, per order:
  *   warning  — within 2h of the deadline
  *   urgent   — within 30min of the deadline
- *   overdue  — deadline has passed; repeats every 6h until the order moves on
+ *   overdue  — deadline has passed; repeats every 6h on the first day, then once
+ *              a day, until the order moves on. From the second day the owner's
+ *              WhatsApp gets one message per run that lists them.
  *
  * Three defects this replaces:
  *   1. `NextResponse.json(...).catch(...)` — NextResponse.json is synchronous, so
@@ -50,6 +52,10 @@ const REPEAT_MS = {
   urgent: 1 * HOUR,
   overdue: 6 * HOUR,
 } as const;
+
+/** Late for longer than this: remind once a day. Under 24h, so the time of day holds. */
+const LONG_LATE_MS = 24 * HOUR;
+const LONG_LATE_REPEAT_MS = 22 * HOUR;
 
 type Stage = keyof typeof REPEAT_MS;
 
@@ -98,6 +104,7 @@ export async function GET(req: NextRequest) {
 
     const notified: string[] = [];
     const skipped: string[] = [];
+    const longLate: string[] = [];
 
     for (const order of orders ?? []) {
       const deadline = new Date(order.sla_deadline).getTime();
@@ -108,14 +115,19 @@ export async function GET(req: NextRequest) {
       // order numbers can contain `_`, which is a LIKE wildcard, and the old
       // substring match could suppress or duplicate the wrong notification.
       const title = `${LABEL[stage]} — ${order.order_number}`;
-      const since = new Date(now - REPEAT_MS[stage]).toISOString();
+      const isLongLate = now - deadline > LONG_LATE_MS;
+      const since = new Date(
+        now - (isLongLate ? LONG_LATE_REPEAT_MS : REPEAT_MS[stage])
+      ).toISOString();
 
-      const { count: alreadySent } = await supabase
+      const { count: alreadySent, error: sentErr } = await supabase
         .from("notifications")
         .select("*", { count: "exact", head: true })
         .eq("title", title)
         .gte("created_at", since);
 
+      // Not knowing must not mean sending the same alert every half hour.
+      if (sentErr) throw new Error(sentErr.message);
       if (alreadySent && alreadySent > 0) {
         skipped.push(`${order.order_number}:${stage}`);
         continue;
@@ -159,7 +171,9 @@ export async function GET(req: NextRequest) {
 
       // WhatsApp only when it needs the owner now: nearly late, late, or
       // nobody has picked it up. The early warning stays in the portal.
-      if (stage !== "warning" || !designer) {
+      if (isLongLate) {
+        longLate.push(`${order.order_number}: ${Math.floor((now - deadline) / (24 * HOUR))}d late`);
+      } else if (stage !== "warning" || !designer) {
         await alertOwner({
           title: `${stage === "overdue" ? "LATE" : "Due soon"} ${order.order_number}`,
           lines: [
@@ -171,6 +185,15 @@ export async function GET(req: NextRequest) {
       }
 
       notified.push(`${order.order_number}:${stage}`);
+    }
+
+    if (longLate.length) {
+      const more = longLate.length - 10;
+      await alertOwner({
+        title: `${longLate.length} late ${longLate.length === 1 ? "order" : "orders"}`,
+        lines: [...longLate.slice(0, 10), ...(more > 0 ? [`and ${more} more`] : [])],
+        path: "/admin/orders",
+      });
     }
 
     return monitor.success({

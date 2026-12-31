@@ -457,6 +457,22 @@ describe("enqueueAndDeliver", () => {
     expect(err).toHaveBeenCalled();
   });
 
+  it("sends at once when the queue table does not exist", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { db } = fakeDb({ upsertError: { code: "PGRST205", message: "no table" } });
+    const send = vi.fn(async (_: OutboxRow) => ({ ok: true }));
+    const input = {
+      eventKey: "k1",
+      eventType: "new_conversation",
+      channel: "in_app" as const,
+      recipient: "u1",
+      payload: { title: "Hello" },
+    };
+    expect((await enqueueAndDeliver(db, input, { send })).ok).toBe(true);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][0]).toMatchObject({ recipient: "u1", payload: { title: "Hello" } });
+  });
+
   it("reports a failed enqueue without attempting delivery", async () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     const { db } = fakeDb({ upsertError: { message: "nope" } });

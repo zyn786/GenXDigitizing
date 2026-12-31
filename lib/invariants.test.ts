@@ -144,6 +144,22 @@ describe("overdue_unescalated", () => {
     expect(get(report, "overdue_unescalated").ok).toBe(false);
   });
 
+  it("expects one reminder a day from the second day", async () => {
+    const run = (hoursAgo: number) =>
+      runInvariantChecks(
+        fakeDb(
+          healthy({
+            orders: [{ ...overdueOrder, sla_deadline: iso(-50) }],
+            notifications: [
+              { title: "SLA OVERDUE — GX2002", created_at: iso(-hoursAgo), user_id: "a1" },
+            ],
+          })
+        )
+      );
+    expect(get(await run(20), "overdue_unescalated").ok).toBe(true);
+    expect(get(await run(25), "overdue_unescalated").ok).toBe(false);
+  });
+
   it("ignores orders that still have time", async () => {
     const report = await runInvariantChecks(fakeDb(healthy()));
     expect(get(report, "overdue_unescalated").ok).toBe(true);

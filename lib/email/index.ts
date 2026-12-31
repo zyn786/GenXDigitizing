@@ -319,19 +319,23 @@ export function emailSLAWarning(m: {
   designerName: string;
   hoursLeft: number;
 }) {
-  const left = `${m.hoursLeft} hour${m.hoursLeft === 1 ? "" : "s"}`;
+  const hours = Math.max(1, Math.round(Math.abs(m.hoursLeft)));
+  const time =
+    hours < 48 ? `${hours} hour${hours === 1 ? "" : "s"}` : `${Math.round(hours / 24)} days`;
+  const late = m.hoursLeft < 0;
+  const state = late ? `${time} late` : `due in ${time}`;
   return sendEmail({
     to: m.to,
-    subject: `${m.orderNumber} is due in ${left}`,
+    subject: `${m.orderNumber} is ${state}`,
     html: baseLayout(
-      p(`Order ${esc(m.orderNumber)} is due in ${left}.`) +
+      p(`Order ${esc(m.orderNumber)} is ${state}.`) +
         details([
           ["Customer", m.clientName],
           ["Designer", m.designerName],
         ]) +
         button(`${APP_URL}/designer/tasks`, "Open your tasks"),
-      "Order due soon",
-      `${left} left`
+      late ? "Order is late" : "Order due soon",
+      late ? state : `${time} left`
     ),
   });
 }
