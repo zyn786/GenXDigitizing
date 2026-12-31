@@ -8,46 +8,94 @@ import type { AttentionAlert, AttentionReport } from "@/lib/supabase/attention";
 /**
  * "To do now", at the top of the admin dashboard.
  *
- * One list, most urgent first, each line naming the action it needs. The same
- * leads and orders used to appear twice, once as a coloured count tile and once
- * as a line below it; the counts are now a single sentence and the list does
- * the work. Zero counts are left out: a wall of zeros trains people to stop
- * reading.
+ * Only jobs someone is waiting on, most urgent first, each naming the action it
+ * needs. Past customers to email are in their own panel: ten of those used to
+ * fill this list and bury the real work.
  */
 
 const LEVEL = {
   critical: { text: "#B91C1C", soft: "#FEF2F2", dot: "#DC2626" },
   warning: { text: "#B45309", soft: "#FFFBEB", dot: "#D97706" },
-  opportunity: { text: "#1D4ED8", soft: "#EFF3FF", dot: "#2563EB" },
 } as const;
 
 /** What to do about each kind of alert, in the words you would say out loud. */
 const ACTION: Record<string, string> = {
   "High priority": "Reply",
+  Payment: "Check payment",
   "Follow-up": "Follow up",
   "Order risk": "Open order",
   "Needs a person": "Follow up",
-  Opportunity: "Say hello",
+  Assign: "Assign",
+  Check: "Check",
+  Send: "Send",
 };
 
-const FIRST = 4;
+const FIRST = 5;
 
-function plural(n: number, one: string, many = `${one}s`) {
-  return n > 0 ? `${n} ${n === 1 ? one : many}` : null;
-}
+/** Order steps that wait on the admin, not on a designer. */
+const WAITING_ON_YOU = [
+  {
+    status: "submitted",
+    kind: "Assign",
+    one: "new order needs",
+    many: "new orders need",
+    end: "a designer",
+  },
+  {
+    status: "review",
+    kind: "Check",
+    one: "finished design is",
+    many: "finished designs are",
+    end: "ready to check",
+  },
+  {
+    status: "approved",
+    kind: "Send",
+    one: "checked order is",
+    many: "checked orders are",
+    end: "ready to send",
+  },
+];
 
-export function AttentionPanel({ report }: { report: AttentionReport }) {
-  const { counts, alerts, degraded } = report;
+export function AttentionPanel({
+  report,
+  orderCounts,
+  orderExample,
+}: {
+  report: AttentionReport;
+  orderCounts: Record<string, number>;
+  orderExample: Record<string, string>;
+}) {
+  const { counts, degraded } = report;
+  const orderJobs: AttentionAlert[] = WAITING_ON_YOU.filter((w) => orderCounts[w.status] > 0).map(
+    (w) => ({
+      id: `step-${w.status}`,
+      level: "warning",
+      kind: w.kind,
+      title: `${orderCounts[w.status]} ${orderCounts[w.status] === 1 ? w.one : w.many} ${w.end}`,
+      detail: "",
+      href:
+        orderCounts[w.status] === 1
+          ? `/admin/orders/${orderExample[w.status]}`
+          : `/admin/orders?status=${w.status}`,
+    })
+  );
+  const alerts = [
+    ...report.alerts.filter((a) => a.level === "critical"),
+    ...orderJobs,
+    ...report.alerts.filter((a) => a.level !== "critical"),
+  ];
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? alerts : alerts.slice(0, FIRST);
 
-  const summary = [
-    plural(counts.unansweredLeads, "lead to answer", "leads to answer"),
-    plural(counts.ordersAtRisk, "order near its deadline", "orders near their deadline"),
-    plural(counts.quotesAwaitingReply, "quote to chase", "quotes to chase"),
-    plural(counts.followUpsDue, "follow-up due", "follow-ups due"),
-  ].filter(Boolean);
-  const nothing = summary.length === 0 && alerts.length === 0;
+  const nothing = alerts.length === 0;
+  const today = [
+    counts.newLeadsToday > 0 &&
+      `${counts.newLeadsToday} new lead${counts.newLeadsToday === 1 ? "" : "s"}`,
+    counts.deliveredToday > 0 && `${counts.deliveredToday} delivered`,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <section
@@ -61,10 +109,7 @@ export function AttentionPanel({ report }: { report: AttentionReport }) {
         >
           To do now
         </h2>
-        <p className="text-[12.5px] text-[var(--txt3)]">
-          Today: {counts.newLeadsToday} new lead{counts.newLeadsToday === 1 ? "" : "s"},{" "}
-          {counts.deliveredToday} delivered
-        </p>
+        {today && <p className="text-[12.5px] text-[var(--txt2)]">Today: {today}</p>}
       </div>
 
       {degraded && (
@@ -81,18 +126,7 @@ export function AttentionPanel({ report }: { report: AttentionReport }) {
       {nothing && !degraded && (
         <p className="flex items-center gap-2.5 border-t border-[var(--border)] px-4 py-4 text-[13.5px] text-[var(--txt2)] sm:px-5">
           <CircleCheck size={18} className="flex-shrink-0 text-[#16A34A]" aria-hidden="true" />
-          All clear. No one is waiting for a reply and no order is close to its deadline.
-        </p>
-      )}
-
-      {summary.length > 0 && (
-        <p className="border-t border-[var(--border)] px-4 py-2.5 text-[13px] text-[var(--txt2)] sm:px-5">
-          {summary.join(", ")}
-          {alerts.length === 0 && (
-            <Link href="/admin/leads" className="ml-2 font-semibold text-[#2563EB]">
-              Open leads
-            </Link>
-          )}
+          Nothing is waiting on you.
         </p>
       )}
 
@@ -115,9 +149,11 @@ export function AttentionPanel({ report }: { report: AttentionReport }) {
                     <span className="block text-[13.5px] font-semibold leading-snug text-[var(--txt)]">
                       {a.title}
                     </span>
-                    <span className="mt-0.5 block truncate text-[12px] text-[var(--txt3)]">
-                      {a.detail}
-                    </span>
+                    {a.detail && (
+                      <span className="mt-0.5 block truncate text-[12.5px] text-[var(--txt2)]">
+                        {a.detail}
+                      </span>
+                    )}
                   </span>
                   <span
                     className="inline-flex flex-shrink-0 items-center gap-0.5 whitespace-nowrap rounded-lg py-1.5 pl-3 pr-2 text-[12.5px] font-semibold"

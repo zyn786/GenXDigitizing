@@ -7,7 +7,10 @@ import { Topbar } from "@/components/portals/Topbar";
 import { isPayPalConfigured } from "@/lib/payments/paypal";
 import { AdminInvoicesUI } from "./InvoicesUI";
 
-export default async function AdminInvoicesPage() {
+export default async function AdminInvoicesPage(props: {
+  searchParams: Promise<{ filter?: string; record?: string }>;
+}) {
+  const { filter, record } = await props.searchParams;
   const user = await getAdminUser();
   const supabase = createClient();
 
@@ -19,24 +22,21 @@ export default async function AdminInvoicesPage() {
       payoneer_ref, payoneer_checkout_url, pdf_url,
       paid_at, created_at, due_at,
       order_id,
-      orders ( id, order_number, turnaround, output_format, service_tiers(label) ),
+      orders ( id, order_number, status, turnaround, output_format, service_tiers(label) ),
       clients ( id, company_name, tier, users(full_name, email) )
     `
     )
     .order("created_at", { ascending: false });
 
-  const totalRevenue = (invoices ?? [])
-    .filter((i) => i.status === "paid")
-    .reduce((s, i) => s + Number(i.amount), 0);
-
-  const totalPending = (invoices ?? [])
-    .filter((i) => i.status === "pending")
-    .reduce((s, i) => s + Number(i.amount), 0);
-
   return (
     <>
       <Topbar title="Invoices" subtitle="Record payments and send receipts" user={user} />
-      <AdminInvoicesUI invoices={invoices ?? []} paypalAuto={isPayPalConfigured()} />
+      <AdminInvoicesUI
+        invoices={invoices ?? []}
+        paypalAuto={isPayPalConfigured()}
+        initialFilter={filter}
+        recordId={record}
+      />
     </>
   );
 }

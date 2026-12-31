@@ -29,6 +29,7 @@ export default async function AdminDashboard() {
           deliveredToday: 0,
         },
         alerts: [],
+        winBack: [],
         degraded: err instanceof Error ? err.message : "unavailable",
       };
     }),
@@ -47,25 +48,7 @@ export default async function AdminDashboard() {
     `
     )
     .order("created_at", { ascending: false })
-    .limit(8);
-
-  const { data: allOrders } = await supabase
-    .from("orders")
-    .select("service_tier_id, service_tiers(label,category)")
-    .gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString());
-
-  const svcMap: Record<string, { label: string; count: number }> = {};
-  for (const o of (allOrders ?? []) as any[]) {
-    const t = o.service_tiers;
-    if (!t) continue;
-    svcMap[t.label] = svcMap[t.label] ?? { label: t.label, count: 0 };
-    svcMap[t.label].count++;
-  }
-  const total = Object.values(svcMap).reduce((s, v) => s + v.count, 0) || 1;
-  const breakdown = Object.values(svcMap)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 4)
-    .map((v) => ({ ...v, pct: Math.round((v.count / total) * 100) }));
+    .limit(6);
 
   return (
     <>
@@ -83,7 +66,6 @@ export default async function AdminDashboard() {
         stats={stats}
         leads={leads}
         recentOrders={recentOrders ?? []}
-        breakdown={breakdown}
         attention={attention}
       />
     </>

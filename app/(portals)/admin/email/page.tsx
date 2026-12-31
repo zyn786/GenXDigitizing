@@ -8,6 +8,7 @@ import { Topbar } from "@/components/portals/Topbar";
 import { isMissingColumn } from "@/lib/db-errors";
 import { stripTags, looksLikeHtml } from "@/lib/email-text";
 import { EmailComposer } from "./EmailComposer";
+import { winBackDraft } from "@/lib/win-back";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 
 const PAGE_SIZE = 50;
@@ -252,7 +253,12 @@ async function getEmailHistory(sentPage: number, inboxPage: number, repliesPage:
 }
 
 export default async function AdminEmailPage(props: {
-  searchParams: Promise<{ sentPage?: string; inboxPage?: string; repliesPage?: string }>;
+  searchParams: Promise<{
+    sentPage?: string;
+    inboxPage?: string;
+    repliesPage?: string;
+    client?: string;
+  }>;
 }) {
   const searchParams = await props.searchParams;
   const user = await getAdminUser();
@@ -266,6 +272,19 @@ export default async function AdminEmailPage(props: {
   const ip = searchParams.inboxPage ? parseInt(searchParams.inboxPage, 10) : 1;
   const rp = searchParams.repliesPage ? parseInt(searchParams.repliesPage, 10) : 1;
   const history = await getEmailHistory(Math.max(1, sp), Math.max(1, ip), Math.max(1, rp));
+
+  // ?client=<id> opens a new message to that customer. Only the id travels in
+  // the address; the email is looked up here, after the role check above.
+  let draft;
+  if (searchParams.client) {
+    const { data: client } = await createAdminClient()
+      .from("clients")
+      .select("users(full_name, email)")
+      .eq("id", searchParams.client)
+      .maybeSingle();
+    const person = client?.users as any;
+    if (person?.email) draft = { to: person.email, ...winBackDraft(person.full_name) };
+  }
 
   return (
     <>
@@ -293,6 +312,7 @@ export default async function AdminEmailPage(props: {
           server sends new data, so it can stay mounted. */}
       <EmailComposer
         userId={user.id}
+        draft={draft}
         sentEmails={history.sent}
         receivedEmails={history.received}
         threads={history.threads}

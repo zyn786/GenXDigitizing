@@ -6,7 +6,8 @@ import { getCRMLeads } from "@/lib/supabase/crm-queries";
 import { Topbar } from "@/components/portals/Topbar";
 import { LeadsUI } from "./LeadsUI";
 
-export default async function AdminLeadsPage() {
+export default async function AdminLeadsPage(props: { searchParams: Promise<{ lead?: string }> }) {
+  const { lead } = await props.searchParams;
   const user = await getAdminUser();
   let leads: any[] = [];
   let fetchError = "";
@@ -24,7 +25,7 @@ export default async function AdminLeadsPage() {
         subtitle={fetchError ? "Error loading leads" : `${leads.length} leads in pipeline`}
         user={user}
       />
-      <LeadsUI leads={leads} userId={user.id} fetchError={fetchError} />
+      <LeadsUI leads={leads} userId={user.id} fetchError={fetchError} openLeadId={lead} />
     </>
   );
 }

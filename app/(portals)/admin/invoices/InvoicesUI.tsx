@@ -20,8 +20,12 @@ import { formatDate, formatCurrency, clientName } from "@/lib/utils";
 /** The customer says they paid; somebody has to confirm it. */
 const toCheck = (inv) => inv.status === "pending" && reportedPayment(inv.notes) !== null;
 
+/** Nobody owes money for a cancelled order, though its invoice stays pending. */
+const isUnpaid = (inv) => inv.status === "pending" && inv.orders?.status !== "cancelled";
+
 function statusTag(inv) {
   if (toCheck(inv)) return <Tag tone="blue">Check payment</Tag>;
+  if (inv.status === "pending" && !isUnpaid(inv)) return <Tag>Order cancelled</Tag>;
   if (inv.status === "pending") return <Tag tone="amber">Unpaid</Tag>;
   if (inv.status === "paid") return <Tag tone="green">Paid</Tag>;
   if (inv.status === "failed") return <Tag tone="red">Failed</Tag>;
@@ -44,18 +48,27 @@ function serviceOf(inv) {
 export function AdminInvoicesUI({
   invoices,
   paypalAuto = false,
+  initialFilter = "all",
+  recordId,
 }: {
   invoices: any[];
   paypalAuto?: boolean;
+  initialFilter?: string;
+  /** From ?record=, so "Check payment" opens the confirm box for that invoice. */
+  recordId?: string;
 }) {
   const router = useRouter();
   const [, startTx] = useTransition();
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(
+    ["all", "check", "pending", "paid", "refunded"].includes(initialFilter) ? initialFilter : "all"
+  );
   const [loading, setLoading] = useState<string | null>(null);
   const [checkoutModal, setCheckoutModal] = useState<string | null>(null);
   const [checkoutUrlInput, setCheckoutUrlInput] = useState("");
-  const [recording, setRecording] = useState<any>(null);
+  const [recording, setRecording] = useState<any>(
+    () => invoices.find((i) => i.id === recordId && i.status === "pending") ?? null
+  );
   const [refunding, setRefunding] = useState<any>(null);
 
   const filtered = invoices.filter((i) => {
@@ -65,13 +78,15 @@ export function AdminInvoicesUI({
       i.invoice_number?.toLowerCase().includes(q) ||
       i.orders?.order_number?.toLowerCase().includes(q) ||
       clientName(i.clients).toLowerCase().includes(q);
-    const mf = filter === "all" || (filter === "check" ? toCheck(i) : i.status === filter);
+    const mf =
+      filter === "all" ||
+      (filter === "check" ? toCheck(i) : filter === "pending" ? isUnpaid(i) : i.status === filter);
     return mq && mf;
   });
 
   const stats = {
     paid: invoices.filter((i) => i.status === "paid"),
-    pending: invoices.filter((i) => i.status === "pending"),
+    pending: invoices.filter(isUnpaid),
   };
   const totalPaid = stats.paid.reduce((s, i) => s + Number(i.amount), 0);
   const totalPending = stats.pending.reduce((s, i) => s + Number(i.amount), 0);
