@@ -15,6 +15,8 @@ import { PLAN_CONFIG } from "@/lib/plans";
 import { CREDIT_PACKS } from "@/lib/credit-packs";
 import { planHistory } from "@/lib/plan-history";
 import { requestedPlan } from "@/lib/subscriptions";
+import { renewalPlan } from "@/lib/plan-renewal";
+import { reportedPayment } from "@/lib/payments/method";
 import { CANCELLATION_REASONS, type CancellationReason } from "@/types";
 
 const PLANS = Object.entries(PLAN_CONFIG).map(([id, config]) => ({ id, ...config }));
@@ -212,6 +214,11 @@ export function SubscribePlans({
         ["pending", "paid"].includes(i.status) &&
         new Date(i.created_at).getTime() > new Date(waiting.created_at).getTime() - 300_000
     );
+  // The invoice for the next month of the plan in use.
+  const nextMonth =
+    currentSub &&
+    invoices.find((i: any) => i.status === "pending" && renewalPlan(i.notes) === currentSub.plan);
+  const nextReported = nextMonth && reportedPayment(nextMonth.notes) !== null;
   const history = planHistory(subHistory, invoices);
   const hasPlan = Boolean(currentSub || waiting);
   const plansOpen = !hasPlan || showPlans;
@@ -233,7 +240,7 @@ export function SubscribePlans({
               {active ? (
                 <Tag tone="green">Active</Tag>
               ) : (
-                <Tag tone="amber">Cancellation requested</Tag>
+                <Tag tone="amber">{status === "paused" ? "Paused" : "Cancellation requested"}</Tag>
               )}
             </div>
 
@@ -259,7 +266,7 @@ export function SubscribePlans({
                 <p className="mt-2 text-[13px] text-[var(--txt2)]">
                   {[
                     currentSub.current_period_end &&
-                      `Renews ${formatDate(currentSub.current_period_end)}`,
+                      `${nextMonth ? "Month ends" : "Renews"} ${formatDate(currentSub.current_period_end)}`,
                     `${orderCount} ${orderCount === 1 ? "order" : "orders"} this period`,
                     rolled > 0 && `${rolled} carried over from last month`,
                     extra > 0 && `${extra} extra`,
@@ -285,6 +292,25 @@ export function SubscribePlans({
                   </div>
                 )}
               </>
+            )}
+
+            {(status === "paused" || (active && nextMonth && !cancelling)) && (
+              <div className="mt-4 flex flex-col gap-3 border-t border-[var(--border)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-[var(--txt2)]">
+                  {!nextMonth
+                    ? "Your plan is paused. Message us to start it again."
+                    : nextReported
+                      ? "Thank you. We are checking your payment for the next month."
+                      : status === "paused"
+                        ? "The next month is not paid yet. Pay it to start your plan again."
+                        : `Your next ${currentSub.designs_total} designs are added when the next month is paid.`}
+                </p>
+                {nextMonth && !nextReported && (
+                  <Link href={`/client/invoices?pay=${nextMonth.id}`} className={BTN_PRIMARY}>
+                    Pay {formatCurrency(Number(nextMonth.amount))}
+                  </Link>
+                )}
+              </div>
             )}
 
             {status === "cancellation_requested" && (
@@ -405,7 +431,7 @@ export function SubscribePlans({
               One price a month, faster turnaround and priority support.
             </p>
           )}
-          {plansOpen && currentSub && (
+          {plansOpen && currentSub && status !== "paused" && (
             <p className="mb-4 text-sm text-[var(--txt2)]">
               Your {planName(currentSub.plan)} keeps running until the new plan is paid. Then the
               new one takes over

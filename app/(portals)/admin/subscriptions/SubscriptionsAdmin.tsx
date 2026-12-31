@@ -17,6 +17,7 @@ import { logAuditEvent } from "@/lib/audit-log";
 import { linkForAmount, paypalUrl } from "@/lib/payments/link";
 import { PLAN_CONFIG } from "@/lib/plans";
 import { endOtherPlans, requestedPlan } from "@/lib/subscriptions";
+import { dropRenewalBills, renewalPlan } from "@/lib/plan-renewal";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/utils";
 
@@ -151,6 +152,9 @@ export function SubscriptionsAdmin({
 
   const activate = (sub) =>
     run(sub.id, "Could not start the plan.", async () => {
+      // The next month of the old plan is no longer owed. First, because the step
+      // below marks the customer's newest plan invoice as paid.
+      await dropRenewalBills(supabase, clientIdOf(sub));
       // One transaction: starts the plan, marks its invoice paid, moves the client group.
       const { data: result, error } = await supabase.rpc("approve_subscription", {
         p_sub_id: sub.id,
@@ -263,6 +267,13 @@ export function SubscriptionsAdmin({
   const leaving = by("cancellation_requested");
   const running = [...by("active"), ...by("paused")];
   const ended = by("cancelled");
+  const unpaidRenewal = (sub) =>
+    invoices.some(
+      (i) =>
+        i.status === "pending" &&
+        i.client_id === clientIdOf(sub) &&
+        renewalPlan(i.notes) === sub.plan
+    );
   const replaces = (sub) => [...running, ...leaving].find((s) => clientIdOf(s) === clientIdOf(sub));
   const row = (sub) => ({ sub, price: priceOf(sub), dim: busy === sub.id });
 
@@ -368,7 +379,9 @@ export function SubscriptionsAdmin({
                   detail={[
                     `${sub.designs_used ?? 0} of ${sub.designs_total} designs used`,
                     sub.designs_rolled_over > 0 && `${sub.designs_rolled_over} carried over`,
-                    sub.current_period_end && `renews ${formatDate(sub.current_period_end)}`,
+                    unpaidRenewal(sub)
+                      ? `next month not paid, due ${formatDate(sub.current_period_end)}`
+                      : sub.current_period_end && `renews ${formatDate(sub.current_period_end)}`,
                   ]
                     .filter(Boolean)
                     .join(", ")}

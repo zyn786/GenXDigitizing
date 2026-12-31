@@ -21,6 +21,11 @@ const db = {
       in: (k: string, v: any[]) => (f.push((r) => v.includes(r[k])), b),
       gt: (k: string, v: any) => (f.push((r) => r[k] > v), b),
       lte: (k: string, v: any) => (f.push((r) => r[k] <= v), b),
+      ilike: (k: string, v: string) => (
+        f.push((r) => (r[k] ?? "").toLowerCase().startsWith(v.replace("%", "").toLowerCase())),
+        b
+      ),
+      order: () => b,
       limit: () => b,
       maybeSingle: async () => ({ data: run()[0] ?? null, error: null }),
       then: (ok: any, no: any) => Promise.resolve({ data: run(), error: null }).then(ok, no),
@@ -205,6 +210,86 @@ describe("settleInvoice", () => {
     }
     expect(planPriceFromNotes("Subscription: starter plan (10 designs/mo)")).toBe(59);
     expect(planPriceFromNotes("Subscription: starter plan\n$1/month")).toBe(59);
+  });
+
+  const DAY = 86_400_000;
+  const renewalNotes = "Subscription renewal: starter plan (10 designs/mo) — $59/month";
+  const running = (over: Row = {}): Row => ({
+    id: "s1",
+    client_id: "c1",
+    plan: "starter",
+    status: "active",
+    designs_total: 10,
+    designs_used: 3,
+    designs_rolled_over: 0,
+    current_period_end: new Date(Date.now() + 2 * DAY).toISOString(),
+    ...over,
+  });
+
+  it("adds the next month when a renewal is paid, and loses no days", async () => {
+    tables.invoices = [invoice({ orders: null, amount: 59, notes: renewalNotes })];
+    tables.client_subscriptions = [running()];
+    const end = Date.parse(tables.client_subscriptions[0].current_period_end);
+    await settleInvoice(db, { invoiceId: "i1", method: "bank" });
+    expect(tables.client_subscriptions[0]).toMatchObject({
+      status: "active",
+      designs_used: 0,
+      designs_rolled_over: 5,
+    });
+    expect(Date.parse(tables.client_subscriptions[0].current_period_end)).toBe(end + 30 * DAY);
+    expect(email).toHaveBeenCalledWith(
+      expect.objectContaining({ item: "Starter plan, next month" })
+    );
+    expect(owner).not.toHaveBeenCalled();
+  });
+
+  it("starts a paused plan again from the day it is paid", async () => {
+    tables.invoices = [invoice({ orders: null, amount: 59, notes: renewalNotes })];
+    const past = new Date(Date.now() - 12 * DAY).toISOString();
+    tables.client_subscriptions = [
+      running({ status: "paused", designs_used: 10, current_period_end: past }),
+    ];
+    await settleInvoice(db, { invoiceId: "i1", method: "bank" });
+    const [s] = tables.client_subscriptions;
+    expect(s).toMatchObject({ status: "active", designs_used: 0, designs_rolled_over: 0 });
+    expect(Date.parse(s.current_period_end)).toBeGreaterThan(Date.now() + 29 * DAY);
+  });
+
+  it("does not add a month that is paid short or has no plan, and says so", async () => {
+    for (const [amount, subs] of [
+      [5, [running()]],
+      [59, []],
+    ] as [number, Row[]][]) {
+      owner.mockClear();
+      tables.invoices = [invoice({ orders: null, amount, notes: renewalNotes })];
+      tables.client_subscriptions = subs;
+      expect(await settleInvoice(db, { invoiceId: "i1", method: "bank" })).toBe("paid");
+      expect(subs[0]?.designs_used ?? 3).toBe(3);
+      expect(owner).toHaveBeenCalledWith(expect.objectContaining({ title: "Check invoice INV-1" }));
+    }
+  });
+
+  it("drops the unpaid next month of the old plan when a new plan starts", async () => {
+    tables.invoices = [
+      invoice({
+        orders: null,
+        amount: 289,
+        notes: "Subscription: pro plan (50 designs/mo) — $289/month",
+      }),
+      invoice({ id: "i2", orders: null, amount: 59, notes: renewalNotes }),
+      invoice({
+        id: "i3",
+        orders: null,
+        notes: renewalNotes + "\nCustomer reports payment sent - T",
+      }),
+    ];
+    tables.client_subscriptions = [
+      running(),
+      running({ id: "s2", plan: "pro", status: "pending" }),
+    ];
+    await settleInvoice(db, { invoiceId: "i1", method: "bank" });
+    expect(tables.client_subscriptions.map((s) => s.status)).toEqual(["cancelled", "active"]);
+    expect(tables.invoices.map((i) => i.status)).toEqual(["paid", "cancelled", "pending"]);
   });
 
   it("holds the receipt of an unfinished order until its files are ready", async () => {

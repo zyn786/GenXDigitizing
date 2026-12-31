@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { dropRenewalBills } from "@/lib/plan-renewal";
 
 /**
  * POST /api/subscriptions/cancel-review
@@ -73,6 +74,9 @@ export async function POST(req: NextRequest) {
       // Reset extra credits on cancellation
       if (sub.client_id) {
         await admin.from("clients").update({ credit_balance: 0 }).eq("id", sub.client_id);
+        await dropRenewalBills(admin, sub.client_id).catch((e) =>
+          console.error("[cancel-review] renewal invoice:", e)
+        );
       }
 
       // Notify client with web push

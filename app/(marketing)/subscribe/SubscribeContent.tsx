@@ -51,7 +51,7 @@ function buildPlans(prices: Record<string, number>) {
 const FAQS = [
   {
     q: "Can I use unused designs next month?",
-    a: "Yes! Unused credits can roll over for up to 30 days.",
+    a: "Yes. When you pay for the next month, unused credits carry over, up to half of your plan's monthly designs.",
   },
   {
     q: "Can I cancel anytime?",

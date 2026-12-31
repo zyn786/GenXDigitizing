@@ -7,6 +7,7 @@ import { sendEmail } from "./send";
 
 const PLAN_PAGE = `${APP_URL}/client/subscribe`;
 const NEW_ORDER = `${APP_URL}/client/new-order`;
+const INVOICES = `${APP_URL}/client/invoices`;
 
 const REASONS: Record<string, string> = {
   too_expensive: "Too expensive",
@@ -68,38 +69,51 @@ export function emailSubscriptionApproved(
   );
 }
 
-export function emailSubscriptionRenewing(
+/** The invoice for the next month. Its designs are added when it is paid. */
+export function emailPlanRenewing(
   to: string,
   planLabel: string,
   price: number,
-  daysLeft: number,
-  designsRemaining: number
+  designs: number,
+  due: string,
+  designsLeft: number
 ) {
   return send(
     to,
-    `Your ${planLabel} plan renews in ${daysLeft} days`,
-    `${money(price)}, ${designsRemaining} designs left`,
+    `Your next month: ${planLabel} plan`,
+    `${money(price)}, due ${due}`,
     p(
-      `Your plan renews in ${daysLeft} days for ${money(price)}. You have ${designsRemaining} designs left this month.`
+      `The invoice for your next month is ready. Your next ${designs} designs are added when it is paid.`
     ) +
-      button(PLAN_PAGE, "See your plan") +
-      small("Do not want to renew? You can cancel on that page.")
+      details([
+        ...planRows(planLabel, price, designs),
+        ["Due", due],
+        ["Left this month", `${designsLeft} designs`],
+      ]) +
+      button(INVOICES, `Pay ${money(price)}`) +
+      small("Do not want to renew? You can cancel on your Plans page.")
   );
 }
 
-export function emailSubscriptionRenewed(
-  to: string,
-  planLabel: string,
-  price: number,
-  designs: number
-) {
+export function emailPlanUnpaid(to: string, planLabel: string, price: number, when: string) {
   return send(
     to,
-    `Your ${planLabel} plan has renewed`,
-    `${designs} new designs, invoice for ${money(price)}`,
-    p(`Your new month has started. The invoice for ${money(price)} is due in 7 days.`) +
-      details(planRows(planLabel, price, designs)) +
-      button(`${APP_URL}/client/invoices`, "Pay the invoice")
+    `Your ${planLabel} plan pauses in ${when}`,
+    `The invoice for ${money(price)} is not paid yet`,
+    p(
+      `The invoice for your next month is not paid yet. Your plan pauses in ${when}. Already paid? Tell us on the invoice and we will check.`
+    ) + button(INVOICES, `Pay ${money(price)}`)
+  );
+}
+
+export function emailPlanPaused(to: string, planLabel: string, price: number) {
+  return send(
+    to,
+    `Your ${planLabel} plan is paused`,
+    `Pay ${money(price)} to start it again`,
+    p(
+      "The invoice for your next month is not paid, so your plan is paused. Pay it and your plan and new designs are back."
+    ) + button(INVOICES, `Pay ${money(price)}`)
   );
 }
 
@@ -129,9 +143,9 @@ export function emailCancelRequested(
   return send(
     to,
     `Your request to cancel the ${planLabel} plan`,
-    "Your plan stays active until we confirm",
+    "We will confirm it by email",
     p(
-      "We have your request to cancel and will confirm it by email. Your plan stays active until then."
+      "We have your request to cancel and will confirm it by email. Plan credits are on hold until then. Changed your mind? You can keep your plan on the Plans page."
     ) +
       details([
         ["Plan", planLabel],
@@ -160,21 +174,5 @@ export function emailSubscriptionCancelled(
       ]) +
       p("You can start a plan again at any time.") +
       button(PLAN_PAGE, "See plans")
-  );
-}
-
-export function emailSubscriptionExpiring(
-  to: string,
-  planLabel: string,
-  daysLeft: number,
-  designsRemaining: number
-) {
-  const days = `${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
-  return send(
-    to,
-    `Your ${planLabel} plan ends in ${days}`,
-    `${designsRemaining} designs left to use`,
-    p(`Your plan ends in ${days}. You have ${designsRemaining} designs left to use.`) +
-      button(PLAN_PAGE, "Keep your plan")
   );
 }

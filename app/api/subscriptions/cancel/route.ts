@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { RUNNING } from "@/lib/subscriptions";
+import { dropRenewalBills } from "@/lib/plan-renewal";
 
 export async function POST(req: NextRequest) {
   try {
@@ -146,6 +147,9 @@ export async function POST(req: NextRequest) {
     if (leftErr) console.error("[subscriptions/cancel] plans left:", leftErr.message);
     if (subs?.length && !leftErr && !left.length && reason !== "rejected_by_admin") {
       await admin.from("clients").update({ credit_balance: 0 }).eq("id", clientId);
+      await dropRenewalBills(admin, clientId).catch((e) =>
+        console.error("[subscriptions/cancel] renewal invoice:", e)
+      );
     }
 
     // Send cancellation email
