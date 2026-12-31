@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { getAdminOrderById } from "@/lib/supabase/admin-queries";
+import { loadOrderMessages } from "@/lib/supabase/order-messages";
 import { Topbar } from "@/components/portals/Topbar";
 import { AdminOrderDetail } from "./AdminOrderDetail";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
@@ -38,6 +39,7 @@ export default async function AdminOrderDetailPage(props: { params: Promise<{ id
   if (!order) {
     notFound();
   }
+  const messages = await loadOrderMessages(order.id, order.clients?.user_id);
 
   return (
     <>
@@ -48,7 +50,12 @@ export default async function AdminOrderDetailPage(props: { params: Promise<{ id
           .join(" · ")}
         user={user}
       />
-      <AdminOrderDetail order={order} designers={designers ?? []} editLogs={editLogs ?? []} />
+      <AdminOrderDetail
+        order={order}
+        designers={designers ?? []}
+        editLogs={editLogs ?? []}
+        messages={messages}
+      />
       <RealtimeRefresher
         configs={[
           { table: "orders", filter: `id=eq.${params.id}`, events: ["UPDATE"] },
@@ -58,6 +65,7 @@ export default async function AdminOrderDetailPage(props: { params: Promise<{ id
             events: ["INSERT", "DELETE"],
           },
           { table: "invoices", filter: `order_id=eq.${params.id}`, events: ["UPDATE"] },
+          { table: "messages", filter: `order_id=eq.${params.id}`, events: ["INSERT"] },
         ]}
       />
     </>

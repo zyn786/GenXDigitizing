@@ -101,9 +101,9 @@ const nextConfig = {
         destination: "/admin/:page",
         permanent: false,
       },
-      // The chat was removed. Old notifications and emails still link to it.
-      { source: "/admin/messages", destination: "/admin", permanent: false },
-      { source: "/client/messages", destination: "/client", permanent: false },
+      // Messages now live on each order. Old notifications still link to the chat.
+      { source: "/admin/messages", destination: "/admin/orders", permanent: false },
+      { source: "/client/messages", destination: "/client/my-orders", permanent: false },
       { source: "/designer/messages", destination: "/designer/tasks", permanent: false },
       { source: "/crm/:path*", destination: "/admin/leads", permanent: false },
     ];

@@ -76,6 +76,29 @@ export function emailOrderSubmitted(m: {
   });
 }
 
+/** We wrote to the customer on their order. */
+export function emailOrderMessage(m: {
+  to: string;
+  clientName: string | null | undefined;
+  orderNumber: string;
+  orderId: string;
+  text: string;
+}) {
+  return sendEmail({
+    to: m.to,
+    subject: `New message about your order ${m.orderNumber}`,
+    html: baseLayout(
+      hello(m.clientName) +
+        p(`We wrote to you about order <strong>${esc(m.orderNumber)}</strong>:`) +
+        quote(m.text) +
+        button(`${APP_URL}/client/my-orders/${m.orderId}#messages`, "Open and answer") +
+        small("You can also reply to this email."),
+      "You have a new message",
+      m.text.slice(0, 120)
+    ),
+  });
+}
+
 /**
  * The files are ready. Unpaid: what to pay, with the invoice. Paid: the download
  * and the receipt. Use sendFilesReady, which fills this in from the invoice.

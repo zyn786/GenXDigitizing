@@ -8,6 +8,9 @@ import { toast } from "sonner";
 import { ArrowLeft, Download, FileText, Trash2, Upload, X } from "lucide-react";
 import { Panel, StatusPill } from "@/components/portals/Dash";
 import { BTN, BTN_PRIMARY, Tag } from "@/components/portals/ListTools";
+import { OrderMessages } from "@/components/portals/OrderMessages";
+import { CUSTOMER_CHANGE, type OrderMessage } from "@/lib/order-messages";
+import { orderBrief, placementText } from "@/lib/order-brief";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
 import {
   formatCurrency,
@@ -17,9 +20,10 @@ import {
   formatStitchCount,
   STATUS_LABEL,
   clientName,
-  notesText,
   TURNAROUND_OPTIONS,
   hoursUntilDeadline,
+  cn,
+  sizeText,
 } from "@/lib/utils";
 
 const STATUSES = [
@@ -37,9 +41,11 @@ const STATUSES = [
 const SELECT =
   "mt-1 block min-h-[44px] w-full cursor-pointer rounded-lg border border-[var(--border2)] bg-[var(--surface)] px-3 text-sm font-normal text-[var(--txt)]";
 
-function Facts({ rows }: { rows: any[] }) {
+function Facts({ rows, className }: { rows: any[]; className?: string }) {
   return (
-    <dl className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+    <dl
+      className={cn("divide-y divide-[var(--border)] border-t border-[var(--border)]", className)}
+    >
       {rows.map(([label, value]) => (
         <div key={label} className="flex justify-between gap-4 px-4 py-2.5 text-sm sm:px-5">
           <dt className="flex-shrink-0 text-[var(--txt2)]">{label}</dt>
@@ -137,6 +143,61 @@ function FileCard({
   );
 }
 
+/** The customer's artwork, big enough to recognise. */
+function Artwork({
+  file,
+  onPreview,
+  onDelete,
+}: {
+  file: any;
+  onPreview: (url: string, filename: string, kind: "image" | "pdf") => void;
+  onDelete: (id: string) => void;
+}) {
+  const url = file.signed_url || file.file_url;
+  const kind = previewKind(file.file_name);
+  const details = [formatFileSize(file.file_size_kb || 0), formatDate(file.created_at)];
+  return (
+    <div>
+      {/* Mid grey, so white artwork shows up as well as black. */}
+      {kind ? (
+        <button
+          type="button"
+          onClick={() => onPreview(url, file.file_name, kind)}
+          aria-label={`View ${file.file_name}`}
+          className="flex h-[170px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg border-0 bg-[#9CA3AF] p-3"
+        >
+          {kind === "image" ? (
+            <img src={url} alt="" className="h-full w-full object-contain" loading="lazy" />
+          ) : (
+            <FileText size={36} className="text-white" aria-hidden="true" />
+          )}
+        </button>
+      ) : (
+        <div className="flex h-[90px] items-center justify-center rounded-lg bg-[var(--elevated)] text-[var(--txt2)]">
+          <FileText size={30} aria-hidden="true" />
+        </div>
+      )}
+      <p className="mt-2 break-all text-[13px] font-medium text-[var(--txt)]">{file.file_name}</p>
+      <p className="mt-0.5 text-[12.5px] text-[var(--txt2)]">
+        {(file.file_size_kb ? details : details.slice(1)).join(", ")}
+      </p>
+      <div className="mt-2 flex gap-2">
+        <button type="button" onClick={() => saveFile(url, file.file_name)} className={BTN}>
+          <Download size={14} aria-hidden="true" /> Download
+        </button>
+        <button
+          type="button"
+          onClick={() => onDelete(file.id)}
+          aria-label={`Delete ${file.file_name}`}
+          className={`${BTN} text-[#B91C1C]`}
+        >
+          <Trash2 size={14} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function buildTimeline(order: any) {
   const events: { label: string; date: string | null; detail?: string }[] = [
     { label: "Order submitted", date: order.created_at },
@@ -161,10 +222,12 @@ export function AdminOrderDetail({
   order,
   designers,
   editLogs,
+  messages,
 }: {
   order: any;
   designers: any[];
   editLogs: any[];
+  messages: OrderMessage[] | null;
 }) {
   const router = useRouter();
   const [, startTx] = useTransition();
@@ -402,29 +465,51 @@ export function AdminOrderDetail({
     }
   }
 
+  const brief = orderBrief(order.placement_notes);
+  const asked = brief.fields;
+  const formats = [order.output_format, ...(order.additional_formats ?? [])].filter(Boolean);
+  const same = (a: any, b: any) =>
+    String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
   const facts = [
     ["Design", order.design_name],
+    // The order is what we work from. Say so only where the customer wrote something else.
+    [
+      "Design in the request",
+      asked.Design && !same(asked.Design, order.design_name) && asked.Design,
+    ],
+    ["Placement", placementText(asked.Placement)],
+    ["Size", sizeText(order.width_inches, order.height_inches) || asked.Size],
+    ["File formats", formats.join(", ")],
+    [
+      "Formats in the request",
+      asked.Format && !formats.some((f) => same(f, asked.Format)) && asked.Format,
+    ],
+    ...(brief.fileFormats.some((f) => !formats.some((known) => same(known, f.format))) ||
+    new Set(brief.fileFormats.map((f) => f.format)).size > 1
+      ? brief.fileFormats.map((f) => [f.name, f.format])
+      : []),
+    ["Colors", order.color_count ?? asked.Colors],
+    ["Garment", asked.Garment],
+    ["Fabric", asked.Fabric],
     [
       "Service",
       [order.service_tiers?.label, order.service_tiers?.size_desc].filter(Boolean).join(", "),
     ],
-    [
-      "File formats",
-      [order.output_format, ...(order.additional_formats ?? [])].filter(Boolean).join(", "),
-    ],
-    [
-      "Dimensions",
-      order.width_inches && order.height_inches
-        ? `${order.width_inches}" × ${order.height_inches}"`
-        : null,
-    ],
-    ["Colors", order.color_count],
     ["Stitches", order.stitch_count ? formatStitchCount(order.stitch_count) : null],
+    ["Also quote for", asked["ALSO QUOTE FOR"]],
+    ["Upload failed for", asked["UPLOAD FAILED for"]],
+    ["Coupon", asked.Coupon],
+    ["Reference", asked.Reference],
   ].filter(([, value]) => value);
 
   const notes = [
-    ["Customer notes", notesText(order.placement_notes)],
-    ["Your notes", order.status === "revision" ? null : order.admin_notes],
+    ["Customer notes", brief.text],
+    [
+      order.admin_notes?.startsWith(CUSTOMER_CHANGE)
+        ? "Change the customer asked for"
+        : "Your notes",
+      order.status === "revision" ? null : order.admin_notes?.replace(CUSTOMER_CHANGE, ""),
+    ],
   ].filter(([, value]) => value);
 
   const late = activeStatuses.includes(order.status) && slaH !== null;
@@ -445,6 +530,57 @@ export function AdminOrderDetail({
       order.admin_notes || "Read it, then pass it to the designer.",
     ],
   }[order.status];
+
+  const finishedFiles = (
+    <Panel title="Finished files">
+      <div className="border-t border-[var(--border)] p-4 sm:px-5">
+        {outputFiles.map((f: any) => (
+          <FileCard key={f.id} file={f} onPreview={openPreview} onDelete={handleDeleteFile} />
+        ))}
+        {outputFiles.length === 0 && <p className="pb-3 text-sm text-[var(--txt2)]">None yet</p>}
+        <div className="flex flex-wrap gap-2">
+          <label className={`${BTN} cursor-pointer`}>
+            <Upload size={14} aria-hidden="true" />
+            {reuploading ? "Uploading" : "Upload files"}
+            <input
+              type="file"
+              multiple
+              className="sr-only"
+              onChange={handleReupload}
+              disabled={reuploading}
+            />
+          </label>
+          {outputFiles.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => downloadAllOutputs(outputFiles)}
+                disabled={downloadingAll}
+                className={BTN}
+              >
+                {downloadingAll ? "Downloading" : "Download all"}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (
+                    !confirm(
+                      `Delete all ${outputFiles.length} finished files? This cannot be undone.`
+                    )
+                  )
+                    return;
+                  for (const f of outputFiles) await handleDeleteFile(f.id, true);
+                }}
+                className={`${BTN} text-[#B91C1C]`}
+              >
+                Delete all
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </Panel>
+  );
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
@@ -597,81 +733,27 @@ export function AdminOrderDetail({
 
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div className="space-y-4">
-            <Panel title="Finished files">
-              <div className="border-t border-[var(--border)] p-4 sm:px-5">
-                {outputFiles.map((f: any) => (
-                  <FileCard
-                    key={f.id}
-                    file={f}
-                    onPreview={openPreview}
-                    onDelete={handleDeleteFile}
-                  />
-                ))}
-                {outputFiles.length === 0 && (
-                  <p className="pb-3 text-sm text-[var(--txt2)]">None yet</p>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  <label className={`${BTN} cursor-pointer`}>
-                    <Upload size={14} aria-hidden="true" />
-                    {reuploading ? "Uploading" : "Upload files"}
-                    <input
-                      type="file"
-                      multiple
-                      className="sr-only"
-                      onChange={handleReupload}
-                      disabled={reuploading}
-                    />
-                  </label>
-                  {outputFiles.length > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => downloadAllOutputs(outputFiles)}
-                        disabled={downloadingAll}
-                        className={BTN}
-                      >
-                        {downloadingAll ? "Downloading" : "Download all"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if (
-                            !confirm(
-                              `Delete all ${outputFiles.length} finished files? This cannot be undone.`
-                            )
-                          )
-                            return;
-                          for (const f of outputFiles) await handleDeleteFile(f.id, true);
-                        }}
-                        className={`${BTN} text-[#B91C1C]`}
-                      >
-                        Delete all
-                      </button>
-                    </>
+            {/* Finished files lead once there are any: then they are what to look at. */}
+            {outputFiles.length > 0 && finishedFiles}
+
+            <Panel title="What to make">
+              <div className="border-t border-[var(--border)] sm:grid sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
+                <div className="space-y-5 p-4 sm:border-r sm:border-[var(--border)] sm:px-5">
+                  {artworkFiles.length > 0 ? (
+                    artworkFiles.map((f: any) => (
+                      <Artwork
+                        key={f.id}
+                        file={f}
+                        onPreview={openPreview}
+                        onDelete={handleDeleteFile}
+                      />
+                    ))
+                  ) : (
+                    <p className="text-sm text-[var(--txt2)]">No artwork uploaded</p>
                   )}
                 </div>
+                <Facts rows={facts} className="sm:border-t-0" />
               </div>
-            </Panel>
-
-            <Panel title="Customer artwork">
-              <div className="border-t border-[var(--border)] p-4 sm:px-5">
-                {artworkFiles.length > 0 ? (
-                  artworkFiles.map((f: any) => (
-                    <FileCard
-                      key={f.id}
-                      file={f}
-                      onPreview={openPreview}
-                      onDelete={handleDeleteFile}
-                    />
-                  ))
-                ) : (
-                  <p className="text-sm text-[var(--txt2)]">No artwork uploaded</p>
-                )}
-              </div>
-            </Panel>
-
-            <Panel title="Order">
-              <Facts rows={facts} />
               {notes.map(([label, value]) => (
                 <div
                   key={label}
@@ -684,6 +766,8 @@ export function AdminOrderDetail({
                 </div>
               ))}
             </Panel>
+
+            {outputFiles.length === 0 && finishedFiles}
 
             {editLogs.length > 0 && (
               <Panel title="Changes by the customer">
@@ -719,12 +803,21 @@ export function AdminOrderDetail({
           </div>
 
           <div className="space-y-4">
+            <OrderMessages
+              orderId={order.id}
+              messages={messages}
+              viewer="admin"
+              canSend={Boolean(client?.user_id)}
+            />
+
             <Panel title="Customer" link={{ label: "All clients", href: "/admin/clients" }}>
               <Facts
                 rows={[
                   ["Name", clientUser?.full_name],
                   ["Company", client?.company_name],
                   ["Email", clientUser?.email],
+                  ["Phone", client?.phone || asked["Phone / WhatsApp"]],
+                  ["Monthly volume", asked["Monthly volume"]],
                   ["Group", client?.tier === "vip" ? "VIP" : null],
                 ].filter(([, value]) => value)}
               />

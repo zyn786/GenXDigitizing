@@ -6,7 +6,7 @@ import { alertOwner } from "@/lib/whatsapp/alerts";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { emailRevisionRequested } from "@/lib/email";
-import { CUSTOMER_CHANGE } from "@/lib/order-changes";
+import { CUSTOMER_CHANGE } from "@/lib/order-messages";
 
 const REVISION_ALLOWED_STATUSES = ["delivered", "approved"];
 

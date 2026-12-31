@@ -26,7 +26,7 @@ import {
   sizeText,
   TURNAROUND_OPTIONS,
 } from "@/lib/utils";
-import { CUSTOMER_CHANGE } from "@/lib/order-changes";
+import { CUSTOMER_CHANGE } from "@/lib/order-messages";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
 import { uploadOutputFiles } from "@/lib/upload-output-client";
 

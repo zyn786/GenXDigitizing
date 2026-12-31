@@ -36,6 +36,7 @@ import {
 import { SITE_INFO, whatsappLink } from "@/lib/site-config";
 import { StatusPill } from "@/components/portals/Dash";
 import { BTN, BTN_PRIMARY, Tag } from "@/components/portals/ListTools";
+import { OrderMessages } from "@/components/portals/OrderMessages";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
 import { ORDER_STEPS, orderProgress } from "@/lib/order-progress";
 import { OrderAddOns } from "@/components/upsell/OrderAddOns";
@@ -294,7 +295,7 @@ function FileCard({ file, icon, onPreview, onDownload }: any) {
   );
 }
 
-export function OrderDetail({ order, tiers = [], userId, clientId, changes = [] }: any) {
+export function OrderDetail({ order, tiers = [], userId, clientId, messages }: any) {
   const router = useRouter();
   const supabase = createClient();
   const [, startTx] = useTransition();
@@ -823,33 +824,6 @@ export function OrderDetail({ order, tiers = [], userId, clientId, changes = [] 
               )}
             </div>
 
-            {changes.length > 0 && (
-              <div
-                className="mb-3 rounded-xl p-3.5 sm:p-5 lg:mb-0"
-                style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-              >
-                <h3
-                  className="mb-2.5 font-syne text-[13px] font-bold sm:text-sm"
-                  style={{ color: txt }}
-                >
-                  Changes you asked for
-                </h3>
-                {changes.map((c: any) => (
-                  <div key={c.id} className="mb-2 rounded-xl bg-[var(--elevated)] p-3">
-                    <p className="text-[12px]" style={{ color: txt3 }}>
-                      {formatDate(c.created_at)}
-                    </p>
-                    <p
-                      className="whitespace-pre-line break-words text-[13px] leading-relaxed"
-                      style={{ color: txt }}
-                    >
-                      {c.text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-
             {/* Edit History */}
             {editLogs.length > 0 && (
               <div
@@ -890,6 +864,10 @@ export function OrderDetail({ order, tiers = [], userId, clientId, changes = [] 
           </div>
 
           <div>
+            <div className="mb-3">
+              <OrderMessages orderId={order.id} messages={messages} viewer="client" />
+            </div>
+
             {/* Edit order */}
             {canEdit && (
               <Section title="Edit Order" icon={<Settings size={15} />} color={CLR.orange.icon}>
@@ -1098,11 +1076,8 @@ export function OrderDetail({ order, tiers = [], userId, clientId, changes = [] 
                 className="mb-2.5 font-syne text-[13px] font-bold sm:text-sm"
                 style={{ color: txt }}
               >
-                Need help?
+                Other ways to reach us
               </h3>
-              <p className="mb-3 text-[12px]" style={{ color: txt2 }}>
-                Questions about this order? Write to us, we usually answer within 1 hour.
-              </p>
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href={whatsappLink(`Hi, I have a question about order ${order.order_number}.`)}

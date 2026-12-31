@@ -3,8 +3,7 @@ export const dynamic = "force-dynamic";
 
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { getClientOrderById, getServiceTiers } from "@/lib/supabase/client-queries";
-import { createAdminClient } from "@/lib/supabase/server";
-import { changeRequests } from "@/lib/order-changes";
+import { loadOrderMessages } from "@/lib/supabase/order-messages";
 import { Topbar } from "@/components/portals/Topbar";
 import { OrderDetail } from "./OrderDetail";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
@@ -25,12 +24,7 @@ export default async function OrderDetailPage(props: { params: Promise<{ id: str
   // Offered once the work is delivered, never while the customer is waiting.
   const tiers = order.status === "delivered" ? await getServiceTiers() : [];
 
-  const { data: sent } = await createAdminClient()
-    .from("messages")
-    .select("id, body, created_at")
-    .eq("order_id", params.id)
-    .eq("from_user", user.id)
-    .order("created_at", { ascending: true });
+  const messages = await loadOrderMessages(params.id, user.id);
 
   return (
     <>
@@ -44,7 +38,7 @@ export default async function OrderDetailPage(props: { params: Promise<{ id: str
         tiers={tiers ?? []}
         userId={user.id}
         clientId={user.client_id}
-        changes={changeRequests(sent ?? [])}
+        messages={messages}
       />
       <RealtimeRefresher
         configs={[
@@ -55,6 +49,7 @@ export default async function OrderDetailPage(props: { params: Promise<{ id: str
             events: ["INSERT", "DELETE"],
           },
           { table: "invoices", filter: `order_id=eq.${params.id}`, events: ["UPDATE"] },
+          { table: "messages", filter: `order_id=eq.${params.id}`, events: ["INSERT"] },
         ]}
       />
     </>

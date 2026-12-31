@@ -29,6 +29,7 @@ import {
   TIMING_UNITS,
   UNANSWERED_LEAD_MS,
 } from "@/lib/lead-timing";
+import { ordersWaitingForReply } from "@/lib/order-messages";
 import { REPORTED, reportedPayment } from "@/lib/payments/method";
 import { STATUS_LABEL, clientName } from "@/lib/utils";
 import {
@@ -135,6 +136,7 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
     emailedRes,
     reportedRes,
     failedEmailRes,
+    messagesRes,
   ] = await Promise.all([
     // Created today and still untouched.
     db.from("crm_leads").select("id", { count: "exact", head: true }).gte("created_at", sinceToday),
@@ -226,6 +228,16 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       .limit(20),
 
     db.from("email_failures").select("id", { count: "exact", head: true }).eq("resolved", false),
+
+    // Written on an order and not opened by any of us.
+    db
+      .from("messages")
+      .select(
+        "id, body, created_at, from_user, to_user, is_read, orders!inner(id, order_number, clients!inner(user_id, company_name, users(full_name, email)))"
+      )
+      .eq("is_read", false)
+      .order("created_at", { ascending: true })
+      .limit(200),
   ]);
 
   const firstError =
@@ -239,7 +251,8 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
     inactiveRes.error ||
     emailedRes.error ||
     reportedRes.error ||
-    failedEmailRes.error;
+    failedEmailRes.error ||
+    messagesRes.error;
 
   const unanswered = unansweredRes.data ?? [];
   const quotes = quotesRes.data ?? [];
@@ -257,6 +270,19 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       detail: [inv.invoice_number, reportedPayment(inv.notes)].filter(Boolean).join(", "),
       href: `/admin/invoices?filter=check&record=${inv.id}`,
       meta: { invoiceId: inv.id },
+    });
+  }
+
+  // ── Message: a customer wrote on their order ───────────────
+  for (const { order, at, text } of ordersWaitingForReply(messagesRes.data ?? [])) {
+    alerts.push({
+      id: `message-${order.id}`,
+      level: "critical",
+      kind: "Message",
+      title: `${clientName(order.clients)} wrote about ${order.order_number} ${humanAge(now - new Date(at).getTime())} ago`,
+      detail: text.length > 90 ? `${text.slice(0, 90)}…` : text,
+      href: `/admin/orders/${order.id}#messages`,
+      meta: { orderId: order.id },
     });
   }
 
