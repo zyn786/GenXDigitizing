@@ -122,7 +122,7 @@ export async function GET(req: NextRequest) {
       }
 
       const designer = (order.designers as any)?.users;
-      const clientName = (order.clients as any)?.company_name ?? "Client";
+      const clientName = (order.clients as any)?.company_name || "Client";
       const hoursLeft = Math.round(((deadline - now) / HOUR) * 10) / 10;
       const timing =
         stage === "overdue" ? `${Math.abs(hoursLeft)}h overdue` : `${hoursLeft}h until deadline`;

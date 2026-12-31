@@ -1,5 +1,6 @@
 "use client";
 
+import { sizeText } from "@/lib/utils";
 import { Glyph } from "@/components/ui/Glyph";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
@@ -385,14 +386,7 @@ export function UploadWizard() {
 
   /* ── Validation helpers ──────────────────────────── */
   // Either dimension can be left on Auto, so only show the ones given.
-  const sizeLabel =
-    width && height
-      ? `${width}" × ${height}"`
-      : width
-        ? `${width}" wide`
-        : height
-          ? `${height}" tall`
-          : "";
+  const sizeLabel = sizeText(width, height);
   const step1Valid = files.length > 0;
   const step2Valid = garment !== "" && placement !== "";
   const step3Valid = designName.trim() !== "" && format !== "";

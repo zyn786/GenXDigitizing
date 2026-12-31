@@ -14,6 +14,7 @@ import { alertOwner } from "@/lib/whatsapp/alerts";
 import { nextFollowUpAt } from "@/lib/follow-up";
 import { GUEST_ADD_ONS, GUEST_VOLUMES } from "@/lib/upsell";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
+import { sizeText } from "@/lib/utils";
 
 export async function POST(req: NextRequest) {
   try {
@@ -164,7 +165,7 @@ export async function POST(req: NextRequest) {
       `Speed: ${speed}`,
       garment && `Garment: ${garment}`,
       fabric && `Fabric: ${fabric}`,
-      width && `Size: ${width}" × ${height}"`,
+      (width || height) && `Size: ${sizeText(width, height)}`,
       colors && `Colors: ${colors}`,
       notes && `Notes: ${notes}`,
       phone && `Phone / WhatsApp: ${phone}`,

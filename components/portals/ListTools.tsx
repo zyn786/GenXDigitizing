@@ -43,7 +43,7 @@ export function FilterTabs({
             aria-pressed={active}
             onClick={() => onChange(t.key)}
             className={cn(
-              "inline-flex min-h-[40px] flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-semibold transition-colors",
+              "inline-flex min-h-[40px] flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[13px] font-semibold transition-colors sm:px-3",
               active
                 ? "border-[#2563EB] bg-[#EFF4FF] text-[#1D4ED8]"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--txt2)] hover:border-[var(--border3)]"

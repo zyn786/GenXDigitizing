@@ -126,7 +126,10 @@ function RecentOrders({ orders }: { orders: any[] }) {
                     {o.clients?.company_name || o.clients?.users?.full_name || "Unnamed customer"}
                   </span>
                   <span className="block truncate text-[12px] text-[var(--txt3)]">
-                    {[o.order_number, o.service_tiers?.label].filter(Boolean).join(" · ")}
+                    {o.order_number}
+                    {o.service_tiers?.label && (
+                      <span className="hidden sm:inline"> · {o.service_tiers.label}</span>
+                    )}
                     {(o.turnaround === "rush" || o.turnaround === "urgent") && (
                       <span className="font-semibold text-[#C2410C]">
                         {o.turnaround === "urgent" ? " · Urgent" : " · Rush"}

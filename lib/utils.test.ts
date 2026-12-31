@@ -17,6 +17,7 @@ import {
   TURNAROUND_OPTIONS,
   OUTPUT_FORMATS,
   DEFAULT_PRICES,
+  sizeText,
 } from "./utils";
 
 describe("cn", () => {
@@ -266,5 +267,14 @@ describe("DEFAULT_PRICES", () => {
     expect(DEFAULT_PRICES.digitizing_large).toBe(18);
     expect(DEFAULT_PRICES.vector_basic).toBe(8);
     expect(DEFAULT_PRICES.sewout_large).toBe(10);
+  });
+});
+
+describe("sizeText", () => {
+  it("names the side the customer filled in", () => {
+    expect(sizeText("2", "3")).toBe('2" × 3"');
+    expect(sizeText("2", "")).toBe('2" wide');
+    expect(sizeText("", "3")).toBe('3" tall');
+    expect(sizeText(null, undefined)).toBe("");
   });
 });
