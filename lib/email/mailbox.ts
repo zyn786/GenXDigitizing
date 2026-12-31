@@ -160,6 +160,17 @@ export async function loadMailbox(
   db: any,
   opts: { box: Box; q?: string; page?: number }
 ): Promise<Mailbox> {
+  const [box, unread] = await Promise.all([
+    loadBox(db, opts),
+    db
+      .from("email_thread_summary")
+      .select("thread_id", { count: "exact", head: true })
+      .gt("unread_count", 0),
+  ]);
+  return { ...box, unread: unread.count ?? 0 };
+}
+
+async function loadBox(db: any, opts: { box: Box; q?: string; page?: number }): Promise<Mailbox> {
   const q = cleanSearch(opts.q);
   const page = Math.max(1, opts.page || 1);
   const from = (page - 1) * PAGE_SIZE;
@@ -179,12 +190,6 @@ export async function loadMailbox(
     console.error("[mailbox]", error.message);
     return { ...result, error: error.message };
   };
-
-  const unread = await db
-    .from("email_thread_summary")
-    .select("thread_id", { count: "exact", head: true })
-    .gt("unread_count", 0);
-  result.unread = unread.count ?? 0;
 
   if (opts.box === "sent") {
     let query = db.from("sent_emails").select(OUT_COLUMNS, { count: "exact" });

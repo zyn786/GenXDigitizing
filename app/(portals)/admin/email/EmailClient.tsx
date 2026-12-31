@@ -67,10 +67,19 @@ export function EmailClient({
   const [read, setRead] = useState<Record<string, boolean>>({});
   const [checking, setChecking] = useState(false);
   const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The tab and search asked for last. The list may still be loading them, so
+  // the next choice builds on these and not on what is on screen.
+  const wanted = useRef({ box, q: mailbox.q });
+  const [tab, setTab] = useState(box);
   const asked = useRef(new Set<string>());
   const marked = useRef("");
 
   useEffect(() => setRead({}), [mailbox]);
+  useEffect(() => {
+    wanted.current = { box, q: mailbox.q };
+    setTab(box);
+    if (!typing.current) setSearch(mailbox.q);
+  }, [box, mailbox.q]);
   useEffect(() => () => clearTimeout(typing.current), []);
 
   /* The open conversation follows the list, but stays when it leaves the list,
@@ -87,7 +96,9 @@ export function EmailClient({
 
   function go(next: { box?: Box; q?: string; page?: number }) {
     const params = new URLSearchParams();
-    const to = { box, q: mailbox.q, page: 1, ...next };
+    const to = { ...wanted.current, page: 1, ...next };
+    wanted.current = { box: to.box, q: to.q };
+    setTab(to.box);
     if (to.box !== "inbox") params.set("box", to.box);
     if (to.q) params.set("q", to.q);
     if (to.page > 1) params.set("page", String(to.page));
@@ -98,7 +109,10 @@ export function EmailClient({
   function onSearch(value: string) {
     setSearch(value);
     clearTimeout(typing.current);
-    typing.current = setTimeout(() => go({ q: value.trim() }), 400);
+    typing.current = setTimeout(() => {
+      typing.current = undefined;
+      go({ q: value.trim() });
+    }, 400);
   }
 
   /* ── Full messages, fetched when opened ── */
@@ -256,7 +270,7 @@ export function EmailClient({
           <div className="min-w-0 max-w-full">
             <FilterTabs
               label="Choose emails"
-              value={box}
+              value={tab}
               onChange={(key) => {
                 setOpen((o) => (o?.kind === "new" ? o : null));
                 go({ box: key as Box });
