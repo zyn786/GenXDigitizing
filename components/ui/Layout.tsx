@@ -132,9 +132,7 @@ export function PageHeader({
       </Section>
 
       {/* Title */}
-      <h2
-        className="mb-1 font-syne text-xl font-bold leading-tight text-[var(--txt)] sm:text-2xl"
-      >
+      <h2 className="mb-1 font-syne text-xl font-bold leading-tight text-[var(--txt)] sm:text-2xl">
         {title}
       </h2>
       {subtitle && (
@@ -173,10 +171,7 @@ export function StatGrid({ items }: { items: StatItem[] }) {
               >
                 {s.icon}
               </div>
-              <span
-                className="text-xs font-medium"
-                style={{ color: "var(--txt3)" }}
-              >
+              <span className="text-xs font-medium" style={{ color: "var(--txt3)" }}>
                 {s.label}
               </span>
             </div>

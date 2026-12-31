@@ -2,34 +2,11 @@
 "use client";
 
 import { Glyph } from "@/components/ui/Glyph";
-import { useState, useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import NextImage from "next/image";
-import {
-  Bell,
-  X,
-  LogOut,
-  LayoutDashboard,
-  FileText,
-  Users,
-  BarChart3,
-  Settings,
-  MessageSquare,
-  UserCircle,
-  TrendingUp,
-  Receipt,
-  Star,
-  Tag,
-  Image as ImageIcon,
-  PlusCircle,
-  AlertCircle,
-  CheckSquare,
-  Upload,
-  Home,
-  Crown,
-  Ticket,
-} from "lucide-react";
+import { Bell, X, LogOut, Home } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { useNotificationContext } from "@/hooks/NotificationProvider";
@@ -63,240 +40,6 @@ interface TopbarProps {
   user: AuthUser;
 }
 
-function MobileSidebarDrawer({ user }: { user: AuthUser }) {
-  const [open, setOpen] = useState(false);
-  const [animating, setAnimating] = useState(false);
-  const pathname = usePathname();
-
-  useEffect(() => {
-    if (open) {
-      setAnimating(false);
-      const t = setTimeout(() => setAnimating(true), 20);
-      return () => clearTimeout(t);
-    }
-  }, [open]);
-
-  const handleClose = () => {
-    setAnimating(false);
-    setTimeout(() => setOpen(false), 300);
-  };
-
-  const portalColor =
-    { admin: "#3B82F6", crm: "#2563EB", client: "#0EA5E9", designer: "#10B981" }[user.role] ||
-    "#3B82F6";
-
-  const SECTIONS: Record<
-    string,
-    { title: string; items: { href: string; label: string; icon: React.ReactNode }[] }[]
-  > = {
-    admin: [
-      {
-        title: "Overview",
-        items: [
-          { href: "/admin", label: "Dashboard", icon: <LayoutDashboard size={17} /> },
-          { href: "/admin/reports", label: "Reports", icon: <BarChart3 size={17} /> },
-        ],
-      },
-      {
-        title: "Operations",
-        items: [
-          { href: "/admin/orders", label: "Orders", icon: <FileText size={17} /> },
-          { href: "/admin/clients", label: "Clients", icon: <Users size={17} /> },
-          { href: "/admin/designers", label: "Designers", icon: <UserCircle size={17} /> },
-          { href: "/admin/invoices", label: "Invoices", icon: <Receipt size={17} /> },
-          { href: "/admin/subscriptions", label: "Subscriptions", icon: <Crown size={17} /> },
-          { href: "/admin/coupons", label: "Coupons", icon: <Ticket size={17} /> },
-        ],
-      },
-      {
-        title: "Content",
-        items: [
-          { href: "/admin/portfolio", label: "Portfolio", icon: <ImageIcon size={17} /> },
-          { href: "/admin/pricing", label: "Pricing", icon: <Tag size={17} /> },
-          { href: "/admin/blog", label: "Blog", icon: <FileText size={17} /> },
-        ],
-      },
-      {
-        title: "Engagement",
-        items: [
-          { href: "/admin/messages", label: "Support Inbox", icon: <MessageSquare size={17} /> },
-          { href: "/admin/reviews", label: "Reviews", icon: <Star size={17} /> },
-          { href: "/admin/leads", label: "Leads", icon: <TrendingUp size={17} /> },
-          { href: "/admin/notifications", label: "Notifications", icon: <Bell size={17} /> },
-        ],
-      },
-      {
-        title: "System",
-        items: [{ href: "/admin/settings", label: "Settings", icon: <Settings size={17} /> }],
-      },
-    ],
-    crm: [
-      {
-        title: "Workspace",
-        items: [
-          { href: "/crm", label: "Dashboard", icon: <LayoutDashboard size={17} /> },
-          { href: "/crm/leads", label: "Pipeline", icon: <TrendingUp size={17} /> },
-          { href: "/crm/contacts", label: "Contacts", icon: <Users size={17} /> },
-          { href: "/crm/messages", label: "Messages", icon: <MessageSquare size={17} /> },
-        ],
-      },
-      {
-        title: "Monitor",
-        items: [
-          { href: "/crm/reviews", label: "Reviews", icon: <Star size={17} /> },
-          { href: "/crm/notifications", label: "Notifications", icon: <Bell size={17} /> },
-        ],
-      },
-      {
-        title: "System",
-        items: [{ href: "/crm/settings", label: "Settings", icon: <Settings size={17} /> }],
-      },
-    ],
-    client: [
-      {
-        title: "Subscription",
-        items: [{ href: "/client/subscribe", label: "Plans & Billing", icon: <Crown size={17} /> }],
-      },
-      {
-        title: "Orders",
-        items: [
-          { href: "/client", label: "Dashboard", icon: <LayoutDashboard size={17} /> },
-          { href: "/client/new-order", label: "New Order", icon: <PlusCircle size={17} /> },
-          { href: "/client/my-orders", label: "My Orders", icon: <FileText size={17} /> },
-        ],
-      },
-      {
-        title: "Account",
-        items: [
-          { href: "/client/invoices", label: "Invoices", icon: <Receipt size={17} /> },
-          { href: "/client/my-reviews", label: "My Reviews", icon: <Star size={17} /> },
-          { href: "/client/messages", label: "Messages", icon: <MessageSquare size={17} /> },
-          { href: "/client/notifications", label: "Notifications", icon: <Bell size={17} /> },
-        ],
-      },
-    ],
-    designer: [
-      {
-        title: "Work",
-        items: [
-          { href: "/designer/tasks", label: "My Tasks", icon: <AlertCircle size={17} /> },
-          { href: "/designer/completed", label: "Completed", icon: <CheckSquare size={17} /> },
-          { href: "/designer/upload", label: "Upload Files", icon: <Upload size={17} /> },
-        ],
-      },
-      {
-        title: "Account",
-        items: [
-          { href: "/designer/notifications", label: "Notifications", icon: <Bell size={17} /> },
-          { href: "/designer/settings", label: "Settings", icon: <Settings size={17} /> },
-        ],
-      },
-    ],
-  };
-
-  const sections = SECTIONS[user.role] || [];
-  const isActive = (href: string) =>
-    pathname === href || (href !== `/${user.role}` && pathname.startsWith(href));
-
-  return (
-    <>
-      {open && (
-        <>
-          <div
-            className="fixed inset-0 z-[55] bg-black/40 transition-opacity duration-300"
-            style={{ opacity: animating ? 1 : 0 }}
-            onClick={handleClose}
-          />
-          <div
-            className="fixed bottom-0 left-0 top-0 z-[60] flex w-[85vw] max-w-[320px] flex-col bg-[var(--bg)] shadow-2xl transition-transform duration-300 ease-out"
-            style={{
-              transform: animating ? "translateX(0)" : "translateX(-100%)",
-              paddingBottom: "env(safe-area-inset-bottom, 0px)",
-            }}
-          >
-            {/* Logo + close */}
-            <div className="flex items-center justify-between px-4 pb-3 pt-5">
-              <div className="flex items-center gap-2.5">
-                <NextImage
-                  src="/images/black_logo.png"
-                  alt="genxdigitizing"
-                  width={2000}
-                  height={1000}
-                  className="h-7 w-auto"
-                />
-              </div>
-              <button
-                onClick={handleClose}
-                aria-label="Close menu"
-                className="rounded-lg p-2 hover:bg-[var(--elevated)]"
-                style={{ color: "var(--txt2)" }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* User */}
-            <div
-              className="mx-3 mb-2 flex items-center gap-3 rounded-xl p-3"
-              style={{ background: "var(--elevated)" }}
-            >
-              <div
-                className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-                style={{ background: `linear-gradient(135deg,#2563EB,${portalColor})` }}
-              >
-                {user.full_name?.charAt(0) || "U"}
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-[13px] font-semibold text-[var(--txt)]">
-                  {user.full_name}
-                </p>
-                <p className="text-[10px] capitalize text-[var(--txt3)]">
-                  {user.role} · {user.email}
-                </p>
-              </div>
-            </div>
-
-            {/* Divider */}
-            <div className="mx-4 border-t border-[var(--border)]" />
-
-            {/* Nav sections */}
-            <div className="flex-1 overflow-y-auto py-2">
-              {sections.map((section, si) => (
-                <div key={section.title} className={si > 0 ? "mt-2" : ""}>
-                  <p className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.8px] text-[var(--txt3)]">
-                    {section.title}
-                  </p>
-                  {section.items.map((item) => {
-                    const active = isActive(item.href);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={handleClose}
-                        className="mx-2 my-0.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium no-underline transition-all active:scale-[0.98]"
-                        style={{
-                          color: active ? "#1D4ED8" : "var(--txt)",
-                          background: active ? "rgba(59,130,246,0.10)" : "transparent",
-                          borderLeft: active ? `2px solid ${portalColor}` : "2px solid transparent",
-                        }}
-                      >
-                        <span style={{ color: active ? portalColor : "var(--txt3)" }}>
-                          <Glyph e={item.icon} />
-                        </span>
-                        <span>{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-    </>
-  );
-}
-
 export function Topbar({ title, subtitle, user }: TopbarProps) {
   const router = useRouter();
   const supabase = createClient();
@@ -313,9 +56,8 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
 
   return (
     <header className="portal-topbar">
-      {/* Left: logo + mobile drawer + title */}
+      {/* Left: logo + title */}
       <div className="flex items-center gap-2 sm:gap-3">
-        <MobileSidebarDrawer user={user} />
         <NextImage
           src="/images/black_logo.png"
           alt="genxdigitizing"
@@ -328,7 +70,9 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--txt3)] sm:text-[12px]">{subtitle}</p>
+            <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--txt3)] sm:text-[12px]">
+              {subtitle}
+            </p>
           )}
         </div>
       </div>
@@ -426,7 +170,9 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
                 <div className="max-h-80 overflow-y-auto">
                   {notifications.length === 0 ? (
                     <div className="py-10 text-center">
-                      <p className="mb-2 text-2xl"><Glyph e="🔔" /></p>
+                      <p className="mb-2 text-2xl">
+                        <Glyph e="🔔" />
+                      </p>
                       <p className="text-[13px] text-[var(--txt3)]">No notifications yet</p>
                     </div>
                   ) : (
@@ -483,7 +229,7 @@ export function Topbar({ title, subtitle, user }: TopbarProps) {
 
                 {/* View all footer */}
                 <Link
-                  href={`/${user.role}/notifications`}
+                  href={`/${user.role === "crm" ? "admin" : user.role}/notifications`}
                   onClick={() => setShowNotifs(false)}
                   className="block border-t border-[var(--border)] py-3 text-center text-[12px] font-semibold text-[#2563EB] no-underline transition-colors hover:bg-[#2563EB]/5"
                 >

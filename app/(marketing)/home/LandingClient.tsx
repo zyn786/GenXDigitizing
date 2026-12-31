@@ -4,7 +4,27 @@ import { Glyph } from "@/components/ui/Glyph";
 import { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Search, ChevronDown, ChevronUp, ArrowRight, Upload, Check, Shield, Zap, GripHorizontal, Sparkles, RefreshCw, Heart, PenTool, Eye, Scissors, ShoppingCart, Layers, Download, Trophy } from "lucide-react";
+import {
+  Search,
+  ChevronDown,
+  ChevronUp,
+  ArrowRight,
+  Upload,
+  Check,
+  Shield,
+  Zap,
+  GripHorizontal,
+  Sparkles,
+  RefreshCw,
+  Heart,
+  PenTool,
+  Eye,
+  Scissors,
+  ShoppingCart,
+  Layers,
+  Download,
+  Trophy,
+} from "lucide-react";
 import { SITE_INFO, SITE_CLAIMS, SITE_CLAIM_LIST } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -35,12 +55,42 @@ const PortfolioPreview = dynamic(
    ═══════════════════════════════════════════════════════════════ */
 
 const SERVICE_CARDS = [
-  { emoji: "🧵", title: "Embroidery Digitizing", label: "DST, PES, EMB + more", href: "/services/embroidery-digitizing" },
-  { emoji: "✏️", title: "Vector Artwork", label: "AI / EPS / SVG", href: "/services/vector-art-conversion" },
-  { emoji: "🏷️", title: "Custom Patches", label: "Merrow / PVC / Woven", href: "/services/custom-patches" },
-  { emoji: "🧢", title: "3D Puff Caps", label: "Raised foam stitching", href: "/services/3d-puff-digitizing" },
-  { emoji: "🧥", title: "Jacket Back", label: "Large-format backs", href: "/services/jacket-back-digitizing" },
-  { emoji: "👕", title: "Left Chest", label: "Small logos, crisp text", href: "/services/left-chest-digitizing" },
+  {
+    emoji: "🧵",
+    title: "Embroidery Digitizing",
+    label: "DST, PES, EMB + more",
+    href: "/services/embroidery-digitizing",
+  },
+  {
+    emoji: "✏️",
+    title: "Vector Artwork",
+    label: "AI / EPS / SVG",
+    href: "/services/vector-art-conversion",
+  },
+  {
+    emoji: "🏷️",
+    title: "Custom Patches",
+    label: "Merrow / PVC / Woven",
+    href: "/services/custom-patches",
+  },
+  {
+    emoji: "🧢",
+    title: "3D Puff Caps",
+    label: "Raised foam stitching",
+    href: "/services/3d-puff-digitizing",
+  },
+  {
+    emoji: "🧥",
+    title: "Jacket Back",
+    label: "Large-format backs",
+    href: "/services/jacket-back-digitizing",
+  },
+  {
+    emoji: "👕",
+    title: "Left Chest",
+    label: "Small logos, crisp text",
+    href: "/services/left-chest-digitizing",
+  },
 ];
 
 const SERVICES_GRID = [
@@ -553,14 +603,17 @@ function HeroSection({ stats }: { stats?: LiveStats }) {
             <span className={`block ${headline.line1Weight || "font-light"} tracking-tight`}>
               {headline.line1}
             </span>
-            <span className="relative block font-bold tracking-tight" style={{ minHeight: "1.08em" }}>
+            <span
+              className="relative block font-bold tracking-tight"
+              style={{ minHeight: "1.08em" }}
+            >
               <span
-                  key={wordIndex}
-                  aria-live="off"
-                  className="hero-word inline-block animate-gradient-shimmer whitespace-nowrap bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
-                  style={{ backgroundSize: "200% auto" }}
-                >
-                  {ROTATING_WORDS[wordIndex]}
+                key={wordIndex}
+                aria-live="off"
+                className="hero-word inline-block animate-gradient-shimmer whitespace-nowrap bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#FBBF24] bg-clip-text text-transparent"
+                style={{ backgroundSize: "200% auto" }}
+              >
+                {ROTATING_WORDS[wordIndex]}
               </span>
             </span>
           </h1>
@@ -569,9 +622,10 @@ function HeroSection({ stats }: { stats?: LiveStats }) {
             {headline.sub || (
               <>
                 Hand-digitized stitch files tuned to your machine and fabric. From{" "}
-                <strong className="font-semibold text-white">{SITE_CLAIMS.price.value}</strong>, delivered in{" "}
-                <strong className="font-semibold text-white">{SITE_CLAIMS.turnaround.value}</strong>, revised free
-                until it runs clean.
+                <strong className="font-semibold text-white">{SITE_CLAIMS.price.value}</strong>,
+                delivered in{" "}
+                <strong className="font-semibold text-white">{SITE_CLAIMS.turnaround.value}</strong>
+                , revised free until it runs clean.
               </>
             )}
           </p>
@@ -600,7 +654,11 @@ function HeroSection({ stats }: { stats?: LiveStats }) {
                 size="xl"
                 className="w-full !rounded-xl !border-white/30 !bg-white/5 !px-7 !py-3.5 !text-[15px] !font-semibold !text-white hover:!bg-white/15 sm:w-auto"
                 rightIcon={
-                  <svg viewBox="0 0 24 24" className="h-[17px] w-[17px] fill-current" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-[17px] w-[17px] fill-current"
+                    aria-hidden="true"
+                  >
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
                   </svg>
                 }
@@ -631,8 +689,12 @@ function HeroSection({ stats }: { stats?: LiveStats }) {
                   i === 2 && "sm:border-l sm:border-white/15 sm:pl-4"
                 )}
               >
-                <dt className="text-[11px] leading-tight text-white/55 sm:text-[12px]">{f.label}</dt>
-                <dd className="num font-syne text-[22px] font-bold leading-none text-white sm:text-[26px]">{f.value}</dd>
+                <dt className="text-[11px] leading-tight text-white/55 sm:text-[12px]">
+                  {f.label}
+                </dt>
+                <dd className="num font-syne text-[22px] font-bold leading-none text-white sm:text-[26px]">
+                  {f.value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -729,7 +791,9 @@ function __unused_services_body() {
               href={s.href}
               className="group flex flex-col items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-center no-underline transition-all duration-200 hover:border-[#2563EB]/30 hover:shadow-md sm:gap-3 sm:p-5"
             >
-              <span className="text-2xl sm:text-3xl"><Glyph e={s.emoji} /></span>
+              <span className="text-2xl sm:text-3xl">
+                <Glyph e={s.emoji} />
+              </span>
               <span className="text-xs font-semibold leading-tight text-[var(--txt)] transition-colors group-hover:text-[#2563EB] sm:text-sm">
                 {s.label}
               </span>
@@ -774,10 +838,7 @@ function WhyChooseUsSection() {
               id="why-us-heading"
               className="mb-3 mt-3 font-syne text-3xl font-bold leading-[1.15] text-[var(--txt)] md:text-5xl"
             >
-              Built for{" "}
-              <span className="text-[#2563EB]">
-                Professional Results
-              </span>
+              Built for <span className="text-[#2563EB]">Professional Results</span>
             </h2>
             <p className="mx-auto max-w-xl text-sm text-[var(--txt2)] sm:text-base">
               Every feature of our service is designed around one outcome: files that run clean on
@@ -846,7 +907,7 @@ function HowItWorksSection() {
           {PROCESS_STEPS.map((step, i) => (
             <div
               key={step.n}
-              className="relative flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 transition-all duration-200 hover:border-[#2563EB]/20 lg:flex-col lg:gap-0 lg:rounded-xl lg:p-6 lg:text-center lg:shadow-sm lg:"
+              className="lg: relative flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 transition-all duration-200 hover:border-[#2563EB]/20 lg:flex-col lg:gap-0 lg:rounded-xl lg:p-6 lg:text-center lg:shadow-sm"
             >
               {/* Desktop arrow connector */}
               {i < PROCESS_STEPS.length - 1 && (
@@ -926,10 +987,7 @@ function WhyUsSection() {
               id="why-heading"
               className="mb-3 mt-3 font-syne text-3xl font-bold leading-[1.15] md:text-5xl"
             >
-              <span className="text-[#2563EB]">
-                Built For Production
-              </span>{" "}
-              Embroidery
+              <span className="text-[#2563EB]">Built For Production</span> Embroidery
             </h2>
             <p className="mx-auto max-w-xl text-sm text-[var(--txt2)] sm:text-base">
               What you get on every order — before you've placed one.
@@ -1018,7 +1076,9 @@ function PricingSection({ tiers }: { tiers: Record<string, { size: string; price
               className="relative flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition-all duration-200 hover:shadow-md sm:p-7"
             >
               <div className="text-center">
-                <span className="mb-3 block text-3xl"><Glyph e={plan.emoji} /></span>
+                <span className="mb-3 block text-3xl">
+                  <Glyph e={plan.emoji} />
+                </span>
                 <h3 className="mb-1 font-syne text-lg font-bold text-[var(--txt)]">{plan.name}</h3>
                 <p className="mb-3 text-xs text-[var(--txt3)]">{plan.desc}</p>
                 <div
@@ -1256,7 +1316,7 @@ function FAQSection({ faqs }: { faqs: { q: string; a: string }[] }) {
               >
                 <button
                   onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                  className="hover:bg-[rgb(var(--elevated-rgb)/0.5)] flex w-full items-center justify-between gap-3 px-5 py-4 text-left text-sm font-semibold text-[var(--txt)] transition-colors"
+                  className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left text-sm font-semibold text-[var(--txt)] transition-colors hover:bg-[rgb(var(--elevated-rgb)/0.5)]"
                   aria-expanded={openIndex === i}
                 >
                   <span>{f.q}</span>
@@ -1296,7 +1356,7 @@ function FinalCTASection() {
             <GradientOrb
               color="#F97316"
               size={250}
-              className="opacity-[0.06] -bottom-[20%] -left-[10%]"
+              className="-bottom-[20%] -left-[10%] opacity-[0.06]"
             />
 
             <div className="relative z-10">
@@ -1435,10 +1495,7 @@ function BeforeAfterShowcaseSection() {
               id="showcase-heading"
               className="mb-3 font-syne text-[clamp(28px,5vw,48px)] font-bold leading-[1.08] text-[var(--txt)]"
             >
-              See the{" "}
-              <span className="text-[#2563EB]">
-                Difference
-              </span>
+              See the <span className="text-[#2563EB]">Difference</span>
             </h2>
             <p className="mx-auto max-w-lg text-sm text-[var(--txt2)] sm:text-base">
               Every file hand-digitized. No auto-trace. No shortcuts. The results speak for
@@ -1551,11 +1608,7 @@ function BeforeAfterShowcaseSection() {
                     </p>
                   </div>
                   <span className="flex-shrink-0 rounded-full border border-white/20 bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-white">
-                    {activeSet === 0
-                      ? "Digitizing"
-                      : activeSet === 1
-                        ? "Vector Art"
-                        : "Patches"}
+                    {activeSet === 0 ? "Digitizing" : activeSet === 1 ? "Vector Art" : "Patches"}
                   </span>
                 </div>
               </div>
@@ -1594,7 +1647,9 @@ function BeforeAfterShowcaseSection() {
                     },
                   ].map((b) => (
                     <div key={b.title} className="flex items-start gap-3">
-                      <span className="mt-0.5 flex-shrink-0 text-xl"><Glyph e={b.icon} /></span>
+                      <span className="mt-0.5 flex-shrink-0 text-xl">
+                        <Glyph e={b.icon} />
+                      </span>
                       <div>
                         <p className="mb-0.5 text-sm font-semibold text-[var(--txt)]">{b.title}</p>
                         <p className="text-xs leading-relaxed text-[var(--txt2)]">{b.desc}</p>
@@ -1605,11 +1660,7 @@ function BeforeAfterShowcaseSection() {
                 <div className="mt-5 border-t border-[var(--border)] pt-4">
                   <p className="text-[11px] leading-relaxed text-[var(--txt3)]">
                     <strong className="text-[var(--txt)]">
-                      {activeSet === 0
-                        ? "Digitizing"
-                        : activeSet === 1
-                          ? "Vector Art"
-                          : "Patches"}
+                      {activeSet === 0 ? "Digitizing" : activeSet === 1 ? "Vector Art" : "Patches"}
                     </strong>{" "}
                     — shown above. Drag the orange handle left to see the original artwork, right to
                     reveal the finished result.

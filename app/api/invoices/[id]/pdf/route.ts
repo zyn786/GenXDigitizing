@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { generateInvoicePDF } from "@/lib/pdf/invoice";
+import { loadInvoice, toInvoiceData } from "@/lib/pdf/invoice-data";
 
 export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -17,26 +18,8 @@ export async function GET(req: NextRequest, props: { params: Promise<{ id: strin
     const supabase = createAdminClient();
     const invoiceId = params.id;
 
-    const { data: inv, error } = await supabase
-      .from("invoices")
-      .select(
-        `
-        id, invoice_number, amount, currency, status, created_at, due_at, paid_at,
-        order_id,
-        orders (
-          id, order_number, turnaround, output_format,
-          service_tiers ( label, size_desc )
-        ),
-        clients (
-          id, company_name, country,
-          users ( id, full_name, email )
-        )
-      `
-      )
-      .eq("id", invoiceId)
-      .single();
-
-    if (error || !inv) {
+    const inv = await loadInvoice(supabase, invoiceId);
+    if (!inv) {
       return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
     }
 
@@ -53,35 +36,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ id: strin
       }
     }
 
-    const order = inv.orders as any;
-    const client = inv.clients as any;
-    const clientUser = client?.users;
-
-    const pdfBuffer = await generateInvoicePDF({
-      invoiceNumber: inv.invoice_number,
-      orderNumber: order?.order_number ?? inv.order_id,
-      issuedAt: inv.created_at,
-      dueAt: inv.due_at ?? inv.created_at,
-      paidAt: inv.paid_at ?? undefined,
-      status: inv.status,
-
-      clientName: clientUser?.full_name ?? "—",
-      clientEmail: clientUser?.email ?? "—",
-      clientCompany: client?.company_name ?? "—",
-      clientCountry: client?.country ?? "—",
-
-      serviceName: order?.service_tiers?.label ?? "Digitizing Service",
-      serviceSize: order?.service_tiers?.size_desc ?? "",
-      turnaround: order?.turnaround ?? "standard",
-      outputFormat: order?.output_format ?? "DST",
-
-      amount: Number(inv.amount),
-      currency: inv.currency ?? "USD",
-
-      companyName: process.env.COMPANY_NAME ?? "genxdigitizing",
-      companyEmail: process.env.COMPANY_EMAIL ?? "support@genxdigitizing.com",
-      companyWebsite: process.env.COMPANY_WEBSITE ?? "genxdigitizing.com",
-    });
+    const pdfBuffer = await generateInvoicePDF(toInvoiceData(inv));
 
     // Optionally upload to storage and save URL (only if bucket available)
     try {

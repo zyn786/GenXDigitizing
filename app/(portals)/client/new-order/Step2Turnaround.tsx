@@ -67,14 +67,14 @@ export function Step2Turnaround({ turn, setTurn, isBig, setStep }: any) {
                   <div className="text-[14px] font-semibold" style={{ color: s ? c.text : txt }}>
                     {t.label}
                   </div>
-                  <div className="mt-0.5 text-[11px]" style={{ color: txt3 }}>
+                  <div className="mt-0.5 text-[12px]" style={{ color: txt3 }}>
                     {t.desc}
                   </div>
                 </div>
               </div>
               <div className="flex items-center gap-3 text-right">
                 <span
-                  className="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                  className="inline-flex rounded-full border px-2 py-0.5 text-[12px] font-bold"
                   style={{ background: GREEN.bgSoft, color: GREEN.text, borderColor: GREEN.border }}
                 >
                   FREE

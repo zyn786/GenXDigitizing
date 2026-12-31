@@ -19,7 +19,8 @@ import { readSourceStripped } from "./test-source";
 
 const read = (p: string) => readSourceStripped(p);
 
-const INVOICE_STATUS = "app/api/invoices/[id]/status/route.ts";
+// Moved out of the status route: PayPal and manual payments share it.
+const INVOICE_STATUS = "lib/payments/settle.ts";
 
 describe("payment notifications describe what actually happens", () => {
   it("does not tell the customer work begins after payment", () => {

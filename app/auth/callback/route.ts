@@ -6,7 +6,7 @@ import { emailWelcome } from "@/lib/email";
 
 const PORTAL_HOME: Record<string, string> = {
   admin: "/admin",
-  crm: "/crm",
+  crm: "/admin/leads",
   client: "/client",
   designer: "/designer",
 };

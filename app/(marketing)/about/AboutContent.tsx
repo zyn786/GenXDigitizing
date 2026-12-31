@@ -287,26 +287,29 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
           size={500}
           className="left-1/2 top-[-150px] -translate-x-1/2 opacity-20"
         />
-        <GradientOrb color="#2563EB" size={300} className="opacity-[0.08] right-[5%] top-[20%]" />
-        <GradientOrb color="#F97316" size={250} className="opacity-[0.06] bottom-[10%] left-[5%]" />
+        <GradientOrb color="#2563EB" size={300} className="right-[5%] top-[20%] opacity-[0.08]" />
+        <GradientOrb color="#F97316" size={250} className="bottom-[10%] left-[5%] opacity-[0.06]" />
 
         <span
-          className="mb-5 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]" data-anim="fade-up"
+          className="mb-5 inline-flex rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#2563EB]"
+          data-anim="fade-up"
         >
           About genxdigitizing
         </span>
 
         <h1
-          className="mb-4 font-syne text-[clamp(34px,6vw,60px)] font-bold leading-[1.08] sm:mb-5" data-anim="fade-up" style={{ animationDelay: "0.05s" }}
+          className="mb-4 font-syne text-[clamp(34px,6vw,60px)] font-bold leading-[1.08] sm:mb-5"
+          data-anim="fade-up"
+          style={{ animationDelay: "0.05s" }}
         >
           We Make Your Logo
-          <span className="block text-[#2563EB]">
-            Machine-Ready
-          </span>
+          <span className="block text-[#2563EB]">Machine-Ready</span>
         </h1>
 
         <p
-          className="mx-auto max-w-3xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg" data-anim="fade-up" style={{ animationDelay: "0.1s" }}
+          className="mx-auto max-w-3xl text-base leading-relaxed text-[var(--txt2)] sm:text-lg"
+          data-anim="fade-up"
+          style={{ animationDelay: "0.1s" }}
         >
           Founded in {SITE_INFO.founded}, genxdigitizing was born from a simple frustration:
           embroidery shops were paying premium prices for digitized files that still broke threads,
@@ -400,7 +403,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           MISSION
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-16 py-10 sm:py-14">
+      <section className="py-10 sm:py-14 md:py-16">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-white/90 p-8 text-center sm:p-12 md:p-16">
@@ -434,7 +437,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           STATISTICS — Full-width counter section
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-16 py-10 sm:py-14">
+      <section className="py-10 sm:py-14 md:py-16">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">
@@ -480,7 +483,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           WHY CLIENTS CHOOSE US
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-16 py-10 sm:py-14">
+      <section className="py-10 sm:py-14 md:py-16">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">
@@ -532,7 +535,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           MEET THE TEAM
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-16 py-10 sm:py-14">
+      <section className="py-10 sm:py-14 md:py-16">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">
@@ -586,7 +589,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           COMPANY VALUES
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-16 py-10 sm:py-14">
+      <section className="py-10 sm:py-14 md:py-16">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">
@@ -627,7 +630,7 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
       {/* ════════════════════════════════════════════════════════
           PROCESS TIMELINE
           ════════════════════════════════════════════════════════ */}
-      <section className="md:py-16 py-10 sm:py-14">
+      <section className="py-10 sm:py-14 md:py-16">
         <div className="mx-auto max-w-[1400px] px-5 sm:px-6 md:px-12">
           <AnimatedSection>
             <div className="mb-8 text-center sm:mb-10">
@@ -741,7 +744,8 @@ export function AboutContent({ tiers }: { tiers: ServiceTier[] }) {
               </div>
 
               <p className="mt-5 text-xs text-[var(--txt3)]">
-                <Glyph e="🔄" /> Free revisions forever &bull; All machine formats &bull; Pay when satisfied
+                <Glyph e="🔄" /> Free revisions forever &bull; All machine formats &bull; Pay when
+                satisfied
               </p>
             </div>
           </div>

@@ -1,482 +1,422 @@
-// @ts-nocheck
 "use client";
 
-import { Glyph } from "@/components/ui/Glyph";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  Download,
-  ExternalLink,
-  CreditCard,
-  CheckCircle,
-  X,
-  Clock,
-  DollarSign,
-  Receipt,
-} from "lucide-react";
-import { formatDate, formatCurrency } from "@/lib/utils";
+import { Check, Copy, Download, Landmark, Lock, Receipt, X } from "lucide-react";
+import { formatCurrency, formatDate } from "@/lib/utils";
+import { decodePayment, reportedPayment } from "@/lib/payments/method";
+import { linkForAmount } from "@/lib/payments/link";
+import type { PaymentOptions } from "@/lib/payments/options";
 
-const txt = "var(--txt)",
-  txt2 = "var(--txt2)",
-  txt3 = "var(--txt3)";
-
-const STATUS_TEXT = { pending: "Unpaid", paid: "Paid", failed: "Failed", refunded: "Refunded", cancelled: "Cancelled" };
-function statusText(status) {
-  return STATUS_TEXT[status] ?? (status ? status.charAt(0).toUpperCase() + status.slice(1) : "—");
+export interface ClientInvoice {
+  id: string;
+  invoice_number: string;
+  amount: number | string;
+  currency: string | null;
+  status: string;
+  notes: string | null;
+  payoneer_ref: string | null;
+  payoneer_checkout_url: string | null;
+  paid_at: string | null;
+  created_at: string;
+  title: string;
+  orderNumber: string | null;
 }
 
-/** Order number + service, or what a plan/credit invoice is for (read from its notes). */
-function describe(inv) {
-  const n = (inv.notes || "").toLowerCase();
-  if (inv.orders?.order_number) {
-    return { ref: inv.orders.order_number, service: inv.orders.service_tiers?.label || "—" };
-  }
-  if (n.includes("subscription")) {
-    const plan = (inv.notes || "").split("—")[0]?.replace(/Subscription:/i, "").trim();
-    return { ref: "Subscription", service: plan || "Plan" };
-  }
-  if (n.includes("extra credits")) {
-    const m = (inv.notes || "").match(/Extra credits:\s*(\d+)\s*design/i);
-    return { ref: "Credits", service: m ? `+${m[1]} credits` : "Credits" };
-  }
-  return { ref: "—", service: "—" };
-}
+const STATUS: Record<string, { label: string; className: string }> = {
+  paid: { label: "Paid", className: "bg-[#E9F8EF] text-[#15803D]" },
+  pending: { label: "Unpaid", className: "bg-[#FFF3E8] text-[#C2410C]" },
+  failed: { label: "Failed", className: "bg-[#FDECEC] text-[#B91C1C]" },
+  refunded: { label: "Refunded", className: "bg-[#EEF1F5] text-[#475569]" },
+};
+const isDue = (i: ClientInvoice) => i.status === "pending" || i.status === "failed";
 
-const payLinkClass =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-semibold text-white no-underline hover:opacity-90";
+const NOTICE: Record<string, { title: string; body: string; ok: boolean }> = {
+  success: {
+    ok: true,
+    title: "Payment received. Thank you.",
+    body: "Your receipt is on its way by email. Files for delivered orders are ready to download.",
+  },
+  pending: {
+    ok: true,
+    title: "PayPal is still confirming your payment",
+    body: "Please do not pay again. This page updates when it is confirmed.",
+  },
+  cancelled: {
+    ok: false,
+    title: "Payment cancelled",
+    body: "You were not charged. You can pay whenever you are ready.",
+  },
+  failed: {
+    ok: false,
+    title: "The payment did not go through",
+    body: "Try again, choose another way to pay, or message us and we will help.",
+  },
+};
 
-function getStatusStyle(status) {
-  if (status === "paid")
-    return { bg: "rgba(16,185,129,0.08)", color: "#047857", border: "rgba(16,185,129,0.25)" };
-  if (status === "pending")
-    return { bg: "rgba(249,115,22,0.08)", color: "#C2410C", border: "rgba(249,115,22,0.25)" };
-  if (status === "failed")
-    return { bg: "rgba(244,63,94,0.12)", color: "#FB7185", border: "rgba(244,63,94,0.25)" };
-  return { bg: "rgba(148,163,184,0.12)", color: "var(--txt2)", border: "rgba(148,163,184,0.25)" };
-}
+export function ClientInvoicesUI({
+  invoices,
+  options,
+  paymentStatus,
+  focusId,
+}: {
+  invoices: ClientInvoice[];
+  options: PaymentOptions;
+  paymentStatus: string | null;
+  focusId: string | null;
+}) {
+  const [notice, setNotice] = useState(paymentStatus ? (NOTICE[paymentStatus] ?? null) : null);
+  const due = invoices
+    .filter(isDue)
+    .sort((a, b) => Number(b.id === focusId) - Number(a.id === focusId));
+  const history = invoices.filter((i) => !isDue(i));
+  const total = due.reduce((s, i) => s + Number(i.amount), 0);
 
-export function ClientInvoicesUI({ invoices: allInvoices, paymentStatus, demoInvoiceId }) {
-  // Unpaid first (they need action), then newest first as loaded.
-  const invoices = [...allInvoices].sort(
-    (a, b) => Number(b.status === "pending") - Number(a.status === "pending")
-  );
-  const router = useRouter();
-  const [, startTx] = useTransition();
-  const [loading, setLoading] = useState(null);
-  const [banner, setBanner] = useState(paymentStatus);
-
-  useEffect(
-    function () {
-      if (paymentStatus === "success") toast.success("Payment received!", { duration: 6000 });
-      else if (paymentStatus === "cancelled") toast.error("Payment cancelled. Link still active.");
-      if (paymentStatus) {
-        var url = new URL(window.location.href);
-        url.searchParams.delete("payment");
-        url.searchParams.delete("invoice");
-        url.searchParams.delete("checkout");
-        url.searchParams.delete("amount");
-        window.history.replaceState({}, "", url.toString());
-      }
-    },
-    [paymentStatus]
-  );
-
-  async function getCheckoutLink(invoiceId: string) {
-    setLoading(invoiceId);
-    try {
-      // Client-facing: only works if admin already set a checkout_url on the invoice.
-      // The admin-only POST endpoint is not available to clients.
-      const inv = invoices.find((i: any) => i.id === invoiceId);
-      if (inv?.payoneer_checkout_url) {
-        window.open(inv.payoneer_checkout_url, "_blank");
-      } else {
-        toast.error("Your payment link isn't ready yet. We'll email it to you shortly.");
-      }
-    } catch {
-      toast.error("Network error");
-    } finally {
-      setLoading(null);
-    }
-  }
-
-  function downloadPDF(invoiceId) {
-    const a = document.createElement("a");
-    a.href = "/api/invoices/" + invoiceId + "/pdf";
-    a.download = "invoice-" + invoiceId + ".pdf";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  }
-
-  var totalPaid = invoices
-    .filter(function (i) {
-      return i.status === "paid";
-    })
-    .reduce(function (s, i) {
-      return s + Number(i.amount);
-    }, 0);
-  var totalPending = invoices
-    .filter(function (i) {
-      return i.status === "pending";
-    })
-    .reduce(function (s, i) {
-      return s + Number(i.amount);
-    }, 0);
-
-  var green = {
-    bgSoft: "rgba(16,185,129,0.08)",
-    border: "rgba(16,185,129,0.25)",
-    icon: "#059669",
-    text: "#047857",
-  };
-  var orange = {
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#C2410C",
-  };
-  var purple = {
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  };
-  var cyan = {
-    bgSoft: "rgba(6,182,212,0.08)",
-    border: "rgba(6,182,212,0.25)",
-    icon: "#0891B2",
-    text: "#0E7490",
-  };
+  // A reload must not show an old result again.
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState({}, "", window.location.pathname);
+  }, []);
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {banner === "success" && (
-        <div
-          className="mb-4 flex items-center justify-between gap-3 rounded-xl border p-3 sm:p-4"
-          style={{ background: green.bgSoft, borderColor: green.border }}
-        >
-          <div className="flex items-center gap-2.5">
-            <CheckCircle size={18} style={{ color: green.icon }} />
-            <div>
-              {/* The redirect only says checkout finished; Payoneer's webhook
-                  marks the invoice paid, and this page refreshes when it does. */}
-              <div className="text-[13px] font-semibold" style={{ color: green.text }}>
-                Thanks, your payment is on its way
-              </div>
-              <div className="mt-0.5 text-[12px]" style={{ color: txt2 }}>
-                The invoice switches to Paid as soon as Payoneer confirms it, usually within a minute.
-              </div>
+      <div className="mx-auto w-full max-w-[860px]">
+        {notice && (
+          <div
+            role="status"
+            className={`mb-5 flex items-start gap-3 rounded-xl p-4 ${notice.ok ? "bg-[#E9F8EF]" : "bg-[#FFF3E8]"}`}
+          >
+            <div className="flex-1">
+              <p className={`font-semibold ${notice.ok ? "text-[#15803D]" : "text-[#C2410C]"}`}>
+                {notice.title}
+              </p>
+              <p className="mt-0.5 text-[13px] text-[var(--txt2)]">{notice.body}</p>
             </div>
-          </div>
-          <button
-            onClick={function () {
-              setBanner(null);
-            }}
-            className="cursor-pointer border-none bg-transparent"
-            style={{ color: txt3 }}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
-      {banner === "cancelled" && (
-        <div
-          className="mb-4 flex items-center justify-between gap-3 rounded-xl border p-3 sm:p-4"
-          style={{ background: orange.bgSoft, borderColor: orange.border }}
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="text-lg"><Glyph e="⚠️" /></span>
-            <span className="text-[13px] font-medium" style={{ color: orange.text }}>
-              Payment not completed. Link still valid.
-            </span>
-          </div>
-          <button
-            onClick={function () {
-              setBanner(null);
-            }}
-            className="cursor-pointer border-none bg-transparent"
-            style={{ color: txt3 }}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
-
-      <div className="scrollbar-none mb-5 flex flex-nowrap gap-2 overflow-x-auto sm:grid sm:grid-cols-3 sm:gap-3">
-        {[
-          {
-            label: "Total Paid",
-            val: formatCurrency(totalPaid),
-            icon: <DollarSign size={16} />,
-            c: green,
-          },
-          {
-            label: "Unpaid",
-            val: formatCurrency(totalPending),
-            icon: <Clock size={16} />,
-            c: orange,
-          },
-          { label: "Invoices", val: invoices.length, icon: <Receipt size={16} />, c: purple },
-        ].map(function (s) {
-          return (
-            <div
-              key={s.label}
-              className="flex-1 rounded-xl p-3 transition-all duration-200 hover:translate-y-[-2px] sm:flex-shrink sm:p-3.5"
-              style={{ background: s.c.bgSoft, border: "1px solid " + s.c.border }}
+            <button
+              type="button"
+              aria-label="Dismiss"
+              onClick={() => setNotice(null)}
+              className="flex h-11 w-11 items-center justify-center text-[var(--txt2)]"
             >
-              <div className="mb-2 flex items-center gap-2">
-                <div
-                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
-                  style={{ background: s.c.bgSoft, color: s.c.icon }}
-                >
-                  <Glyph e={s.icon} />
-                </div>
-                <div
-                  className="text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt2 }}
-                >
-                  {s.label}
-                </div>
-              </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: s.c.text }}>
-                {s.val}
-              </div>
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
+        {invoices.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-[var(--border3)] px-6 py-16 text-center">
+            <Receipt size={26} className="mx-auto mb-3 text-[var(--txt3)]" aria-hidden="true" />
+            <p className="font-syne text-lg font-bold">No invoices yet</p>
+            <p className="mt-1 text-sm text-[var(--txt2)]">
+              One appears here when your design is ready.
+            </p>
+          </div>
+        )}
+
+        {due.length > 0 && (
+          <section aria-labelledby="due-heading" className="mb-10">
+            <div className="mb-4 flex items-baseline justify-between gap-4">
+              <h2 id="due-heading" className="font-syne text-xl font-bold">
+                To pay
+              </h2>
+              {due.length > 1 && (
+                <p className="num text-sm text-[var(--txt2)]">
+                  {due.length} invoices, {formatCurrency(total)}
+                </p>
+              )}
             </div>
-          );
-        })}
-      </div>
+            <div className="space-y-4">
+              {due.map((inv) => (
+                <DueInvoice key={inv.id} inv={inv} options={options} focus={inv.id === focusId} />
+              ))}
+            </div>
+          </section>
+        )}
 
-      <div
-        className="mb-4 flex flex-wrap gap-3 rounded-xl border p-3 text-[11px] font-semibold sm:text-xs"
-        style={{ background: green.bgSoft, color: green.text, borderColor: green.border }}
-      >
-        <span><Glyph e="♾️" /> Unlimited revisions — FREE</span>
-        <span>·</span>
-        <span><Glyph e="🔄" /> All format conversions — FREE</span>
-        <span>·</span>
-        <span><Glyph e="⚡" /> Rush & urgent turnaround — FREE</span>
-      </div>
-
-      {invoices.length === 0 ? (
-        <div
-          className="rounded-xl border py-16 text-center"
-          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-        >
-          <div
-            className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl"
-            style={{ background: purple.bgSoft }}
-          >
-            <Receipt size={22} style={{ color: purple.icon }} />
-          </div>
-          <p className="mb-1 font-syne text-base font-bold" style={{ color: txt }}>
-            No invoices yet
-          </p>
-          <p className="text-sm" style={{ color: txt3 }}>
-            An invoice appears here when your design is ready for delivery.
-          </p>
-        </div>
-      ) : (
-        <div>
-          <div className="flex flex-col gap-2 sm:hidden">
-            {invoices.map(function (inv) {
-              var s = getStatusStyle(inv.status);
-              var d = describe(inv);
-              return (
-                <div
-                  key={inv.id}
-                  className="rounded-xl border p-3.5"
-                  style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-                >
-                  <div className="mb-2.5 flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold" style={{ color: cyan.text }}>
-                      {inv.invoice_number}
-                    </span>
+        {history.length > 0 && (
+          <section aria-labelledby="history-heading">
+            <h2 id="history-heading" className="mb-3 font-syne text-xl font-bold">
+              History
+            </h2>
+            <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+              {history.map((inv) => {
+                const paid = decodePayment(inv.payoneer_ref);
+                const s = STATUS[inv.status] ?? {
+                  label: inv.status,
+                  className: "bg-[#EEF1F5] text-[#475569]",
+                };
+                return (
+                  <li key={inv.id} className="flex items-center gap-3 p-4 sm:px-5">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{inv.title}</p>
+                      <p className="mt-0.5 text-[13px] text-[var(--txt2)]">
+                        {[
+                          inv.invoice_number,
+                          formatDate(inv.paid_at ?? inv.created_at),
+                          inv.status === "paid" && paid?.label,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
                     <span
-                      className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
-                      style={{ background: s.bg, color: s.color, borderColor: s.border }}
+                      className={`hidden rounded-full px-2.5 py-1 text-xs font-semibold sm:inline ${s.className}`}
                     >
-                      {statusText(inv.status)}
+                      {s.label}
                     </span>
-                  </div>
-                  <div className="mb-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[12px]">
-                    <span className="font-medium" style={{ color: txt }}>
-                      {d.service}
-                    </span>
-                    <span className="text-right font-syne font-bold" style={{ color: green.text }}>
-                      {formatCurrency(inv.amount)}
-                    </span>
-                    <span className="font-mono text-[11px]" style={{ color: purple.text }}>
-                      {d.ref}
-                    </span>
-                    <span className="text-right" style={{ color: txt3 }}>
-                      {formatDate(inv.created_at)}
-                    </span>
-                  </div>
-                  <div className="flex gap-2 pt-2" style={{ borderTop: "1px solid var(--border)" }}>
-                    {inv.status === "pending" &&
-                      (inv.payoneer_checkout_url ? (
-                        <a
-                          href={inv.payoneer_checkout_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className={`${payLinkClass} flex-1`}
-                          style={{ background: purple.icon }}
-                        >
-                          <ExternalLink size={12} /> Pay now
-                        </a>
-                      ) : (
-                        <button
-                          onClick={function () {
-                            getCheckoutLink(inv.id);
-                          }}
-                          disabled={loading === inv.id}
-                          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none px-3 py-2 text-[12px] font-semibold text-white"
-                          style={{
-                            background: purple.icon,
-                          }}
-                        >
-                          <CreditCard size={12} />{" "}
-                          {loading === inv.id ? "Loading…" : "Pay via Payoneer"}
-                        </button>
-                      ))}
-                    <button
-                      onClick={function () {
-                        downloadPDF(inv.id);
-                      }}
-                      className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[12px] font-medium"
-                      style={{
-                        background: "var(--elevated)",
-                        color: txt2,
-                        borderColor: "var(--border2)",
-                      }}
+                    <p className="num font-syne text-lg font-bold">
+                      {formatCurrency(Number(inv.amount))}
+                    </p>
+                    <a
+                      href={`/api/invoices/${inv.id}/pdf`}
+                      aria-label={`Download ${inv.invoice_number}`}
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--txt2)] hover:bg-[var(--elevated)]"
                     >
-                      <Download size={12} /> PDF
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+                      <Download size={17} />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DueInvoice({
+  inv,
+  options,
+  focus,
+}: {
+  inv: ClientInvoice;
+  options: PaymentOptions;
+  focus: boolean;
+}) {
+  const router = useRouter();
+  const ref = useRef<HTMLDivElement>(null);
+  const [starting, setStarting] = useState(false);
+  const [showManual, setShowManual] = useState(
+    Boolean(options.paypalLink) || (!options.paypal && !inv.payoneer_checkout_url)
+  );
+  const [reference, setReference] = useState("");
+  const [sending, setSending] = useState(false);
+  const reported = reportedPayment(inv.notes);
+  const amount = formatCurrency(Number(inv.amount));
+
+  useEffect(() => {
+    if (focus) ref.current?.scrollIntoView({ block: "center" });
+  }, [focus]);
+
+  async function payWithPayPal() {
+    setStarting(true);
+    try {
+      const res = await fetch(`/api/invoices/${inv.id}/pay`, { method: "POST" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.url)
+        throw new Error(json.error || "PayPal did not open. Please try again.");
+      window.location.assign(json.url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "PayPal did not open. Please try again.");
+      setStarting(false);
+    }
+  }
+
+  async function report(e: React.FormEvent) {
+    e.preventDefault();
+    setSending(true);
+    try {
+      const res = await fetch(`/api/invoices/${inv.id}/report-payment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Could not send. Please try again.");
+      toast.success("Thanks. We will check it and send your receipt.");
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not send. Please try again.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div
+      ref={ref}
+      className={`rounded-2xl border bg-[var(--surface)] p-5 sm:p-6 ${
+        focus ? "border-[var(--blue)] ring-2 ring-[#2563EB]/20" : "border-[var(--border2)]"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="font-syne text-lg font-bold leading-snug">{inv.title}</p>
+          <p className="mt-1 text-[13px] text-[var(--txt2)]">
+            {[inv.invoice_number, inv.orderNumber].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+        <p className="num flex-shrink-0 font-syne text-3xl font-extrabold leading-none">{amount}</p>
+      </div>
+
+      {reported !== null ? (
+        <p className="mt-5 rounded-xl bg-[var(--blue-light)] p-4 text-sm text-[var(--blue-text)]">
+          <strong>We are checking your payment.</strong> You will get a receipt by email when it is
+          confirmed.
+        </p>
+      ) : (
+        <>
+          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+            {options.paypal && (
+              <button
+                type="button"
+                onClick={payWithPayPal}
+                disabled={starting}
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#FFC439] px-6 text-[15px] font-bold text-[#111827] hover:bg-[#F5B921] disabled:opacity-60 sm:min-w-[260px]"
+              >
+                <Lock size={15} aria-hidden="true" />
+                {starting ? "Opening PayPal" : `Pay ${amount} with PayPal`}
+              </button>
+            )}
+            {options.paypalLink && (
+              <a
+                href={linkForAmount(options.paypalLink, Number(inv.amount), inv.currency)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#FFC439] px-6 text-[15px] font-bold text-[#111827] no-underline hover:bg-[#F5B921] sm:min-w-[260px]"
+              >
+                <Lock size={15} aria-hidden="true" /> Pay {amount} with PayPal
+              </a>
+            )}
+            {inv.payoneer_checkout_url && (
+              <a
+                href={inv.payoneer_checkout_url}
+                target="_blank"
+                rel="noreferrer"
+                className={`inline-flex min-h-[52px] flex-1 items-center justify-center rounded-lg px-6 text-[15px] font-semibold no-underline ${
+                  options.paypal || options.paypalLink
+                    ? "border border-[var(--border2)] text-[var(--txt)] hover:bg-[var(--elevated)]"
+                    : "bg-[var(--blue)] text-white hover:bg-[var(--blue-dark)]"
+                }`}
+              >
+                Open payment link
+              </a>
+            )}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 text-[13px]">
+            {!showManual && (
+              <button
+                type="button"
+                onClick={() => setShowManual(true)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[var(--blue)]"
+              >
+                <Landmark size={15} aria-hidden="true" /> Pay by transfer
+              </button>
+            )}
+            <a
+              href={`/api/invoices/${inv.id}/pdf`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[var(--txt2)] no-underline hover:text-[var(--txt)]"
+            >
+              <Download size={15} aria-hidden="true" /> Invoice PDF
+            </a>
           </div>
 
-          <div
-            className="hidden overflow-hidden rounded-xl sm:block"
-            style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-          >
-            <table className="w-full border-collapse">
-              <thead>
-                <tr style={{ background: "var(--elevated)" }}>
-                  {["Invoice", "Order", "Service", "Amount", "Status", "Date", "Actions"].map(
-                    function (h) {
-                      return (
-                        <th
-                          key={h}
-                          className="px-3 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider"
-                          style={{ color: txt3, borderBottom: "1px solid var(--border)" }}
-                        >
-                          {h}
-                        </th>
-                      );
-                    }
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {invoices.map(function (inv) {
-                  var s = getStatusStyle(inv.status);
-                  var d = describe(inv);
-                  var isLoading = loading === inv.id;
-                  return (
-                    <tr
-                      key={inv.id}
-                      className="transition-colors"
-                      style={{
-                        borderBottom: "1px solid var(--border)",
-                        opacity: isLoading ? 0.6 : 1,
-                      }}
-                      onMouseEnter={function (e) {
-                        e.currentTarget.style.background = "var(--elevated)";
-                      }}
-                      onMouseLeave={function (e) {
-                        e.currentTarget.style.background = "transparent";
-                      }}
+          {showManual && (
+            <div className="mt-2 rounded-xl border border-dashed border-[var(--border3)] p-4">
+              {options.paypalLink && (
+                <>
+                  <p className="text-sm font-semibold">Paying with PayPal</p>
+                  <ol className="mb-3 mt-1.5 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-[var(--txt2)]">
+                    <li>
+                      Send exactly{" "}
+                      <strong className="text-[var(--txt)]">
+                        {amount} {inv.currency ?? "USD"}
+                      </strong>
+                      .
+                    </li>
+                    <li>
+                      Write <strong className="text-[var(--txt)]">{inv.invoice_number}</strong> in
+                      the PayPal note.
+                    </li>
+                    <li>Come back here and press &quot;I have paid&quot;.</li>
+                  </ol>
+                  <p className="text-[13px] text-[var(--txt2)]">
+                    We confirm each payment by hand, then send your receipt.{" "}
+                    <a
+                      href="/terms-and-conditions#payment"
+                      target="_blank"
+                      className="font-semibold text-[var(--blue)]"
                     >
-                      <td className="p-3 font-mono text-xs font-bold" style={{ color: cyan.text }}>
-                        {inv.invoice_number}
-                      </td>
-                      <td
-                        className="p-3 font-mono text-[11px] font-bold"
-                        style={{ color: purple.text }}
-                      >
-                        {d.ref}
-                      </td>
-                      <td className="p-3 text-xs" style={{ color: txt2 }}>
-                        {d.service}
-                      </td>
-                      <td className="p-3 font-syne text-sm font-bold" style={{ color: green.text }}>
-                        {formatCurrency(inv.amount)}
-                      </td>
-                      <td className="p-3">
-                        <span
-                          className="rounded-full border px-2.5 py-1 text-[11px] font-semibold"
-                          style={{ background: s.bg, color: s.color, borderColor: s.border }}
-                        >
-                          {statusText(inv.status)}
-                        </span>
-                      </td>
-                      <td className="p-3 text-[11px]" style={{ color: txt3 }}>
-                        {formatDate(inv.created_at)}
-                      </td>
-                      <td className="p-3">
-                        <div className="flex gap-1.5">
-                          {inv.status === "pending" &&
-                            (inv.payoneer_checkout_url ? (
-                              <a
-                                href={inv.payoneer_checkout_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className={payLinkClass}
-                                style={{ background: purple.icon }}
-                              >
-                                <ExternalLink size={11} /> Pay now
-                              </a>
-                            ) : (
-                              <button
-                                onClick={function () {
-                                  getCheckoutLink(inv.id);
-                                }}
-                                disabled={isLoading}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-none px-2.5 py-1.5 text-[11px] font-semibold text-white"
-                                style={{
-                                  background:
-                                    purple.icon,
-                                }}
-                              >
-                                <CreditCard size={11} /> {isLoading ? "Loading…" : "Pay"}
-                              </button>
-                            ))}
-                          <button
-                            onClick={function () {
-                              downloadPDF(inv.id);
-                            }}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-medium"
-                            style={{
-                              background: "var(--elevated)",
-                              color: txt2,
-                              borderColor: "var(--border2)",
-                            }}
-                          >
-                            <Download size={11} /> PDF
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                      Payment rules
+                    </a>
+                  </p>
+                </>
+              )}
+              {options.manual ? (
+                <div
+                  className={options.paypalLink ? "mt-4 border-t border-[var(--border)] pt-4" : ""}
+                >
+                  <p className="text-sm font-semibold">Send {amount} to</p>
+                  <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-[var(--txt2)]">
+                    {options.manual}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigator.clipboard
+                        .writeText(`${options.manual}\nReference: ${inv.invoice_number}`)
+                        .then(() => toast.success("Copied"))
+                        .catch(() => toast.error("Could not copy"))
+                    }
+                    className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-[var(--blue)]"
+                  >
+                    <Copy size={14} aria-hidden="true" /> Copy details
+                  </button>
+                  <p className="text-[13px] text-[var(--txt2)]">
+                    Use <strong className="text-[var(--txt)]">{inv.invoice_number}</strong> as the
+                    payment reference.
+                  </p>
+                </div>
+              ) : options.paypalLink ? null : (
+                <p className="text-sm text-[var(--txt2)]">
+                  <a href="/client/messages" className="font-semibold text-[var(--blue)]">
+                    Message us
+                  </a>{" "}
+                  for transfer details. Already sent it? Tell us below.
+                </p>
+              )}
+              <form
+                onSubmit={report}
+                className="mt-4 flex flex-col gap-2 border-t border-[var(--border)] pt-4 sm:flex-row"
+              >
+                <input
+                  value={reference}
+                  onChange={(e) => setReference(e.target.value)}
+                  aria-label={
+                    options.paypalLink
+                      ? "PayPal transaction ID"
+                      : "Transfer reference or sender name"
+                  }
+                  placeholder={
+                    options.paypalLink
+                      ? "PayPal transaction ID"
+                      : "Transfer reference or sender name"
+                  }
+                  maxLength={80}
+                  className="input flex-1"
+                />
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[var(--ink)] px-5 text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  <Check size={15} aria-hidden="true" /> {sending ? "Sending" : "I have paid"}
+                </button>
+              </form>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

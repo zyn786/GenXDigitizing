@@ -49,7 +49,9 @@ export function PortfolioFilters({ active, onChange, counts, categories }: Portf
                 : {}
             }
           >
-            <span className="flex-shrink-0 text-[11px] leading-none sm:text-base"><Glyph e={cat.emoji} /></span>
+            <span className="flex-shrink-0 text-[11px] leading-none sm:text-base">
+              <Glyph e={cat.emoji} />
+            </span>
             <span className="whitespace-nowrap">{cat.name}</span>
             {count > 0 && (
               <span

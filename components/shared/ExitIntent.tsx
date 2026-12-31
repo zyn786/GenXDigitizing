@@ -61,20 +61,12 @@ export function ExitIntent() {
         setShow(true);
       }
     }
-    // Mobile: show on scroll past 70%
-    function onScroll() {
-      if (fired.current) return;
-      const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight);
-      if (pct > 0.7) {
-        fired.current = true;
-        setTimeout(() => setShow(true), 2000);
-      }
-    }
+    // No phone version. It used to open over the page after 70% scroll, which
+    // interrupts people who are still reading, and Google can rank pages with
+    // full-screen mobile pop-ups lower. The sticky bar covers phones.
     document.addEventListener("mouseleave", onMouseLeave);
-    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       document.removeEventListener("mouseleave", onMouseLeave);
-      window.removeEventListener("scroll", onScroll);
     };
   }, [dismissed]);
 

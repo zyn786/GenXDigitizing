@@ -2,6 +2,7 @@
 export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
+import { alertCustomer } from "@/lib/whatsapp/alerts";
 import { createAdminClient } from "@/lib/supabase/server";
 import { notifyUsers } from "@/lib/notify-server";
 import { getAdminUser } from "@/lib/supabase/get-user";
@@ -203,7 +204,7 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
             notifyRole("admin", {
               type: "payment",
               title: `Invoice ready — ${order.order_number}`,
-              body: `Order reached QA Review. Paste the Payoneer payment link in the invoice panel.`,
+              body: `Order reached quality check. The invoice is ready and the client can pay it from their Invoices page.`,
               action_url: `/admin/orders/${orderId}`,
             }).catch(console.error);
           }
@@ -307,8 +308,8 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
             const { notifyRole } = await import("@/lib/notify-helpers");
             notifyRole("admin", {
               type: "payment",
-              title: `Payment link needed — ${order.order_number}`,
-              body: `Order delivered. Paste the Payoneer payment link before client can download files.`,
+              title: `Waiting for payment — ${order.order_number}`,
+              body: `Order delivered. The client can pay from their Invoices page, then download.`,
               action_url: `/admin/orders/${orderId}`,
             }).catch(console.error);
           }
@@ -374,6 +375,16 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
       }).catch(console.error);
     }
 
+    if (newStatus === "delivered") {
+      const invoice = await findInvoice("status");
+      await alertCustomer(supabase, {
+        clientId: (order.clients as any)?.id,
+        name: clientUser?.full_name,
+        orderNumber: order.order_number,
+        update: invoice?.status === "paid" ? "ready" : "ready_to_pay",
+      });
+    }
+
     // When admin approves designer work (internal, NOT visible to client)
     if (newStatus === "approved") {
       if (designerUser) {
@@ -386,7 +397,8 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ id: str
           body: "Your work has been approved by admin. Pending client release.",
           action_url: `/designer/tasks`,
         });
-        if (notifyError) console.error("[status] Approve notification failed:", notifyError.message);
+        if (notifyError)
+          console.error("[status] Approve notification failed:", notifyError.message);
       }
       // Notify admins that order is ready for client release
       const { data: admins } = await supabase

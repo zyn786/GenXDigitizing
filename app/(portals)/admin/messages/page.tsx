@@ -12,10 +12,12 @@ export default async function AdminMessagesPage() {
   const adminUser = await getAdminUser();
   const conversations = await loadChatConversations(supabase, adminUser.id);
 
+  const isAdmin = adminUser.role === "admin";
+
   return (
     <>
       <Topbar
-        title="Support Inbox"
+        title="Messages"
         subtitle="All client communications"
         user={adminUser as unknown as AuthUser}
       />
@@ -26,8 +28,8 @@ export default async function AdminMessagesPage() {
         <ChatSystem
           conversations={conversations}
           currentUserId={adminUser.id}
-          currentUserName="Support Team"
-          currentUserRole="admin"
+          currentUserName={isAdmin ? "Support Team" : adminUser.full_name || "Sales Team"}
+          currentUserRole={isAdmin ? "admin" : "crm"}
         />
       </div>
     </>

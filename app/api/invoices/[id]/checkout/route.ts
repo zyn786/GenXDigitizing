@@ -68,7 +68,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         user_id: clientUser.id,
         type: "payment",
         title: "Invoice ready — payment link available",
-        body: `Your invoice for order ${orderNumber} is ready. Click to pay via Payoneer.`,
+        body: `Your invoice for order ${orderNumber} is ready to pay.`,
         action_url: "/client/invoices",
       });
     }

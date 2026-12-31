@@ -5,6 +5,10 @@ import { SITE_INFO, SITE_OG_IMAGE } from "@/lib/site-config";
 import { BreadcrumbSchema } from "@/components/shared/StructuredData";
 import { AboutContent } from "./AboutContent";
 
+// Tier prices are admin-editable in /admin/pricing; revalidate so edits
+// reach the public page without a redeploy.
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
   title: "About genxdigitizing — Our Story, Mission & Team",

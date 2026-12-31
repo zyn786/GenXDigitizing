@@ -333,7 +333,7 @@ function AttachThumb({
           alignItems: "center",
           gap: 6,
           padding: "6px 9px",
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: 600,
           color: cTxt2,
         }}
@@ -458,7 +458,7 @@ function PdfFrame({
         padding: "0 10px",
         textAlign: "center",
         color: cTxt3,
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: 600,
       }}
     >
@@ -532,7 +532,7 @@ function PdfThumb({
             borderRadius: 4,
             background: "#DC2626",
             color: "#fff",
-            fontSize: 9,
+            fontSize: 12,
             fontWeight: 800,
             letterSpacing: "0.04em",
             boxShadow: "0 1px 3px rgba(0,0,0,0.25)",
@@ -550,7 +550,7 @@ function PdfThumb({
               borderRadius: 999,
               background: "rgba(15,23,42,0.72)",
               color: "#fff",
-              fontSize: 9,
+              fontSize: 12,
               fontWeight: 700,
             }}
           >
@@ -564,7 +564,7 @@ function PdfThumb({
           alignItems: "center",
           gap: 6,
           padding: "7px 10px",
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: 600,
           color: cTxt2,
         }}
@@ -609,15 +609,18 @@ function PreviewModal({
   item: { href: string; filename: string; size?: number; kind: "image" | "pdf" };
   onClose: () => void;
 }) {
-  useEffect(function () {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return function () {
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
+  useEffect(
+    function () {
+      function onKey(e: KeyboardEvent) {
+        if (e.key === "Escape") onClose();
+      }
+      window.addEventListener("keydown", onKey);
+      return function () {
+        window.removeEventListener("keydown", onKey);
+      };
+    },
+    [onClose]
+  );
 
   return (
     <div
@@ -665,7 +668,7 @@ function PreviewModal({
                 borderRadius: 4,
                 background: "#DC2626",
                 color: "#fff",
-                fontSize: 9,
+                fontSize: 12,
                 fontWeight: 800,
                 letterSpacing: "0.04em",
                 flexShrink: 0,
@@ -692,9 +695,7 @@ function PreviewModal({
             {item.filename}
           </span>
           {item.size ? (
-            <span style={{ fontSize: 11, color: cTxt3, flexShrink: 0 }}>
-              {fmtSize(item.size)}
-            </span>
+            <span style={{ fontSize: 12, color: cTxt3, flexShrink: 0 }}>{fmtSize(item.size)}</span>
           ) : null}
           <a
             href={withParam(item.href, "download=1")}
@@ -707,7 +708,7 @@ function PreviewModal({
               borderRadius: 7,
               border: "1px solid " + cBord2,
               color: cTxt2,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: 700,
               textDecoration: "none",
               flexShrink: 0,
@@ -806,7 +807,7 @@ function PendingAttachChip({ a, onRemove }: { a: any; onRemove: () => void }) {
           size={a.size}
           href={"/api/admin/email/attachment?path=" + encodeURIComponent(a.path)}
         />
-        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, color: cTxt3 }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: cTxt3 }}>
           Ready to send {removeBtn}
         </span>
       </div>
@@ -821,7 +822,7 @@ function PendingAttachChip({ a, onRemove }: { a: any; onRemove: () => void }) {
           filename={a.filename}
           size={a.size}
         />
-        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, color: cTxt3 }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: cTxt3 }}>
           Ready to send {removeBtn}
         </span>
       </div>
@@ -839,7 +840,7 @@ function PendingAttachChip({ a, onRemove }: { a: any; onRemove: () => void }) {
         background: tint.bg,
         borderRadius: 8,
         border: "1px solid " + tint.icon + "33",
-        fontSize: 11,
+        fontSize: 12,
         color: tint.text,
         fontWeight: 600,
       }}
@@ -946,7 +947,7 @@ function AttachmentChips({ message }: { message: any }) {
             background: CLR.blue.bg,
             borderRadius: 8,
             border: "1px solid rgba(59,130,246,0.2)",
-            fontSize: 11,
+            fontSize: 12,
             color: CLR.blue.text,
             fontWeight: 600,
             textDecoration: "none",
@@ -1101,7 +1102,7 @@ function Pagination({
       >
         <ChevronRight size={15} />
       </button>
-      <span style={{ fontSize: 10, color: cTxt3, marginLeft: 8 }}>
+      <span style={{ fontSize: 12, color: cTxt3, marginLeft: 8 }}>
         {total} total · {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)}
       </span>
     </div>
@@ -1259,7 +1260,10 @@ export function EmailComposer({
      `body_deferred`) instead of every body inline. Fetched bodies are cached
      here, outside state, so a re-seed from props (realtime refresh) re-applies
      them instead of fetching again. */
-  var bodyCache = useRef<{ in: Record<string, any>; out: Record<string, any> }>({ in: {}, out: {} });
+  var bodyCache = useRef<{ in: Record<string, any>; out: Record<string, any> }>({
+    in: {},
+    out: {},
+  });
   var bodyPending = useRef<Record<string, boolean>>({});
 
   function applyBodies() {
@@ -2198,7 +2202,7 @@ export function EmailComposer({
               border: "none",
               cursor: "pointer",
               color: "#fff",
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: 700,
               fontFamily: "Inter, sans-serif",
               padding: "6px 12px",
@@ -2243,10 +2247,7 @@ export function EmailComposer({
               padding: "10px 16px",
               borderRadius: 12,
               border: "none",
-              background:
-                folder === "compose"
-                  ? "#1D4ED8"
-                  : "#2563EB",
+              background: folder === "compose" ? "#1D4ED8" : "#2563EB",
               color: "#fff",
               fontSize: 13,
               fontWeight: 700,
@@ -2319,7 +2320,7 @@ export function EmailComposer({
                 {f.count > 0 && (
                   <span
                     style={{
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: 700,
                       padding: "2px 7px",
                       borderRadius: 20,
@@ -2339,7 +2340,7 @@ export function EmailComposer({
         <div style={{ padding: 12, borderTop: "1px solid " + cBord }}>
           <div
             style={{
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: 600,
               color: cTxt3,
               textTransform: "uppercase",
@@ -2349,10 +2350,10 @@ export function EmailComposer({
           >
             Send from
           </div>
-          <div style={{ fontSize: 11, color: cTxt2, fontWeight: 600 }}>
+          <div style={{ fontSize: 12, color: cTxt2, fontWeight: 600 }}>
             support@genxdigitizing.com
           </div>
-          <div style={{ fontSize: 10, color: cTxt3, marginTop: 1 }}>via Resend</div>
+          <div style={{ fontSize: 12, color: cTxt3, marginTop: 1 }}>via Resend</div>
         </div>
       </div>
 
@@ -2492,7 +2493,6 @@ export function EmailComposer({
                         setSubject("");
                         setMessage("");
                         setAttachments([]);
-                        setReplyContext(null);
                       }}
                       style={{
                         padding: "10px 20px",
@@ -2575,8 +2575,8 @@ export function EmailComposer({
                       }}
                     />
                     <div style={{ display: "flex", justifyContent: "space-between", marginTop: 5 }}>
-                      <span style={{ fontSize: 10, color: cTxt3 }}>HTML supported</span>
-                      <span style={{ fontSize: 10, color: cTxt3 }}>{message.length} chars</span>
+                      <span style={{ fontSize: 12, color: cTxt3 }}>HTML supported</span>
+                      <span style={{ fontSize: 12, color: cTxt3 }}>{message.length} chars</span>
                     </div>
                   </div>
 
@@ -2611,7 +2611,7 @@ export function EmailComposer({
                       >
                         <Paperclip size={13} /> Attach files
                       </button>
-                      <span style={{ fontSize: 11, color: cTxt3 }}>Max 4MB each</span>
+                      <span style={{ fontSize: 12, color: cTxt3 }}>Max 4MB each</span>
                     </div>
                     {attachments.length > 0 && (
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -2661,9 +2661,7 @@ export function EmailComposer({
                         padding: "10px 28px",
                         borderRadius: 10,
                         border: "none",
-                        background: sending
-                          ? "#94A3B8"
-                          : "#2563EB",
+                        background: sending ? "#94A3B8" : "#2563EB",
                         color: "#fff",
                         fontSize: 13,
                         fontWeight: 700,
@@ -2753,7 +2751,7 @@ export function EmailComposer({
                           border: "1px solid " + cBord2,
                           background: "transparent",
                           color: cTxt2,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: 600,
                           cursor: "pointer",
                           fontFamily: "Inter, sans-serif",
@@ -2777,7 +2775,7 @@ export function EmailComposer({
                         border: "1px solid " + cBord2,
                         background: "transparent",
                         color: syncing ? cTxt3 : CLR.blue.text,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: 600,
                         cursor: syncing ? "default" : "pointer",
                         fontFamily: "Inter, sans-serif",
@@ -2815,7 +2813,7 @@ export function EmailComposer({
                           flexShrink: 0,
                           padding: "4px 10px",
                           borderRadius: 20,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: 600,
                           cursor: "pointer",
                           fontFamily: "Inter, sans-serif",
@@ -2979,7 +2977,7 @@ export function EmailComposer({
                                   {c.count > 1 && (
                                     <span
                                       style={{
-                                        fontSize: 10,
+                                        fontSize: 12,
                                         fontWeight: 700,
                                         color: cTxt3,
                                         background: cBord2,
@@ -2995,7 +2993,7 @@ export function EmailComposer({
                                     <span
                                       title={"Sent to " + c.address}
                                       style={{
-                                        fontSize: 9,
+                                        fontSize: 12,
                                         fontWeight: 700,
                                         color: CLR.blue.text,
                                         background: CLR.blue.bg,
@@ -3009,7 +3007,7 @@ export function EmailComposer({
                                     </span>
                                   )}
                                 </span>
-                                <span style={{ fontSize: 11, color: cTxt3, flexShrink: 0 }}>
+                                <span style={{ fontSize: 12, color: cTxt3, flexShrink: 0 }}>
                                   {fmtDate(c.last_at)}
                                 </span>
                               </div>
@@ -3033,7 +3031,7 @@ export function EmailComposer({
                               </div>
                               <div
                                 style={{
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: cTxt3,
                                   marginTop: 2,
                                   overflow: "hidden",
@@ -3100,7 +3098,7 @@ export function EmailComposer({
                           >
                             {email.to_email}
                           </span>
-                          <span style={{ fontSize: 11, color: cTxt3, flexShrink: 0 }}>
+                          <span style={{ fontSize: 12, color: cTxt3, flexShrink: 0 }}>
                             {fmtDate(email.sent_at)}
                           </span>
                         </div>
@@ -3119,7 +3117,7 @@ export function EmailComposer({
                         </div>
                         <div
                           style={{
-                            fontSize: 11,
+                            fontSize: 12,
                             color: cTxt3,
                             marginTop: 2,
                             overflow: "hidden",
@@ -3127,7 +3125,10 @@ export function EmailComposer({
                             whiteSpace: "nowrap",
                           }}
                         >
-                          {trunc((email.body_deferred ? email.search_text : stripTags(email.body)) || "", 70)}
+                          {trunc(
+                            (email.body_deferred ? email.search_text : stripTags(email.body)) || "",
+                            70
+                          )}
                         </div>
                       </div>
                     );
@@ -3250,7 +3251,7 @@ function ThreadDetail({
           >
             {thread.subject}
           </div>
-          <div style={{ fontSize: 11, color: cTxt3, marginTop: 1 }}>
+          <div style={{ fontSize: 12, color: cTxt3, marginTop: 1 }}>
             {thread.count} message{thread.count === 1 ? "" : "s"} · {thread.partyEmail}
           </div>
         </div>
@@ -3351,7 +3352,7 @@ function ThreadDetail({
                     </span>
                     <span
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         color: cTxt3,
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -3364,7 +3365,7 @@ function ThreadDetail({
                   {!isOpen && (
                     <div
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         color: cTxt3,
                         marginTop: 1,
                         overflow: "hidden",
@@ -3376,7 +3377,7 @@ function ThreadDetail({
                     </div>
                   )}
                 </div>
-                <span style={{ fontSize: 10, color: cTxt3, flexShrink: 0 }}>
+                <span style={{ fontSize: 12, color: cTxt3, flexShrink: 0 }}>
                   {fmtFullDate(m.at)}
                 </span>
                 {!isLast &&
@@ -3390,7 +3391,7 @@ function ThreadDetail({
               {isOpen && (
                 <div style={{ padding: "0 14px 14px" }}>
                   {!isOut && m.to_email && (
-                    <div style={{ fontSize: 11, color: cTxt3, marginBottom: 8 }}>
+                    <div style={{ fontSize: 12, color: cTxt3, marginBottom: 8 }}>
                       From: {address} · To: {m.to_email}
                       {m.cc_emails ? " · CC: " + m.cc_emails : ""}
                     </div>
@@ -3400,7 +3401,15 @@ function ThreadDetail({
                     style={{ fontSize: 14, color: cTxt, lineHeight: 1.75 }}
                   >
                     {m.body_deferred ? (
-                      <p style={{ color: cTxt3, fontSize: 13, display: "flex", alignItems: "center", gap: 6 }}>
+                      <p
+                        style={{
+                          color: cTxt3,
+                          fontSize: 13,
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 6,
+                        }}
+                      >
                         <Loader2 size={13} className="animate-spin" /> Loading message…
                       </p>
                     ) : isOut ? (
@@ -3502,7 +3511,7 @@ function InlineReply({
           style={{
             padding: "8px 12px",
             borderBottom: "1px solid " + cBord,
-            fontSize: 11,
+            fontSize: 12,
             color: cTxt3,
             display: "flex",
             alignItems: "center",
@@ -3613,7 +3622,7 @@ function InlineReply({
               border: "1px dashed " + cBord2,
               background: "transparent",
               color: cTxt2,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: 600,
               cursor: "pointer",
               fontFamily: "Inter, sans-serif",
@@ -3635,7 +3644,7 @@ function InlineReply({
                 border: "none",
                 background: "transparent",
                 color: cTxt3,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 cursor: "pointer",
                 fontFamily: "Inter, sans-serif",
@@ -3646,7 +3655,7 @@ function InlineReply({
             </button>
           )}
 
-          <span style={{ marginLeft: "auto", fontSize: 10, color: cTxt3 }}>⌘/Ctrl + ↵</span>
+          <span style={{ marginLeft: "auto", fontSize: 12, color: cTxt3 }}>⌘/Ctrl + ↵</span>
 
           <button
             type="button"
@@ -3663,8 +3672,7 @@ function InlineReply({
               fontSize: 12,
               fontWeight: 700,
               cursor: sending || !text.trim() ? "not-allowed" : "pointer",
-              background:
-                sending || !text.trim() ? "#94A3B8" : "#2563EB",
+              background: sending || !text.trim() ? "#94A3B8" : "#2563EB",
               fontFamily: "Inter, sans-serif",
             }}
           >
@@ -3743,17 +3751,19 @@ function SentDetail({ email, onBack }: { email: any; onBack: () => void }) {
           }}
         >
           <div style={{ fontSize: 14, fontWeight: 700, color: cTxt }}>To: {email.to_email}</div>
-          <div style={{ fontSize: 11, color: cTxt3, marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: cTxt3, marginTop: 2 }}>
             {fmtFullDate(email.sent_at)}
           </div>
           {email.from_email && (
-            <div style={{ fontSize: 11, color: cTxt3, marginTop: 6 }}>From: {email.from_email}</div>
+            <div style={{ fontSize: 12, color: cTxt3, marginTop: 6 }}>From: {email.from_email}</div>
           )}
           <AttachmentChips message={{ ...email, direction: "out" }} />
         </div>
         <div className="email-body" style={{ fontSize: 14, color: cTxt, lineHeight: 1.75 }}>
           {email.body_deferred ? (
-            <p style={{ fontSize: 13, opacity: 0.6, display: "flex", alignItems: "center", gap: 6 }}>
+            <p
+              style={{ fontSize: 13, opacity: 0.6, display: "flex", alignItems: "center", gap: 6 }}
+            >
               <Loader2 size={13} className="animate-spin" /> Loading message…
             </p>
           ) : looksLikeHtml(email.body) ? (

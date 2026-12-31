@@ -24,7 +24,7 @@ export default function TermsPage() {
           <h1 className="mb-3 font-syne text-[clamp(28px,5vw,42px)] font-bold leading-[1.15]">
             Terms &amp; Conditions
           </h1>
-          <p className="mb-10 text-sm text-[var(--txt3)]">Last updated: May 23, 2026</p>
+          <p className="mb-10 text-sm text-[var(--txt3)]">Last updated: December 31, 2026</p>
 
           <div className="prose prose-sm max-w-none space-y-8 leading-relaxed text-[var(--txt2)]">
             <section>
@@ -69,9 +69,9 @@ export default function TermsPage() {
                 to begin work and agree to pay the quoted amount upon delivery.
               </p>
               <p>
-                Turnaround times (Standard 24h, Rush 6h, Urgent 3h) are estimates based on
-                current workload. While we consistently meet these targets, they are not guaranteed
-                in cases of force majeure, technical issues, or unusually complex designs.
+                Turnaround times (Standard 24h, Rush 6h, Urgent 3h) are estimates based on current
+                workload. While we consistently meet these targets, they are not guaranteed in cases
+                of force majeure, technical issues, or unusually complex designs.
               </p>
             </section>
 
@@ -87,18 +87,63 @@ export default function TermsPage() {
               </p>
             </section>
 
-            <section>
+            <section id="payment" className="scroll-mt-32">
               <h2 className="mb-3 font-syne text-lg font-bold text-[var(--txt)]">
-                5. Payment Terms
+                5. Payment Rules
               </h2>
               <p>
-                Payment is processed via Payoneer. For new clients, payment is required before file
-                delivery. Established clients may be eligible for post-delivery payment terms. All
-                invoices are due upon receipt unless otherwise agreed. Late payments may result in
-                order processing delays.
+                We accept PayPal, and Payoneer or direct transfer when agreed with us. Invoices are
+                due when you receive them unless we have agreed otherwise in writing.
               </p>
+              <ul className="mt-3 list-disc space-y-2 pl-5">
+                <li>
+                  <strong>When you pay:</strong> quotes and proofs are free. For design orders, you
+                  pay after you approve your proof and before we release the final files.
+                  Established clients may be offered payment after delivery.
+                </li>
+                <li>
+                  <strong>Exact amount:</strong> send the full invoice amount in the invoice
+                  currency. If we receive less, the invoice stays unpaid until the rest arrives.
+                </li>
+                <li>
+                  <strong>Invoice number:</strong> write it in the payment note, and pay each
+                  invoice separately, so we can match your payment.
+                </li>
+                <li>
+                  <strong>Tell us you paid:</strong> press &quot;I have paid&quot; on the invoice
+                  and add your transaction ID. This lets us find your payment. It does not mark the
+                  invoice paid.
+                </li>
+                <li>
+                  <strong>Confirmation:</strong> payments sent by link or transfer are checked by a
+                  person. Your files, credits or plan become available once we confirm the money has
+                  arrived, and we email you a receipt.
+                </li>
+                <li>
+                  <strong>Plans and credits:</strong> these are paid for in advance. A plan starts,
+                  and credits are added, after we confirm payment.
+                </li>
+                <li>
+                  <strong>Paid twice or too much?</strong> Contact us and we will return the extra
+                  amount.
+                </li>
+                <li>
+                  <strong>Stay safe:</strong> pay only through the options shown on your invoice in
+                  your account. We never ask for card numbers or passwords by email or chat. If
+                  someone sends you different payment details, check with us before paying.
+                </li>
+                <li>
+                  <strong>Refunds:</strong> approved refunds go back to the original payment method.
+                  When a plan or credit pack is refunded, the plan ends and its unused credits are
+                  removed.
+                </li>
+                <li>
+                  <strong>Payment problems:</strong> please contact us before opening a dispute, so
+                  we can put it right quickly. This does not affect your rights with PayPal or your
+                  bank.
+                </li>
+              </ul>
             </section>
-
             <section>
               <h2 className="mb-3 font-syne text-lg font-bold text-[var(--txt)]">
                 6. Refund Policy

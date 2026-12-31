@@ -112,8 +112,7 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
     <div className="min-h-screen bg-[var(--bg)] text-[var(--txt)]">
       {/* ═══ HERO ══════════════════════════════ */}
       <section className="relative px-4 pb-8 pt-12 text-center sm:px-6 sm:pb-10 sm:pt-16 md:pb-14 md:pt-20">
-        <div data-anim="fade-up"
-        >
+        <div data-anim="fade-up">
           {/* Pill badge */}
           <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/20 bg-[#F97316]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#F97316] sm:mb-5">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#F97316]" />
@@ -178,7 +177,9 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
                 key={text}
                 className="flex flex-col items-center gap-1 rounded-xl border border-[var(--border)] bg-white/60 p-3"
               >
-                <span className="text-lg sm:text-xl"><Glyph e={emoji} /></span>
+                <span className="text-lg sm:text-xl">
+                  <Glyph e={emoji} />
+                </span>
                 <span className="text-[11px] font-semibold text-[var(--txt)] sm:text-[12px]">
                   {text}
                 </span>
@@ -204,9 +205,11 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
                 key={plan.id}
                 className={`relative flex flex-col rounded-xl border-2 p-5 transition-all duration-300 hover:shadow-xl sm:p-6 ${
                   plan.popular
-                    ? "to-[#2563EB]/[0.03] border-[#2563EB] bg-gradient-to-b from-[#2563EB]/5 shadow-[0_8px_32px_rgba(37,99,235,0.15)]"
+                    ? "border-[#2563EB] bg-gradient-to-b from-[#2563EB]/5 to-[#2563EB]/[0.03] shadow-[0_8px_32px_rgba(37,99,235,0.15)]"
                     : "border-[var(--border2)] bg-[var(--surface)] hover:border-[#2563EB]/30"
-                }`} data-anim="fade-up" style={{ animationDelay: `${i * 0.1}s` }}
+                }`}
+                data-anim="fade-up"
+                style={{ animationDelay: `${i * 0.1}s` }}
               >
                 {plan.popular && (
                   <span className="absolute -top-3.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-1.5 text-[11px] font-bold text-white shadow-lg">
@@ -280,7 +283,13 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
                     }}
                   >
                     <Glyph
-                      e={plan.savings === "Best Value" ? "🏆" : plan.savings === "Maximum Output" ? "🚀" : "💰"}
+                      e={
+                        plan.savings === "Best Value"
+                          ? "🏆"
+                          : plan.savings === "Maximum Output"
+                            ? "🚀"
+                            : "💰"
+                      }
                       className="mr-1"
                     />
                     {plan.savings === "Best Value"
@@ -345,7 +354,9 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
       {/* ═══ ENTERPRISE ═════════════════════════ */}
       <section className="px-4 pb-8 sm:pb-12">
         <div className="mx-auto max-w-[720px] rounded-xl bg-[#050816] p-6 text-center sm:p-8">
-          <span className="mb-3 block text-3xl sm:text-4xl"><Glyph e="💼" /></span>
+          <span className="mb-3 block text-3xl sm:text-4xl">
+            <Glyph e="💼" />
+          </span>
           <h2 className="mb-2 font-syne text-[22px] font-bold text-white sm:text-[26px]">
             Enterprise Plan
           </h2>
@@ -407,7 +418,8 @@ export function SubscribeContent({ activeSubscribers = 0 }: { activeSubscribers?
                 </div>
                 {openFaq === i && (
                   <p
-                    className="mt-3 border-t border-[var(--border)] pt-3 text-[12px] text-[var(--txt2)] sm:text-[13px]" data-anim="fade"
+                    className="mt-3 border-t border-[var(--border)] pt-3 text-[12px] text-[var(--txt2)] sm:text-[13px]"
+                    data-anim="fade"
                   >
                     {faq.a}
                   </p>

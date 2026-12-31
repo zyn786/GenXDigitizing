@@ -1,7 +1,9 @@
 // @ts-nocheck
 "use client";
+import { formatCurrency } from "@/lib/utils";
 import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { readReorder } from "@/lib/upsell";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { CheckCircle, ArrowRight, ArrowLeft } from "lucide-react";
@@ -85,7 +87,7 @@ function DoneScreen({
           <Row k="Service" v={serviceName} />
           <Row
             k="Price"
-            v={"$" + totalPrice.toFixed(0) + (qty > 1 ? " (" + qty + "x)" : "")}
+            v={formatCurrency(totalPrice) + (qty > 1 ? " (" + qty + "x)" : "")}
             c={GREEN.text}
           />
           <Row k="Turnaround" v={selTurn?.icon + " " + selTurn?.label} />
@@ -144,12 +146,15 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
   const router = useRouter();
   const supabase = createClient();
   const [step, setStep] = useState(1);
+  // Arriving from "Use this artwork again" on a delivered order.
+  const reorder = readReorder(useSearchParams());
+  const reorderNote = reorder.from ? `Same artwork as order ${reorder.from}.` : "";
   const [sel, setSel] = useState<any>(null);
   const [turn, setTurn] = useState("standard");
   const [fmt, setFmt] = useState("DST");
   const [extras, setExtras] = useState<any[]>([]);
-  const [designName, setDesignName] = useState("");
-  const [notes, setNotes] = useState("");
+  const [designName, setDesignName] = useState(reorder.designName);
+  const [notes, setNotes] = useState(reorderNote);
   const [w, setW] = useState("");
   const [h, setH] = useState("");
   const [col, setCol] = useState("");
@@ -217,6 +222,8 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
         userId={userId}
         subscription={subscription}
         creditBalance={creditBalance}
+        reorder={reorder}
+        reorderNote={reorderNote}
       />
     );
   }
@@ -233,10 +240,13 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
   const serviceName = catLabel && sel ? catLabel + " — " + sel.label : sel?.label || "";
 
   const grouped: any = {};
+  // The service they asked for comes first. They still choose the tier.
+  if (reorder.category) grouped[reorder.category] = [];
   for (const t of tiers) {
     grouped[t.category] = grouped[t.category] || [];
     grouped[t.category].push(t);
   }
+  if (reorder.category && !grouped[reorder.category].length) delete grouped[reorder.category];
   const isBig = sel?.is_big_design;
   const selTurn = (TURNS || []).find((t) => t.id === turn) || TURNS[0];
   const qty = parseInt(quantity) || 1;
@@ -435,11 +445,7 @@ export function NewOrderWizard({ tiers, clientId, userId }: any) {
                   className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-white"
                   style={{
                     background:
-                      step > i + 1
-                        ? GREEN.bg
-                        : step === i + 1
-                          ? PURPLE.bg
-                          : "var(--border2)",
+                      step > i + 1 ? GREEN.bg : step === i + 1 ? PURPLE.bg : "var(--border2)",
                   }}
                 >
                   {step > i + 1 ? <CheckCircle size={15} /> : i + 1}

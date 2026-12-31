@@ -1,6 +1,8 @@
 // @ts-nocheck
+import { formatCurrency } from "@/lib/utils";
 import { ArrowRight, ArrowLeft, X } from "lucide-react";
 import { CouponInput } from "@/components/marketing/CouponInput";
+import { bestPlan } from "@/lib/upsell";
 import type { Coupon } from "@/types/coupon";
 
 const txt = "var(--txt)",
@@ -61,6 +63,15 @@ export function Step4Confirm({
   const effectiveTotal =
     appliedCoupon && discount > 0 ? Math.max(0, totalPrice - discount * qty) : totalPrice;
 
+  // Plan credits are one per standard design; big designs use more, so no
+  // comparison is offered for them.
+  const plan =
+    sel && !sel.is_big_design && Number(sel.credit_cost || 1) === 1
+      ? bestPlan(qty, Number(sel.price))
+      : null;
+  const planBeatsTotal =
+    plan && plan.extra === 0 && plan.monthlyCost < effectiveTotal ? plan : null;
+
   const isUploading = busy && uploadProgress > 0;
 
   return (
@@ -90,7 +101,7 @@ export function Step4Confirm({
         className="mb-4 rounded-xl p-3.5"
         style={{ background: "var(--elevated)", border: "1px solid var(--border)" }}
       >
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-wider" style={{ color: txt3 }}>
+        <p className="mb-2 text-[12px] font-bold" style={{ color: txt3 }}>
           Order Summary
         </p>
         <Row k="Service" v={serviceName || sel?.label} />
@@ -105,7 +116,7 @@ export function Step4Confirm({
         {stitchCount && <Row k="Stitch count" v={stitchCount} />}
         {instructions && <Row k="Instructions" v={instructions} />}
         {qty > 1 && (
-          <Row k="Unit Price" v={"$" + Number(sel?.price || 0).toFixed(0) + " × " + qty} />
+          <Row k="Unit Price" v={formatCurrency(Number(sel?.price || 0)) + " × " + qty} />
         )}
         {appliedCoupon && discount > 0 && (
           <Row
@@ -128,7 +139,7 @@ export function Step4Confirm({
             </span>
             <button
               onClick={() => abortRef?.current?.abort()}
-              className="flex cursor-pointer items-center gap-1 rounded-lg border-none bg-transparent px-2 py-1 text-[11px] font-semibold transition-colors"
+              className="flex cursor-pointer items-center gap-1 rounded-lg border-none bg-transparent px-2 py-1 text-[12px] font-semibold transition-colors"
               style={{ color: "#B91C1C" }}
             >
               <X size={12} /> Cancel
@@ -158,14 +169,29 @@ export function Step4Confirm({
             Total{qty > 1 ? " (" + qty + " items)" : " "}
           </span>
           <br />
-          <span className="text-[10px]" style={{ color: txt3 }}>
+          <span className="text-[12px]" style={{ color: txt3 }}>
             All turnaround speeds free · Unlimited revisions
           </span>
         </div>
         <span className="font-syne text-2xl font-bold" style={{ color: GREEN.text }}>
-          ${effectiveTotal.toFixed(0)}
+          {formatCurrency(effectiveTotal)}
         </span>
       </div>
+      {planBeatsTotal && !busy && (
+        <p className="mb-4 rounded-xl border border-dashed border-[var(--border3)] p-3.5 text-[13px] text-[var(--txt2)]">
+          The {planBeatsTotal.label} plan covers {planBeatsTotal.included} standard designs for{" "}
+          <strong style={{ color: txt }}>${planBeatsTotal.monthlyCost} a month</strong>, $
+          {(effectiveTotal - planBeatsTotal.monthlyCost).toFixed(2)} less than this order.{" "}
+          <a
+            href="/client/subscribe"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-[#2563EB]"
+          >
+            See the plan
+          </a>
+        </p>
+      )}
       <div className="flex gap-2">
         <button
           onClick={() => setStep(3)}
@@ -185,9 +211,7 @@ export function Step4Confirm({
           disabled={busy}
           className="flex-[2] cursor-pointer rounded-xl border-none py-3 text-[14px] font-semibold text-white transition-all active:scale-[0.98] sm:text-[13px]"
           style={{
-            background: busy
-              ? "var(--border2)"
-              : GREEN.bg,
+            background: busy ? "var(--border2)" : GREEN.bg,
             cursor: busy ? "not-allowed" : "pointer",
           }}
         >
@@ -195,7 +219,7 @@ export function Step4Confirm({
             ? "Placing Order…"
             : busy
               ? "Uploading…"
-              : "Place Order — $" + effectiveTotal.toFixed(0)}
+              : "Place order for " + formatCurrency(effectiveTotal)}
         </button>
       </div>
     </div>

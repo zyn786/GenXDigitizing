@@ -69,7 +69,7 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
       {isPaused && (
         <div
           data-anim="fade-up"
-          className="absolute left-4 top-3 z-10 rounded-full border px-2 py-0.5 text-[9px] font-semibold"
+          className="absolute left-4 top-3 z-10 rounded-full border px-2 py-0.5 text-[12px] font-semibold"
           style={{
             background: "var(--elevated)",
             borderColor: "var(--border2)",
@@ -95,7 +95,9 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
 
       {/* Service icon */}
       <div className="flex flex-shrink-0 flex-col items-center gap-1 pt-0.5">
-        <span className="text-lg leading-none sm:text-xl"><Glyph e={emoji} /></span>
+        <span className="text-lg leading-none sm:text-xl">
+          <Glyph e={emoji} />
+        </span>
       </div>
 
       {/* Content */}
@@ -109,12 +111,9 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
             placed an order
           </span>
         </p>
-        <p
-          className="mt-1 text-[11.5px] leading-snug sm:text-[12px]"
-          style={{ color: "var(--txt2)" }}
-        >
+        <p className="mt-1 text-[12px] leading-snug" style={{ color: "var(--txt2)" }}>
           <span
-            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-bold sm:text-[11px]"
+            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-bold"
             style={{
               background: `${accent}15`,
               color: accent,
@@ -124,7 +123,7 @@ export function LiveOrderToast({ notification, onDismiss }: LiveOrderToastProps)
             <Glyph e={emoji} /> {serviceLabel}
           </span>
         </p>
-        <p className="mt-1.5 text-[10px] font-medium" style={{ color: "var(--txt3)" }}>
+        <p className="mt-1.5 text-[12px] font-medium" style={{ color: "var(--txt3)" }}>
           {notification.timeAgo}
         </p>
       </div>

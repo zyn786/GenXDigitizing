@@ -3,7 +3,7 @@
  * into four steps a customer understands; staff-only distinctions
  * (assigned vs in_progress, review vs approved) are hidden.
  */
-export const ORDER_STEPS = ["Received", "Designing", "Quality check", "Delivered"] as const;
+export const ORDER_STEPS = ["Received", "Designing", "Checking", "Delivered"] as const;
 
 export interface OrderProgress {
   /** 0-3 into ORDER_STEPS, or -1 for a cancelled/refunded order. */
@@ -22,7 +22,7 @@ export function orderProgress(status: string): OrderProgress {
       return { step: 1, label: "Revising" };
     case "review":
     case "approved":
-      return { step: 2, label: "Quality check" };
+      return { step: 2, label: "Checking" };
     case "delivered":
       return { step: 3, label: "Delivered" };
     case "refunded":
@@ -39,7 +39,10 @@ export function orderProgress(status: string): OrderProgress {
  * deadline reads "Finishing up" rather than "Overdue": the team is alerted
  * separately, and the customer only needs to know it is nearly there.
  */
-export function etaLabel(deadline: string | null | undefined, now: number = Date.now()): string | null {
+export function etaLabel(
+  deadline: string | null | undefined,
+  now: number = Date.now()
+): string | null {
   if (!deadline) return null;
   const t = new Date(deadline).getTime();
   if (!Number.isFinite(t)) return null;

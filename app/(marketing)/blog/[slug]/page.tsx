@@ -9,7 +9,6 @@ import { SITE_OG_IMAGE } from "@/lib/site-config";
 
 interface Props {
   params: Promise<{ slug: string }>;
-  searchParams?: Promise<{ preview?: string }>;
 }
 
 export const revalidate = 60;
@@ -71,10 +70,13 @@ function PostContent({ post }: { post: BlogPost }) {
 }
 
 export default async function BlogPostPage(props: Props) {
-  const searchParams = await props.searchParams;
+  // No searchParams here. This page is ISR (revalidate + generateStaticParams);
+  // reading searchParams made every slug not pre-built at deploy time (a post
+  // published later, or every post when the build could not reach the
+  // database) fail with DYNAMIC_SERVER_USAGE -> 500 instead of rendering or
+  // 404ing. The `?preview=true` draft view it served had no link anywhere.
   const params = await props.params;
-  const isPreview = searchParams?.preview === "true";
-  const posts = await fetchBlogPosts(!isPreview);
+  const posts = await fetchBlogPosts(true);
   const post = posts.find((p) => p.slug === params.slug);
   if (!post) notFound();
   return <PostContent post={post} />;

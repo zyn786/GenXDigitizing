@@ -140,7 +140,7 @@ export function Step3Upload({
       <h3 className="mb-1 font-syne text-[15px] font-bold sm:text-sm" style={{ color: txt }}>
         Upload artwork & details
       </h3>
-      <p className="mb-3 text-[12px] sm:text-[11px]" style={{ color: txt3 }}>
+      <p className="mb-3 text-[12px]" style={{ color: txt3 }}>
         PNG · JPG · PDF · AI · EPS · SVG · DST — Max {formatSize(MAX_SIZE)} each · Up to {MAX_FILES}{" "}
         files
       </p>
@@ -194,7 +194,7 @@ export function Step3Upload({
             <p className="text-sm font-semibold" style={{ color: GREEN.text }}>
               {files.length} file(s) selected
             </p>
-            <p className="mt-1 text-[11px]" style={{ color: txt3 }}>
+            <p className="mt-1 text-[12px]" style={{ color: txt3 }}>
               Click or drop to add more
             </p>
           </>
@@ -213,7 +213,7 @@ export function Step3Upload({
                 </>
               )}
             </p>
-            <p className="mt-1 text-[11px]" style={{ color: txt3 }}>
+            <p className="mt-1 text-[12px]" style={{ color: txt3 }}>
               Drag & drop supported
             </p>
           </>
@@ -227,7 +227,7 @@ export function Step3Upload({
           style={{ background: "rgba(239,68,68,0.06)", borderColor: "rgba(239,68,68,0.2)" }}
         >
           {errors.map((e, i) => (
-            <p key={i} className="flex items-center gap-1 text-[11px]" style={{ color: "#B91C1C" }}>
+            <p key={i} className="flex items-center gap-1 text-[12px]" style={{ color: "#B91C1C" }}>
               <AlertTriangle size={11} /> {e}
             </p>
           ))}
@@ -272,7 +272,7 @@ export function Step3Upload({
                   <span className="block truncate text-xs" style={{ color: txt2 }}>
                     {f.name}
                   </span>
-                  <span className="text-[10px]" style={{ color: txt3 }}>
+                  <span className="text-[12px]" style={{ color: txt3 }}>
                     {formatSize(f.size || 0)}
                   </span>
                 </div>
@@ -292,7 +292,7 @@ export function Step3Upload({
           {files.length > 1 && (
             <button
               onClick={clearAll}
-              className="w-full cursor-pointer rounded-lg border-none bg-transparent py-1.5 text-[11px] font-medium transition-colors"
+              className="w-full cursor-pointer rounded-lg border-none bg-transparent py-1.5 text-[12px] font-medium transition-colors"
               style={{ color: "#B91C1C" }}
             >
               Clear all files
@@ -306,7 +306,7 @@ export function Step3Upload({
           <div>
             <label
               htmlFor="order-width"
-              className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider sm:text-[11px]"
+              className="mb-1.5 block text-[12px] font-semibold sm:text-[12px]"
               style={{ color: txt3 }}
             >
               Width (in)
@@ -324,7 +324,7 @@ export function Step3Upload({
           <div>
             <label
               htmlFor="order-height"
-              className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider sm:text-[11px]"
+              className="mb-1.5 block text-[12px] font-semibold sm:text-[12px]"
               style={{ color: txt3 }}
             >
               Height (in)
@@ -343,7 +343,7 @@ export function Step3Upload({
         <div className="mb-3">
           <label
             htmlFor="order-placement"
-            className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wider sm:text-[11px]"
+            className="mb-1.5 block text-[12px] font-semibold sm:text-[12px]"
             style={{ color: txt3 }}
           >
             Placement / Notes
@@ -382,7 +382,7 @@ export function Step3Upload({
               <div>
                 <label
                   htmlFor="order-stitch-count"
-                  className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                  className="mb-1.5 block text-[12px] font-semibold"
                   style={{ color: txt3 }}
                 >
                   Stitch Count
@@ -399,7 +399,7 @@ export function Step3Upload({
               <div>
                 <label
                   htmlFor="order-colors"
-                  className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                  className="mb-1.5 block text-[12px] font-semibold"
                   style={{ color: txt3 }}
                 >
                   Colors
@@ -416,7 +416,7 @@ export function Step3Upload({
               <div>
                 <label
                   htmlFor="order-quantity"
-                  className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                  className="mb-1.5 block text-[12px] font-semibold"
                   style={{ color: txt3 }}
                 >
                   Quantity
@@ -435,7 +435,7 @@ export function Step3Upload({
             <div>
               <label
                 htmlFor="order-instructions"
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                className="mb-1.5 block text-[12px] font-semibold"
                 style={{ color: txt3 }}
               >
                 Special Instructions
@@ -454,7 +454,7 @@ export function Step3Upload({
       </div>
 
       {!canGo && (
-        <p className="mt-3 text-center text-[11px]" style={{ color: "#C2410C" }}>
+        <p className="mt-3 text-center text-[12px]" style={{ color: "#C2410C" }}>
           Required: {missing.join(" · ")}
         </p>
       )}
@@ -471,9 +471,7 @@ export function Step3Upload({
           onClick={() => setStep(4)}
           className="flex flex-[2] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none py-3 text-[14px] font-semibold text-white sm:text-[13px]"
           style={{
-            background: canGo
-              ? PURPLE.bg
-              : "var(--border2)",
+            background: canGo ? PURPLE.bg : "var(--border2)",
             cursor: canGo ? "pointer" : "not-allowed",
           }}
         >

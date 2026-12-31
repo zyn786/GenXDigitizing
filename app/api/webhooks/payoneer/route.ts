@@ -1,6 +1,7 @@
 // @ts-nocheck
 export const runtime = "nodejs";
 import { NextRequest, NextResponse } from "next/server";
+import { alertCustomer, alertOwner } from "@/lib/whatsapp/alerts";
 import { createAdminClient } from "@/lib/supabase/server";
 import { verifyPayoneerWebhookSignature } from "@/lib/payoneer/client";
 import { generateInvoicePDF } from "@/lib/pdf/invoice";
@@ -120,7 +121,7 @@ export async function POST(req: NextRequest) {
       .select(
         `
         *,
-        orders ( order_number, service_tier_id, turnaround,
+        orders ( order_number, status, service_tier_id, turnaround,
           clients ( company_name, users ( email, full_name ) )
         )
       `
@@ -301,6 +302,20 @@ export async function POST(req: NextRequest) {
         turnaround: order?.turnaround ?? "standard",
       }).catch(console.error);
     }
+
+    await Promise.all([
+      alertOwner({
+        title: `Payment received ${order?.order_number ?? ""}`.trim(),
+        lines: [`$${paidAmount} ${paidCurrency}`, `Client: ${clientName}`],
+        path: `/admin/orders/${order_id}`,
+      }),
+      alertCustomer(supabase, {
+        clientId,
+        name: clientUser?.full_name,
+        orderNumber: order?.order_number ?? invoice.invoice_number,
+        update: order?.status === "delivered" ? "paid" : "paid_early",
+      }),
+    ]);
 
     return NextResponse.json({ received: true, event: event_type, order_id });
   }

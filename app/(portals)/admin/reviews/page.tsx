@@ -31,6 +31,7 @@ export default async function AdminReviewsPage() {
       <Topbar title="Reviews" subtitle="Client feedback on completed orders" user={user} />
       <AdminReviewsUI
         reviews={list}
+        canModerate={user.role === "admin"}
         avgRating={Math.round(avg * 10) / 10}
         total={list.length}
         fiveStarPct={list.length ? Math.round((fiveStar / list.length) * 100) : 0}

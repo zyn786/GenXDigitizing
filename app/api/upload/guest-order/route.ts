@@ -10,8 +10,9 @@ import { formatLeadArtworkLines } from "@/lib/lead-artwork";
 import { formatLeadReferenceLine, generateLeadReference } from "@/lib/lead-reference";
 import { recordLeadEvent } from "@/lib/lead-events";
 import { emailRequestReceived } from "@/lib/email";
-import { notifyOwnerOnWhatsApp } from "@/lib/whatsapp/send";
+import { alertOwner } from "@/lib/whatsapp/alerts";
 import { nextFollowUpAt } from "@/lib/follow-up";
+import { GUEST_ADD_ONS, GUEST_VOLUMES } from "@/lib/upsell";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
@@ -55,6 +56,13 @@ export async function POST(req: NextRequest) {
     const couponId = fd.get("coupon_id") as string;
     const discountAmount = fd.get("discount_amount") as string;
     const visitorId = fd.get("visitor_id") as string;
+    // Optional extras from the last step. Both choices are matched against the
+    // options the form offers, so nothing free-form reaches the lead.
+    const phone = String(fd.get("phone") ?? "")
+      .trim()
+      .slice(0, 30);
+    const addOns = GUEST_ADD_ONS.filter((a) => fd.getAll("add_ons").includes(a));
+    const monthlyVolume = GUEST_VOLUMES.find((v) => v === fd.get("monthly_volume")) ?? "";
     const files = fd.getAll("files") as File[];
 
     if (!designName || !placement || !name || !email || files.length === 0) {
@@ -69,7 +77,10 @@ export async function POST(req: NextRequest) {
       String(designName).length > 200 ||
       (notes && String(notes).length > 5000)
     ) {
-      return NextResponse.json({ error: "Please check your name, email and notes." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Please check your name, email and notes." },
+        { status: 400 }
+      );
     }
 
     const admin = createAdminClient();
@@ -156,6 +167,9 @@ export async function POST(req: NextRequest) {
       width && `Size: ${width}" × ${height}"`,
       colors && `Colors: ${colors}`,
       notes && `Notes: ${notes}`,
+      phone && `Phone / WhatsApp: ${phone}`,
+      addOns.length > 0 && `ALSO QUOTE FOR: ${addOns.join(", ")}`,
+      monthlyVolume && `Monthly volume: ${monthlyVolume} designs`,
       couponCode && `Coupon: ${couponCode} (${discountAmount ? `-$${discountAmount}` : "applied"})`,
       visitorId && `Visitor: ${visitorId}`,
       failedFiles.length > 0 &&
@@ -266,10 +280,17 @@ export async function POST(req: NextRequest) {
       console.error("[guest-order] acknowledgement email failed for", reference, ack.error);
     }
 
-    // WhatsApp ping to the owner. Best-effort — the request is already saved.
-    notifyOwnerOnWhatsApp(
-      `🔔 New design request ${reference}\n${name} · ${email}\n${designName} · ${placement} · ${files.length} file(s)`
-    ).catch((e: unknown) => console.error("[guest-order] whatsapp ping failed:", e));
+    await alertOwner({
+      title: `New design request ${reference}`,
+      lines: [
+        `${name} · ${email}`,
+        phone && `Phone: ${phone}`,
+        `${designName} · ${placement} · ${files.length} file(s) · ${speed || "standard"}`,
+        addOns.length > 0 && `Also wants a quote for: ${addOns.join(", ")}`,
+        monthlyVolume && `Volume: ${monthlyVolume} designs a month`,
+      ],
+      path: "/admin/leads",
+    });
 
     return NextResponse.json({ success: true, reference });
   } catch (err: any) {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { notificationHref } from "./navigation";
+import { NAV_SECTIONS, PORTAL_HOME, notificationHref, salesCanOpen } from "./navigation";
 
 describe("notificationHref", () => {
   it("returns null for a missing link", () => {
@@ -14,15 +14,14 @@ describe("notificationHref", () => {
     expect(notificationHref("/admin/leads", undefined)).toBe("/admin/leads");
   });
 
-  it("maps admin pages that have a CRM equivalent", () => {
-    expect(notificationHref("/admin/leads", "crm")).toBe("/crm/leads");
-    expect(notificationHref("/admin/leads?stage=won", "crm")).toBe("/crm/leads");
-    expect(notificationHref("/admin/clients", "crm")).toBe("/crm/contacts");
-    expect(notificationHref("/admin/clients/123", "crm")).toBe("/crm/contacts");
-    expect(notificationHref("/admin/reviews", "crm")).toBe("/crm/reviews");
+  it("keeps the admin pages sales staff can open", () => {
+    expect(notificationHref("/admin/leads", "crm")).toBe("/admin/leads");
+    expect(notificationHref("/admin/leads?stage=won", "crm")).toBe("/admin/leads?stage=won");
+    expect(notificationHref("/admin/clients/123", "crm")).toBe("/admin/clients/123");
+    expect(notificationHref("/admin/reviews", "crm")).toBe("/admin/reviews");
   });
 
-  it("drops links CRM cannot open", () => {
+  it("drops links sales staff cannot open", () => {
     expect(notificationHref("/admin/orders/abc", "crm")).toBeNull();
     expect(notificationHref("/admin/email", "crm")).toBeNull();
     expect(notificationHref("/admin", "crm")).toBeNull();
@@ -35,9 +34,32 @@ describe("notificationHref", () => {
     expect(notificationHref("/administrator", "crm")).toBe("/administrator");
   });
 
-  it("keeps CRM, marketing and external links", () => {
+  it("keeps old CRM (redirected), marketing and external links", () => {
     expect(notificationHref("/crm/leads", "crm")).toBe("/crm/leads");
     expect(notificationHref("/pricing", "crm")).toBe("/pricing");
     expect(notificationHref("https://example.com/x", "crm")).toBe("https://example.com/x");
+  });
+});
+
+describe("salesCanOpen", () => {
+  it("lets sales staff open every page in their own menu, and their home", () => {
+    expect(salesCanOpen(PORTAL_HOME.crm)).toBe(true);
+    for (const s of NAV_SECTIONS.crm)
+      for (const i of s.items) expect(salesCanOpen(i.href)).toBe(true);
+  });
+
+  it("keeps every other admin page closed to them", () => {
+    const sales = new Set(NAV_SECTIONS.crm.flatMap((s) => s.items.map((i) => i.href)));
+    const adminOnly = NAV_SECTIONS.admin
+      .flatMap((s) => s.items.map((i) => i.href))
+      .filter((h) => !sales.has(h));
+    expect(adminOnly).toContain("/admin/settings");
+    for (const h of [...adminOnly, "/admin/orders/1", "/admin/leadsboard", "/client", "/designer"])
+      expect(salesCanOpen(h)).toBe(false);
+  });
+
+  it("refuses when the path is unknown", () => {
+    expect(salesCanOpen(null)).toBe(false);
+    expect(salesCanOpen("")).toBe(false);
   });
 });

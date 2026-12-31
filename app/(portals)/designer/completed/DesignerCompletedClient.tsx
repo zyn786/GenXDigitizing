@@ -2,44 +2,11 @@
 "use client";
 import { Glyph } from "@/components/ui/Glyph";
 import { useState } from "react";
-import { Star, CheckCircle2, Clock, RotateCcw, ChevronDown, ChevronUp } from "lucide-react";
+import { Star, ChevronDown, ChevronUp } from "lucide-react";
 import { formatDate, TURNAROUND_OPTIONS } from "@/lib/utils";
-import {
-  PageShell,
-  PageHeader,
-  StatGrid,
-  FilterTabs,
-  CardList,
-  EmptyState,
-} from "@/components/ui/Layout";
-import { TAB_COLORS } from "@/lib/design-tokens";
-
-const STAT_COLORS = [
-  {
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.20)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bgSoft: "rgba(245,158,11,0.08)",
-    border: "rgba(245,158,11,0.20)",
-    icon: "#D97706",
-    text: "#92400E",
-  },
-  {
-    bgSoft: "rgba(6,182,212,0.08)",
-    border: "rgba(6,182,212,0.20)",
-    icon: "#0891B2",
-    text: "#0E7490",
-  },
-  {
-    bgSoft: "rgba(16,185,129,0.08)",
-    border: "rgba(16,185,129,0.20)",
-    icon: "#059669",
-    text: "#047857",
-  },
-];
+import { PageShell, CardList, EmptyState } from "@/components/ui/Layout";
+import { StatRow, StatusPill } from "@/components/portals/Dash";
+import { FilterTabs, Tag } from "@/components/portals/ListTools";
 
 type Order = any;
 
@@ -76,110 +43,40 @@ export function DesignerCompletedClient({
     all: orders.length,
     approved: orders.filter((o: Order) => o.status === "approved").length,
     delivered: orders.filter((o: Order) => o.status === "delivered").length,
-    urgent: orders.filter((o: Order) => o.turnaround === "urgent").length,
-    rush: orders.filter((o: Order) => o.turnaround === "rush").length,
-    standard: orders.filter((o: Order) => o.turnaround === "standard").length,
     fiveStar: orders.filter((o: Order) => o.reviews?.[0]?.stars >= 5).length,
   };
 
   let filtered = orders;
   if (filter === "approved") filtered = orders.filter((o: Order) => o.status === "approved");
   else if (filter === "delivered") filtered = orders.filter((o: Order) => o.status === "delivered");
-  else if (filter === "urgent") filtered = orders.filter((o: Order) => o.turnaround === "urgent");
-  else if (filter === "rush") filtered = orders.filter((o: Order) => o.turnaround === "rush");
-  else if (filter === "standard")
-    filtered = orders.filter((o: Order) => o.turnaround === "standard");
   else if (filter === "fiveStar")
     filtered = orders.filter((o: Order) => o.reviews?.[0]?.stars >= 5);
 
-  const filterTabs = [
-    { key: "all", label: "All", icon: "📋", count: counts.all, color: TAB_COLORS.all },
-    {
-      key: "approved",
-      label: "Approved",
-      icon: "✅",
-      count: counts.approved,
-      color: TAB_COLORS.approved,
-    },
-    {
-      key: "delivered",
-      label: "Delivered",
-      icon: "🚀",
-      count: counts.delivered,
-      color: TAB_COLORS.delivered,
-    },
-    {
-      key: "fiveStar",
-      label: "5★ Rated",
-      icon: "⭐",
-      count: counts.fiveStar,
-      color: TAB_COLORS.fiveStar,
-    },
-    { key: "urgent", label: "Urgent", icon: "🔥", count: counts.urgent, color: TAB_COLORS.urgent },
-    { key: "rush", label: "Rush", icon: "⚡", count: counts.rush, color: TAB_COLORS.rush },
-    {
-      key: "standard",
-      label: "Standard",
-      icon: "🕐",
-      count: counts.standard,
-      color: TAB_COLORS.standard,
-    },
-  ];
-
   return (
     <PageShell>
-      <PageHeader
-        name={designerName}
-        avatar={designerAvatar}
-        badge="Designer"
-        badgeColor="#10B981"
-        avatarGradient="#10B981"
-        right={
-          avgRating ? (
-            <span
-              className="inline-flex items-center gap-1 text-xs font-semibold"
-              style={{ color: "#D97706" }}
-            >
-              <Star size={13} fill="#D97706" /> {avgRating}
-            </span>
-          ) : undefined
-        }
-        title="Completed Jobs"
-        titleGradient="#10B981"
-        subtitle={`${orders.length} jobs completed · ${counts.approved} approved · ${counts.delivered} delivered · ${counts.fiveStar} top-rated`}
-      />
-
-      <StatGrid
-        items={[
-          {
-            label: "Completed",
-            value: completed,
-            icon: <CheckCircle2 size={15} />,
-            color: STAT_COLORS[0],
-          },
-          {
-            label: "Avg Rating",
-            value: avgRating ? `${avgRating} ★` : "—",
-            icon: <Star size={15} />,
-            color: STAT_COLORS[1],
-          },
-          {
-            label: "Avg Turnaround",
-            value: avgTurnaround ? `${avgTurnaround}h` : "—",
-            icon: <Clock size={15} />,
-            color: STAT_COLORS[2],
-          },
-          {
-            label: "Revision Rate",
-            value: revisionRate !== null ? `${revisionRate}%` : "—",
-            icon: <RotateCcw size={15} />,
-            color:
-              revisionRate !== null && Number(revisionRate) > 5 ? STAT_COLORS[0] : STAT_COLORS[3],
-          },
+      <StatRow
+        className="mb-4"
+        stats={[
+          { label: "Completed", value: String(completed) },
+          { label: "Rating", value: avgRating ?? "—" },
+          { label: "Average time", value: avgTurnaround ? `${avgTurnaround}h` : "—" },
+          { label: "Sent back", value: revisionRate !== null ? `${revisionRate}%` : "—" },
         ]}
       />
 
-      <FilterTabs tabs={filterTabs} active={filter} onChange={setFilter} />
+      <div className="mb-4">
+        <FilterTabs
+          label="Filter finished jobs"
+          value={filter}
+          onChange={setFilter}
+          tabs={[
+            { key: "all", label: "All", count: counts.all },
+            { key: "approved", label: "Approved", count: counts.approved },
+            { key: "delivered", label: "Delivered", count: counts.delivered },
+            { key: "fiveStar", label: "Rated 5 stars", count: counts.fiveStar },
+          ]}
+        />
+      </div>
 
       {orders.length === 0 ? (
         <EmptyState
@@ -196,12 +93,6 @@ export function DesignerCompletedClient({
             const r = o.reviews?.[0];
             const t = TURNAROUND_OPTIONS[o.turnaround] ?? TURNAROUND_OPTIONS.standard;
             const statusColor = o.status === "approved" ? "#06B6D4" : "#10B981";
-            const statusBg =
-              o.status === "approved" ? "rgba(6,182,212,0.08)" : "rgba(16,185,129,0.08)";
-            const statusText = o.status === "approved" ? "#0E7490" : "#047857";
-            const statusBorder =
-              o.status === "approved" ? "rgba(6,182,212,0.25)" : "rgba(16,185,129,0.25)";
-
             return (
               <CardList.Item
                 key={o.id}
@@ -213,36 +104,13 @@ export function DesignerCompletedClient({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <span
-                          className="font-mono text-sm font-bold tracking-tight"
-                          style={{
-                            background: "#10B981",
-                            WebkitBackgroundClip: "text",
-                            WebkitTextFillColor: "transparent",
-                          }}
-                        >
+                        <span className="text-sm font-semibold text-[var(--txt)]">
                           {o.order_number}
                         </span>
-                        <span
-                          className="rounded-full px-2 py-0.5 text-2xs font-semibold"
-                          style={{
-                            background: statusBg,
-                            color: statusText,
-                            border: `1px solid ${statusBorder}`,
-                          }}
-                        >
-                          {o.status?.replace(/_/g, " ")}
-                        </span>
-                        <span
-                          className="rounded-full px-2 py-0.5 text-2xs font-semibold"
-                          style={{
-                            background: `${t.color}18`,
-                            color: t.color,
-                            border: `1px solid ${t.color}40`,
-                          }}
-                        >
-                          <Glyph e={t.icon} /> {t.label}
-                        </span>
+                        <StatusPill status={o.status} />
+                        {(o.turnaround === "rush" || o.turnaround === "urgent") && (
+                          <Tag tone="amber">{t.label}</Tag>
+                        )}
                       </div>
                       <h3 className="mb-1 text-sm font-semibold" style={{ color: "var(--txt)" }}>
                         {o.clients?.company_name ?? "—"}
@@ -286,10 +154,7 @@ export function DesignerCompletedClient({
                 {/* Expanded detail */}
                 <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <p
-                      className="mb-2 text-2xs font-semibold uppercase tracking-wider"
-                      style={{ color: "var(--txt3)" }}
-                    >
+                    <p className="mb-2 text-2xs font-semibold" style={{ color: "var(--txt3)" }}>
                       Order Details
                     </p>
                     {[
@@ -311,10 +176,7 @@ export function DesignerCompletedClient({
                     ))}
                   </div>
                   <div>
-                    <p
-                      className="mb-2 text-2xs font-semibold uppercase tracking-wider"
-                      style={{ color: "var(--txt3)" }}
-                    >
+                    <p className="mb-2 text-2xs font-semibold" style={{ color: "var(--txt3)" }}>
                       Timeline
                     </p>
                     {[
@@ -357,10 +219,7 @@ export function DesignerCompletedClient({
                           border: "1px solid rgba(245,158,11,0.18)",
                         }}
                       >
-                        <p
-                          className="mb-2 text-2xs font-semibold uppercase tracking-wider"
-                          style={{ color: "#92400E" }}
-                        >
+                        <p className="mb-2 text-2xs font-semibold" style={{ color: "#92400E" }}>
                           Client Review
                         </p>
                         <div className="mb-1 flex items-center gap-1">
@@ -387,10 +246,7 @@ export function DesignerCompletedClient({
                 </div>
                 {o.order_files?.length > 0 && (
                   <div className="pt-3" style={{ borderTop: "1px solid var(--border)" }}>
-                    <p
-                      className="mb-2 text-2xs font-semibold uppercase tracking-wider"
-                      style={{ color: "var(--txt3)" }}
-                    >
+                    <p className="mb-2 text-2xs font-semibold" style={{ color: "var(--txt3)" }}>
                       Files ({o.order_files.length})
                     </p>
                     <div className="flex flex-wrap gap-1.5">

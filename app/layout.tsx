@@ -2,9 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import Script from "next/script";
-import { LiveOrderProvider } from "@/components/social-proof/LiveOrderProvider";
+import { LiveOrderGate } from "@/components/social-proof/LiveOrderGate";
 import { OrganizationSchema, WebSiteSchema } from "@/components/shared/StructuredData";
-import { Analytics } from "@vercel/analytics/next";
 import { SITE_CLAIMS, TURNAROUND_RANGE_LABEL } from "@/lib/site-config";
 import "./globals.css";
 
@@ -145,10 +144,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             },
           }}
         />
-        <LiveOrderProvider />
-        {/* Vercel Analytics — cookieless pageviews and real-user Core Web
-            Vitals. Complements the GA4 tag in <head>, which does neither. */}
-        <Analytics />
+        <LiveOrderGate />
       </body>
     </html>
   );

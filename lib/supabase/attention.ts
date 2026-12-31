@@ -222,7 +222,7 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       kind: "High priority",
       title: `${lead.contact_name || lead.email} has not been answered for ${humanAge(age)}`,
       detail: `${lead.company || lead.email} · came in via ${(lead.source || "website").replace("_", " ")}`,
-      href: "/crm/leads",
+      href: "/admin/leads",
       meta: { leadId: lead.id, ageMs: age },
     });
   }
@@ -236,7 +236,7 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       kind: "Follow-up",
       title: `Quote sent to ${lead.contact_name || lead.email} ${humanAge(age)} ago with no response`,
       detail: lead.deal_value ? `Worth $${lead.deal_value}` : "No value recorded",
-      href: "/crm/leads",
+      href: "/admin/leads",
       meta: { leadId: lead.id, ageMs: age },
     });
   }
@@ -267,7 +267,7 @@ export async function getAttentionReport(now = Date.now()): Promise<AttentionRep
       kind: "Needs a person",
       title: `${lead.contact_name || lead.email} has had no activity for ${humanAge(age)} and nothing is scheduled`,
       detail: `${lead.company || lead.email} · ${lead.stage} · no follow-up date set`,
-      href: "/crm/leads",
+      href: "/admin/leads",
       meta: { leadId: lead.id, ageMs: age },
     });
   }

@@ -5,66 +5,16 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { Download, RefreshCw, Star, Package, Plus } from "lucide-react";
+import { Download, RefreshCw, Star, Plus } from "lucide-react";
+import { StatusPill } from "@/components/portals/Dash";
+import { BTN, BTN_PRIMARY, EmptyNote, FilterTabs, Tag } from "@/components/portals/ListTools";
 import { ORDER_STEPS, orderProgress } from "@/lib/order-progress";
-import {
-  formatDate,
-  formatCurrency,
-  STATUS_CLASS,
-  STATUS_LABEL,
-  TURNAROUND_OPTIONS,
-} from "@/lib/utils";
+import { formatDate, formatCurrency, TURNAROUND_OPTIONS } from "@/lib/utils";
 import { saveFile } from "@/components/file-preview";
-
-const CARD_COLORS = [
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#10B981",
-    bgSoft: "rgba(16,185,129,0.08)",
-    border: "rgba(16,185,129,0.25)",
-    icon: "#059669",
-    text: "#047857",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#C2410C",
-  },
-  {
-    bg: "#06B6D4",
-    bgSoft: "rgba(6,182,212,0.08)",
-    border: "rgba(6,182,212,0.25)",
-    icon: "#0891B2",
-    text: "#0E7490",
-  },
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#BE185D",
-  },
-];
 
 const txt = "var(--txt)",
   txt2 = "var(--txt2)",
   txt3 = "var(--txt3)";
-const clr = CARD_COLORS;
 
 function StarRating({ value, onChange }: any) {
   const [hover, setHover] = useState(0);
@@ -109,9 +59,12 @@ function StatusTimeline({ status }: any) {
     <div className="mt-3 grid grid-cols-4 gap-1" aria-label={`Progress: ${p.label}`}>
       {ORDER_STEPS.map((s, i) => (
         <div key={s} className="min-w-0">
-          <div className="h-1 rounded-full" style={{ background: i <= p.step ? tint : "var(--border)" }} />
           <div
-            className="mt-1 truncate text-[10.5px]"
+            className="h-1 rounded-full"
+            style={{ background: i <= p.step ? tint : "var(--border)" }}
+          />
+          <div
+            className="mt-1 truncate text-[12px]"
             style={{ color: i === p.step ? tint : txt3, fontWeight: i === p.step ? 600 : 400 }}
           >
             {i === p.step ? p.label : s}
@@ -183,7 +136,7 @@ export function MyOrdersClient({ orders, userId }: any) {
           clientName: orders.find((o: any) => o.id === orderId)?.clients?.users?.full_name,
         }),
       }).catch(() => {});
-      toast.success("Review submitted! ⭐");
+      toast.success("Thanks for your review");
       startTx(() => router.refresh());
     } catch {
       toast.error("Failed to submit review. Please try again.");
@@ -240,74 +193,40 @@ export function MyOrdersClient({ orders, userId }: any) {
   const revisionCount = orders.filter((o: any) => o.status === "revision").length;
 
   const tabs = [
-    { k: "all", label: "All", count: orders.length, ci: 0 },
-    { k: "active", label: "Active", count: activeCount, ci: 4 },
-    { k: "delivered", label: "Delivered", count: deliveredCount, ci: 1 },
-    { k: "revision", label: "Revision", count: revisionCount, ci: 2 },
+    { key: "all", label: "All", count: orders.length },
+    { key: "active", label: "In progress", count: activeCount },
+    { key: "revision", label: "Being changed", count: revisionCount },
+    { key: "delivered", label: "Delivered", count: deliveredCount },
   ];
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header */}
-      <div className="mb-4 sm:mb-5">
-        <p className="text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          {orders.length} order{orders.length === 1 ? "" : "s"} · {activeCount} active · Reviews
-          earn free priority
-        </p>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 max-w-full">
+          <FilterTabs tabs={tabs} value={filter} onChange={setFilter} label="Filter orders" />
+        </div>
+        {orders.length > 0 && (
+          <Link href="/client/new-order" className={BTN_PRIMARY}>
+            <Plus size={15} aria-hidden="true" /> New order
+          </Link>
+        )}
       </div>
 
-      {/* Filter tabs */}
-      <div className="scrollbar-none mb-4 flex flex-nowrap gap-1.5 overflow-x-auto">
-        {tabs.map((f) => {
-          const c = clr[f.ci];
-          const active = filter === f.k;
-          return (
-            <button
-              key={f.k}
-              onClick={() => setFilter(f.k)}
-              className="inline-flex flex-shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-3.5 py-2 text-[12px] font-semibold transition-all active:scale-95"
-              style={{
-                background: active ? c.bgSoft : "var(--surface)",
-                color: active ? c.text : txt2,
-                borderColor: active ? c.border : "var(--border)",
-              }}
-            >
-              {f.label} <span className="text-[10px] opacity-70">({f.count})</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Orders list */}
       {filtered.length === 0 ? (
-        <div
-          className="rounded-xl border py-16 text-center"
-          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-        >
-          <div
-            className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl"
-            style={{ background: clr[0].bgSoft }}
-          >
-            <Package size={22} style={{ color: clr[0].icon }} />
-          </div>
-          <p className="mb-1 font-syne text-base font-bold" style={{ color: txt }}>
-            {orders.length === 0 ? "No orders yet" : `No ${filter} orders`}
-          </p>
-          <p className="text-sm" style={{ color: txt3 }}>
-            {orders.length === 0
+        <EmptyNote
+          title={orders.length === 0 ? "No orders yet" : "Nothing here"}
+          body={
+            orders.length === 0
               ? "Upload your artwork and we'll turn it into a stitch-ready file."
-              : "Try another tab to see the rest of your orders."}
-          </p>
+              : "Try another tab to see the rest of your orders."
+          }
+        >
           {orders.length === 0 && (
-            <Link
-              href="/client/new-order"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[13px] font-semibold text-white no-underline hover:bg-[#1D4ED8]"
-              style={{ background: "#2563EB" }}
-            >
-              <Plus size={14} /> Place your first order
+            <Link href="/client/new-order" className={BTN_PRIMARY}>
+              <Plus size={15} aria-hidden="true" /> Place your first order
             </Link>
           )}
-        </div>
+        </EmptyNote>
       ) : (
         filtered.map((o: any) => {
           const t = TURNAROUND_OPTIONS[o.turnaround] ?? TURNAROUND_OPTIONS.standard;
@@ -333,92 +252,29 @@ export function MyOrdersClient({ orders, userId }: any) {
               className="mb-2.5 cursor-pointer rounded-xl border p-3.5 transition-all active:scale-[0.99] sm:p-5"
               style={{ background: "var(--surface)", borderColor: "var(--border)" }}
             >
-              {/* Row 1: Order# + price + badges */}
-              <div className="mb-2.5 flex items-start justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="font-mono text-[13px] font-bold sm:text-sm"
-                    style={{ color: clr[4].text }}
-                  >
-                    {o.order_number}
-                  </span>
-                  <span
-                    className={STATUS_CLASS[o.status]}
-                    style={{
-                      padding: "3px 8px",
-                      borderRadius: 20,
-                      fontSize: 10,
-                      fontWeight: 600,
-                      border: "1px solid",
-                    }}
-                  >
-                    {STATUS_LABEL[o.status]}
-                  </span>
-                  <span
-                    style={{
-                      padding: "3px 8px",
-                      borderRadius: 20,
-                      fontSize: 10,
-                      fontWeight: 500,
-                      background: `${t.color}18`,
-                      color: t.color,
-                      border: `1px solid ${t.color}35`,
-                    }}
-                  >
-                    {t.icon} {t.label}
-                  </span>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[var(--txt)]">
+                    {o.service_tiers?.label ?? o.order_number}
+                    <StatusPill status={o.status} />
+                    {(o.turnaround === "rush" || o.turnaround === "urgent") && (
+                      <Tag tone="amber">{t.label}</Tag>
+                    )}
+                  </p>
+                  <p className="mt-1 text-[13px] text-[var(--txt2)]">
+                    {[
+                      o.order_number,
+                      formatDate(o.created_at),
+                      o.output_format,
+                      hasReview && "Reviewed",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
                 </div>
-                <span
-                  className="flex-shrink-0 font-syne text-base font-bold sm:text-lg"
-                  style={{ color: clr[1].text }}
-                >
-                  ${Number(o.price).toFixed(0)}
+                <span className="num flex-shrink-0 text-lg font-bold text-[var(--txt)]">
+                  {formatCurrency(Number(o.price || 0))}
                 </span>
-              </div>
-              {/* Row 2: Service info */}
-              <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-                <span className="text-[12px] font-semibold sm:text-[13px]" style={{ color: txt }}>
-                  {o.service_tiers?.label ?? "—"}
-                </span>
-                <span className="text-[11px]" style={{ color: txt3 }}>
-                  {o.service_tiers?.size_desc}
-                </span>
-                <span
-                  className="rounded border px-1.5 py-0.5 font-mono text-[10px]"
-                  style={{ background: "var(--elevated)", borderColor: "var(--border2)" }}
-                >
-                  {o.output_format}
-                </span>
-                {o.stitch_count && (
-                  <span className="text-[10px]" style={{ color: txt3 }}>
-                    {o.stitch_count.toLocaleString()} st
-                  </span>
-                )}
-              </div>
-              {/* Row 3: Date + invoice + review */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] sm:text-[11px]" style={{ color: txt3 }}>
-                    {formatDate(o.created_at)}
-                  </span>
-                  {invoice && (
-                    <span
-                      className="rounded-full border px-2 py-0.5 text-[9px] font-medium"
-                      style={{
-                        background: invoice.status === "paid" ? clr[1].bgSoft : clr[2].bgSoft,
-                        color: invoice.status === "paid" ? clr[1].text : clr[2].text,
-                        border: `1px solid ${invoice.status === "paid" ? clr[1].border : clr[2].border}`,
-                      }}
-                    >
-                      {invoice.status === "paid" ? "Paid" : "Pending"}
-                    </span>
-                  )}
-                  {hasReview && (
-                    <span className="text-[11px] font-medium" style={{ color: "#D97706" }}>
-                      ★ Reviewed
-                    </span>
-                  )}
-                </div>
               </div>
 
               {/* Timeline — compact */}
@@ -432,12 +288,7 @@ export function MyOrdersClient({ orders, userId }: any) {
                       <button
                         key={f.id}
                         onClick={() => saveFile(f.signed_url || f.file_url, f.file_name)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-medium transition-all active:scale-95"
-                        style={{
-                          background: "var(--elevated)",
-                          color: txt2,
-                          borderColor: "var(--border2)",
-                        }}
+                        className={BTN}
                       >
                         <Download size={12} /> {f.format ?? f.file_name}
                       </button>
@@ -447,19 +298,8 @@ export function MyOrdersClient({ orders, userId }: any) {
                       Files being prepared…
                     </span>
                   )}
-                  <button
-                    onClick={() => requestRevision(o.id)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-medium transition-all active:scale-95"
-                    style={{
-                      background: "var(--elevated)",
-                      color: txt2,
-                      borderColor: "var(--border2)",
-                    }}
-                  >
-                    <RefreshCw size={12} /> Revision{" "}
-                    <span className="text-[10px]" style={{ color: clr[1].text }}>
-                      FREE
-                    </span>
+                  <button onClick={() => requestRevision(o.id)} className={BTN}>
+                    <RefreshCw size={14} aria-hidden="true" /> Ask for a change, free
                   </button>
                   {reviewing === o.id + "-rev" && (
                     <div
@@ -486,7 +326,7 @@ export function MyOrdersClient({ orders, userId }: any) {
                             setReviewing(null);
                             setReviewText("");
                           }}
-                          className="flex-1 cursor-pointer rounded-lg border py-1.5 text-[11px] font-medium"
+                          className="flex-1 cursor-pointer rounded-lg border py-1.5 text-[12px] font-medium"
                           style={{
                             background: "var(--elevated)",
                             color: txt2,
@@ -498,9 +338,9 @@ export function MyOrdersClient({ orders, userId }: any) {
                         <button
                           onClick={() => submitRevision(o.id)}
                           disabled={submittingRev}
-                          className="flex-1 cursor-pointer rounded-lg border-none py-1.5 text-[11px] font-semibold text-white"
+                          className="flex-1 cursor-pointer rounded-lg border-none py-1.5 text-[12px] font-semibold text-white"
                           style={{
-                            background: `${clr[4].bg}`,
+                            background: "#2563EB",
                           }}
                         >
                           {submittingRev ? "Sending…" : "Submit"}
@@ -512,27 +352,21 @@ export function MyOrdersClient({ orders, userId }: any) {
               )}
 
               {/* Pay button */}
-              {invoice?.status === "pending" && (
+              {invoice?.status === "pending" && o.status !== "cancelled" && (
                 <div
                   className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {invoice.payoneer_checkout_url && (
-                    <a
-                      href={invoice.payoneer_checkout_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex cursor-pointer items-center rounded-xl px-5 py-2.5 text-sm font-semibold text-white no-underline"
-                      style={{ background: `${clr[4].bg}` }}
-                    >
-                      Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
-                    </a>
-                  )}
+                  <a
+                    href={`/client/invoices?pay=${invoice.id}`}
+                    className="inline-flex cursor-pointer items-center rounded-xl px-5 py-2.5 text-sm font-semibold text-white no-underline"
+                    style={{ background: "#2563EB" }}
+                  >
+                    Pay {formatCurrency(Number(invoice.amount))}
+                  </a>
                   {o.status === "delivered" && (
                     <span className="text-[12px]" style={{ color: txt3 }}>
-                      {invoice.payoneer_checkout_url
-                        ? "Your files unlock as soon as payment clears."
-                        : "Your files unlock once this invoice is paid. We'll send the payment link shortly."}
+                      Your files unlock as soon as payment clears.
                     </span>
                   )}
                 </div>
@@ -541,15 +375,7 @@ export function MyOrdersClient({ orders, userId }: any) {
               {/* Review: open to every delivered order, paid or not (as on the order page). */}
               {canReview && !isReviewing && (
                 <div className="mt-3" onClick={(e) => e.stopPropagation()}>
-                  <button
-                    onClick={() => setReviewing(o.id)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-[12px] font-semibold transition-all active:scale-95"
-                    style={{
-                      background: clr[3].bgSoft,
-                      color: clr[3].text,
-                      borderColor: clr[3].border,
-                    }}
-                  >
+                  <button onClick={() => setReviewing(o.id)} className={BTN}>
                     <Star size={13} /> Leave a review
                   </button>
                 </div>
@@ -603,13 +429,11 @@ export function MyOrdersClient({ orders, userId }: any) {
                       disabled={!stars || submitting}
                       className="flex-[2] cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white"
                       style={{
-                        background: !stars
-                          ? "var(--border2)"
-                          : `${clr[4].bg}`,
+                        background: !stars ? "var(--border2)" : "#2563EB",
                         cursor: !stars ? "not-allowed" : "pointer",
                       }}
                     >
-                      {submitting ? "Submitting…" : "Submit Review ⭐"}
+                      {submitting ? "Submitting…" : "Send review"}
                     </button>
                   </div>
                 </div>

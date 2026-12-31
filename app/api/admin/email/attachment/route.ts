@@ -43,7 +43,7 @@ function dispositionHeader(mode: "inline" | "attachment", name: string): string 
   var encoded = encodeURIComponent(safe).replace(/['()*]/g, function (c) {
     return "%" + c.charCodeAt(0).toString(16).toUpperCase();
   });
-  return mode + '; filename="' + ascii + '"; filename*=UTF-8\'\'' + encoded;
+  return mode + '; filename="' + ascii + "\"; filename*=UTF-8''" + encoded;
 }
 
 /**
@@ -90,11 +90,12 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: "Invalid attachment reference" }, { status: 400 });
       }
 
-      const mode = req.nextUrl.searchParams.get("inline") === "1"
-        ? "inline"
-        : req.nextUrl.searchParams.get("download") === "1"
-          ? "attachment"
-          : null;
+      const mode =
+        req.nextUrl.searchParams.get("inline") === "1"
+          ? "inline"
+          : req.nextUrl.searchParams.get("download") === "1"
+            ? "attachment"
+            : null;
 
       if (mode) {
         const supabase = createAdminClient();

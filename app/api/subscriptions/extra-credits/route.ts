@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
+import { alertOwner } from "@/lib/whatsapp/alerts";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { findCreditPack } from "@/lib/credit-packs";
 
@@ -83,6 +84,12 @@ export async function POST(req: NextRequest) {
       action_url: "/admin/invoices",
     }).catch((e) => console.error("[extra-credits] Admin notify error:", e));
 
+    await alertOwner({
+      title: "Credit pack requested",
+      lines: [user.email, `${credits} credits · $${amount}`],
+      path: "/admin/invoices",
+    });
+
     // Notify client with payment link
     const paymentMsg = universalLink
       ? `Your invoice ${invoice?.invoice_number || ""} for ${credits} extra credits is ready. Pay here to get your credits: ${universalLink}`
@@ -94,7 +101,11 @@ export async function POST(req: NextRequest) {
       action_url: universalLink || "/client/subscribe",
     }).catch((e) => console.error("[extra-credits] Client notify error:", e));
 
-    return NextResponse.json({ ok: true, paymentLink: universalLink });
+    return NextResponse.json({
+      ok: true,
+      invoiceId: invoice?.id ?? null,
+      paymentLink: universalLink,
+    });
   } catch (err) {
     console.error("[extra-credits]", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

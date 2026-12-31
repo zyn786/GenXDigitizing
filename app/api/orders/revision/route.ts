@@ -2,6 +2,7 @@
 export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
+import { alertOwner } from "@/lib/whatsapp/alerts";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { emailRevisionRequested } from "@/lib/email";
@@ -183,6 +184,15 @@ export async function POST(req: NextRequest) {
       },
     });
     if (auditError) console.error("[revision] Audit log error:", auditError.message);
+
+    await alertOwner({
+      title: `Revision requested ${orderNumber}`,
+      lines: [
+        `Client: ${clientFullName}`,
+        revisionNotes.length > 200 ? `${revisionNotes.slice(0, 200)}…` : revisionNotes,
+      ],
+      path: `/admin/orders/${orderId}`,
+    });
 
     return NextResponse.json({ success: true });
   } catch (error: any) {

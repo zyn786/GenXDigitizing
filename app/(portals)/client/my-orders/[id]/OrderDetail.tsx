@@ -31,8 +31,11 @@ import {
   hoursUntilDeadline,
   slaStatusColor,
 } from "@/lib/utils";
+import { StatusPill } from "@/components/portals/Dash";
+import { BTN, BTN_PRIMARY, Tag } from "@/components/portals/ListTools";
 import { PdfPreviewFrame, previewKind, saveFile } from "@/components/file-preview";
 import { ORDER_STEPS, orderProgress } from "@/lib/order-progress";
+import { OrderAddOns } from "@/components/upsell/OrderAddOns";
 
 const FMTS = [
   "DST",
@@ -148,14 +151,17 @@ function StatusTimeline({ status }: any) {
         <div key={s} className="flex flex-1 items-center">
           <div className="flex flex-1 flex-col items-center">
             <div
-              className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
+              className="flex h-5 w-5 items-center justify-center rounded-full text-[12px] font-bold text-white"
               style={{ background: i <= p.step ? tint : "var(--border2)" }}
             >
               {i < p.step || p.step === 3 ? "✓" : i === p.step ? "●" : ""}
             </div>
             <span
-              className="mt-1 whitespace-nowrap text-center text-[10.5px] sm:text-[11px]"
-              style={{ color: i === p.step ? tint : i < p.step ? txt2 : txt3, fontWeight: i === p.step ? 600 : 400 }}
+              className="mt-1 whitespace-nowrap text-center text-[12px]"
+              style={{
+                color: i === p.step ? tint : i < p.step ? txt2 : txt3,
+                fontWeight: i === p.step ? 600 : 400,
+              }}
             >
               {i === p.step ? p.label : s}
             </span>
@@ -179,7 +185,9 @@ function Section({ title, icon, color, children }: any) {
       style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
     >
       <div className="mb-3 flex items-center gap-2.5">
-        <span style={{ color }}><Glyph e={icon} /></span>
+        <span style={{ color }}>
+          <Glyph e={icon} />
+        </span>
         <h3 className="font-syne text-sm font-bold" style={{ color: txt }}>
           {title}
         </h3>
@@ -192,10 +200,7 @@ function Section({ title, icon, color, children }: any) {
 function SpecRow({ label, value, mono }: any) {
   return (
     <div className="py-2" style={{ borderBottom: "1px solid var(--border)" }}>
-      <span
-        className="mb-0.5 block text-[10px] uppercase tracking-[0.05em] sm:text-[11px]"
-        style={{ color: txt3 }}
-      >
+      <span className="mb-0.5 block text-[12px] sm:text-[12px]" style={{ color: txt3 }}>
         {label}
       </span>
       <div
@@ -218,7 +223,7 @@ function FileCard({ file, icon, onPreview, onDownload }: any) {
       className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3"
       style={{ background: "var(--elevated)", borderColor: "var(--border)" }}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="flex min-w-0 flex-1 basis-[240px] items-center gap-3">
         {kind === "image" ? (
           <button
             type="button"
@@ -246,7 +251,7 @@ function FileCard({ file, icon, onPreview, onDownload }: any) {
           <div className="truncate text-xs font-medium" style={{ color: txt }}>
             {file.file_name}
           </div>
-          <div className="mt-0.5 text-[10px]" style={{ color: txt2 }}>
+          <div className="mt-0.5 text-[12px]" style={{ color: txt2 }}>
             {isArtwork && <span className="mr-2">Artwork</span>}
             {file.format && <span className="mr-2">{file.format}</span>}
             {file.stitch_count && (
@@ -259,7 +264,7 @@ function FileCard({ file, icon, onPreview, onDownload }: any) {
       <div className="flex flex-shrink-0 items-center gap-1.5">
         <button
           onClick={() => onDownload?.(url, file.file_name)}
-          className="inline-flex flex-shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition-all active:scale-95"
+          className="inline-flex flex-shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition-all active:scale-95"
           style={{
             background: CLR.purple.bgSoft,
             borderColor: CLR.purple.border,
@@ -271,7 +276,7 @@ function FileCard({ file, icon, onPreview, onDownload }: any) {
         {kind && (
           <button
             onClick={() => onPreview?.(url, file.file_name, kind)}
-            className="inline-flex flex-shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-medium transition-all active:scale-95"
+            className="inline-flex flex-shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12px] font-medium transition-all active:scale-95"
             style={{
               background: "var(--elevated)",
               borderColor: "var(--border2)",
@@ -286,7 +291,7 @@ function FileCard({ file, icon, onPreview, onDownload }: any) {
   );
 }
 
-export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
+export function OrderDetail({ order, tiers = [], userId, clientId, orderMessages }: any) {
   const router = useRouter();
   const supabase = createClient();
   const [, startTx] = useTransition();
@@ -551,150 +556,123 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
       style={{ background: "var(--bg)", padding: "12px 10px 24px 10px" }}
     >
       <div className="w-full lg:mx-auto lg:max-w-[860px]">
-        {/* Back button — top center */}
-        <button
-          onClick={() => router.push("/client/my-orders")}
-          className="mx-auto mb-3 inline-flex cursor-pointer items-center gap-1.5 border-none bg-transparent px-0 py-2 text-sm font-semibold active:opacity-70"
-          style={{ color: CLR.purple.text }}
-        >
-          <ArrowLeft size={15} /> Back to My Orders
-        </button>
+        <Link href="/client/my-orders" className={BTN}>
+          <ArrowLeft size={15} aria-hidden="true" /> My orders
+        </Link>
 
-        {/* Header with gradient + quick info tabs */}
-        <div className="mb-3 text-center">
-          <h2
-            className="font-syne text-xl font-bold sm:text-2xl"
-            style={{
-              background: "#2563EB",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
-          >
-            {order.order_number}
-          </h2>
-          <p className="mt-0.5 text-[12px] sm:text-xs" style={{ color: txt2 }}>
-            {t.icon} {t.label} · {t.time}
-          </p>
-        </div>
-
-        {/* Status card */}
-        <div
-          className="mb-3 rounded-xl p-3.5 sm:p-5"
-          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-        >
-          {/* Row 1: Status badges + Price */}
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={STATUS_CLASS[order.status]}
-                style={{
-                  padding: "4px 10px",
-                  borderRadius: 20,
-                  fontSize: 11,
-                  fontWeight: 600,
-                  border: "1px solid",
-                }}
-              >
-                {STATUS_LABEL[order.status]}
-              </span>
-              <span
-                style={{
-                  padding: "4px 10px",
-                  borderRadius: 20,
-                  fontSize: 11,
-                  fontWeight: 600,
-                  background: `${t.color}18`,
-                  color: t.color,
-                  border: `1px solid ${t.color}35`,
-                }}
-              >
-                {t.icon} {t.label}
-              </span>
+        <section className="mb-3 mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-bold text-[var(--txt)]">{order.order_number}</h2>
+                <StatusPill status={order.status} />
+                {(order.turnaround === "rush" || order.turnaround === "urgent") && (
+                  <Tag tone="amber">{t.label}</Tag>
+                )}
+              </div>
+              <p className="mt-1 text-sm text-[var(--txt2)]">
+                {[order.service_tiers?.label, order.design_name].filter(Boolean).join(" · ")}
+              </p>
             </div>
-            <span
-              className="font-syne text-xl font-bold sm:text-2xl"
-              style={{ color: CLR.green.text }}
-            >
-              ${Number(order.price).toFixed(0)}
-            </span>
+            <p className="num flex-shrink-0 text-2xl font-bold text-[var(--txt)]">
+              {formatCurrency(Number(order.price || 0))}
+            </p>
           </div>
-          {/* Row 2: Info chips */}
-          <div className="flex flex-wrap gap-1.5">
-            <span
-              className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold"
-              style={{
-                background: CLR.purple.bgSoft,
-                color: CLR.purple.text,
-                borderColor: CLR.purple.border,
-              }}
-            >
-              {order.service_tiers?.label}
-            </span>
-            <span
-              className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold"
-              style={{
-                background: CLR.cyan.bgSoft,
-                color: CLR.cyan.text,
-                borderColor: CLR.cyan.border,
-              }}
-            >
-              {order.service_tiers?.size_desc}
-            </span>
-            <span
-              className="rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold"
-              style={{
-                background: CLR.green.bgSoft,
-                color: CLR.green.text,
-                borderColor: CLR.green.border,
-              }}
-            >
-              {order.output_format}
-            </span>
-            {order.design_name && (
-              <span
-                className="rounded-lg border px-2.5 py-1 text-[11px] font-semibold"
-                style={{
-                  background: "var(--elevated)",
-                  color: txt2,
-                  borderColor: "var(--border2)",
-                }}
-              >
-                {order.design_name}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Progress — compact */}
-        <div
-          className="mb-3 rounded-xl p-3.5 sm:p-5"
-          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-        >
           <StatusTimeline status={order.status} />
-        </div>
+        </section>
 
         {/* Pay + Chat actions */}
-        {invoice?.status === "pending" && invoice.payoneer_checkout_url && (
-          <div
-            className="mb-3 rounded-xl border p-3.5 text-center"
-            style={{ background: CLR.purple.bgSoft, borderColor: CLR.purple.border }}
+        {invoice?.status === "pending" && order.status !== "cancelled" && (
+          <Link
+            href={`/client/invoices?pay=${invoice.id}`}
+            className={`${BTN_PRIMARY} mb-3 min-h-[48px] w-full text-[15px]`}
           >
-            <a href={invoice.payoneer_checkout_url} target="_blank" rel="noreferrer">
-              <button
-                className="w-full cursor-pointer rounded-xl border-none py-2.5 text-sm font-bold text-white"
-                style={{
-                  background: `${CLR.purple.bg}`,
-                }}
-              >
-                Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
-              </button>
-            </a>
-          </div>
+            Pay {formatCurrency(Number(invoice.amount))}
+          </Link>
         )}
 
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div>
+            {/* Finished files come first once there are any */}
+            {(showOutputs || order.status === "delivered") && (
+              <div
+                className="mb-3 rounded-xl p-3.5 sm:p-5"
+                style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
+              >
+                <h3
+                  className="mb-2.5 flex items-center gap-2 font-syne text-[13px] font-bold sm:text-sm"
+                  style={{ color: txt }}
+                >
+                  <Download size={14} style={{ color: CLR.green.icon }} /> Downloads
+                </h3>
+                {showOutputs ? (
+                  outputFiles.length > 0 ? (
+                    (() => {
+                      // Group output files by version
+                      const grouped = new Map<number, any[]>();
+                      for (const f of outputFiles) {
+                        const v = f.version ?? 1;
+                        if (!grouped.has(v)) grouped.set(v, []);
+                        grouped.get(v)!.push(f);
+                      }
+                      const sortedVersions = [...grouped.keys()].sort((a, b) => b - a);
+                      return sortedVersions.map((v) => {
+                        const files = grouped.get(v)!;
+                        const label = v === 1 ? "Original" : `Revision ${v - 1}`;
+                        const isRevision = v > 1;
+                        return (
+                          <div
+                            key={v}
+                            className={v > 1 ? "mt-3 pt-3" : ""}
+                            style={v > 1 ? { borderTop: "1px solid var(--border)" } : {}}
+                          >
+                            <h4
+                              className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold"
+                              style={{ color: isRevision ? CLR.orange.text : CLR.green.text }}
+                            >
+                              {isRevision ? <RefreshCw size={12} /> : <CheckCircle size={12} />}
+                              {label}
+                              {isRevision && (
+                                <span
+                                  className="rounded border px-1.5 py-0.5 text-[12px] font-medium"
+                                  style={{
+                                    background: CLR.orange.bgSoft,
+                                    color: CLR.orange.text,
+                                    borderColor: CLR.orange.border,
+                                  }}
+                                >
+                                  Updated
+                                </span>
+                              )}
+                            </h4>
+                            {files.map((f: any) => (
+                              <FileCard
+                                key={f.id}
+                                file={f}
+                                icon={<FileText size={14} />}
+                                onPreview={openPreview}
+                                onDownload={downloadFile}
+                              />
+                            ))}
+                          </div>
+                        );
+                      });
+                    })()
+                  ) : (
+                    <p className="py-4 text-center text-xs" style={{ color: txt3 }}>
+                      Files being prepared…
+                    </p>
+                  )
+                ) : (
+                  <p className="py-4 text-center text-xs" style={{ color: txt3 }}>
+                    {order.status === "delivered" && invoice?.status !== "paid"
+                      ? "Complete payment to unlock"
+                      : "Available after delivery"}
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* Specs — compact on mobile, only show key fields */}
             <div
               className="mb-3 rounded-xl p-3.5 sm:p-5"
@@ -782,8 +760,10 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                       {formatDate(order.sla_deadline)}
                       {activeStatuses.includes(order.status) && slaH !== null && (
                         <span
-                          className={slaH < 0 ? "text-orange-600" : slaStatusColor(order.sla_deadline)}
-                          style={{ fontSize: 10, fontWeight: 600 }}
+                          className={
+                            slaH < 0 ? "text-orange-600" : slaStatusColor(order.sla_deadline)
+                          }
+                          style={{ fontSize: 12, fontWeight: 600 }}
                         >
                           {/* Same wording as the dashboard: never "late" to the customer. */}
                           {slaH < 0 ? "finishing up" : slaH === 0 ? "<1h left" : `${slaH}h left`}
@@ -794,7 +774,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                 )}
                 <span style={{ color: txt3 }}>Turnaround</span>
                 <span className="text-right font-medium" style={{ color: txt }}>
-                  {t.icon} {t.label} · {t.time}
+                  {t.label}, {t.time}
                 </span>
                 {order.created_at && (
                   <>
@@ -835,84 +815,6 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
               )}
             </div>
 
-            {/* Output — grouped by version */}
-            <div
-              className="mb-3 rounded-xl p-3.5 sm:p-5 lg:mb-0"
-              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-            >
-              <h3
-                className="mb-2.5 flex items-center gap-2 font-syne text-[13px] font-bold sm:text-sm"
-                style={{ color: txt }}
-              >
-                <Download size={14} style={{ color: CLR.green.icon }} /> Downloads
-              </h3>
-              {showOutputs ? (
-                outputFiles.length > 0 ? (
-                  (() => {
-                    // Group output files by version
-                    const grouped = new Map<number, any[]>();
-                    for (const f of outputFiles) {
-                      const v = f.version ?? 1;
-                      if (!grouped.has(v)) grouped.set(v, []);
-                      grouped.get(v)!.push(f);
-                    }
-                    const sortedVersions = [...grouped.keys()].sort((a, b) => b - a);
-                    return sortedVersions.map((v) => {
-                      const files = grouped.get(v)!;
-                      const label = v === 1 ? "Original" : `Revision ${v - 1}`;
-                      const isRevision = v > 1;
-                      return (
-                        <div
-                          key={v}
-                          className={v > 1 ? "mt-3 pt-3" : ""}
-                          style={v > 1 ? { borderTop: "1px solid var(--border)" } : {}}
-                        >
-                          <h4
-                            className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold"
-                            style={{ color: isRevision ? CLR.orange.text : CLR.green.text }}
-                          >
-                            {isRevision ? <RefreshCw size={12} /> : <CheckCircle size={12} />}
-                            {label}
-                            {isRevision && (
-                              <span
-                                className="rounded border px-1.5 py-0.5 text-[10px] font-medium"
-                                style={{
-                                  background: CLR.orange.bgSoft,
-                                  color: CLR.orange.text,
-                                  borderColor: CLR.orange.border,
-                                }}
-                              >
-                                Updated
-                              </span>
-                            )}
-                          </h4>
-                          {files.map((f: any) => (
-                            <FileCard
-                              key={f.id}
-                              file={f}
-                              icon={<FileText size={14} />}
-                              onPreview={openPreview}
-                              onDownload={downloadFile}
-                            />
-                          ))}
-                        </div>
-                      );
-                    });
-                  })()
-                ) : (
-                  <p className="py-4 text-center text-xs" style={{ color: txt3 }}>
-                    Files being prepared…
-                  </p>
-                )
-              ) : (
-                <p className="py-4 text-center text-xs" style={{ color: txt3 }}>
-                  {order.status === "delivered" && invoice?.status !== "paid"
-                    ? "Complete payment to unlock"
-                    : "Available after delivery"}
-                </p>
-              )}
-            </div>
-
             {/* Revision Messages */}
             {orderMessages?.length > 0 && (
               <div
@@ -938,20 +840,20 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                     >
                       <div className="mb-1 flex items-center justify-between gap-2">
                         <span
-                          className="text-[11px] font-semibold"
+                          className="text-[12px] font-semibold"
                           style={{ color: isMe ? CLR.purple.text : CLR.orange.text }}
                         >
                           {isMe ? "You" : msg.sender?.full_name || "Support"}
                           {msg.sender?.role === "admin" && (
                             <span
-                              className="ml-1 rounded px-1.5 py-0.5 text-[9px]"
+                              className="ml-1 rounded px-1.5 py-0.5 text-[12px]"
                               style={{ background: CLR.orange.bgSoft, color: CLR.orange.text }}
                             >
                               Admin
                             </span>
                           )}
                         </span>
-                        <span className="text-[10px]" style={{ color: txt3 }}>
+                        <span className="text-[12px]" style={{ color: txt3 }}>
                           {formatDate(msg.created_at)}
                         </span>
                       </div>
@@ -989,11 +891,11 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                       <span className="text-[12px] font-semibold capitalize" style={{ color: txt }}>
                         {log.field_name?.replace(/_/g, " ")}
                       </span>
-                      <span className="text-[10px]" style={{ color: txt3 }}>
+                      <span className="text-[12px]" style={{ color: txt3 }}>
                         {formatDate(log.created_at)}
                       </span>
                     </div>
-                    <div className="font-mono text-[11px]" style={{ color: txt2 }}>
+                    <div className="font-mono text-[12px]" style={{ color: txt2 }}>
                       <span style={{ color: "#BE185D", textDecoration: "line-through" }}>
                         {log.old_value || "—"}
                       </span>
@@ -1036,7 +938,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
                         <label
-                          className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                          className="mb-1.5 block text-[12px] font-semibold"
                           style={{ color: txt3 }}
                         >
                           Format
@@ -1053,7 +955,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                       </div>
                       <div>
                         <label
-                          className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                          className="mb-1.5 block text-[12px] font-semibold"
                           style={{ color: txt3 }}
                         >
                           Extra Formats
@@ -1076,7 +978,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                             {editExtras.map((f: any) => (
                               <span
                                 key={f}
-                                className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px]"
+                                className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[12px]"
                                 style={{
                                   background: CLR.green.bgSoft,
                                   color: CLR.green.text,
@@ -1101,7 +1003,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                     <div className="grid grid-cols-3 gap-3">
                       <div>
                         <label
-                          className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                          className="mb-1.5 block text-[12px] font-semibold"
                           style={{ color: txt3 }}
                         >
                           Width (in)
@@ -1117,7 +1019,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                       </div>
                       <div>
                         <label
-                          className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                          className="mb-1.5 block text-[12px] font-semibold"
                           style={{ color: txt3 }}
                         >
                           Height (in)
@@ -1133,7 +1035,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                       </div>
                       <div>
                         <label
-                          className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                          className="mb-1.5 block text-[12px] font-semibold"
                           style={{ color: txt3 }}
                         >
                           Colors
@@ -1149,7 +1051,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                     </div>
                     <div>
                       <label
-                        className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                        className="mb-1.5 block text-[12px] font-semibold"
                         style={{ color: txt3 }}
                       >
                         Placement Notes
@@ -1163,7 +1065,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                     </div>
                     <div>
                       <label
-                        className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider"
+                        className="mb-1.5 block text-[12px] font-semibold"
                         style={{ color: txt3 }}
                       >
                         Replace Artwork
@@ -1196,9 +1098,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                       disabled={editSaving}
                       className="w-full cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white"
                       style={{
-                        background: editSaving
-                          ? "var(--border2)"
-                          : `${CLR.purple.bg}`,
+                        background: editSaving ? "var(--border2)" : "#2563EB",
                       }}
                     >
                       {editSaving ? "Saving…" : "Save Changes"}
@@ -1223,38 +1123,10 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                 Have questions about your order? Message our support team — we typically reply
                 within 1 hour.
               </p>
-              <Link
-                href={`/client/messages?order=${order.id}`}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-none px-4 py-2.5 text-[13px] font-semibold text-white no-underline transition-all active:scale-95"
-                style={{
-                  background: `${CLR.purple.bg}`,
-                }}
-              >
+              <Link href={`/client/messages?order=${order.id}`} className={`${BTN} w-full`}>
                 <MessageSquare size={15} /> Message Support
               </Link>
             </div>
-
-            {/* Pay button */}
-            {invoice?.status === "pending" && invoice.payoneer_checkout_url && (
-              <div
-                className="mb-3 rounded-xl p-4 text-center sm:p-5"
-                style={{ background: CLR.purple.bgSoft, border: `1px solid ${CLR.purple.border}` }}
-              >
-                <p className="mb-2 text-sm font-semibold" style={{ color: CLR.purple.text }}>
-                  Payment ready
-                </p>
-                <a href={invoice.payoneer_checkout_url} target="_blank" rel="noreferrer">
-                  <button
-                    className="cursor-pointer rounded-xl border-none px-6 py-2.5 text-sm font-bold text-white"
-                    style={{
-                      background: `${CLR.purple.bg}`,
-                    }}
-                  >
-                    Pay ${Number(invoice.amount).toFixed(0)} via Payoneer →
-                  </button>
-                </a>
-              </div>
-            )}
 
             {/* Review */}
             {hasReview && !reviewing && (
@@ -1284,10 +1156,10 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                   onClick={() => setReviewing(true)}
                   className="w-full cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white"
                   style={{
-                    background: `${CLR.purple.bg}`,
+                    background: "#2563EB",
                   }}
                 >
-                  Write a Review ⭐
+                  Write a review
                 </button>
               </Section>
             )}
@@ -1330,19 +1202,19 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
                     disabled={!stars || submittingReview}
                     className="flex-[2] cursor-pointer rounded-xl border-none py-2.5 text-[13px] font-semibold text-white"
                     style={{
-                      background: !stars
-                        ? "var(--border2)"
-                        : `${CLR.purple.bg}`,
+                      background: !stars ? "var(--border2)" : "#2563EB",
                       cursor: !stars ? "not-allowed" : "pointer",
                     }}
                   >
-                    {submittingReview ? "Submitting…" : "Submit Review ⭐"}
+                    {submittingReview ? "Submitting…" : "Send review"}
                   </button>
                 </div>
               </Section>
             )}
           </div>
         </div>
+
+        {order.status === "delivered" && <OrderAddOns order={order} tiers={tiers} />}
       </div>
 
       {/* Preview overlay — stays on the page, never opens a new tab */}
@@ -1363,7 +1235,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
             >
               {previewFile.kind === "pdf" && (
                 <span
-                  className="rounded px-1.5 py-0.5 text-[9px] font-extrabold text-white"
+                  className="rounded px-1.5 py-0.5 text-[12px] font-extrabold text-white"
                   style={{ background: "#DC2626", letterSpacing: "0.04em" }}
                 >
                   PDF
@@ -1378,7 +1250,7 @@ export function OrderDetail({ order, userId, clientId, orderMessages }: any) {
               </span>
               <button
                 onClick={() => saveFile(previewFile.url, previewFile.name)}
-                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-semibold"
+                className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-semibold"
                 style={{
                   background: "var(--elevated)",
                   borderColor: "var(--border2)",

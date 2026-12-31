@@ -4,6 +4,7 @@
 import { Glyph } from "@/components/ui/Glyph";
 import { brandAccent } from "@/components/portfolio/data";
 import { useState, useEffect, useMemo } from "react";
+import { toast } from "sonner";
 import {
   Plus,
   Pencil,
@@ -464,34 +465,6 @@ export default function AdminBlogPage() {
   // ── Render ─────────────────────────────────────────────────────
   return (
     <div className="mx-auto max-w-[1300px] p-4 sm:p-6 md:p-8">
-
-      {/* Stat cards */}
-      <div className="mb-5 grid grid-cols-4 gap-2 sm:gap-3">
-        {[
-          { label: "Total Posts", val: stats.total, icon: <FileText size={16} />, ci: 0 },
-          { label: "Published", val: stats.published, icon: <Globe size={16} />, ci: 1 },
-          { label: "Drafts", val: stats.drafts, icon: <Pencil size={16} />, ci: 2 },
-          { label: "Categories", val: stats.categories, icon: <Hash size={16} />, ci: 3 },
-        ].map((s) => (
-          <div
-            key={s.label}
-            className="rounded-xl border p-3.5 sm:p-4"
-            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-          >
-            <div
-              className="mb-1 flex items-center gap-2"
-              style={{ color: ["#2563EB", "#16A34A", "#F97316", "#2563EB"][s.ci] }}
-            >
-              <Glyph e={s.icon} />
-              <span className="text-[10px] font-semibold uppercase tracking-wide">{s.label}</span>
-            </div>
-            <p className="text-xl font-bold sm:text-2xl" style={{ color: "var(--txt)" }}>
-              {s.val}
-            </p>
-          </div>
-        ))}
-      </div>
-
       {/* Toolbar */}
       <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-wrap items-center gap-2">
@@ -549,10 +522,6 @@ export default function AdminBlogPage() {
           </select>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={handleSeed} disabled={saving}>
-            {saving ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-            <span className="ml-1.5 hidden sm:inline">Seed Posts</span>
-          </Button>
           <Button variant="grad" size="md" leftIcon={<Plus size={15} />} onClick={openCreate}>
             New Post
           </Button>
@@ -584,7 +553,7 @@ export default function AdminBlogPage() {
             {t.label}
             {t.count > 0 && (
               <span
-                className="rounded-full px-1.5 py-0.5 text-[10px]"
+                className="rounded-full px-1.5 py-0.5 text-[12px]"
                 style={{
                   background: activeTab === t.key ? "rgba(37,99,235,0.12)" : "var(--elevated)",
                   color: activeTab === t.key ? "#2563EB" : "var(--txt3)",
@@ -679,7 +648,7 @@ export default function AdminBlogPage() {
                     )}
                     {/* Status badge */}
                     <span
-                      className="absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                      className="absolute right-2 top-2 rounded-full px-2 py-0.5 text-[12px] font-medium"
                       style={{
                         background: post.published ? "rgba(22,163,74,0.12)" : "var(--elevated)",
                         color: post.published ? "#16A34A" : "var(--txt3)",
@@ -693,7 +662,7 @@ export default function AdminBlogPage() {
                   <div className="p-3.5">
                     <div className="mb-1 flex items-center gap-1.5">
                       <span
-                        className="rounded-md px-1.5 py-0.5 text-[10px] font-medium"
+                        className="rounded-md px-1.5 py-0.5 text-[12px] font-medium"
                         style={{ background: `${post.accentColor}15`, color: post.accentColor }}
                       >
                         {post.category || "General"}
@@ -706,13 +675,13 @@ export default function AdminBlogPage() {
                       {post.title}
                     </h3>
                     <p
-                      className="mb-3 line-clamp-2 text-[11px] leading-relaxed"
+                      className="mb-3 line-clamp-2 text-[12px] leading-relaxed"
                       style={{ color: "var(--txt3)" }}
                     >
                       {post.description}
                     </p>
                     <div
-                      className="mb-3 flex items-center gap-2 text-[10px]"
+                      className="mb-3 flex items-center gap-2 text-[12px]"
                       style={{ color: "var(--txt3)" }}
                     >
                       <Calendar size={10} />
@@ -733,7 +702,7 @@ export default function AdminBlogPage() {
                     >
                       <button
                         onClick={() => handleTogglePublish(post)}
-                        className="flex cursor-pointer items-center gap-1 rounded-lg border-none bg-transparent px-2.5 py-1.5 text-[11px] font-medium transition-colors hover:bg-[var(--elevated)]"
+                        className="flex cursor-pointer items-center gap-1 rounded-lg border-none bg-transparent px-2.5 py-1.5 text-[12px] font-medium transition-colors hover:bg-[var(--elevated)]"
                         style={{ color: "var(--txt2)" }}
                         title={post.published ? "Unpublish" : "Publish"}
                       >
@@ -749,14 +718,14 @@ export default function AdminBlogPage() {
                       </button>
                       <button
                         onClick={() => openEdit(post)}
-                        className="flex cursor-pointer items-center gap-1 rounded-lg border-none bg-transparent px-2.5 py-1.5 text-[11px] font-medium transition-colors hover:bg-[var(--elevated)]"
+                        className="flex cursor-pointer items-center gap-1 rounded-lg border-none bg-transparent px-2.5 py-1.5 text-[12px] font-medium transition-colors hover:bg-[var(--elevated)]"
                         style={{ color: "var(--txt2)" }}
                       >
                         <Pencil size={12} /> <span className="hidden sm:inline">Edit</span>
                       </button>
                       <button
                         onClick={() => handleDelete(post.id)}
-                        className="ml-auto flex cursor-pointer items-center gap-1 rounded-lg border-none bg-transparent px-2.5 py-1.5 text-[11px] font-medium transition-colors hover:bg-red-50 hover:text-[#DC2626]"
+                        className="ml-auto flex cursor-pointer items-center gap-1 rounded-lg border-none bg-transparent px-2.5 py-1.5 text-[12px] font-medium transition-colors hover:bg-red-50 hover:text-[#DC2626]"
                         style={{ color: "var(--txt3)" }}
                       >
                         <Trash2 size={12} />
@@ -805,7 +774,7 @@ export default function AdminBlogPage() {
                           {c.author_name}
                         </span>
                         <span
-                          className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                          className="rounded-full px-1.5 py-0.5 text-[12px] font-medium"
                           style={{
                             background: c.is_approved
                               ? "rgba(22,163,74,0.1)"
@@ -816,7 +785,7 @@ export default function AdminBlogPage() {
                           {c.is_approved ? "Approved" : "Pending"}
                         </span>
                       </div>
-                      <div className="mt-0.5 text-[11px]" style={{ color: "var(--txt3)" }}>
+                      <div className="mt-0.5 text-[12px]" style={{ color: "var(--txt3)" }}>
                         {new Date(c.created_at).toLocaleDateString("en-US", {
                           month: "short",
                           day: "numeric",
@@ -875,7 +844,7 @@ export default function AdminBlogPage() {
                   {editingId ? "Edit Post" : "New Post"}
                 </h2>
                 {editingId && (
-                  <p className="mt-0.5 text-[11px] text-[var(--txt3)]">
+                  <p className="mt-0.5 text-[12px] text-[var(--txt3)]">
                     Editing: {form.slug || "untitled"}
                   </p>
                 )}
@@ -930,7 +899,7 @@ export default function AdminBlogPage() {
                     placeholder="📝"
                   />
                   <div>
-                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--txt3)]">
+                    <label className="mb-1.5 block text-[12px] font-medium text-[var(--txt3)]">
                       Accent Color
                     </label>
                     <input
@@ -952,7 +921,7 @@ export default function AdminBlogPage() {
                   </div>
                   {/* Hero Image */}
                   <div className="sm:col-span-2">
-                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--txt3)]">
+                    <label className="mb-1.5 block text-[12px] font-medium text-[var(--txt3)]">
                       Hero Image
                     </label>
                     <div className="flex items-start gap-3">
@@ -962,7 +931,7 @@ export default function AdminBlogPage() {
                           onChange={(e) => updateField("heroImage", e.target.value)}
                           placeholder="https://res.cloudinary.com/.../image.webp"
                         />
-                        <p className="mt-1 text-[10px] text-[var(--txt3)]">
+                        <p className="mt-1 text-[12px] text-[var(--txt3)]">
                           Recommended: 1200×630px, 16:9, WebP
                         </p>
                       </div>
@@ -1044,15 +1013,12 @@ export default function AdminBlogPage() {
                         style={{ background: "var(--elevated)", borderColor: "var(--border)" }}
                       >
                         <div className="flex items-center justify-between">
-                          <span
-                            className="text-[11px] font-bold uppercase tracking-wide"
-                            style={{ color: "var(--txt2)" }}
-                          >
+                          <span className="text-[12px] font-bold" style={{ color: "var(--txt2)" }}>
                             Section {i + 1}
                           </span>
                           <button
                             onClick={() => removeContentItem("sections", i)}
-                            className="cursor-pointer border-none bg-transparent text-[11px] font-medium text-[#DC2626] hover:underline"
+                            className="cursor-pointer border-none bg-transparent text-[12px] font-medium text-[#DC2626] hover:underline"
                           >
                             Remove
                           </button>
@@ -1084,7 +1050,7 @@ export default function AdminBlogPage() {
                         {/* Layout picker */}
                         <div>
                           <label
-                            className="mb-2 block text-[10px] font-semibold uppercase tracking-wide"
+                            className="mb-2 block text-[12px] font-semibold"
                             style={{ color: "var(--txt3)" }}
                           >
                             Layout
@@ -1097,13 +1063,16 @@ export default function AdminBlogPage() {
                                 onClick={() =>
                                   updateContentField("sections", i, "layout", tpl.value)
                                 }
-                                className={`flex cursor-pointer items-center gap-1.5 rounded-lg border bg-transparent px-3 py-2 text-[11px] font-semibold transition-all ${
+                                className={`flex cursor-pointer items-center gap-1.5 rounded-lg border bg-transparent px-3 py-2 text-[12px] font-semibold transition-all ${
                                   (s.layout || "text-only") === tpl.value
-                                    ? "bg-[#2563EB]/[0.08] border-[#2563EB] text-[#2563EB]"
+                                    ? "border-[#2563EB] bg-[#2563EB]/[0.08] text-[#2563EB]"
                                     : "border-[var(--border)] text-[var(--txt3)] hover:border-[var(--border3)] hover:text-[var(--txt)]"
                                 }`}
                               >
-                                <span className="text-sm"><Glyph e={tpl.icon} /></span> {tpl.label}
+                                <span className="text-sm">
+                                  <Glyph e={tpl.icon} />
+                                </span>{" "}
+                                {tpl.label}
                               </button>
                             ))}
                           </div>
@@ -1117,7 +1086,7 @@ export default function AdminBlogPage() {
                           s.layout === "image-right") && (
                           <div>
                             <label
-                              className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide"
+                              className="mb-1.5 block text-[12px] font-semibold"
                               style={{ color: "var(--txt3)" }}
                             >
                               Section Image
@@ -1131,7 +1100,7 @@ export default function AdminBlogPage() {
                                 placeholder="https://res.cloudinary.com/.../image.webp"
                               />
                               <label
-                                className="inline-flex flex-shrink-0 cursor-pointer items-center gap-1 rounded-lg px-3 py-2 text-[10px] font-semibold transition-all"
+                                className="inline-flex flex-shrink-0 cursor-pointer items-center gap-1 rounded-lg px-3 py-2 text-[12px] font-semibold transition-all"
                                 style={{
                                   background: "var(--bg)",
                                   border: "1px solid var(--border)",
@@ -1167,14 +1136,14 @@ export default function AdminBlogPage() {
                           s.layout === "comparison") && (
                           <div>
                             <label
-                              className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide"
+                              className="mb-1.5 block text-[12px] font-semibold"
                               style={{ color: "var(--txt3)" }}
                             >
                               Grid Images
                             </label>
                             <div className="mb-2 flex items-center gap-2">
                               <label
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-2 text-[10px] font-semibold transition-all"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-2 text-[12px] font-semibold transition-all"
                                 style={{
                                   background: "var(--bg)",
                                   border: "1px solid var(--border)",
@@ -1191,7 +1160,7 @@ export default function AdminBlogPage() {
                                   disabled={uploading}
                                 />
                               </label>
-                              <span className="text-[10px]" style={{ color: "var(--txt3)" }}>
+                              <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
                                 {(s.images || []).length} image(s)
                               </span>
                             </div>
@@ -1234,7 +1203,7 @@ export default function AdminBlogPage() {
                                   return { ...prev, content };
                                 });
                               }}
-                              className="cursor-pointer border-none bg-transparent text-[10px] font-medium text-[#2563EB] hover:underline"
+                              className="cursor-pointer border-none bg-transparent text-[12px] font-medium text-[#2563EB] hover:underline"
                             >
                               + Add Image URL
                             </button>
@@ -1267,14 +1236,14 @@ export default function AdminBlogPage() {
                       >
                         <div className="flex items-center justify-between">
                           <span
-                            className="text-[11px] font-semibold uppercase tracking-wide"
+                            className="text-[12px] font-semibold"
                             style={{ color: "var(--txt3)" }}
                           >
                             FAQ {i + 1}
                           </span>
                           <button
                             onClick={() => removeContentItem("faqs", i)}
-                            className="cursor-pointer border-none bg-transparent text-[11px] font-medium text-[#DC2626] hover:underline"
+                            className="cursor-pointer border-none bg-transparent text-[12px] font-medium text-[#DC2626] hover:underline"
                           >
                             Remove
                           </button>

@@ -26,11 +26,15 @@ export default async function MyReviewsPage() {
 
   return (
     <>
-      <Topbar title="My Reviews" subtitle={`${list.length} review${list.length === 1 ? "" : "s"} submitted`} user={user} />
+      <Topbar
+        title="My Reviews"
+        subtitle={`${list.length} review${list.length === 1 ? "" : "s"} submitted`}
+        user={user}
+      />
       <div className="portal-content" style={{ background: "var(--bg)" }}>
         {/* Header */}
         <div className="mb-4 sm:mb-5">
-          <p className="text-[12px] sm:text-xs" style={{ color: "var(--txt3)" }}>
+          <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
             {avgRating} ⭐ avg rating
           </p>
         </div>
@@ -71,7 +75,7 @@ export default async function MyReviewsPage() {
                   >
                     {r.orders?.service_tiers?.label ?? "—"}
                   </div>
-                  <div className="mt-0.5 text-[11px]" style={{ color: "var(--txt3)" }}>
+                  <div className="mt-0.5 text-[12px]" style={{ color: "var(--txt3)" }}>
                     {new Date(r.created_at).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -88,7 +92,7 @@ export default async function MyReviewsPage() {
                     ))}
                   </div>
                   <span
-                    className="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold"
+                    className="rounded-full border px-2.5 py-0.5 text-[12px] font-semibold"
                     style={{
                       background: r.is_published
                         ? "rgba(16,185,129,0.08)"

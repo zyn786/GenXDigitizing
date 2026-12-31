@@ -1,26 +1,6 @@
 // @ts-nocheck
 import { createClient } from "@/lib/supabase/server";
-
-export async function getCRMContacts() {
-  const supabase = createClient();
-  const { data } = await supabase
-    .from("clients")
-    .select(
-      `
-      id, company_name, country, phone, tier, ltv, credit_balance,
-      joined_at,
-      users ( id, full_name, email, is_active ),
-      orders ( count ),
-      last_order:orders ( created_at )
-    `
-    )
-    .order("ltv", { ascending: false })
-    // users.last_sign_in is never written, so "Last active" was always blank.
-    // The newest order date is what the sales team actually needs.
-    .order("created_at", { referencedTable: "last_order", ascending: false })
-    .limit(1, { referencedTable: "last_order" });
-  return data ?? [];
-}
+import { summariseLeads } from "@/lib/lead-stages";
 
 export async function getCRMLeads() {
   const supabase = createClient();
@@ -42,45 +22,14 @@ export async function getCRMLeads() {
   return data ?? [];
 }
 
-export async function getCRMStats() {
-  const supabase = createClient();
-  const [
-    { count: totalClients },
-    { count: activeClients },
-    { count: totalLeads },
-    { data: revenueData },
-  ] = await Promise.all([
-    supabase.from("clients").select("*", { count: "exact", head: true }),
-    supabase
-      .from("clients")
-      .select("id, users!inner(is_active)", { count: "exact", head: true })
-      .eq("users.is_active", true),
-    supabase.from("crm_leads").select("*", { count: "exact", head: true }),
-    supabase.from("invoices").select("amount").eq("status", "paid"),
-  ]);
-
-  const totalRevenue = (revenueData ?? []).reduce((s: number, i: any) => s + Number(i.amount), 0);
-
-  return {
-    totalClients: totalClients ?? 0,
-    activeClients: activeClients ?? 0,
-    totalLeads: totalLeads ?? 0,
-    totalRevenue,
-  };
+/** Counts for the admin dashboard; only the columns the summary needs. */
+export async function getLeadSummary() {
+  const { data, error } = await createClient()
+    .from("crm_leads")
+    .select("stage, deal_value, created_at");
+  if (error) {
+    console.error("[getLeadSummary]", error.message);
+    return null;
+  }
+  return summariseLeads(data ?? []);
 }
-
-export async function getCRMReviews() {
-  const supabase = createClient();
-  const { data } = await supabase
-    .from("reviews")
-    .select(
-      `
-      id, stars, text, is_published, created_at,
-      clients ( company_name, users ( full_name ) ),
-      orders ( order_number, service_tiers ( label ) )
-    `
-    )
-    .order("created_at", { ascending: false });
-  return data ?? [];
-}
-

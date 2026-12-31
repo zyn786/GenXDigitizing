@@ -173,8 +173,8 @@ export default function RefundPolicyPage() {
                 </li>
               </ol>
               <p>
-                Approved refunds are returned via the original payment method (Payoneer). Processing
-                time depends on your payment provider — typically 5–10 business days.
+                Approved refunds are returned via the original payment method. Processing time
+                depends on your payment provider — typically 5–10 business days.
               </p>
             </section>
 

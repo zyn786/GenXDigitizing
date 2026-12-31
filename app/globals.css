@@ -51,6 +51,9 @@ html {
   --red-light: #fef2f2;
   --red-text: #b91c1c;
 
+  /* Deep brand navy for dark sections, already used across the site as a hex */
+  --ink: #0f2647;
+
   /* Neutral grey — darker for better contrast */
   --grey: #4b5563;
   --grey-light: #6b7280;

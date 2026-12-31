@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { formatCurrency } from "@/lib/utils";
 import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -255,14 +256,7 @@ export function SubscribePlans() {
       }
       // Show pending state immediately
       if (data.subscription) setCurrentSub(data.subscription);
-      router.refresh();
-      // Redirect to payment link if available, otherwise show toast
-      if (data.paymentLink) {
-        toast.success("Redirecting to payment...");
-        window.open(data.paymentLink, "_blank");
-      } else {
-        toast.success("Plan requested! Admin will send payment link within 1 hour.");
-      }
+      router.push(data.invoiceId ? `/client/invoices?pay=${data.invoiceId}` : "/client/invoices");
     } catch {
       toast.error("Network error");
     } finally {
@@ -436,14 +430,14 @@ export function SubscribePlans() {
                         >
                           {currentSub.plan.toUpperCase()} Plan
                         </h3>
-                        <p className="text-[11px]" style={{ color: "var(--txt3)" }}>
+                        <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
                           {getPlanPrice(currentSub.plan)}/month · {currentSub.designs_total}{" "}
                           designs/mo
                         </p>
                       </div>
                     </div>
                     <span
-                      className="rounded-full px-2.5 py-1 text-[10px] font-bold"
+                      className="rounded-full px-2.5 py-1 text-[12px] font-bold"
                       style={{
                         background: "rgba(22,163,74,0.1)",
                         color: "#16A34A",
@@ -457,7 +451,7 @@ export function SubscribePlans() {
                   {/* Usage Bar */}
                   <div className="mb-3">
                     <div
-                      className="mb-1.5 flex justify-between text-[11px]"
+                      className="mb-1.5 flex justify-between text-[12px]"
                       style={{ color: "var(--txt2)" }}
                     >
                       <span>
@@ -476,12 +470,7 @@ export function SubscribePlans() {
                         className="h-full rounded-full transition-all duration-700"
                         style={{
                           width: `${Math.min(pct, 100)}%`,
-                          background:
-                            pct > 80
-                              ? "#F97316"
-                              : pct > 50
-                                ? "#F59E0B"
-                                : "#2563EB",
+                          background: pct > 80 ? "#F97316" : pct > 50 ? "#F59E0B" : "#2563EB",
                         }}
                       />
                     </div>
@@ -513,17 +502,14 @@ export function SubscribePlans() {
                           }}
                           className="mx-auto mb-1"
                         />
-                        <p
-                          className="text-[9px] font-semibold uppercase tracking-wider"
-                          style={{ color: "var(--txt3)" }}
-                        >
+                        <p className="text-[12px] font-semibold" style={{ color: "var(--txt3)" }}>
                           {label}
                         </p>
-                        <p className="text-[11px] font-bold" style={{ color: "var(--txt)" }}>
+                        <p className="text-[12px] font-bold" style={{ color: "var(--txt)" }}>
                           {value}
                         </p>
                         {label === "Extra Credits" && (
-                          <p className="mt-0.5 text-[8px]" style={{ color: "var(--txt3)" }}>
+                          <p className="mt-0.5 text-[12px]" style={{ color: "var(--txt3)" }}>
                             <a
                               onClick={(e) => {
                                 e.preventDefault();
@@ -598,24 +584,26 @@ export function SubscribePlans() {
                             style={{ borderBottom: "1px solid var(--border)" }}
                           >
                             <div className="flex min-w-0 items-center gap-2.5">
-                              <span className="text-xs"><Glyph e={typeIcon} /></span>
+                              <span className="text-xs">
+                                <Glyph e={typeIcon} />
+                              </span>
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <p
                                     className="text-[12px] font-semibold"
                                     style={{ color: "var(--txt)" }}
                                   >
-                                    {inv.invoice_number || "INV-—"} · $
-                                    {Number(inv.amount).toFixed(0)}
+                                    {inv.invoice_number || "INV-—"} ·{" "}
+                                    {formatCurrency(Number(inv.amount))}
                                   </p>
                                   <span
-                                    className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                                    className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
                                     style={{ background: `${typeColor}15`, color: typeColor }}
                                   >
                                     {typeLabel}
                                   </span>
                                 </div>
-                                <p className="text-[10px]" style={{ color: "var(--txt3)" }}>
+                                <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
                                   {new Date(inv.created_at).toLocaleDateString()}
                                   {isExtraCredits && creditMatch && (
                                     <span style={{ color: "#F59E0B" }}>
@@ -664,7 +652,7 @@ export function SubscribePlans() {
                     {invoices.length > 5 && (
                       <Link
                         href="/client/invoices"
-                        className="mt-3 block text-center text-[11px] font-semibold"
+                        className="mt-3 block text-center text-[12px] font-semibold"
                         style={{ color: "#2563EB" }}
                       >
                         View all {invoices.length} invoices →
@@ -694,7 +682,7 @@ export function SubscribePlans() {
                 >
                   {currentSub.plan.toUpperCase()} Plan — Awaiting Approval
                 </h3>
-                <p className="text-[11px]" style={{ color: "var(--txt3)" }}>
+                <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
                   {getPlanPrice(currentSub.plan)}/month · {currentSub.designs_total} designs/mo
                 </p>
               </div>
@@ -707,12 +695,13 @@ export function SubscribePlans() {
                   inv.notes?.toLowerCase().includes("subscription") &&
                   (inv.status === "pending" || inv.status === "paid")
               );
-              const linkSent = !!subInv?.payoneer_checkout_url;
+              // Payable as soon as the invoice exists. No waiting for a link.
+              const linkSent = !!subInv;
               const paymentConfirmed = subInv?.status === "paid";
               const currentStepIdx = linkSent && paymentConfirmed ? 3 : linkSent ? 2 : 1;
               const steps = [
                 { icon: "✓", label: "Requested", done: true },
-                { icon: linkSent ? "✓" : "●", label: "Payment Link", done: linkSent },
+                { icon: linkSent ? "✓" : "●", label: "Invoice", done: linkSent },
                 {
                   icon: paymentConfirmed ? "✓" : linkSent ? "●" : "○",
                   label: "Payment",
@@ -735,7 +724,7 @@ export function SubscribePlans() {
                       return (
                         <div key={step.label} className="flex flex-1 items-center gap-1">
                           <div
-                            className="flex-1 rounded-lg py-1.5 text-center text-[10px] font-semibold"
+                            className="flex-1 rounded-lg py-1.5 text-center text-[12px] font-semibold"
                             style={{ background: bg, color: clr }}
                           >
                             <Glyph e={step.icon} /> {step.label}
@@ -747,19 +736,17 @@ export function SubscribePlans() {
                       );
                     })}
                   </div>
-                  <p className="mb-2 text-center text-[11px]" style={{ color: "var(--txt3)" }}>
+                  <p className="mb-2 text-center text-[12px]" style={{ color: "var(--txt3)" }}>
                     {!linkSent
-                      ? "Our team reviews subscriptions within 1 business hour."
+                      ? "Your invoice is being prepared."
                       : !paymentConfirmed
-                        ? "Payment link sent! Complete payment to activate your plan."
+                        ? "Pay this invoice to activate your plan."
                         : "Payment confirmed! Your plan will be activated shortly."}
                   </p>
-                  {linkSent && !paymentConfirmed && subInv?.payoneer_checkout_url && (
+                  {linkSent && !paymentConfirmed && (
                     <div className="text-center">
                       <a
-                        href={subInv.payoneer_checkout_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href={`/client/invoices?pay=${subInv.id}`}
                         className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-[12px] font-bold text-white no-underline transition-all active:scale-[0.98]"
                         style={{ background: "#2563EB" }}
                       >
@@ -792,7 +779,7 @@ export function SubscribePlans() {
                 >
                   Cancellation Requested — Under Review
                 </h3>
-                <p className="text-[11px]" style={{ color: "var(--txt3)" }}>
+                <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
                   {currentSub.plan.toUpperCase()} Plan · {getPlanPrice(currentSub.plan)}/month ·{" "}
                   {currentSub.designs_total} designs/mo
                 </p>
@@ -803,7 +790,7 @@ export function SubscribePlans() {
                 className="mb-3 rounded-xl p-3"
                 style={{ background: "var(--elevated)", border: "1px solid var(--border2)" }}
               >
-                <p className="mb-0.5 text-[11px] font-semibold" style={{ color: "var(--txt3)" }}>
+                <p className="mb-0.5 text-[12px] font-semibold" style={{ color: "var(--txt3)" }}>
                   Your reason:
                 </p>
                 <p className="text-[12px]" style={{ color: "var(--txt)" }}>
@@ -816,7 +803,7 @@ export function SubscribePlans() {
                 </p>
               </div>
             )}
-            <p className="mb-3 text-[11px]" style={{ color: "var(--txt3)" }}>
+            <p className="mb-3 text-[12px]" style={{ color: "var(--txt3)" }}>
               Our team will review your request. Your plan remains active until confirmed.
             </p>
             <button
@@ -852,7 +839,7 @@ export function SubscribePlans() {
                 />
                 {showPlans ? "Hide Plans" : "Upgrade / Change Plan"}
               </span>
-              <span className="text-[11px]" style={{ color: "var(--txt3)" }}>
+              <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
                 4 plans available
               </span>
             </button>
@@ -872,28 +859,30 @@ export function SubscribePlans() {
                   id={`plan-card-${plan.id}`}
                   className={`relative flex flex-col rounded-xl border-2 p-5 transition-all sm:p-6 ${
                     plan.popular
-                      ? "bg-[#2563EB]/[0.03] border-[#2563EB] shadow-[0_4px_20px_rgba(37,99,235,0.1)]"
+                      ? "border-[#2563EB] bg-[#2563EB]/[0.03] shadow-[0_4px_20px_rgba(37,99,235,0.1)]"
                       : "border-[var(--border2)] bg-[var(--surface)]"
                   } ${preselectedPlan === plan.id ? "ring-2 ring-[#F59E0B] ring-offset-2" : ""}`}
                 >
                   {plan.popular && !isCurrent && !isPending && (
-                    <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#2563EB] px-3 py-1 text-[10px] font-bold text-white">
+                    <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#2563EB] px-3 py-1 text-[12px] font-bold text-white">
                       <Sparkles size={10} /> Most Popular
                     </span>
                   )}
                   {isCurrent && (
-                    <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#F59E0B] px-3 py-1 text-[10px] font-bold text-white">
+                    <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#F59E0B] px-3 py-1 text-[12px] font-bold text-white">
                       <Crown size={10} /> Current Plan
                     </span>
                   )}
                   {isPending && (
-                    <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#F97316] px-3 py-1 text-[10px] font-bold text-white">
+                    <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#F97316] px-3 py-1 text-[12px] font-bold text-white">
                       <Loader2 size={10} className="animate-spin" /> Pending Approval
                     </span>
                   )}
 
                   <div className="mb-4 text-center">
-                    <span className="text-2xl sm:text-3xl"><Glyph e={plan.emoji} /></span>
+                    <span className="text-2xl sm:text-3xl">
+                      <Glyph e={plan.emoji} />
+                    </span>
                     <h3
                       className="mb-1 mt-2 font-syne text-[18px] font-bold sm:text-[20px]"
                       style={{ color: "var(--txt)" }}
@@ -925,7 +914,7 @@ export function SubscribePlans() {
                     {plan.features.map((f) => (
                       <li
                         key={f}
-                        className="flex items-start gap-2 text-[11px] sm:text-[12px]"
+                        className="flex items-start gap-2 text-[12px]"
                         style={{ color: "var(--txt2)" }}
                       >
                         <Check size={13} className="mt-0.5 flex-shrink-0 text-[#16A34A]" /> {f}
@@ -935,7 +924,7 @@ export function SubscribePlans() {
 
                   <div className="mb-3 text-center">
                     <span
-                      className="inline-block rounded-full px-3 py-1 text-[10px] font-semibold sm:text-[11px]"
+                      className="inline-block rounded-full px-3 py-1 text-[12px] font-semibold sm:text-[12px]"
                       style={{ background: "rgba(22,163,74,0.1)", color: "#16A34A" }}
                     >
                       <Glyph e="💰" /> {plan.savings}
@@ -947,9 +936,7 @@ export function SubscribePlans() {
                     disabled={buying === plan.id || isDisabled}
                     className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none py-3 text-[13px] font-bold text-white transition-all active:scale-[0.98] disabled:opacity-50 sm:text-[14px]"
                     style={{
-                      background: isDisabled
-                        ? "var(--border2)"
-                        : "#2563EB",
+                      background: isDisabled ? "var(--border2)" : "#2563EB",
                     }}
                   >
                     {isCurrent ? (
@@ -984,10 +971,10 @@ export function SubscribePlans() {
               className="mb-4 rounded-xl p-3 text-left"
               style={{ background: "var(--elevated)", border: "1px solid var(--border2)" }}
             >
-              <p className="mb-1.5 text-[10px] font-bold" style={{ color: "var(--txt)" }}>
+              <p className="mb-1.5 text-[12px] font-bold" style={{ color: "var(--txt)" }}>
                 <Glyph e="📐" /> How Credits Work
               </p>
-              <div className="space-y-1 text-[10px]" style={{ color: "var(--txt2)" }}>
+              <div className="space-y-1 text-[12px]" style={{ color: "var(--txt2)" }}>
                 <p>
                   • <strong>1 credit</strong> = 1 standard design (left chest, cap, simple logo)
                 </p>
@@ -1000,7 +987,7 @@ export function SubscribePlans() {
                 </p>
               </div>
               {currentSub && (
-                <p className="mt-1.5 text-[9px]" style={{ color: "var(--txt3)" }}>
+                <p className="mt-1.5 text-[12px]" style={{ color: "var(--txt3)" }}>
                   Your {currentSub.plan.toUpperCase()} plan: big designs cost{" "}
                   {PLAN_CONFIG[currentSub.plan]?.creditCostBigDesign || "—"} credit(s) each
                 </p>
@@ -1012,7 +999,7 @@ export function SubscribePlans() {
             >
               <Sparkles size={14} className="mr-1 inline text-[#F59E0B]" /> Top Up Your Credits
             </h3>
-            <p className="mb-4 text-[11px] sm:text-[12px]" style={{ color: "var(--txt3)" }}>
+            <p className="mb-4 text-[12px]" style={{ color: "var(--txt3)" }}>
               One-time packs — no subscription needed, credits never expire
             </p>
             <div className="mx-auto grid max-w-[600px] grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1033,15 +1020,11 @@ export function SubscribePlans() {
                       });
                       if (res.ok) {
                         const data = await res.json();
-                        if (data.paymentLink) {
-                          toast.success("Redirecting to payment...");
-                          window.open(data.paymentLink, "_blank");
-                        } else {
-                          toast.success(
-                            `${pkg.count} extra credits requested! Admin will send payment link.`
-                          );
-                        }
-                        router.refresh();
+                        router.push(
+                          data.invoiceId
+                            ? `/client/invoices?pay=${data.invoiceId}`
+                            : "/client/invoices"
+                        );
                       } else {
                         const d = await res.json();
                         toast.error(d.error || "Failed");
@@ -1059,23 +1042,25 @@ export function SubscribePlans() {
                   }`}
                 >
                   {pkg.popular && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#F59E0B] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#F59E0B] px-2.5 py-0.5 text-[12px] font-bold text-white">
                       Most Popular
                     </span>
                   )}
                   {pkg.bestValue && !pkg.popular && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[12px] font-bold text-white">
                       Best Value
                     </span>
                   )}
-                  <span className="mb-2 block text-2xl"><Glyph e={pkg.icon} /></span>
+                  <span className="mb-2 block text-2xl">
+                    <Glyph e={pkg.icon} />
+                  </span>
                   <p
                     className="mb-0.5 font-syne text-[20px] font-bold sm:text-[24px]"
                     style={{ color: "var(--txt)" }}
                   >
                     +{pkg.count}
                   </p>
-                  <p className="mb-2 text-[10px] font-medium" style={{ color: "var(--txt3)" }}>
+                  <p className="mb-2 text-[12px] font-medium" style={{ color: "var(--txt3)" }}>
                     {pkg.label}
                   </p>
                   <p
@@ -1086,7 +1071,7 @@ export function SubscribePlans() {
                   >
                     ${pkg.price}
                   </p>
-                  <p className="text-[11px] font-medium" style={{ color: "var(--txt3)" }}>
+                  <p className="text-[12px] font-medium" style={{ color: "var(--txt3)" }}>
                     ${(pkg.price / pkg.count).toFixed(2)}/credit
                     {pkg.count === 5
                       ? " · $5.00"
@@ -1154,19 +1139,19 @@ export function SubscribePlans() {
                   >
                     <div className="flex items-center gap-2.5">
                       <span
-                        className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                        className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
                         style={{ background: sc.bg, color: sc.color }}
                       >
                         {sub.plan}
                       </span>
                       <span
-                        className="rounded px-1.5 py-0.5 text-[8px] font-bold uppercase"
+                        className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
                         style={{ background: sc.bg, color: sc.color }}
                       >
                         {sc.label}
                       </span>
                       {sub.subscription_number && (
-                        <span className="font-mono text-[10px]" style={{ color: "var(--txt3)" }}>
+                        <span className="font-mono text-[12px]" style={{ color: "var(--txt3)" }}>
                           {sub.subscription_number}
                         </span>
                       )}
@@ -1174,13 +1159,13 @@ export function SubscribePlans() {
                     <div className="flex items-center gap-3">
                       {sub.cancellation_reason && (
                         <span
-                          className="hidden text-[10px] italic sm:inline"
+                          className="hidden text-[12px] italic sm:inline"
                           style={{ color: "var(--txt3)" }}
                         >
                           {reasonLabels[sub.cancellation_reason] || sub.cancellation_reason}
                         </span>
                       )}
-                      <span className="text-[10px]" style={{ color: "var(--txt3)" }}>
+                      <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
                         {started} —{" "}
                         {sub.status === "active" || sub.status === "cancellation_requested"
                           ? "Present"
@@ -1207,13 +1192,13 @@ export function SubscribePlans() {
                     >
                       <div className="flex items-center gap-2.5">
                         <span
-                          className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                          className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
                           style={{ background: "rgba(245,158,11,0.1)", color: "#F59E0B" }}
                         >
                           +{creditCount}
                         </span>
                         <span
-                          className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                          className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
                           style={{
                             background: "rgba(22,163,74,0.08)",
                             color: inv.status === "paid" ? "#16A34A" : "#F59E0B",
@@ -1221,15 +1206,15 @@ export function SubscribePlans() {
                         >
                           {inv.status === "paid" ? "Credited" : "Pending"}
                         </span>
-                        <span className="font-mono text-[10px]" style={{ color: "var(--txt3)" }}>
+                        <span className="font-mono text-[12px]" style={{ color: "var(--txt3)" }}>
                           {inv.invoice_number}
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-[11px] font-semibold" style={{ color: "var(--txt)" }}>
-                          ${Number(inv.amount).toFixed(0)}
+                        <span className="text-[12px] font-semibold" style={{ color: "var(--txt)" }}>
+                          {formatCurrency(Number(inv.amount))}
                         </span>
-                        <span className="text-[10px]" style={{ color: "var(--txt3)" }}>
+                        <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
                           {new Date(inv.created_at).toLocaleDateString()}
                         </span>
                       </div>
@@ -1264,7 +1249,7 @@ export function SubscribePlans() {
                 >
                   <Icon size={18} style={{ color: "#2563EB" }} />
                   <span
-                    className="text-center text-[10px] font-semibold sm:text-[11px]"
+                    className="text-center text-[12px] font-semibold sm:text-[12px]"
                     style={{ color: "var(--txt2)" }}
                   >
                     {text}
@@ -1310,7 +1295,7 @@ export function SubscribePlans() {
               {/* Reason selector */}
               <div className="mb-4">
                 <label
-                  className="mb-2 block text-[11px] font-semibold"
+                  className="mb-2 block text-[12px] font-semibold"
                   style={{ color: "var(--txt2)" }}
                 >
                   <MessageSquare size={12} className="mr-1 inline" />
@@ -1353,7 +1338,7 @@ export function SubscribePlans() {
               {/* Optional notes */}
               <div className="mb-5">
                 <label
-                  className="mb-1.5 block text-[11px] font-semibold"
+                  className="mb-1.5 block text-[12px] font-semibold"
                   style={{ color: "var(--txt2)" }}
                 >
                   Additional feedback (optional)

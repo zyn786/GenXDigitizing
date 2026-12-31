@@ -34,47 +34,77 @@ export interface MobileTab {
 export const NAV_SECTIONS: Record<UserRole, NavSection[]> = {
   admin: [
     {
-      title: "Overview",
+      title: "Every day",
       items: [
         { label: "Dashboard", href: "/admin", iconName: "LayoutDashboard" },
-        // Opens a /crm route on purpose: /admin/* is admin-only, while /crm/*
-        // admits crm and admin, which is who migration 057 lets read these
-        // tables. Same destination from both sidebars so there is one inbox,
-        // not two.
-        { label: "Reports", href: "/admin/reports", iconName: "BarChart3" },
+        { label: "Orders", href: "/admin/orders", iconName: "FileText", badgeKey: "orders" },
+        {
+          label: "Messages",
+          href: "/admin/messages",
+          iconName: "MessageSquare",
+          badgeKey: "messages",
+        },
+        { label: "Leads", href: "/admin/leads", iconName: "TrendingUp" },
+        { label: "Invoices", href: "/admin/invoices", iconName: "Receipt", badgeKey: "invoices" },
       ],
     },
     {
-      title: "Operations",
+      title: "People",
       items: [
-        { label: "Orders", href: "/admin/orders", iconName: "FileText", badgeKey: "orders" },
         { label: "Clients", href: "/admin/clients", iconName: "Users" },
         { label: "Designers", href: "/admin/designers", iconName: "UserCircle" },
-        { label: "Invoices", href: "/admin/invoices", iconName: "Receipt", badgeKey: "invoices" },
+        { label: "Reviews", href: "/admin/reviews", iconName: "Star" },
+        { label: "Send Email", href: "/admin/email", iconName: "Mail" },
+      ],
+    },
+    {
+      title: "Prices and plans",
+      items: [
+        { label: "Pricing", href: "/admin/pricing", iconName: "Tag" },
         { label: "Subscriptions", href: "/admin/subscriptions", iconName: "Crown" },
         { label: "Coupons", href: "/admin/coupons", iconName: "Ticket" },
       ],
     },
     {
-      title: "Content",
+      title: "Website",
       items: [
-        { label: "Blog", href: "/admin/blog", iconName: "FileText" },
         { label: "Portfolio", href: "/admin/portfolio", iconName: "ImageIcon" },
-        { label: "Pricing", href: "/admin/pricing", iconName: "Tag" },
+        { label: "Blog", href: "/admin/blog", iconName: "Newspaper" },
       ],
     },
     {
-      title: "Engagement",
+      title: "More",
       items: [
+        { label: "Reports", href: "/admin/reports", iconName: "BarChart3" },
         {
-          label: "Support Inbox",
+          label: "Notifications",
+          href: "/admin/notifications",
+          iconName: "Bell",
+          badgeKey: "notifications",
+        },
+        { label: "Settings", href: "/admin/settings", iconName: "Settings" },
+      ],
+    },
+  ],
+  // Sales staff work inside the admin panel, limited to SALES_PATHS below.
+  crm: [
+    {
+      title: "Every day",
+      items: [
+        { label: "Leads", href: "/admin/leads", iconName: "TrendingUp" },
+        { label: "Clients", href: "/admin/clients", iconName: "Users" },
+        {
+          label: "Messages",
           href: "/admin/messages",
           iconName: "MessageSquare",
           badgeKey: "messages",
         },
-        { label: "Send Email", href: "/admin/email", iconName: "Mail" },
+      ],
+    },
+    {
+      title: "More",
+      items: [
         { label: "Reviews", href: "/admin/reviews", iconName: "Star" },
-        { label: "Leads", href: "/admin/leads", iconName: "TrendingUp" },
         {
           label: "Notifications",
           href: "/admin/notifications",
@@ -83,53 +113,39 @@ export const NAV_SECTIONS: Record<UserRole, NavSection[]> = {
         },
       ],
     },
-    {
-      title: "System",
-      items: [{ label: "Settings", href: "/admin/settings", iconName: "Settings" }],
-    },
-  ],
-  crm: [
-    {
-      title: "Workspace",
-      items: [
-        { label: "Dashboard", href: "/crm", iconName: "LayoutDashboard" },
-        { label: "Pipeline", href: "/crm/leads", iconName: "TrendingUp" },
-        { label: "Contacts", href: "/crm/contacts", iconName: "Users" },
-        { label: "Messages", href: "/crm/messages", iconName: "MessageSquare" },
-      ],
-    },
-    {
-      title: "Monitor",
-      items: [
-        { label: "Reviews", href: "/crm/reviews", iconName: "Star" },
-        { label: "Notifications", href: "/crm/notifications", iconName: "Bell" },
-      ],
-    },
-    {
-      title: "System",
-      items: [{ label: "Settings", href: "/crm/settings", iconName: "Settings" }],
-    },
   ],
   client: [
-    {
-      title: "Subscription",
-      items: [{ label: "Plans & Billing", href: "/client/subscribe", iconName: "Crown" }],
-    },
     {
       title: "Orders",
       items: [
         { label: "Dashboard", href: "/client", iconName: "LayoutDashboard" },
         { label: "New Order", href: "/client/new-order", iconName: "PlusCircle" },
         { label: "My Orders", href: "/client/my-orders", iconName: "FileText" },
+        {
+          label: "Messages",
+          href: "/client/messages",
+          iconName: "MessageSquare",
+          badgeKey: "messages",
+        },
       ],
     },
     {
-      title: "Account",
+      title: "Billing",
       items: [
         { label: "Invoices", href: "/client/invoices", iconName: "Receipt" },
+        { label: "Plans", href: "/client/subscribe", iconName: "Crown" },
+      ],
+    },
+    {
+      title: "More",
+      items: [
         { label: "My Reviews", href: "/client/my-reviews", iconName: "Star" },
-        { label: "Messages", href: "/client/messages", iconName: "MessageSquare" },
-        { label: "Notifications", href: "/client/notifications", iconName: "Bell" },
+        {
+          label: "Notifications",
+          href: "/client/notifications",
+          iconName: "Bell",
+          badgeKey: "notifications",
+        },
       ],
     },
   ],
@@ -172,11 +188,10 @@ export const MOBILE_TABS: Record<UserRole, MobileTab[]> = {
     { label: "Menu", iconName: "Menu" },
   ],
   crm: [
-    { href: "/crm", label: "Home", iconName: "Home" },
-    { href: "/crm/leads", label: "Leads", iconName: "TrendingUp" },
-    { href: "/crm/contacts", label: "Contacts", iconName: "Users" },
-    { href: "/crm/messages", label: "Chat", iconName: "MessageSquare", badgeKey: "messages" },
-    { href: "/crm/reviews", label: "Reviews", iconName: "Star" },
+    { href: "/admin/leads", label: "Leads", iconName: "TrendingUp" },
+    { href: "/admin/clients", label: "Clients", iconName: "Users" },
+    { href: "/admin/messages", label: "Messages", iconName: "MessageSquare", badgeKey: "messages" },
+    { label: "Menu", iconName: "Menu" },
   ],
   designer: [
     { href: "/designer/tasks", label: "My Tasks", iconName: "ClipboardList", badgeKey: "orders" },
@@ -204,7 +219,7 @@ export const PORTAL_COLORS: Record<UserRole, { color: string; light: string; tex
 
 export const PORTAL_LABELS: Record<UserRole, string> = {
   admin: "Admin",
-  crm: "CRM",
+  crm: "Sales",
   client: "Client",
   designer: "Designer",
 };
@@ -218,28 +233,53 @@ export function isActiveRoute(pathname: string, href: string, role: string): boo
   return pathname.startsWith(href);
 }
 
+// ═══════════════════════════════════════════════════════════════
+//  WHERE EACH ROLE LANDS, AND WHAT SALES STAFF MAY OPEN
+// ═══════════════════════════════════════════════════════════════
+
+export const PORTAL_HOME: Record<UserRole, string> = {
+  admin: "/admin",
+  crm: "/admin/leads",
+  client: "/client",
+  designer: "/designer",
+};
+
 /**
- * Notifications sent to all staff (admin + crm) mostly link to /admin/*, which
- * middleware bounces a CRM user straight back to /crm. Map those links to the
- * CRM page that shows the same thing, or to null when CRM has no equivalent
- * (the notification is still readable; it just is not a dead link).
+ * The `crm` role (sales staff) used to have its own /crm portal. Its pages now
+ * live in the admin panel, and these are the only ones that role may open.
+ * Everything else under /admin (orders, invoices, pricing, settings...) stays
+ * admin-only. Enforced in middleware.ts and again in PortalLayout.
  */
-const CRM_EQUIVALENT: [prefix: string, target: string][] = [
-  ["/admin/leads", "/crm/leads"],
-  ["/admin/clients", "/crm/contacts"],
-  ["/admin/reviews", "/crm/reviews"],
-  ["/admin/messages", "/crm/messages"],
-  ["/admin/notifications", "/crm/notifications"],
+const SALES_PATHS = [
+  "/admin/leads",
+  "/admin/clients",
+  "/admin/messages",
+  "/admin/reviews",
+  "/admin/notifications",
 ];
 
-export function notificationHref(url: string | null | undefined, role: string | undefined): string | null {
+export function salesCanOpen(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  return SALES_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
+
+/** Request header carrying the path from middleware to PortalLayout. */
+export const PORTAL_PATH_HEADER = "x-portal-path";
+
+/**
+ * Where a notification should take this user, or null when their role cannot
+ * open the page (the notification is still readable; it just is not a link that
+ * bounces them back home).
+ */
+export function notificationHref(
+  url: string | null | undefined,
+  role: string | undefined
+): string | null {
   if (!url) return null;
   if (role !== "crm" || !url.startsWith("/")) return url;
-  if (url.startsWith("/crm")) return url;
-  for (const [prefix, target] of CRM_EQUIVALENT) {
-    if (url === prefix || url.startsWith(prefix + "/") || url.startsWith(prefix + "?")) return target;
+  // Old notifications still say /crm/...; next.config.mjs redirects those.
+  if (/^\/(admin|client|designer)(\/|$|\?)/.test(url)) {
+    return salesCanOpen(url.split(/[?#]/)[0]) ? url : null;
   }
-  // Other portals' pages (/admin/orders, /client/..., /designer/...) are not
-  // reachable for crm; anything else (/, marketing pages) is fine as is.
-  return /^\/(admin|client|designer)(\/|$|\?)/.test(url) ? null : url;
+  return url;
 }

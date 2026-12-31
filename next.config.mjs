@@ -5,10 +5,21 @@
  * stricter policy from the catch-all rule.
  */
 const PANEL_CSP =
-  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; media-src 'self' https:; connect-src 'self' https: wss:; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self';";
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; media-src 'self' https:; connect-src 'self' https: wss:; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self';";
 
 const nextConfig = {
+  // The invoice PDF reads its fonts and logo from disk at run time.
+  outputFileTracingIncludes: {
+    "/api/invoices/**": ["./lib/pdf/fonts/*.ttf", "./public/images/black_logo.png"],
+    "/api/payments/**": ["./lib/pdf/fonts/*.ttf", "./public/images/black_logo.png"],
+    "/api/webhooks/**": ["./lib/pdf/fonts/*.ttf", "./public/images/black_logo.png"],
+  },
+
   images: {
+    // AVIF first: smaller than WebP for the same picture. Portfolio and artwork
+    // URLs change when the file does, so a long cache is safe.
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
       { protocol: "https", hostname: "res.cloudinary.com" },
@@ -29,6 +40,12 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: "/images/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
@@ -47,7 +64,7 @@ const nextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; media-src 'self' https:; connect-src 'self' https: wss:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; media-src 'self' https:; connect-src 'self' https: wss:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';",
           },
         ],
       },
@@ -74,9 +91,18 @@ const nextConfig = {
   // (ERR_TOO_MANY_REDIRECTS) whenever a stale `sb-*` cookie is present.
   // Canonical URL is declared by metadata in app/(marketing)/home/page.tsx.
 
-  // The unified Inbox was removed; old notifications still link to it.
+  // The CRM portal is now part of the admin panel. Saved links, emails and old
+  // notifications still point at /crm/...
   async redirects() {
-    return [{ source: "/crm/inbox", destination: "/crm/leads", permanent: false }];
+    return [
+      { source: "/crm/contacts", destination: "/admin/clients", permanent: false },
+      {
+        source: "/crm/:page(messages|reviews|notifications)",
+        destination: "/admin/:page",
+        permanent: false,
+      },
+      { source: "/crm/:path*", destination: "/admin/leads", permanent: false },
+    ];
   },
 };
 

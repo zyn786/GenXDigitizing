@@ -82,7 +82,7 @@ export default function ResetPasswordPage() {
               alt="GENX DIGITIZING"
               width={150}
               height={40}
-              className="mx-auto w-auto"
+              className="mx-auto h-12 w-auto"
             />
           </Link>
         </div>
@@ -90,7 +90,9 @@ export default function ResetPasswordPage() {
         <div className="rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-8">
           {done ? (
             <div className="text-center">
-              <div className="mb-4 text-[52px]"><Glyph e="✅" /></div>
+              <div className="mb-4 text-[52px]">
+                <Glyph e="✅" />
+              </div>
               <h2 className="mb-2.5 bg-[#2563EB] bg-clip-text font-syne text-[22px] font-bold text-transparent">
                 Password Updated!
               </h2>
@@ -103,7 +105,9 @@ export default function ResetPasswordPage() {
             </div>
           ) : !ready ? (
             <div className="text-center">
-              <div className="mb-4 text-[40px]"><Glyph e="🔐" /></div>
+              <div className="mb-4 text-[40px]">
+                <Glyph e="🔐" />
+              </div>
               <h2 className="mb-2.5 font-syne text-xl font-bold text-[var(--txt)]">
                 Verifying Reset Link…
               </h2>
@@ -121,7 +125,9 @@ export default function ResetPasswordPage() {
           ) : (
             <>
               <div className="mb-7 text-center">
-                <div className="mb-3.5 text-[40px]"><Glyph e="🔑" /></div>
+                <div className="mb-3.5 text-[40px]">
+                  <Glyph e="🔑" />
+                </div>
                 <h1 className="mb-2 font-syne text-2xl font-bold text-[var(--txt)]">
                   Set New Password
                 </h1>

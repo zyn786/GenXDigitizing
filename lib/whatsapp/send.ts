@@ -14,10 +14,10 @@
  *
  *   2. The 24-hour window — free-form text (type: "text") may only be sent to a
  *      number that has messaged the business within the last 24 hours. Outside
- *      that window Meta rejects the send with an error 131047. Sending a
- *      template instead lifts the window, but a template must be submitted and
- *      approved first — this module deliberately stays on free-form text and
- *      reports the rejection rather than pretending a template exists.
+ *      that window Meta refuses it with error 131047, often AFTER answering
+ *      200, so an "ok" here is not proof of delivery. An approved template
+ *      (sendWhatsAppTemplate) has no such window. lib/whatsapp/alerts.ts decides
+ *      which one to use.
  */
 
 const GRAPH_VERSION = "v25.0";
@@ -38,7 +38,13 @@ export interface WhatsAppSendResult {
   status?: number;
 }
 
-export async function sendWhatsAppText(to: string, text: string): Promise<WhatsAppSendResult> {
+/** Give up rather than hold an order or webhook response open on Meta. */
+const SEND_TIMEOUT_MS = 6000;
+
+async function postMessage(
+  to: string,
+  message: Record<string, unknown>
+): Promise<WhatsAppSendResult> {
   const token = process.env.WHATSAPP_ACCESS_TOKEN;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
 
@@ -61,9 +67,9 @@ export async function sendWhatsAppText(to: string, text: string): Promise<WhatsA
           messaging_product: "whatsapp",
           recipient_type: "individual",
           to,
-          type: "text",
-          text: { body: text },
+          ...message,
         }),
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       }
     );
 
@@ -84,18 +90,39 @@ export async function sendWhatsAppText(to: string, text: string): Promise<WhatsA
   }
 }
 
+export function sendWhatsAppText(to: string, text: string): Promise<WhatsAppSendResult> {
+  return postMessage(to, { type: "text", text: { body: text } });
+}
+
 /**
- * Ping the owner's own WhatsApp number.
- *
- * The business number is the sender, so the owner's notification goes to a
- * separate personal number held in WHATSAPP_ADMIN_NUMBER. Best-effort by
- * design: an order must never fail because a WhatsApp ping did.
+ * Meta rejects a template parameter that is empty or contains a newline, a tab
+ * or more than four consecutive spaces.
  */
-export function notifyOwnerOnWhatsApp(text: string): Promise<WhatsAppSendResult> {
-  const to = process.env.WHATSAPP_ADMIN_NUMBER;
-  if (!to) {
-    console.error("[whatsapp/send] WHATSAPP_ADMIN_NUMBER is not set — no owner notification sent");
-    return Promise.resolve({ ok: false, error: "no owner number configured" });
-  }
-  return sendWhatsAppText(to, text);
+export function templateParam(value: string, max = 600): string {
+  const flat = value
+    .replace(/\s*\n+\s*/g, " · ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return (flat.length > max ? `${flat.slice(0, max - 1)}…` : flat) || "-";
+}
+
+/** Send an approved template whose body has `params.length` variables. */
+export function sendWhatsAppTemplate(
+  to: string,
+  template: string,
+  params: string[]
+): Promise<WhatsAppSendResult> {
+  return postMessage(to, {
+    type: "template",
+    template: {
+      name: template,
+      language: { code: process.env.WHATSAPP_TEMPLATE_LANG || "en_US" },
+      components: [
+        {
+          type: "body",
+          parameters: params.map((p) => ({ type: "text", text: templateParam(p) })),
+        },
+      ],
+    },
+  });
 }

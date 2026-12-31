@@ -1,35 +1,19 @@
 // @ts-nocheck
 export const dynamic = "force-dynamic";
 
-import nextDynamic from "next/dynamic";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminStats } from "@/lib/supabase/admin-queries";
+import { getLeadSummary } from "@/lib/supabase/crm-queries";
 import { getAttentionReport } from "@/lib/supabase/attention";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { Topbar } from "@/components/portals/Topbar";
-import {
-  SkeletonPageHeader,
-  SkeletonStatRow,
-  SkeletonContentBlock,
-} from "@/components/ui/Skeleton";
-
-const AdminDashClient = nextDynamic(
-  () => import("./DashboardClient").then((m) => ({ default: m.AdminDashClient })),
-  {
-    loading: () => (
-      <div className="space-y-4 p-4 sm:p-6">
-        <SkeletonPageHeader />
-        <SkeletonStatRow count={4} />
-        <SkeletonContentBlock height={200} />
-      </div>
-    ),
-  }
-);
+import { AdminDashClient } from "./DashboardClient";
 
 export default async function AdminDashboard() {
-  const [user, stats, attention] = await Promise.all([
+  const [user, stats, leads, attention] = await Promise.all([
     getAdminUser(),
     getAdminStats(),
+    getLeadSummary(),
     // Reads only. Never let a failure here take the whole dashboard down — an
     // admin who cannot see revenue because the attention query broke is worse
     // off than one who sees revenue and a note that attention is unavailable.
@@ -97,6 +81,7 @@ export default async function AdminDashboard() {
       />
       <AdminDashClient
         stats={stats}
+        leads={leads}
         recentOrders={recentOrders ?? []}
         breakdown={breakdown}
         attention={attention}

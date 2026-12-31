@@ -160,9 +160,7 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
       {/* Files preview */}
       <>
         {files.length > 0 && (
-          <div
-            className="flex flex-wrap gap-2 px-4 pt-3" data-anim="fade"
-          >
+          <div className="flex flex-wrap gap-2 px-4 pt-3" data-anim="fade">
             {files.map((file, i) => (
               <div
                 key={i}
@@ -190,7 +188,8 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
       <>
         {isUploading && (
           <div
-            className="flex items-center gap-3 border-b border-[#2563EB]/15 bg-[#2563EB]/5 px-4 py-2.5" data-anim="fade"
+            className="flex items-center gap-3 border-b border-[#2563EB]/15 bg-[#2563EB]/5 px-4 py-2.5"
+            data-anim="fade"
           >
             <Loader2 size={14} className="flex-shrink-0 animate-spin text-[#2563EB]" />
             <div className="min-w-0 flex-1">
@@ -218,7 +217,8 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
       <>
         {isRecording && (
           <div
-            className="flex items-center gap-3 border-b border-[#DC2626]/15 bg-[#DC2626]/5 px-4 py-2" data-anim="fade"
+            className="flex items-center gap-3 border-b border-[#DC2626]/15 bg-[#DC2626]/5 px-4 py-2"
+            data-anim="fade"
           >
             <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#DC2626]" />
             <span className="text-[12px] font-semibold text-[#DC2626]">
@@ -232,9 +232,7 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
       {/* Quick replies panel */}
       <>
         {showQuick && (
-          <div
-            className="overflow-hidden border-b border-[var(--border)]" data-anim="fade"
-          >
+          <div className="overflow-hidden border-b border-[var(--border)]" data-anim="fade">
             <div className="flex max-h-[200px] flex-col gap-2 overflow-y-auto px-4 py-3">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
                 Quick Replies
@@ -274,9 +272,7 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
       {/* Emoji picker */}
       <>
         {showEmoji && (
-          <div
-            className="overflow-hidden border-b border-[var(--border)]" data-anim="fade"
-          >
+          <div className="overflow-hidden border-b border-[var(--border)]" data-anim="fade">
             <div className="flex flex-wrap gap-1.5 px-4 py-2.5">
               {EMOJIS.map((emoji) => (
                 <button
@@ -300,7 +296,8 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
       <>
         {replyTo && (
           <div
-            className="bg-[rgb(var(--elevated-rgb)/0.8)] overflow-hidden border-b border-[var(--border)]" data-anim="fade"
+            className="overflow-hidden border-b border-[var(--border)] bg-[rgb(var(--elevated-rgb)/0.8)]"
+            data-anim="fade"
           >
             <div className="flex items-center gap-2 px-3 py-2.5 sm:px-4">
               <div className="h-8 w-1 flex-shrink-0 rounded-full bg-[#2563EB]" />
@@ -368,7 +365,8 @@ export function MessageInput({ showQuickReplies = false }: MessageInputProps) {
               <>
                 {showPlusMenu && (
                   <div
-                    className="absolute bottom-full left-0 z-20 mb-2 flex min-w-[160px] flex-col gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-lg" data-anim="fade-up"
+                    className="absolute bottom-full left-0 z-20 mb-2 flex min-w-[160px] flex-col gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-lg"
+                    data-anim="fade-up"
                   >
                     <button
                       onClick={() => {

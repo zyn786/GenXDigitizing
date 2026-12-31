@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { isMissingColumn } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/client";
-import { Save, Zap, Gift, Info } from "lucide-react";
+import { Save } from "lucide-react";
 
 const CARD_COLORS = [
   {
@@ -64,18 +64,6 @@ const CAT_META: Record<string, { emoji: string; label: string; ci: number }> = {
   sewout: { emoji: "🏷️", label: "Patch Design", ci: 1 },
 };
 
-const FREE_FEATURES = [
-  { icon: "🔄", label: "Format Conversion", sub: "DST · PES · EMB · JEF · XXX + more" },
-  { icon: "♾️", label: "Unlimited Revisions", sub: "Until 100% satisfied — always included" },
-  { icon: "⏱️", label: "All Turnaround Speeds", sub: "Standard · Rush · Urgent — no extra cost" },
-];
-
-const TURNAROUND = [
-  { icon: "🕐", label: "Standard", time: "24 hours", note: "Default for all orders", ci: 0 },
-  { icon: "⚡", label: "Rush", time: "6 hours", note: "Most designs eligible", ci: 2 },
-  { icon: "🔥", label: "Urgent", time: "3 hours", note: "Standard & vector only", ci: 4 },
-];
-
 export function AdminPricingUI({ tiers }: { tiers: any[] }) {
   const router = useRouter();
   const supabase = createClient();
@@ -132,14 +120,15 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
   async function saveTier(id: string) {
     setSaving(id);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("service_tiers")
         .update({
           price: prices[id],
           credit_cost: creditCostFor(id),
           updated_at: new Date().toISOString(),
         })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id");
       if (error) {
         // The CHECK constraint rejects 0 or a negative rather than storing a
         // value that getCreditCost would silently ignore.
@@ -150,6 +139,12 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
               ? "Credits must be a whole number of 1 or more (or blank to use the plan default)"
               : "Failed to save price"
         );
+        return;
+      }
+      // RLS denied updates return no error and no rows — treat as failure,
+      // otherwise the success toast lies about "applies instantly".
+      if (!data || data.length === 0) {
+        toast.error("Price was not saved — your account lacks write permission on service_tiers");
         return;
       }
       toast.success("Price saved!");
@@ -173,14 +168,15 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
     setSaving("all");
     try {
       for (const id of dirtyIds) {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("service_tiers")
           .update({
             price: prices[id],
             credit_cost: creditCostFor(id),
             updated_at: new Date().toISOString(),
           })
-          .eq("id", id);
+          .eq("id", id)
+          .select("id");
         if (error) {
           // Report which one failed rather than claiming a clean sweep.
           toast.error(
@@ -190,6 +186,11 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
                 ? `Credits for ${id} must be 1 or more, or blank for the plan default`
                 : `Failed to save ${id}`
           );
+          return;
+        }
+        // RLS-denied updates return no error and no rows — report, don't lie.
+        if (!data || data.length === 0) {
+          toast.error(`${id} was not saved — no write permission on service_tiers`);
           return;
         }
       }
@@ -203,122 +204,10 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-      {/* Header with gradient */}
-      <div className="mb-5 sm:mb-6">
-        <h2
-          className="font-syne text-xl font-bold sm:text-2xl"
-          style={{
-            background: "linear-gradient(135deg, #2563EB, #7C3AED, #DB2777)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          Pricing Settings
-        </h2>
-        <p className="mt-1 text-[12px] sm:text-xs" style={{ color: txt3 }}>
-          Changes apply instantly across all portals
-        </p>
-      </div>
-
-      {/* Always Included */}
-      <div className="mb-6">
-        <div className="mb-3 flex items-center gap-2">
-          <Gift size={16} style={{ color: clr[4].icon }} />
-          <h3 className="font-syne text-sm font-bold" style={{ color: txt }}>
-            Always Included — Zero Extra Cost
-          </h3>
-        </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {FREE_FEATURES.map((f) => (
-            <div
-              key={f.label}
-              className="flex items-start gap-3 rounded-2xl border p-3.5"
-              style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-            >
-              <span className="mt-0.5 flex-shrink-0 text-xl leading-none">{f.icon}</span>
-              <div>
-                <div className="mb-0.5 text-[13px] font-semibold" style={{ color: txt }}>
-                  {f.label}
-                </div>
-                <div className="text-[11px] leading-relaxed" style={{ color: txt2 }}>
-                  {f.sub}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Turnaround Speeds */}
-      <div className="mb-6">
-        <div className="mb-3 flex items-center gap-2">
-          <Zap size={16} style={{ color: clr[2].icon }} />
-          <h3 className="font-syne text-sm font-bold" style={{ color: txt }}>
-            Turnaround Speeds
-          </h3>
-        </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {TURNAROUND.map((t) => {
-            const c = clr[t.ci];
-            return (
-              <div
-                key={t.label}
-                className="rounded-2xl border p-4"
-                style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-              >
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="text-xl">{t.icon}</span>
-                  <span className="font-syne text-sm font-bold" style={{ color: txt }}>
-                    {t.label}
-                  </span>
-                  <span
-                    className="ml-auto rounded-full border px-2 py-0.5 text-[10px] font-bold"
-                    style={{
-                      background: clr[1].bgSoft,
-                      color: clr[1].text,
-                      borderColor: clr[1].border,
-                    }}
-                  >
-                    FREE
-                  </span>
-                </div>
-                <div className="mb-0.5 text-lg font-bold" style={{ color: c.text }}>
-                  {t.time}
-                </div>
-                <div className="text-[12px]" style={{ color: txt2 }}>
-                  {t.note}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div
-          className="mt-3 flex items-center gap-2 rounded-xl px-4 py-2.5 text-[12px] font-medium"
-          style={{
-            background: clr[2].bgSoft,
-            color: clr[2].text,
-            border: `1px solid ${clr[2].border}`,
-          }}
-        >
-          <Info size={13} /> Jumbo / Full Back and Complex Vector: ~12 hours regardless of
-          turnaround selection.
-        </div>
-      </div>
-
-      {/* Base Prices */}
-      <div className="mb-4">
-        <div className="mb-1 flex items-center gap-2">
-          <span className="text-lg">💰</span>
-          <h3 className="font-syne text-sm font-bold" style={{ color: txt }}>
-            Base Prices
-          </h3>
-        </div>
-        <p className="mb-4 text-[11px]" style={{ color: txt3 }}>
-          Edit prices inline — press Enter or click Save. Changes apply instantly across all
-          portals.
-        </p>
-      </div>
+      <p className="mb-4 text-sm text-[var(--txt2)]">
+        New prices show on the site as soon as you save. Leave credits empty to use the plan&apos;s
+        own amount.
+      </p>
 
       {/* Category sections */}
       <div className="flex flex-col gap-4">
@@ -332,24 +221,12 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
               style={{ background: "var(--surface)", borderColor: "var(--border)" }}
             >
               {/* Category header */}
-              <div
-                className="flex items-center gap-2.5 px-4 py-3 sm:px-5"
-                style={{ background: mc.bgSoft, borderBottom: `1px solid var(--border)` }}
-              >
-                <span className="text-lg">{meta.emoji}</span>
-                <h3 className="font-syne text-sm font-bold" style={{ color: mc.text }}>
+              <div className="flex items-center border-b border-[var(--border)] px-4 py-3 sm:px-5">
+                <h2 className="flex-1 font-syne text-[15px] font-bold text-[var(--txt)]">
                   {meta.label}
-                </h3>
-                <span
-                  className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-medium"
-                  style={{
-                    background: mc.bgSoft,
-                    color: mc.text,
-                    border: `1px solid ${mc.border}`,
-                  }}
-                >
-                  {catTiers.length} tier{catTiers.length !== 1 ? "s" : ""}
-                </span>
+                </h2>
+                <span className="w-[104px] text-[13px] text-[var(--txt2)]">Price</span>
+                <span className="w-[80px] text-[13px] text-[var(--txt2)]">Credits</span>
               </div>
 
               {/* Tier rows */}
@@ -360,7 +237,7 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
                   return (
                     <div
                       key={t.id}
-                      className="flex flex-col gap-3 px-4 py-3.5 transition-colors sm:flex-row sm:items-center sm:px-5"
+                      className="flex flex-wrap items-center gap-3 px-4 py-3.5 transition-colors sm:px-5"
                       style={{ background: isDirty ? mc.bgSoft : "transparent" }}
                     >
                       {/* Info */}
@@ -371,7 +248,7 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
                           </span>
                           {t.is_big_design && (
                             <span
-                              className="rounded px-1.5 py-0.5 text-[10px] font-medium"
+                              className="rounded px-1.5 py-0.5 text-[12px] font-medium"
                               style={{ background: clr[2].bgSoft, color: clr[2].text }}
                             >
                               Big Design
@@ -379,39 +256,17 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
                           )}
                         </div>
                         <div
-                          className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px]"
+                          className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px]"
                           style={{ color: txt2 }}
                         >
-                          <span>{t.size_desc}</span>
-                          <span className="h-0.5 w-0.5 rounded-full" style={{ background: txt3 }} />
-                          <span>Est. {t.est_hours}</span>
-                          {t.is_big_design && (
-                            <>
-                              <span
-                                className="h-0.5 w-0.5 rounded-full"
-                                style={{ background: txt3 }}
-                              />
-                              <span className="font-medium" style={{ color: clr[2].text }}>
-                                ~12h turnaround
-                              </span>
-                            </>
-                          )}
+                          {[t.size_desc, t.est_hours, t.is_big_design && "about 12 hours"]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </div>
                       </div>
 
                       {/* Price editor */}
                       <div className="flex items-center gap-2 sm:gap-3">
-                        <span
-                          className="hidden items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium sm:inline-flex"
-                          style={{
-                            background: clr[1].bgSoft,
-                            color: clr[1].text,
-                            borderColor: clr[1].border,
-                          }}
-                        >
-                          ✓ Free revisions
-                        </span>
-
                         <div
                           className="flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5"
                           style={{
@@ -419,18 +274,16 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
                             borderColor: isDirty ? mc.border : "var(--border2)",
                           }}
                         >
-                          <span className="text-sm font-bold" style={{ color: mc.icon }}>
-                            $
-                          </span>
+                          <span className="text-sm text-[var(--txt2)]">$</span>
                           <input
                             type="number"
                             min="1"
-                            step="1"
+                            step="0.01"
+                            aria-label={`Price for ${t.label}`}
                             value={prices[t.id] ?? t.price}
                             onChange={(e) => handleChange(t.id, e.target.value)}
                             onKeyDown={(e) => e.key === "Enter" && saveTier(t.id)}
-                            className="w-[60px] border-none bg-transparent text-center font-syne text-[16px] font-bold outline-none sm:w-[68px] sm:text-[18px]"
-                            style={{ color: mc.text }}
+                            className="w-[60px] border-none bg-transparent text-center text-[15px] font-bold text-[var(--txt)] outline-none"
                           />
                         </div>
 
@@ -445,16 +298,13 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
                             borderColor: isDirty ? mc.border : "var(--border2)",
                           }}
                         >
-                          <span className="text-[11px] font-semibold" style={{ color: txt3 }}>
-                            ⬡
-                          </span>
                           <input
                             inputMode="numeric"
                             placeholder="plan"
                             value={creditCosts[t.id] ?? ""}
                             onChange={(e) => handleCreditChange(t.id, e.target.value)}
                             onKeyDown={(e) => e.key === "Enter" && saveTier(t.id)}
-                            className="w-[46px] border-none bg-transparent text-center text-[14px] font-bold outline-none placeholder:text-[11px] placeholder:font-normal sm:w-[52px]"
+                            className="w-[46px] border-none bg-transparent text-center text-[14px] font-bold outline-none placeholder:text-[12px] placeholder:font-normal sm:w-[52px]"
                             style={{ color: txt }}
                             aria-label={`Credits per design for ${t.label}`}
                           />
@@ -464,23 +314,12 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
                           <button
                             onClick={() => saveTier(t.id)}
                             disabled={isSaving}
-                            className="cursor-pointer rounded-xl border-none px-3 py-1.5 text-[11px] font-semibold text-white transition-all active:scale-95"
-                            style={{ background: mc.icon, opacity: isSaving ? 0.6 : 1 }}
+                            className="cursor-pointer rounded-xl border-none px-3 py-1.5 text-[12px] font-semibold text-white transition-all active:scale-95"
+                            style={{ background: "#2563EB", opacity: isSaving ? 0.6 : 1 }}
                           >
                             {isSaving ? "…" : "Save"}
                           </button>
                         )}
-
-                        <span
-                          className="rounded border px-1.5 py-0.5 text-[10px] font-medium sm:hidden"
-                          style={{
-                            background: clr[1].bgSoft,
-                            color: clr[1].text,
-                            borderColor: clr[1].border,
-                          }}
-                        >
-                          ✓ Free
-                        </span>
                       </div>
                     </div>
                   );
@@ -498,10 +337,7 @@ export function AdminPricingUI({ tiers }: { tiers: any[] }) {
             onClick={saveAll}
             disabled={saving === "all"}
             className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-none px-6 py-3 text-sm font-bold text-white transition-all active:scale-95 sm:px-8"
-            style={{
-              background: `linear-gradient(135deg,${clr[4].bg},${clr[4].icon})`,
-              boxShadow: `0 4px 24px ${clr[4].bgSoft}`,
-            }}
+            style={{ background: "#2563EB" }}
           >
             <Save size={14} />
             {saving === "all"

@@ -114,15 +114,15 @@ export const STATUS_LABEL: Record<string, string> = {
 };
 
 export const STATUS_CLASS: Record<string, string> = {
-  submitted: "bg-[#E76F2E]/15 text-[#E76F2E]   border-[#E76F2E]/30",
-  assigned: "bg-[#2FA4D7]/15 text-[#2FA4D7]   border-[#2FA4D7]/30",
-  in_progress: "bg-blue-400/15  text-blue-300     border-blue-400/30",
-  review: "bg-yellow-400/15 text-yellow-300  border-yellow-400/30",
-  approved: "bg-cyan-400/15  text-cyan-300    border-cyan-400/30",
-  delivered: "bg-green-500/15 text-green-400    border-green-500/30",
-  revision: "bg-purple-400/15 text-purple-300  border-purple-400/30",
-  refunded: "bg-gray-400/15  text-gray-400     border-gray-400/30",
-  cancelled: "bg-red-500/15   text-red-400      border-red-500/30",
+  submitted: "bg-orange-50 text-orange-700 border-orange-200",
+  assigned: "bg-sky-50 text-sky-700 border-sky-200",
+  in_progress: "bg-blue-50 text-blue-700 border-blue-200",
+  review: "bg-amber-50 text-amber-800 border-amber-200",
+  approved: "bg-cyan-50 text-cyan-800 border-cyan-200",
+  delivered: "bg-green-50 text-green-700 border-green-200",
+  revision: "bg-purple-50 text-purple-700 border-purple-200",
+  refunded: "bg-gray-100 text-gray-600 border-gray-200",
+  cancelled: "bg-red-50 text-red-700 border-red-200",
 };
 
 export const TIER_CLASS: Record<string, string> = {
@@ -138,7 +138,7 @@ export function formatCurrency(amount: number, currency = "USD", compact = false
     style: "currency",
     currency,
     notation: compact ? "compact" : "standard",
-    minimumFractionDigits: 0,
+    minimumFractionDigits: compact || Number.isInteger(amount) ? 0 : 2,
     maximumFractionDigits: compact ? 1 : 2,
   }).format(amount);
 }
@@ -209,12 +209,7 @@ export function clientName(
     | null
     | undefined
 ): string {
-  return (
-    c?.company_name?.trim() ||
-    c?.users?.full_name?.trim() ||
-    c?.users?.email?.trim() ||
-    "—"
-  );
+  return c?.company_name?.trim() || c?.users?.full_name?.trim() || c?.users?.email?.trim() || "—";
 }
 
 export function getInitials(name: string): string {

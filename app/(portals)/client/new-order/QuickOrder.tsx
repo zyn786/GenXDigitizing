@@ -42,16 +42,26 @@ interface Props {
   userId: string;
   subscription: any;
   creditBalance: number;
+  reorder?: { category: string | null; designName: string };
+  reorderNote?: string;
 }
 
-export function QuickOrder({ tiers, clientId, userId, subscription, creditBalance }: Props) {
+export function QuickOrder({
+  tiers,
+  clientId,
+  userId,
+  subscription,
+  creditBalance,
+  reorder,
+  reorderNote,
+}: Props) {
   const router = useRouter();
   const supabase = createClient();
   const [sel, setSel] = useState<any>(null);
   const [turn, setTurn] = useState("standard");
   const [fmt, setFmt] = useState("DST");
-  const [designName, setDesignName] = useState("");
-  const [notes, setNotes] = useState("");
+  const [designName, setDesignName] = useState(reorder?.designName ?? "");
+  const [notes, setNotes] = useState(reorderNote ?? "");
   const [w, setW] = useState("");
   const [h, setH] = useState("");
   const [files, setFiles] = useState<any[]>([]);
@@ -72,7 +82,9 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
     grouped[t.category].push(t);
   }
   const cats = Object.keys(grouped);
-  const [subCat, setSubCat] = useState(cats[0] || "digitizing");
+  const [subCat, setSubCat] = useState(
+    reorder?.category && grouped[reorder.category] ? reorder.category : cats[0] || "digitizing"
+  );
   const isBig = sel?.is_big_design;
   const selTurn = (TURNS || []).find((t) => t.id === turn) || TURNS[0];
   const qty = parseInt(quantity) || 1;
@@ -303,13 +315,13 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
               Quick Order
             </h2>
             <span
-              className="rounded px-1.5 py-0.5 text-[10px] font-bold"
+              className="rounded px-1.5 py-0.5 text-[12px] font-bold"
               style={{ background: "rgba(37,99,235,0.1)", color: "#2563EB" }}
             >
               {subscription.plan.toUpperCase()}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-[10px]" style={{ color: txt3 }}>
+          <div className="flex items-center gap-2 text-[12px]" style={{ color: txt3 }}>
             <span style={{ fontWeight: 700, color: GREEN.text, fontSize: 20 }}>{subRemaining}</span>{" "}
             credits left
             {creditBalance > 0 && (
@@ -323,10 +335,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
 
         {/* 1. Choose service */}
         <div className="mb-2">
-          <p
-            className="mb-1.5 text-[10px] font-bold uppercase tracking-wider"
-            style={{ color: txt3 }}
-          >
+          <p className="mb-1.5 text-[12px] font-bold" style={{ color: txt3 }}>
             1. Choose service
           </p>
           <div className="mb-1.5 flex gap-1 overflow-x-auto">
@@ -334,7 +343,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
               <button
                 key={c}
                 onClick={() => setSubCat(c)}
-                className="whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-semibold capitalize"
+                className="whitespace-nowrap rounded-lg border px-2.5 py-1 text-[12px] font-semibold capitalize"
                 style={{
                   background: subCat === c ? PURPLE.bgSoft : "transparent",
                   borderColor: subCat === c ? PURPLE.icon + "44" : "var(--border2)",
@@ -360,16 +369,16 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
                   }}
                 >
                   <div
-                    className="mb-0.5 text-[11px] font-bold"
+                    className="mb-0.5 text-[12px] font-bold"
                     style={{ color: s ? PURPLE.text : txt }}
                   >
                     {t.label}
                   </div>
-                  <div className="mb-0.5 text-[10px]" style={{ color: txt3 }}>
+                  <div className="mb-0.5 text-[12px]" style={{ color: txt3 }}>
                     {t.size_desc}
                   </div>
                   <div
-                    className="text-[11px] font-bold"
+                    className="text-[12px] font-bold"
                     style={{ color: tc > 1 ? "#F97316" : GREEN.text }}
                   >
                     {tc} credit{tc !== 1 ? "s" : ""}
@@ -382,10 +391,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
 
         {/* 2. Name & Upload */}
         <div className="mb-2">
-          <p
-            className="mb-1.5 text-[10px] font-bold uppercase tracking-wider"
-            style={{ color: txt3 }}
-          >
+          <p className="mb-1.5 text-[12px] font-bold" style={{ color: txt3 }}>
             2. Design name & artwork
           </p>
           <input
@@ -447,7 +453,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
                 >
                   {dragOver ? "Drop files here" : "Upload artwork"}
                 </p>
-                <p className="text-[10px]" style={{ color: txt3 }}>
+                <p className="text-[12px]" style={{ color: txt3 }}>
                   Drag & drop or click · {formatSize(MAX_SIZE)} max
                 </p>
               </>
@@ -463,7 +469,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
               {errors.map((e, i) => (
                 <p
                   key={i}
-                  className="flex items-center gap-1 text-[10px]"
+                  className="flex items-center gap-1 text-[12px]"
                   style={{ color: "#B91C1C" }}
                 >
                   <AlertTriangle size={10} /> {e}
@@ -481,7 +487,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
                 return (
                   <div
                     key={i}
-                    className="flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[11px]"
+                    className="flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[12px]"
                     style={{ background: "var(--elevated)", borderColor: "var(--border)" }}
                   >
                     <div
@@ -497,7 +503,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
                     <span className="flex-1 truncate" style={{ color: txt }}>
                       {f.name}
                     </span>
-                    <span className="flex-shrink-0 text-[10px]" style={{ color: txt3 }}>
+                    <span className="flex-shrink-0 text-[12px]" style={{ color: txt3 }}>
                       {formatSize(f.size || 0)}
                     </span>
                     <button
@@ -512,7 +518,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
               {files.length > 1 && (
                 <button
                   onClick={clearAll}
-                  className="w-full cursor-pointer border-none bg-transparent py-1 text-[10px] font-medium"
+                  className="w-full cursor-pointer border-none bg-transparent py-1 text-[12px] font-medium"
                   style={{ color: "#B91C1C" }}
                 >
                   Clear all
@@ -524,10 +530,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
 
         {/* 3. Details */}
         <div className="mb-2">
-          <p
-            className="mb-1.5 text-[10px] font-bold uppercase tracking-wider"
-            style={{ color: txt3 }}
-          >
+          <p className="mb-1.5 text-[12px] font-bold" style={{ color: txt3 }}>
             3. Details (optional)
           </p>
           <div className="mb-1.5 grid grid-cols-3 gap-1.5">
@@ -567,10 +570,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
             style={inputStyle}
           />
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="flex-shrink-0 text-[9px] font-bold uppercase tracking-wider"
-              style={{ color: txt3 }}
-            >
+            <span className="flex-shrink-0 text-[12px] font-bold" style={{ color: txt3 }}>
               Format
             </span>
             <div className="scrollbar-none flex flex-nowrap gap-1 overflow-x-auto">
@@ -578,7 +578,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
                 <button
                   key={f}
                   onClick={() => setFmt(f)}
-                  className="flex-shrink-0 cursor-pointer whitespace-nowrap rounded-md border px-2 py-1 text-[10px] font-semibold"
+                  className="flex-shrink-0 cursor-pointer whitespace-nowrap rounded-md border px-2 py-1 text-[12px] font-semibold"
                   style={{
                     background: fmt === f ? PURPLE.bgSoft : "var(--elevated)",
                     borderColor: fmt === f ? PURPLE.icon + "44" : "var(--border2)",
@@ -590,14 +590,11 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
               ))}
             </div>
           </div>
-          <p className="mt-0.5 text-[9px]" style={{ color: txt3 }}>
+          <p className="mt-0.5 text-[12px]" style={{ color: txt3 }}>
             <Glyph e="💡" /> DST works with most machines. We convert to any format free.
           </p>
           <div className="mt-1.5 flex items-center gap-2">
-            <span
-              className="flex-shrink-0 text-[9px] font-bold uppercase tracking-wider"
-              style={{ color: "#16A34A" }}
-            >
+            <span className="flex-shrink-0 text-[12px] font-bold" style={{ color: "#16A34A" }}>
               Turnaround FREE
             </span>
             <div className="flex gap-1">
@@ -605,7 +602,7 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
                 <button
                   key={t.id}
                   onClick={() => setTurn(t.id)}
-                  className="cursor-pointer rounded-md border px-2 py-1 text-[10px] font-semibold"
+                  className="cursor-pointer rounded-md border px-2 py-1 text-[12px] font-semibold"
                   style={{
                     background: turn === t.id ? PURPLE.bgSoft : "var(--elevated)",
                     borderColor: turn === t.id ? PURPLE.icon + "44" : "var(--border2)",
@@ -627,14 +624,14 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
           >
             <div className="mb-1 flex items-center justify-between">
               <span
-                className="flex items-center gap-1.5 text-[11px] font-semibold"
+                className="flex items-center gap-1.5 text-[12px] font-semibold"
                 style={{ color: "#2563EB" }}
               >
                 <Loader2 size={12} className="animate-spin" /> Uploading… {uploadProgress}%
               </span>
               <button
                 onClick={() => abortRef.current?.abort()}
-                className="cursor-pointer rounded border-none bg-transparent px-1.5 py-0.5 text-[10px] font-semibold"
+                className="cursor-pointer rounded border-none bg-transparent px-1.5 py-0.5 text-[12px] font-semibold"
                 style={{ color: "#B91C1C" }}
               >
                 Cancel
@@ -679,12 +676,12 @@ export function QuickOrder({ tiers, clientId, userId, subscription, creditBalanc
         </button>
         <div className="mt-1.5 space-y-0.5 text-center">
           {sel && (
-            <p className="text-[10px]" style={{ color: txt3 }}>
+            <p className="text-[12px]" style={{ color: txt3 }}>
               ⏱ Delivery: <strong style={{ color: txt }}>{selTurn?.time || "24h"}</strong> · Pay
               only when satisfied
             </p>
           )}
-          <p className="text-[10px]" style={{ color: txt3, fontStyle: "italic" }}>
+          <p className="text-[12px]" style={{ color: txt3, fontStyle: "italic" }}>
             Thread-by-thread precision · Free revisions · All formats included
           </p>
         </div>

@@ -4,15 +4,7 @@ import { Glyph } from "@/components/ui/Glyph";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  ArrowRight,
-  Upload,
-  Check,
-  Clock,
-  Shield,
-  Zap,
-  Download,
-} from "lucide-react";
+import { ArrowRight, Upload, Check, Clock, Shield, Zap, Download } from "lucide-react";
 import { AnimatedSection } from "@/components/shared/AnimatedSection";
 import { GradientOrb } from "@/components/shared/GradientOrb";
 import { Button } from "@/components/ui/Button";
@@ -74,7 +66,7 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
           <GradientOrb
             color={data.color}
             size={340}
-            className="opacity-[0.12] left-1/2 top-[-120px] -translate-x-1/2"
+            className="left-1/2 top-[-120px] -translate-x-1/2 opacity-[0.12]"
           />
           <span
             className="mb-4 inline-flex rounded-full px-3.5 py-1 text-xs font-semibold uppercase tracking-wider"
@@ -139,7 +131,9 @@ export function ServicePageTemplate({ data }: { data: ServicePageData }) {
                     key={b.title}
                     className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-all hover:border-[var(--border3)]"
                   >
-                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[#2563EB]/10 text-[20px] text-[#2563EB]"><Glyph e={b.icon} /></span>
+                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[#2563EB]/10 text-[20px] text-[#2563EB]">
+                      <Glyph e={b.icon} />
+                    </span>
                     <div>
                       <h3 className="mb-0.5 font-syne text-sm font-bold">{b.title}</h3>
                       <p className="text-xs leading-relaxed text-[var(--txt2)]">{b.desc}</p>

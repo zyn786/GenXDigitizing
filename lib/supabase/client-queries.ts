@@ -185,7 +185,11 @@ export async function getClientDashboard(clientId: string) {
       .eq("client_id", clientId)
       .order("created_at", { ascending: false })
       .limit(6),
-    db.from("orders").select("id, reviews ( id )").eq("client_id", clientId).eq("status", "delivered"),
+    db
+      .from("orders")
+      .select("id, reviews ( id )")
+      .eq("client_id", clientId)
+      .eq("status", "delivered"),
     db
       .from("invoices")
       .select("id, invoice_number, amount, payoneer_checkout_url, orders ( order_number )")
@@ -195,9 +199,7 @@ export async function getClientDashboard(clientId: string) {
     db.from("invoices").select("amount").eq("client_id", clientId).eq("status", "paid"),
     db
       .from("client_subscriptions")
-      .select(
-        "plan, status, designs_total, designs_used, designs_rolled_over, current_period_end"
-      )
+      .select("plan, status, designs_total, designs_used, designs_rolled_over, current_period_end")
       .eq("client_id", clientId)
       .in("status", ["active", "pending", "cancellation_requested"])
       .order("created_at", { ascending: false })
@@ -265,7 +267,7 @@ export async function getClientInvoices(clientId: string) {
       `
       id, invoice_number, amount, currency, status, notes,
       payoneer_ref, payoneer_checkout_url, pdf_url, paid_at, created_at,
-      orders ( id, order_number, service_tiers ( label ) )
+      orders ( id, order_number, design_name, service_tiers ( label ) )
     `
     )
     .eq("client_id", clientId)

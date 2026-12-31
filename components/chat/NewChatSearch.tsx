@@ -91,7 +91,7 @@ export function UnifiedSearch() {
           recipientId: user.id,
           recipientRole: (user.role as Conversation["recipientRole"]) ?? "client",
           sectionLabel:
-            user.role === "designer" ? "Designers" : user.role === "crm" ? "CRM Team" : "Clients",
+            user.role === "designer" ? "Designers" : user.role === "crm" ? "Sales Team" : "Clients",
           category: "general",
           priority: "normal",
           unreadCount: 0,
@@ -162,7 +162,8 @@ export function UnifiedSearch() {
         {isOpen && searchQuery.length >= 2 && (
           <div
             ref={dropdownRef}
-            className="absolute left-3 right-3 top-full z-50 mt-1 max-h-[320px] overflow-hidden overflow-y-auto rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-xl" data-anim="fade-up"
+            className="absolute left-3 right-3 top-full z-50 mt-1 max-h-[320px] overflow-hidden overflow-y-auto rounded-xl border border-[var(--border2)] bg-[var(--surface)] shadow-xl"
+            data-anim="fade-up"
           >
             {/* Existing conversations */}
             {matchedConversations.length > 0 && (

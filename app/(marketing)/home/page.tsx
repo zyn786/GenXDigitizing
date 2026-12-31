@@ -190,33 +190,36 @@ const FAQS = [
   },
   {
     q: "How does payment work?",
-    a: "Secure payment via Payoneer. Review your proof first — pay when satisfied with the digitized file.",
+    a: "You approve the preview first and pay when satisfied, online or by transfer. Your files unlock for download once the invoice is paid.",
   },
 ];
 
-export default async function HomePage() {
-  const supabase = createAdminClient();
-  const { data: tiers } = await supabase
-    .from("service_tiers")
-    .select("*")
-    .eq("is_active", true)
-    .order("sort_order");
-
-  const grouped: Record<string, { size: string; price: string }[]> = {};
-  if (tiers) {
-    for (const t of tiers) {
-      if (!grouped[t.category]) grouped[t.category] = [];
-      grouped[t.category].push({ size: t.size_desc, price: `$${t.price}` });
-    }
+async function getTiers() {
+  // Same rule as getLiveStats: a database problem must not take the home page
+  // down. Without tiers the page shows published "from" prices.
+  try {
+    const { data, error } = await createAdminClient()
+      .from("service_tiers")
+      .select("id, category, label, size_desc, price, is_big_design")
+      .eq("is_active", true)
+      .order("sort_order");
+    if (error) console.error("[home] tiers unavailable:", error.message);
+    return data ?? [];
+  } catch (e) {
+    console.error("[home] tiers unavailable:", e);
+    return [];
   }
+}
 
-  const services = ["digitizing", "vector", "sewout"].map((cat) => {
-    const meta = SERVICE_META[cat as keyof typeof SERVICE_META];
-    return {
-      ...meta,
-      tiers: grouped[cat] || meta.tiers || [],
-    };
-  });
+export default async function HomePage() {
+  const [tiers, liveStats] = await Promise.all([getTiers(), getLiveStats()]);
+
+  const services = (["digitizing", "vector", "sewout"] as const).map((category) => ({
+    ...SERVICE_META[category],
+    tiers: tiers
+      .filter((t: any) => t.category === category)
+      .map((t: any) => ({ size: t.size_desc, price: `$${t.price}` })),
+  }));
 
   return (
     <>
@@ -229,12 +232,7 @@ export default async function HomePage() {
         thumbnailUrl="https://res.cloudinary.com/djoixgojj/video/upload/q_auto:low,so_0,w_1200/v1781040748/hero-bg-desktop_ogydtd.jpg"
         uploadDate="2025-06-01T00:00:00+00:00"
       />
-      <LandingClient
-        liveStats={await getLiveStats()}
-        services={services}
-        process={PROCESS}
-        faqs={FAQS}
-      />
+      <LandingClient liveStats={liveStats} services={services} process={PROCESS} faqs={FAQS} />
     </>
   );
 }

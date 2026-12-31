@@ -64,7 +64,10 @@ function parseBody(raw: string) {
   return { body, replyTo, attachments };
 }
 
-export async function loadChatConversations(supabase: any, userId: string): Promise<Conversation[]> {
+export async function loadChatConversations(
+  supabase: any,
+  userId: string
+): Promise<Conversation[]> {
   const { data: rawMessages, error } = await supabase
     .from("messages")
     .select(
@@ -108,7 +111,7 @@ export async function loadChatConversations(supabase: any, userId: string): Prom
           otherParty.role === "designer"
             ? "Designers"
             : otherParty.role === "crm"
-              ? "CRM Team"
+              ? "Sales Team"
               : "Clients",
         category: "order",
         priority: "normal",

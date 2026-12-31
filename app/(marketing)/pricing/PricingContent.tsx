@@ -118,9 +118,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
 
         <h1 className="mb-4 font-syne text-[clamp(32px,7vw,64px)] font-bold leading-[1.05]">
           Simple,
-          <span className="block text-[#2563EB]">
-            No-Surprise Pricing
-          </span>
+          <span className="block text-[#2563EB]">No-Surprise Pricing</span>
         </h1>
 
         <p className="mx-auto max-w-[720px] text-sm leading-relaxed text-[var(--txt2)] sm:text-base lg:text-lg">
@@ -148,7 +146,9 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
               key={s.label}
               className="flex items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4"
             >
-              <span className="flex-shrink-0 text-lg sm:text-xl"><Glyph e={s.emoji} /></span>
+              <span className="flex-shrink-0 text-lg sm:text-xl">
+                <Glyph e={s.emoji} />
+              </span>
               <div className="min-w-0">
                 <p className="truncate text-[11px] font-semibold text-[var(--txt)] sm:text-xs">
                   {s.label}
@@ -250,16 +250,14 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
                 {/* Mobile: badges + CTA */}
                 <div className="mx-4 mb-4 rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-4 sm:hidden">
                   <div className="mb-3 flex flex-wrap gap-1.5">
-                    {["Free Revisions", "Format Conversion", "Rush Delivery"].map(
-                      (item) => (
-                        <span
-                          key={item}
-                          className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[10px] font-semibold text-[var(--txt2)]"
-                        >
-                          {item}
-                        </span>
-                      )
-                    )}
+                    {["Free Revisions", "Format Conversion", "Rush Delivery"].map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[10px] font-semibold text-[var(--txt2)]"
+                      >
+                        {item}
+                      </span>
+                    ))}
                   </div>
                   <Link href="/register" className="block">
                     <Button variant="grad" size="md" className="w-full rounded-full">
@@ -369,9 +367,7 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
           <div className="mb-8 text-center sm:mb-10">
             <h2 className="mb-3 font-syne text-2xl font-bold sm:text-4xl">
               What's Always
-              <span className="block text-[#2563EB]">
-                Included Free
-              </span>
+              <span className="block text-[#2563EB]">Included Free</span>
             </h2>
             <p className="mx-auto max-w-2xl text-sm text-[var(--txt2)] sm:text-base">
               No hidden charges. Everything below comes standard with every order.
@@ -386,7 +382,9 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-[#16A34A]/10 to-transparent" />
                 <div className="relative z-10">
-                  <div className="mb-2 text-2xl sm:mb-4 sm:text-4xl"><Glyph e={item.emoji} /></div>
+                  <div className="mb-2 text-2xl sm:mb-4 sm:text-4xl">
+                    <Glyph e={item.emoji} />
+                  </div>
                   <h3 className="mb-1 font-syne text-sm font-bold text-[#16A34A] sm:mb-2 sm:text-lg">
                     {item.title}
                   </h3>
@@ -469,16 +467,28 @@ export function PricingContent({ tiers }: { tiers: ServiceTier[] }) {
             {/* Guarantees */}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--txt2)] sm:text-xs">
-                <span className="text-xs"><Glyph e="🛡️" /></span> Revisions until it runs right
+                <span className="text-xs">
+                  <Glyph e="🛡️" />
+                </span>{" "}
+                Revisions until it runs right
               </span>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--txt2)] sm:text-xs">
-                <span className="text-xs"><Glyph e="♾️" /></span> Free unlimited revisions
+                <span className="text-xs">
+                  <Glyph e="♾️" />
+                </span>{" "}
+                Free unlimited revisions
               </span>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--txt2)] sm:text-xs">
-                <span className="text-xs"><Glyph e="💳" /></span> Pay only when satisfied
+                <span className="text-xs">
+                  <Glyph e="💳" />
+                </span>{" "}
+                Pay only when satisfied
               </span>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--txt2)] sm:text-xs">
-                <span className="text-xs"><Glyph e="📞" /></span> 1-hour support response
+                <span className="text-xs">
+                  <Glyph e="📞" />
+                </span>{" "}
+                1-hour support response
               </span>
             </div>
           </div>

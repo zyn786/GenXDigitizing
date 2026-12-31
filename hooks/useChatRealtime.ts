@@ -169,7 +169,7 @@ export function useChatRealtime({
                 senderRole === "designer"
                   ? "Designers"
                   : senderRole === "crm"
-                    ? "CRM Team"
+                    ? "Sales Team"
                     : "Clients",
               category: "order",
               priority: "normal",

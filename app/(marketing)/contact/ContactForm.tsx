@@ -118,7 +118,9 @@ export function ContactForm() {
   if (done) {
     return (
       <div className="rounded-xl border border-[#16A34A]/20 bg-[var(--surface)] p-6 text-center shadow-[0_20px_60px_rgba(22,163,74,0.12)] sm:p-10">
-        <div className="mb-3 text-4xl sm:mb-4 sm:text-[54px]"><Glyph e="✅" /></div>
+        <div className="mb-3 text-4xl sm:mb-4 sm:text-[54px]">
+          <Glyph e="✅" />
+        </div>
 
         <h3 className="mb-2 font-syne text-lg font-bold text-[#16A34A] sm:text-[22px]">
           Request Sent
@@ -277,13 +279,7 @@ export function ContactForm() {
         </div>
 
         <div className="pt-2">
-          <Button
-            type="submit"
-            variant="grad"
-            size="md"
-            className="w-full"
-            loading={sending}
-          >
+          <Button type="submit" variant="grad" size="md" className="w-full" loading={sending}>
             <span className="sm:hidden">Send Request — Reply in 1 Hour</span>
             <span className="hidden sm:inline">Send Request — Reply in 1 Hour</span>
           </Button>

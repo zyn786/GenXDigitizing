@@ -208,9 +208,7 @@ export async function POST(request: NextRequest) {
         body: message,
         sent_by: user.id,
         resend_id: result.data?.id || null,
-        attachments_meta: attachmentMeta.length
-          ? JSON.stringify(attachmentMeta)
-          : null,
+        attachments_meta: attachmentMeta.length ? JSON.stringify(attachmentMeta) : null,
         message_id: ourMessageId,
         in_reply_to: inReplyTo,
         references: references,

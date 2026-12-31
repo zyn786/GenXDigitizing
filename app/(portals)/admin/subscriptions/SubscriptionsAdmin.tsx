@@ -91,7 +91,7 @@ function PlanPricingGrid() {
             className="rounded-lg border p-2 text-center"
             style={{ borderColor: "var(--border2)" }}
           >
-            <p className="mb-1 text-[10px] font-bold uppercase" style={{ color: "var(--txt)" }}>
+            <p className="mb-1 text-[12px] font-bold uppercase" style={{ color: "var(--txt)" }}>
               {cfg.label}
             </p>
             <input
@@ -105,14 +105,14 @@ function PlanPricingGrid() {
                 const v = parseInt(e.target.value);
                 if (v && v > 0) await updatePrice(p, v);
               }}
-              className="mx-auto block w-16 rounded border py-0.5 text-center text-[11px]"
+              className="mx-auto block w-16 rounded border py-0.5 text-center text-[12px]"
               style={{
                 background: "var(--elevated)",
                 borderColor: "var(--border2)",
                 color: "var(--txt)",
               }}
             />
-            <p className="mt-0.5 text-[9px]" style={{ color: txt3 }}>
+            <p className="mt-0.5 text-[12px]" style={{ color: txt3 }}>
               {cfg.designs} designs
             </p>
           </div>
@@ -624,104 +624,6 @@ export function SubscriptionsAdmin({
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
       <div className="mx-auto max-w-[900px]">
-        {/* Universal Payment Link */}
-        <section
-          className="mb-6 rounded-xl border p-4"
-          style={{ background: "var(--surface)", borderColor: "rgba(37,99,235,0.2)" }}
-        >
-          <h3
-            className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
-            style={{ color: "var(--txt)" }}
-          >
-            <Link2 size={16} style={{ color: "#2563EB" }} /> Universal Subscription Payment Link
-          </h3>
-          <p className="mb-3 text-[11px]" style={{ color: "var(--txt3)" }}>
-            Set once — applied to all subscription invoices. Clients see this link to pay.
-          </p>
-          <div className="flex items-center gap-2">
-            <input
-              type="url"
-              placeholder="https://payoneer.com/your-payment-link"
-              value={linkInput}
-              onChange={(e) => setLinkInput(e.target.value)}
-              className="flex-1 rounded-lg border px-3 py-2 text-[12px] outline-none focus:border-[#2563EB]"
-              style={{
-                background: "var(--surface)",
-                borderColor: "var(--border2)",
-                color: "var(--txt)",
-              }}
-            />
-            <button
-              onClick={saveUniversalLink}
-              disabled={loading === "universal-link"}
-              className="cursor-pointer rounded-lg border-none px-4 py-2 text-[12px] font-bold text-white disabled:opacity-50"
-              style={{ background: "#2563EB" }}
-            >
-              {loading === "universal-link" ? (
-                <Loader2 size={12} className="animate-spin" />
-              ) : (
-                "Save"
-              )}
-            </button>
-          </div>
-          {universalLink && (
-            <div className="mt-2 flex items-center gap-2 text-[11px]" style={{ color: "#16A34A" }}>
-              <Check size={12} /> Active link:{" "}
-              <a
-                href={universalLink}
-                target="_blank"
-                rel="noreferrer"
-                className="underline"
-                style={{ color: "#2563EB" }}
-              >
-                {universalLink}
-              </a>
-            </div>
-          )}
-        </section>
-
-        {/* Plan Pricing — editable from admin */}
-        <section
-          className="mb-6 rounded-xl border p-4"
-          style={{ background: "var(--surface)", borderColor: "rgba(245,158,11,0.2)" }}
-        >
-          <h3
-            className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
-            style={{ color: "var(--txt)" }}
-          >
-            <Crown size={16} style={{ color: "#F59E0B" }} /> Plan Pricing
-          </h3>
-          <PlanPricingGrid />
-          <p className="text-[10px]" style={{ color: txt3 }}>
-            100+ designs/month? Clients request via{" "}
-            <Link href="/contact" className="font-bold" style={{ color: "#2563EB" }}>
-              Contact
-            </Link>{" "}
-            — admin creates custom enterprise plan.
-          </p>
-        </section>
-
-        {/* Admin Create Subscription */}
-        <section
-          className="mb-6 rounded-xl border p-4"
-          style={{ background: "var(--surface)", borderColor: "rgba(22,163,74,0.2)" }}
-        >
-          <h3
-            className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
-            style={{ color: "var(--txt)" }}
-          >
-            <Plus size={16} style={{ color: "#16A34A" }} /> Create Subscription for Client
-          </h3>
-          <CreateSubForm
-            subs={subs}
-            invoices={invoices}
-            onCreated={(sub: any) => {
-              setSubs((p) => [sub, ...p]);
-              toast.success("Subscription created!");
-            }}
-          />
-        </section>
-
         {/* Pending approvals */}
         {pending.length > 0 && (
           <section className="mb-8">
@@ -744,14 +646,14 @@ export function SubscriptionsAdmin({
                       <div>
                         <div className="mb-1 flex items-center gap-2">
                           <span
-                            className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase"
+                            className="rounded-full px-2 py-0.5 text-[12px] font-bold uppercase"
                             style={{ background: "#F97316", color: "#fff" }}
                           >
                             {sub.plan}
                           </span>
                           {sub.subscription_number && (
                             <span
-                              className="ml-1.5 font-mono text-[9px]"
+                              className="ml-1.5 font-mono text-[12px]"
                               style={{ color: "var(--txt3)" }}
                             >
                               {sub.subscription_number}
@@ -769,8 +671,8 @@ export function SubscriptionsAdmin({
                           {sub.designs_total} designs/month · {getPlanPrice(sub.plan)}/mo
                         </p>
                         {!universalLink && (
-                          <p className="mt-1 text-[10px]" style={{ color: "#DC2626" }}>
-                            <Glyph e="⚠" /> Set universal payment link above first
+                          <p className="mt-1 text-[12px]" style={{ color: "#DC2626" }}>
+                            <Glyph e="⚠" /> Add the payment link below first
                           </p>
                         )}
                       </div>
@@ -785,7 +687,7 @@ export function SubscriptionsAdmin({
                               )
                             }
                             disabled={loading === sub.id}
-                            className="flex cursor-pointer items-center gap-1 rounded-lg border-none px-3 py-2 text-[11px] font-bold text-white disabled:opacity-50"
+                            className="flex cursor-pointer items-center gap-1 rounded-lg border-none px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50"
                             style={{ background: "#2563EB" }}
                           >
                             {loading === sub.id ? (
@@ -797,7 +699,7 @@ export function SubscriptionsAdmin({
                           </button>
                         ) : (
                           <span
-                            className="rounded px-2 py-1 text-[10px]"
+                            className="rounded px-2 py-1 text-[12px]"
                             style={{ color: "#DC2626", background: "rgba(220,38,38,0.06)" }}
                           >
                             <Glyph e="⚠" /> Set payment link
@@ -812,7 +714,7 @@ export function SubscriptionsAdmin({
                             )
                           }
                           disabled={loading === sub.id}
-                          className="flex cursor-pointer items-center gap-1 rounded-lg border-none px-3 py-2 text-[11px] font-bold text-white disabled:opacity-50"
+                          className="flex cursor-pointer items-center gap-1 rounded-lg border-none px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50"
                           style={{ background: "#16A34A" }}
                           title="Activate subscription (use after payment confirmed)"
                         >
@@ -832,7 +734,7 @@ export function SubscriptionsAdmin({
                             )
                           }
                           disabled={loading === sub.id}
-                          className="flex cursor-pointer items-center gap-1 rounded-lg border px-3 py-1.5 text-[11px] font-semibold disabled:opacity-50"
+                          className="flex cursor-pointer items-center gap-1 rounded-lg border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-50"
                           style={{ color: "#DC2626", borderColor: "rgba(220,38,38,0.3)" }}
                         >
                           {loading === sub.id ? (
@@ -884,7 +786,7 @@ export function SubscriptionsAdmin({
                       <div>
                         <div className="mb-1 flex items-center gap-2">
                           <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
+                            className="rounded-full px-2 py-0.5 text-[12px] font-bold uppercase"
                             style={{ background: "#F59E0B", color: "#fff" }}
                           >
                             {sub.plan}
@@ -894,12 +796,12 @@ export function SubscriptionsAdmin({
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px]" style={{ color: "var(--txt3)" }}>
+                          <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
                             {sub.designs_total} designs/month · {getPlanPrice(sub.plan)}/mo
                           </span>
                           {sub.cancellation_reason && (
                             <span
-                              className="rounded px-1.5 py-0.5 text-[10px] font-semibold"
+                              className="rounded px-1.5 py-0.5 text-[12px] font-semibold"
                               style={{ background: "rgba(245,158,11,0.1)", color: "#F59E0B" }}
                             >
                               {reasonLabels[sub.cancellation_reason] || sub.cancellation_reason}
@@ -907,11 +809,11 @@ export function SubscriptionsAdmin({
                           )}
                         </div>
                         {sub.cancellation_notes && (
-                          <p className="mt-1 text-[10px] italic" style={{ color: "var(--txt3)" }}>
+                          <p className="mt-1 text-[12px] italic" style={{ color: "var(--txt3)" }}>
                             "{sub.cancellation_notes}"
                           </p>
                         )}
-                        <p className="mt-1 text-[9px]" style={{ color: "var(--txt3)" }}>
+                        <p className="mt-1 text-[12px]" style={{ color: "var(--txt3)" }}>
                           Requested{" "}
                           {new Date(sub.updated_at || sub.created_at).toLocaleDateString()}
                         </p>
@@ -920,7 +822,7 @@ export function SubscriptionsAdmin({
                         <button
                           onClick={() => approveCancellation(sub.id)}
                           disabled={loading === sub.id}
-                          className="flex cursor-pointer items-center gap-1 rounded-lg border-none px-3 py-1.5 text-[11px] font-bold text-white disabled:opacity-50"
+                          className="flex cursor-pointer items-center gap-1 rounded-lg border-none px-3 py-1.5 text-[12px] font-bold text-white disabled:opacity-50"
                           style={{ background: "#16A34A" }}
                         >
                           {loading === sub.id ? (
@@ -933,7 +835,7 @@ export function SubscriptionsAdmin({
                         <button
                           onClick={() => denyCancellation(sub.id)}
                           disabled={loading === sub.id}
-                          className="flex cursor-pointer items-center gap-1 rounded-lg border px-3 py-1.5 text-[11px] font-semibold disabled:opacity-50"
+                          className="flex cursor-pointer items-center gap-1 rounded-lg border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-50"
                           style={{ color: "#DC2626", borderColor: "rgba(220,38,38,0.3)" }}
                         >
                           <X size={11} /> Deny
@@ -972,7 +874,7 @@ export function SubscriptionsAdmin({
                     <div>
                       <div className="flex items-center gap-2">
                         <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
+                          className="rounded-full px-2 py-0.5 text-[12px] font-bold uppercase"
                           style={{ background: "#2563EB", color: "#fff" }}
                         >
                           {sub.plan}
@@ -981,7 +883,7 @@ export function SubscriptionsAdmin({
                           {sub.clients?.user?.email || sub.clients?.email || sub.client_id}
                         </span>
                       </div>
-                      <p className="text-[11px]" style={{ color: "var(--txt3)" }}>
+                      <p className="text-[12px]" style={{ color: "var(--txt3)" }}>
                         {sub.designs_used}/{sub.designs_total} used
                         {(sub.designs_rolled_over || 0) > 0 && (
                           <span style={{ color: "#16A34A" }}>
@@ -1018,7 +920,7 @@ export function SubscriptionsAdmin({
                     <button
                       onClick={() => pauseSubscription(sub.id)}
                       disabled={loading === sub.id}
-                      className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold disabled:opacity-50"
+                      className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold disabled:opacity-50"
                       style={{ color: "#F59E0B", borderColor: "rgba(245,158,11,0.3)" }}
                     >
                       <Pause size={10} /> Pause
@@ -1032,7 +934,7 @@ export function SubscriptionsAdmin({
                         )
                       }
                       disabled={loading === sub.id}
-                      className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold disabled:opacity-50"
+                      className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold disabled:opacity-50"
                       style={{ color: "#DC2626", borderColor: "rgba(220,38,38,0.3)" }}
                     >
                       {loading === sub.id ? (
@@ -1063,23 +965,23 @@ export function SubscriptionsAdmin({
                 <div
                   key={sub.id}
                   className="flex items-center justify-between gap-2 rounded-xl border p-3"
-                  style={{ background: "var(--surface)", borderColor: "rgba(245,158,11,0.2)" }}
+                  style={{ background: "var(--surface)", borderColor: "var(--border)" }}
                 >
                   <div className="flex items-center gap-2">
                     <span
-                      className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                      className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
                       style={{ background: "rgba(245,158,11,0.12)", color: "#F59E0B" }}
                     >
                       {sub.plan}
                     </span>
-                    <span className="text-[11px]" style={{ color: "var(--txt)" }}>
+                    <span className="text-[12px]" style={{ color: "var(--txt)" }}>
                       {sub.clients?.user?.email || sub.clients?.email || sub.client_id}
                     </span>
                   </div>
                   <button
                     onClick={() => resumeSubscription(sub.id)}
                     disabled={loading === sub.id}
-                    className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold disabled:opacity-50"
+                    className="flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold disabled:opacity-50"
                     style={{ color: "#16A34A", borderColor: "rgba(22,163,74,0.3)" }}
                   >
                     <Play size={10} /> Resume
@@ -1089,6 +991,104 @@ export function SubscriptionsAdmin({
             </div>
           </section>
         )}
+
+        {/* Admin Create Subscription */}
+        <section
+          className="mb-6 rounded-xl border p-4"
+          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+        >
+          <h3
+            className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
+            style={{ color: "var(--txt)" }}
+          >
+            <Plus size={16} style={{ color: "#16A34A" }} /> Create Subscription for Client
+          </h3>
+          <CreateSubForm
+            subs={subs}
+            invoices={invoices}
+            onCreated={(sub: any) => {
+              setSubs((p) => [sub, ...p]);
+              toast.success("Subscription created!");
+            }}
+          />
+        </section>
+
+        {/* Universal Payment Link */}
+        <section
+          className="mb-6 rounded-xl border p-4"
+          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+        >
+          <h3
+            className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
+            style={{ color: "var(--txt)" }}
+          >
+            <Link2 size={16} style={{ color: "#2563EB" }} /> Universal Subscription Payment Link
+          </h3>
+          <p className="mb-3 text-[12px]" style={{ color: "var(--txt3)" }}>
+            Set once — applied to all subscription invoices. Clients see this link to pay.
+          </p>
+          <div className="flex items-center gap-2">
+            <input
+              type="url"
+              placeholder="https://payoneer.com/your-payment-link"
+              value={linkInput}
+              onChange={(e) => setLinkInput(e.target.value)}
+              className="flex-1 rounded-lg border px-3 py-2 text-[12px] outline-none focus:border-[#2563EB]"
+              style={{
+                background: "var(--surface)",
+                borderColor: "var(--border2)",
+                color: "var(--txt)",
+              }}
+            />
+            <button
+              onClick={saveUniversalLink}
+              disabled={loading === "universal-link"}
+              className="cursor-pointer rounded-lg border-none px-4 py-2 text-[12px] font-bold text-white disabled:opacity-50"
+              style={{ background: "#2563EB" }}
+            >
+              {loading === "universal-link" ? (
+                <Loader2 size={12} className="animate-spin" />
+              ) : (
+                "Save"
+              )}
+            </button>
+          </div>
+          {universalLink && (
+            <div className="mt-2 flex items-center gap-2 text-[12px]" style={{ color: "#16A34A" }}>
+              <Check size={12} /> Active link:{" "}
+              <a
+                href={universalLink}
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+                style={{ color: "#2563EB" }}
+              >
+                {universalLink}
+              </a>
+            </div>
+          )}
+        </section>
+
+        {/* Plan Pricing — editable from admin */}
+        <section
+          className="mb-6 rounded-xl border p-4"
+          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+        >
+          <h3
+            className="mb-3 flex items-center gap-2 font-syne text-[14px] font-bold"
+            style={{ color: "var(--txt)" }}
+          >
+            <Crown size={16} style={{ color: "#F59E0B" }} /> Plan Pricing
+          </h3>
+          <PlanPricingGrid />
+          <p className="text-[12px]" style={{ color: txt3 }}>
+            100+ designs/month? Clients request via{" "}
+            <Link href="/contact" className="font-bold" style={{ color: "#2563EB" }}>
+              Contact
+            </Link>{" "}
+            — admin creates custom enterprise plan.
+          </p>
+        </section>
 
         {/* Cancelled/Rejected history */}
         {cancelled.length > 0 && (
@@ -1128,33 +1128,33 @@ export function SubscriptionsAdmin({
                     <div className="mb-1 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span
-                          className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                          className="rounded px-1.5 py-0.5 text-[12px] font-bold uppercase"
                           style={{ background: "var(--border2)", color: "var(--txt3)" }}
                         >
                           {sub.plan}
                         </span>
-                        <span className="text-[11px] font-medium" style={{ color: "var(--txt)" }}>
+                        <span className="text-[12px] font-medium" style={{ color: "var(--txt)" }}>
                           {sub.clients?.user?.email || sub.clients?.email || sub.client_id}
                         </span>
                       </div>
-                      <span className="text-[10px]" style={{ color: "var(--txt3)" }}>
+                      <span className="text-[12px]" style={{ color: "var(--txt3)" }}>
                         {new Date(sub.updated_at || sub.created_at).toLocaleDateString()}
                       </span>
                     </div>
                     {reasonLabel && (
                       <div className="mt-1 flex items-start gap-1.5">
                         <span
-                          className="text-[10px] font-semibold"
+                          className="text-[12px] font-semibold"
                           style={{ color: "var(--txt3)" }}
                         >
                           Reason:
                         </span>
-                        <span className="text-[10px]" style={{ color: "var(--txt2)" }}>
+                        <span className="text-[12px]" style={{ color: "var(--txt2)" }}>
                           {reasonLabel}
                         </span>
                         {sub.cancellation_notes && (
                           <span
-                            className="ml-1 text-[10px] italic"
+                            className="ml-1 text-[12px] italic"
                             style={{ color: "var(--txt3)" }}
                           >
                             — "{sub.cancellation_notes}"

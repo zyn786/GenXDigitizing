@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/Button";
 
 const PORTAL_HOME: Record<string, string> = {
   admin: "/admin",
-  crm: "/crm",
+  crm: "/admin/leads",
   client: "/client",
   designer: "/designer",
 };
@@ -27,7 +27,7 @@ function Logo() {
         alt="GENX DIGITIZING"
         width={150}
         height={40}
-        className="w-auto"
+        className="h-12 w-auto"
       />
       <div className="text-[11px] text-[var(--txt3)]">Sign in to your portal</div>
     </div>
@@ -186,7 +186,9 @@ function LoginForm() {
         <Logo />
         <div className="rounded-xl border border-[var(--border2)] bg-[var(--surface)] p-6">
           <div className="py-2 text-center">
-            <div className="mb-3 text-[40px]"><Glyph e="📬" /></div>
+            <div className="mb-3 text-[40px]">
+              <Glyph e="📬" />
+            </div>
             <h2 className="mb-2 font-syne text-[17px] font-bold text-[var(--txt)]">
               Check your email
             </h2>
@@ -218,7 +220,7 @@ function LoginForm() {
               alt="GENX DIGITIZING"
               width={120}
               height={32}
-              className="w-auto animate-pulse"
+              className="h-9 w-auto animate-pulse"
             />
             <div className="h-7 w-7 animate-spin rounded-full border-[3px] border-[#2563EB] border-t-transparent" />
             <div className="text-center">

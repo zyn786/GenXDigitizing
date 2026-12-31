@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 import { getAdminUser } from "@/lib/supabase/get-user";
 import { createClient } from "@/lib/supabase/server";
 import { Topbar } from "@/components/portals/Topbar";
+import { isPayPalConfigured } from "@/lib/payments/paypal";
 import { AdminInvoicesUI } from "./InvoicesUI";
 
 export default async function AdminInvoicesPage() {
@@ -34,12 +35,8 @@ export default async function AdminInvoicesPage() {
 
   return (
     <>
-      <Topbar
-        title="Invoices"
-        subtitle={`$${totalRevenue.toFixed(0)} collected · $${totalPending.toFixed(0)} pending`}
-        user={user}
-      />
-      <AdminInvoicesUI invoices={invoices ?? []} />
+      <Topbar title="Invoices" subtitle="Record payments and send receipts" user={user} />
+      <AdminInvoicesUI invoices={invoices ?? []} paypalAuto={isPayPalConfigured()} />
     </>
   );
 }

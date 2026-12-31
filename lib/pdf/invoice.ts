@@ -1,12 +1,9 @@
 // @ts-nocheck
-/**
- * Professional invoice PDF generator using PDFKit.
- * Features: embedded logo, clean layout, proper typography.
- */
-
+/** Invoice PDF, drawn with PDFKit. One A4 page. */
 import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
+import { SITE_INFO } from "@/lib/site-config";
 
 export interface InvoiceData {
   invoiceNumber: string;
@@ -21,359 +18,309 @@ export interface InvoiceData {
   clientCompany: string;
   clientCountry: string;
 
-  serviceName: string;
-  serviceSize: string;
-  turnaround: string;
-  outputFormat: string;
+  /** What is being paid for. Falls back to the service fields below. */
+  itemTitle?: string;
+  itemDetails?: string[];
+  serviceName?: string;
+  serviceSize?: string;
+  turnaround?: string;
+  outputFormat?: string;
 
   amount: number;
   currency: string;
+
+  payment?: { label: string; reference: string } | null;
+  payUrl?: string;
+  acceptsPayPal?: boolean;
+  manualDetails?: string | null;
 
   companyName: string;
   companyEmail: string;
   companyWebsite: string;
 }
 
-// Brand colours
-const DARK = "#0F172A";
-const SLATE = "#334155";
-const MUTED = "#64748B";
-const LIGHTER = "#94A3B8";
-const BORDER = "#E2E8F0";
-const BG = "#F8FAFC";
-const CYAN = "#2FA4D7";
-const GREEN = "#10B981";
-const ORANGE = "#E76F2E";
-const WHITE = "#FFFFFF";
-
-const TURNAROUND_LABEL: Record<string, string> = {
-  standard: "Standard (24h)",
-  rush: "Rush (6h)",
-  urgent: "Urgent (3h)",
+const INK = "#0F2647";
+const TEXT = "#1F2937";
+const MUTED = "#5B6472";
+const LINE = "#D8DEE7";
+const THREAD = "#F97316";
+const BLUE = "#2563EB";
+const TONE = {
+  paid: { label: "Paid", color: "#15803D", bg: "#E9F8EF" },
+  pending: { label: "Unpaid", color: "#C2410C", bg: "#FFF3E8" },
+  failed: { label: "Payment failed", color: "#B91C1C", bg: "#FDECEC" },
+  refunded: { label: "Refunded", color: "#475569", bg: "#EEF1F5" },
 };
 
-function formatDateStr(iso: string): string {
-  if (!iso) return "—";
+const date = (iso?: string) =>
+  iso
+    ? new Date(iso).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      })
+    : "";
+
+function money(amount: number, currency: string) {
+  const n = amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return currency === "USD" ? `$${n}` : `${n} ${currency}`;
+}
+
+function asset(...parts: string[]): Buffer | null {
   try {
-    return new Date(iso).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+    return fs.readFileSync(path.join(process.cwd(), ...parts));
   } catch {
-    return iso;
+    return null;
   }
 }
 
 async function loadLogo(): Promise<Buffer | null> {
-  // Try filesystem first (local dev), then fetch from public URL (production)
+  const local = asset("public", "images", "black_logo.png");
+  if (local) return local;
   try {
-    const logoPath = path.resolve(process.cwd(), "public", "images", "black_logo.png");
-    return fs.readFileSync(logoPath);
-  } catch {
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/images/black_logo.png`);
-      if (res.ok) return Buffer.from(await res.arrayBuffer());
-    } catch {}
-  }
+    const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/images/black_logo.png`, {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) return Buffer.from(await res.arrayBuffer());
+  } catch {}
   return null;
 }
 
+/**
+ * Brand fonts when the files are deployed (next.config.mjs traces them), and
+ * Helvetica when they are not. A missing font must never cost a receipt.
+ */
+function registerFonts(doc: any) {
+  const pick = (name: string, file: string, fallback: string) => {
+    const data = asset("lib", "pdf", "fonts", file);
+    if (!data) return fallback;
+    try {
+      doc.registerFont(name, data);
+      doc.font(name);
+      return name;
+    } catch {
+      return fallback;
+    }
+  };
+  return {
+    display: pick("Display", "Archivo-Bold.ttf", "Helvetica-Bold"),
+    text: pick("Text", "Inter-Regular.ttf", "Helvetica"),
+    strong: pick("Strong", "Inter-SemiBold.ttf", "Helvetica-Bold"),
+  };
+}
+
 export async function generateInvoicePDF(data: InvoiceData): Promise<Buffer> {
-  const logoBuffer = await loadLogo();
+  const logo = await loadLogo();
 
   return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
     const doc = new PDFDocument({
       size: "A4",
-      margin: 0, // We handle margins ourselves for full control
-      info: {
-        Title: `Invoice ${data.invoiceNumber}`,
-        Author: data.companyName,
-        Subject: `Invoice for order ${data.orderNumber}`,
-      },
+      margin: 0,
+      info: { Title: `Invoice ${data.invoiceNumber}`, Author: data.companyName },
     });
-
+    const chunks: Buffer[] = [];
     doc.on("data", (c: Buffer) => chunks.push(c));
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
 
-    const W = doc.page.width; // 595.28 for A4
-    const H = doc.page.height; // 841.89 for A4
-    const M = 48; // margin
+    const F = registerFonts(doc);
+    const W = doc.page.width;
+    const H = doc.page.height;
+    const M = 52;
+    const R = W - M;
+    const paid = data.status === "paid";
+    const tone = TONE[data.status] ?? TONE.pending;
+    const total = money(data.amount, data.currency);
 
-    // ══════════════════════════════════════════════════════════
-    //  HEADER BAR
-    // ══════════════════════════════════════════════════════════
-    const headerH = 100;
-    doc.rect(0, 0, W, headerH).fill(DARK);
-
-    // Logo on left
-    if (logoBuffer) {
-      try {
-        doc.image(logoBuffer, M, 20, { height: 32 });
-      } catch {
-        // Fallback to text logo
-        doc.fillColor(WHITE).font("Helvetica-Bold").fontSize(20).text(data.companyName, M, 28);
-      }
-    } else {
-      doc.fillColor(WHITE).font("Helvetica-Bold").fontSize(20).text(data.companyName, M, 28);
-    }
-
-    // Orange accent line below logo area
-    doc.rect(0, headerH - 4, W, 4).fill(ORANGE);
-
-    // "INVOICE" label on right
-    doc
-      .fillColor(WHITE)
-      .font("Helvetica-Bold")
-      .fontSize(26)
-      .text("INVOICE", W - M, 28, { align: "right", width: 200 });
-
-    // Company contact line below header
-    doc
-      .fillColor("rgba(255,255,255,0.55)")
-      .font("Helvetica")
-      .fontSize(9)
-      .text(`${data.companyEmail}  ·  ${data.companyWebsite}`, M, 64);
-
-    // ══════════════════════════════════════════════════════════
-    //  BILL TO + INVOICE META
-    // ══════════════════════════════════════════════════════════
-    let y = headerH + 28;
-
-    // --- Left: Bill To ---
-    doc
-      .fillColor(MUTED)
-      .font("Helvetica-Bold")
-      .fontSize(8)
-      .text("BILL TO", M, y, { characterSpacing: 1.5 });
-    y += 14;
-    doc
-      .fillColor(DARK)
-      .font("Helvetica-Bold")
-      .fontSize(13)
-      .text(data.clientCompany || data.clientName, M, y);
-    y += 18;
-    doc.fillColor(SLATE).font("Helvetica").fontSize(10).text(data.clientName, M, y);
-    y += 15;
-    doc.fillColor(MUTED).font("Helvetica").fontSize(9).text(data.clientEmail, M, y);
-    if (data.clientCountry) {
-      y += 14;
-      doc.text(data.clientCountry, M, y);
-    }
-
-    // --- Right: Invoice details ---
-    y = headerH + 28;
-    const rx = W / 2 + 24;
-    const rw = W - rx - M;
-
-    const metaRows: [string, string][] = [
-      ["Invoice Number", data.invoiceNumber],
-      ["Order Number", data.orderNumber],
-      ["Date Issued", formatDateStr(data.issuedAt)],
-      ["Due Date", formatDateStr(data.dueAt)],
-      ...(data.paidAt ? [["Date Paid", formatDateStr(data.paidAt)] as [string, string]] : []),
-    ];
-
-    metaRows.forEach(([label, value]) => {
-      doc.fillColor(MUTED).font("Helvetica").fontSize(9).text(label, rx, y);
+    const text = (s: string, x: number, y: number, o: any = {}) => {
+      const { font = F.text, size = 9.5, color = TEXT, ...rest } = o;
       doc
-        .fillColor(DARK)
-        .font("Helvetica-Bold")
-        .fontSize(10)
-        .text(value, rx + 110, y);
-      y += 18;
+        .font(font)
+        .fontSize(size)
+        .fillColor(color)
+        .text(s, x, y, { lineBreak: false, ...rest });
+    };
+    const right = (s: string, y: number, o: any = {}) =>
+      text(s, R - 260, y, { width: 260, align: "right", ...o });
+    const stitch = (y: number, color = LINE) =>
+      doc
+        .moveTo(M, y)
+        .lineTo(R, y)
+        .lineWidth(1)
+        .dash(5, { space: 4 })
+        .strokeColor(color)
+        .stroke()
+        .undash();
+
+    // ── Header: logo on white (it is a black logo) and the document name
+    let drewLogo = false;
+    if (logo) {
+      try {
+        doc.image(logo, M, 46, { fit: [150, 44] });
+        drewLogo = true;
+      } catch {}
+    }
+    if (!drewLogo) text(data.companyName, M, 54, { font: F.display, size: 18, color: INK });
+    right("Invoice", 44, { font: F.display, size: 26, color: INK });
+    right(data.invoiceNumber, 77, { font: F.strong, size: 10, color: MUTED });
+    stitch(112, THREAD);
+
+    // ── The one thing most people open this for
+    text(paid ? "Amount paid" : data.status === "pending" ? "Amount due" : "Amount", M, 136, {
+      color: MUTED,
+    });
+    text(total, M, 152, { font: F.display, size: 36, color: INK });
+    doc.font(F.strong).fontSize(9.5);
+    const pill = doc.widthOfString(tone.label) + 22;
+    doc.roundedRect(M, 200, pill, 20, 10).fill(tone.bg);
+    text(tone.label, M + 11, 205, { font: F.strong, color: tone.color });
+
+    const facts = [
+      data.orderNumber && ["Order", data.orderNumber],
+      ["Issued", date(data.issuedAt)],
+      paid ? ["Paid on", date(data.paidAt)] : ["Due", date(data.dueAt)],
+      paid && data.payment && ["Paid with", data.payment.label],
+    ].filter(Boolean);
+    facts.forEach(([k, v], i) => {
+      text(k, 350, 138 + i * 20, { color: MUTED });
+      right(v || "-", 138 + i * 20, { font: F.strong });
     });
 
-    // Status pill
-    y += 2;
-    const statusLabel = data.status.toUpperCase();
-    const statusColor = data.status === "paid" ? GREEN : data.status === "pending" ? ORANGE : MUTED;
-    const statusBg =
-      data.status === "paid" ? "#F0FDF4" : data.status === "pending" ? "#FFF7ED" : BG;
-    doc.roundedRect(rx + 110, y, 64, 20, 10).fill(statusColor);
-    doc
-      .fillColor(WHITE)
-      .font("Helvetica-Bold")
-      .fontSize(8)
-      .text(statusLabel, rx + 110, y + 6, { width: 64, align: "center" });
-
-    // ══════════════════════════════════════════════════════════
-    //  DIVIDER
-    // ══════════════════════════════════════════════════════════
-    y = headerH + 28 + Math.max(metaRows.length * 18 + 30, 90) + 14;
-    doc
-      .moveTo(M, y)
-      .lineTo(W - M, y)
-      .strokeColor(BORDER)
-      .lineWidth(1.5)
-      .stroke();
-    y += 24;
-
-    // ══════════════════════════════════════════════════════════
-    //  SERVICE TABLE
-    // ══════════════════════════════════════════════════════════
-    doc
-      .fillColor(MUTED)
-      .font("Helvetica-Bold")
-      .fontSize(8)
-      .text("SERVICE DETAILS", M, y, { characterSpacing: 1.5 });
-    y += 16;
-
-    // Table header
-    const colDesc = M;
-    const colQty = 370;
-    const colPrice = 440;
-    const colTotal = W - M;
-    const tableW = W - M * 2;
-
-    doc.rect(M, y, tableW, 24).fill(BG).strokeColor(BORDER).lineWidth(0.5).stroke();
-    doc.fillColor(MUTED).font("Helvetica-Bold").fontSize(8);
-    doc.text("DESCRIPTION", colDesc + 8, y + 8);
-    doc.text("QTY", colQty, y + 8);
-    doc.text("UNIT PRICE", colPrice, y + 8);
-    doc.text("AMOUNT", colTotal - 60, y + 8, { width: 60, align: "right" });
-    y += 28;
-
-    // Service row
-    doc
-      .fillColor(DARK)
-      .font("Helvetica-Bold")
-      .fontSize(11)
-      .text(data.serviceName, colDesc + 8, y + 4);
-
-    const detailParts = [
-      data.serviceSize,
-      TURNAROUND_LABEL[data.turnaround] ?? data.turnaround,
-      `Format: ${data.outputFormat}`,
-    ].filter(Boolean);
-
-    doc
-      .fillColor(MUTED)
-      .font("Helvetica")
-      .fontSize(8)
-      .text(detailParts.join("  ·  "), colDesc + 8, y + 20);
-
-    doc
-      .fillColor(SLATE)
-      .font("Helvetica")
-      .fontSize(10)
-      .text("1", colQty, y + 6)
-      .text(`$${data.amount.toFixed(2)}`, colPrice, y + 6)
-      .text(`$${data.amount.toFixed(2)}`, colTotal - 60, y + 6, { width: 60, align: "right" });
-
-    // Bottom border of table
-    y += 44;
-    doc
-      .moveTo(M, y)
-      .lineTo(W - M, y)
-      .strokeColor(BORDER)
-      .lineWidth(0.5)
-      .stroke();
-    y += 6;
-
-    // Free services row
-    doc.rect(M, y, tableW, 20).fill("#F0FDF4").strokeColor("#BBF7D0").lineWidth(0.5).stroke();
-    doc
-      .fillColor(GREEN)
-      .font("Helvetica")
-      .fontSize(8)
-      .text(
-        "Unlimited revisions  ·  All format conversions  ·  All turnaround speeds  —  always FREE",
-        M + 10,
-        y + 6
+    // ── From and to
+    let y = 252;
+    const party = (title: string, x: number, lines: string[]) => {
+      text(title, x, y, { color: MUTED });
+      lines.filter(Boolean).forEach((line, i) =>
+        text(line, x, y + 17 + i * 15, {
+          font: i === 0 ? F.strong : F.text,
+          color: i === 0 ? INK : TEXT,
+          size: i === 0 ? 11 : 9.5,
+          width: 230,
+          height: 14,
+          ellipsis: true,
+        })
       );
-    y += 28;
-
-    // ══════════════════════════════════════════════════════════
-    //  TOTALS
-    // ══════════════════════════════════════════════════════════
-    const totX = W - M - 200; // right-aligned block
-
-    const drawTotalRow = (label: string, value: string, bold: boolean, color: string) => {
-      doc
-        .fillColor(bold ? color : MUTED)
-        .font(bold ? "Helvetica-Bold" : "Helvetica")
-        .fontSize(bold ? 12 : 10)
-        .text(label, totX, y, { width: 130, align: "right" })
-        .text(value, totX + 140, y, { width: 60, align: "right" });
-      y += bold ? 20 : 15;
     };
+    const a = SITE_INFO.address;
+    party("Billed to", M, [
+      data.clientCompany || data.clientName || "Customer",
+      data.clientCompany && data.clientName !== data.clientCompany ? data.clientName : "",
+      data.clientEmail,
+      data.clientCountry,
+    ]);
+    party("From", 350, [
+      data.companyName,
+      a.street,
+      `${a.city}, ${a.region} ${a.postalCode}`,
+      data.companyEmail,
+    ]);
 
-    drawTotalRow("Subtotal", `$${data.amount.toFixed(2)}`, false, SLATE);
-    drawTotalRow("Format Conversions", "FREE", false, GREEN);
-    drawTotalRow("Unlimited Revisions", "FREE", false, GREEN);
-    drawTotalRow("Tax", "Included", false, MUTED);
-
-    y += 2;
+    // ── Line item
+    y = 356;
+    text("Description", M, y, { color: MUTED });
+    right("Amount", y, { color: MUTED });
     doc
-      .moveTo(totX, y)
-      .lineTo(W - M, y)
-      .strokeColor(CYAN)
-      .lineWidth(2)
-      .stroke();
-    y += 8;
-    drawTotalRow("TOTAL DUE", `$${data.amount.toFixed(2)} ${data.currency}`, true, DARK);
-
-    // ══════════════════════════════════════════════════════════
-    //  PAYMENT INFO
-    // ══════════════════════════════════════════════════════════
-    y += 20;
-    doc
-      .moveTo(M, y)
-      .lineTo(W - M, y)
-      .strokeColor(BORDER)
+      .moveTo(M, y + 18)
+      .lineTo(R, y + 18)
       .lineWidth(1)
+      .strokeColor(INK)
       .stroke();
+    y += 32;
+    const title = data.itemTitle ?? data.serviceName ?? "Digitizing services";
+    const details =
+      data.itemDetails ??
+      [
+        data.serviceSize,
+        data.turnaround,
+        data.outputFormat && `Format: ${data.outputFormat}`,
+      ].filter(Boolean);
+    doc
+      .font(F.strong)
+      .fontSize(12)
+      .fillColor(INK)
+      .text(title, M, y, { width: 340, height: 32, ellipsis: true });
+    const titleBottom = doc.y;
+    right(total, y, { font: F.strong, size: 12, color: INK });
+    if (details.length) {
+      doc
+        .font(F.text)
+        .fontSize(9.5)
+        .fillColor(MUTED)
+        .text(details.join("   ·   "), M, titleBottom + 4, {
+          width: 340,
+          height: 28,
+          ellipsis: true,
+        });
+      y = doc.y;
+    } else y = titleBottom;
+    y += 12;
+    text("Included at no charge: revisions, format conversion and rush delivery", M, y, {
+      color: "#15803D",
+    });
+    y += 28;
+    stitch(y);
     y += 16;
+    text("Total", 350, y + 3, { font: F.strong, size: 11, color: INK });
+    right(total, y, { font: F.display, size: 17, color: INK });
+    y += 52;
 
-    doc
-      .fillColor(MUTED)
-      .font("Helvetica-Bold")
-      .fontSize(8)
-      .text("PAYMENT INFORMATION", M, y, { characterSpacing: 1.5 });
-    y += 14;
-
-    doc
-      .fillColor(SLATE)
-      .font("Helvetica")
-      .fontSize(9)
-      .text(
-        "Payment is processed securely via Payoneer. A checkout link will be sent to your registered email address.",
-        M,
-        y,
-        { width: tableW }
+    // ── How to pay, or proof of payment
+    if (paid) {
+      doc.roundedRect(M, y, R - M, 62, 8).fill(TONE.paid.bg);
+      text("Payment received. Thank you.", M + 18, y + 15, {
+        font: F.strong,
+        size: 11,
+        color: TONE.paid.color,
+      });
+      text(
+        [
+          data.payment?.label,
+          data.payment?.reference && `Reference ${data.payment.reference}`,
+          date(data.paidAt),
+        ]
+          .filter(Boolean)
+          .join("   ·   "),
+        M + 18,
+        y + 35,
+        { width: R - M - 36, height: 14, ellipsis: true }
       );
-    y += 14;
-    doc
-      .fillColor(MUTED)
-      .font("Helvetica")
-      .fontSize(9)
-      .text(`For billing questions, contact ${data.companyEmail}`, M, y);
+    } else if (data.status === "pending" || data.status === "failed") {
+      text("How to pay", M, y, { font: F.display, size: 14, color: INK });
+      y += 26;
+      if (data.payUrl) {
+        const label = data.acceptsPayPal ? `Pay ${total} with PayPal` : "Open invoice and pay";
+        doc.font(F.strong).fontSize(11);
+        const bw = doc.widthOfString(label) + 40;
+        doc.roundedRect(M, y, bw, 36, 7).fill(BLUE);
+        text(label, M + 20, y + 11, { font: F.strong, size: 11, color: "#FFFFFF" });
+        doc.link(M, y, bw, 36, data.payUrl);
+        text("Opens your invoice. Sign in to pay.", M + bw + 16, y + 12, { color: MUTED });
+        y += 54;
+      }
+      if (data.manualDetails) {
+        text("Or send a transfer", M, y, { font: F.strong, color: INK });
+        doc
+          .font(F.text)
+          .fontSize(9.5)
+          .fillColor(TEXT)
+          .text(data.manualDetails, M, y + 17, {
+            width: R - M,
+            height: Math.max(20, H - 130 - y),
+            lineGap: 3,
+            ellipsis: true,
+          });
+        y = doc.y + 8;
+        text(`Use ${data.invoiceNumber} as the payment reference.`, M, y, { font: F.strong });
+      }
+    }
 
-    // ══════════════════════════════════════════════════════════
-    //  FOOTER
-    // ══════════════════════════════════════════════════════════
-    const footerY = H - 60;
-    doc.rect(0, footerY, W, 60).fill(DARK);
-    // Orange accent at top of footer
-    doc.rect(0, footerY, W, 3).fill(ORANGE);
-
-    doc
-      .fillColor(WHITE)
-      .font("Helvetica-Bold")
-      .fontSize(10)
-      .text(`Thank you for choosing ${data.companyName}`, M, footerY + 14);
-    doc
-      .fillColor("rgba(255,255,255,0.5)")
-      .font("Helvetica")
-      .fontSize(8)
-      .text(
-        `${data.companyEmail}  ·  ${data.companyWebsite}  ·  Professional Embroidery Digitizing`,
-        M,
-        footerY + 30
-      );
+    // ── Footer
+    stitch(H - 74, THREAD);
+    text(`Questions? ${data.companyEmail}  or  WhatsApp ${SITE_INFO.phone}`, M, H - 58, {
+      color: MUTED,
+    });
+    right(data.companyWebsite, H - 58, { color: MUTED });
 
     doc.end();
   });

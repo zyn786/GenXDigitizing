@@ -200,8 +200,14 @@ function formatTime(date: Date): string {
 }
 
 export function ChatSidebar() {
-  const { conversations, filteredConversations, statusFilter, setStatusFilter, searchQuery, currentUserRole } =
-    useChat();
+  const {
+    conversations,
+    filteredConversations,
+    statusFilter,
+    setStatusFilter,
+    searchQuery,
+    currentUserRole,
+  } = useChat();
   const isFiltered = !!searchQuery || statusFilter !== "all";
 
   return (

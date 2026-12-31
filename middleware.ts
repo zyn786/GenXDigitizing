@@ -1,23 +1,18 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { PORTAL_HOME, PORTAL_PATH_HEADER, salesCanOpen } from "@/lib/navigation";
 
 /*
   RULES:
-  1. /admin, /crm, /client, /designer  → must be authenticated + correct role
+  1. /admin, /client, /designer → must be authenticated + correct role
+     (the crm role may open only the sales pages under /admin)
   2. /login, /register, /forgot-password → redirect to portal if already logged in
   3. /api/webhooks/* → always allow (Payoneer, etc.)
   4. Everything else → allow
 */
 
-const PORTAL_HOME: Record<string, string> = {
-  admin: "/admin",
-  crm: "/crm",
-  client: "/client",
-  designer: "/designer",
-};
-
-const PORTAL_PREFIXES = ["/admin", "/crm", "/client", "/designer"];
+const PORTAL_PREFIXES = ["/admin", "/client", "/designer"];
 const AUTH_PAGES = ["/login", "/register", "/forgot-password"];
 
 // ── Stale session cookie cleanup ───────────────────────────
@@ -136,7 +131,14 @@ async function handleRequest(request: NextRequest) {
   }
 
   // ── Build response + Supabase client for protected routes ──
-  let response = NextResponse.next({ request });
+  // PortalLayout re-checks access and needs the path, which layouts are not
+  // given. Always overwritten here, so a client cannot supply its own.
+  const forward = () => {
+    const headers = new Headers(request.headers);
+    headers.set(PORTAL_PATH_HEADER, pathname);
+    return NextResponse.next({ request: { headers } });
+  };
+  let response = forward();
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -148,7 +150,7 @@ async function handleRequest(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = forward();
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options)
           );
@@ -245,7 +247,9 @@ async function handleRequest(request: NextRequest) {
       // On wrong portal → redirect to correct one (admin can access all)
       if (isPortalRoute && role && role !== "admin") {
         const correctPortal = PORTAL_HOME[role];
-        if (correctPortal && !pathname.startsWith(correctPortal)) {
+        const allowed =
+          role === "crm" ? salesCanOpen(pathname) : pathname.startsWith(correctPortal);
+        if (correctPortal && !allowed) {
           return NextResponse.redirect(new URL(correctPortal, request.url));
         }
       }

@@ -3,6 +3,8 @@
 import { Glyph } from "@/components/ui/Glyph";
 import { useState, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { StatusPill } from "@/components/portals/Dash";
+import { Tag } from "@/components/portals/ListTools";
 import { toast } from "sonner";
 import {
   Upload,
@@ -341,7 +343,9 @@ export function DesignerUploadUI({
               maxWidth: 400,
             }}
           >
-            <p className="mb-3 text-4xl"><Glyph e="📭" /></p>
+            <p className="mb-3 text-4xl">
+              <Glyph e="📭" />
+            </p>
             <p className="font-syne text-lg font-bold" style={{ color: txt }}>
               No tasks to upload
             </p>
@@ -366,113 +370,6 @@ export function DesignerUploadUI({
       className="flex-1 overflow-y-auto px-3 py-4 sm:px-4 sm:py-5 md:px-6"
       style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}
     >
-      {/* ── Profile strip ── */}
-      <div
-        className="mb-5 rounded-xl px-4 py-3"
-        style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-      >
-        <div className="flex items-center gap-3">
-          <div
-            className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white"
-            style={{ background: "#2563EB" }}
-          >
-            {designerAvatar ? (
-              <NextImage
-                fill
-                src={designerAvatar}
-                alt={designerName}
-                className="rounded-full object-cover"
-                sizes="(max-width: 768px) 100vw, 800px"
-              />
-            ) : (
-              designerName?.charAt(0)?.toUpperCase() || "D"
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <span className="font-syne text-[14px] font-bold" style={{ color: txt }}>
-              {designerName}
-            </span>
-            <span
-              className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-              style={{
-                background: "rgba(37,99,235,0.10)",
-                color: "#1D4ED8",
-                border: "1px solid rgba(37,99,235,0.25)",
-              }}
-            >
-              Uploading
-            </span>
-          </div>
-          <span
-            className="inline-flex items-center gap-1 text-[12px] font-semibold"
-            style={{ color: txt3 }}
-          >
-            <ClipboardList size={13} /> {tasks.length} task{tasks.length !== 1 ? "s" : ""}
-          </span>
-        </div>
-      </div>
-
-      <p className="mb-5 text-[12px] font-medium" style={{ color: txt3 }}>
-        {counts.inProgress} in progress · {counts.revision} need revision
-      </p>
-
-      {/* ── Quick stats ── */}
-      <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
-        {[
-          { label: "Available", val: counts.total, sub: "orders", ci: 0 },
-          { label: "In Progress", val: counts.inProgress, sub: "working", ci: 1 },
-          { label: "Revisions", val: counts.revision, sub: "to fix", ci: 2 },
-        ].map((s, i) => {
-          const colors = [
-            {
-              bgSoft: "rgba(37,99,235,0.08)",
-              border: "rgba(37,99,235,0.20)",
-              icon: "#1D4ED8",
-              text: "#1D4ED8",
-            },
-            {
-              bgSoft: "rgba(245,158,11,0.08)",
-              border: "rgba(245,158,11,0.20)",
-              icon: "#D97706",
-              text: "#92400E",
-            },
-            {
-              bgSoft: "rgba(239,68,68,0.08)",
-              border: "rgba(239,68,68,0.20)",
-              icon: "#DC2626",
-              text: "#B91C1C",
-            },
-          ][i];
-          return (
-            <div
-              key={s.label}
-              className="rounded-xl p-3 transition-all hover:translate-y-[-2px] sm:p-3.5"
-              style={{
-                background: colors.bgSoft,
-                border: `1px solid ${colors.border}`,
-                boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
-              }}
-            >
-              <span
-                className="mb-1.5 block text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
-                style={{ color: txt3 }}
-              >
-                {s.label}
-              </span>
-              <div
-                className="font-syne text-lg font-bold sm:text-xl"
-                style={{ color: colors.text }}
-              >
-                {s.val}
-              </div>
-              <div className="mt-0.5 text-[10px]" style={{ color: txt3 }}>
-                {s.sub}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
       {/* ── Form card ── */}
       <div
         className="mb-5 rounded-xl p-4 sm:p-6"
@@ -493,10 +390,7 @@ export function DesignerUploadUI({
 
         {/* ── Order selector ── */}
         <div className="mb-4">
-          <label
-            className="mb-2 block text-[10px] font-semibold uppercase tracking-wider"
-            style={{ color: txt3 }}
-          >
+          <label className="mb-2 block text-[12px] font-semibold" style={{ color: txt3 }}>
             Select order
           </label>
           <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -516,125 +410,30 @@ export function DesignerUploadUI({
                     boxShadow: isActive ? "0 0 0 3px rgba(37,99,235,0.10)" : "none",
                   }}
                 >
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                    <span
-                      className="font-mono text-[12px] font-bold tracking-tight"
-                      style={{
-                        background: isActive
-                          ? "#2563EB"
-                          : "linear-gradient(90deg, var(--txt2), var(--txt3))",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                      }}
-                    >
-                      {t.order_number}
-                    </span>
-                    <span
-                      className="rounded-full px-1.5 py-0.5 text-[9px] font-semibold"
-                      style={{
-                        background: sc.bg,
-                        color: sc.text,
-                        border: `1px solid ${sc.border}`,
-                      }}
-                    >
-                      <Glyph e={sc.icon} /> {t.status?.replace(/_/g, " ")}
-                    </span>
-                  </div>
-                  <p className="text-[12px] font-medium" style={{ color: txt }}>
-                    {t.clients?.company_name ?? "—"}
-                  </p>
-                  <div
-                    className="mt-1.5 flex flex-wrap items-center gap-2 text-[10px]"
-                    style={{ color: txt3 }}
-                  >
-                    <span>{t.service_tiers?.label}</span>
-                    <span
-                      className="rounded px-1.5 py-0.5 font-mono"
-                      style={{ background: "var(--elevated)", color: txt3 }}
-                    >
-                      {t.output_format}
-                    </span>
-                    <span
-                      className="rounded-full px-1.5 py-0.5 font-semibold"
-                      style={{
-                        background: tc.bg,
-                        color: tc.text,
-                        border: `1px solid ${tc.border}`,
-                      }}
-                    >
-                      <Glyph e={tc.icon} /> {t.turnaround}
-                    </span>
-                  </div>
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--txt)]">
+                    {t.order_number}
+                    <StatusPill status={t.status} />
+                    {(t.turnaround === "rush" || t.turnaround === "urgent") && (
+                      <Tag tone={t.turnaround === "urgent" ? "red" : "amber"}>
+                        {t.turnaround === "urgent" ? "Urgent" : "Rush"}
+                      </Tag>
+                    )}
+                  </span>
+                  <span className="mt-1 block text-[13px] text-[var(--txt2)]">
+                    {[t.clients?.company_name, t.service_tiers?.label, t.output_format]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* ── Selected order detail ── */}
-        {selTask && (
-          <div
-            className="mb-4 rounded-xl p-4"
-            style={{
-              background: "linear-gradient(135deg, rgba(37,99,235,0.04), rgba(249,115,22,0.04))",
-              border: "1px solid rgba(37,99,235,0.18)",
-            }}
-          >
-            <div className="grid grid-cols-2 gap-3 text-[12px] sm:grid-cols-4">
-              <div>
-                <span
-                  className="mb-0.5 block text-[9px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
-                  Client
-                </span>
-                <span className="font-medium" style={{ color: txt }}>
-                  {selTask.clients?.company_name}
-                </span>
-              </div>
-              <div>
-                <span
-                  className="mb-0.5 block text-[9px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
-                  Service
-                </span>
-                <span className="font-medium" style={{ color: txt }}>
-                  {selTask.service_tiers?.label}
-                </span>
-              </div>
-              <div>
-                <span
-                  className="mb-0.5 block text-[9px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
-                  Format
-                </span>
-                <span className="font-mono font-semibold" style={{ color: "#06B6D4" }}>
-                  {selTask.output_format}
-                </span>
-              </div>
-              <div>
-                <span
-                  className="mb-0.5 block text-[9px] font-semibold uppercase tracking-wider"
-                  style={{ color: txt3 }}
-                >
-                  Size
-                </span>
-                <span className="font-medium" style={{ color: txt }}>
-                  {selTask.service_tiers?.size_desc ?? "—"}
-                </span>
-              </div>
-            </div>
-            {selTask.placement_notes && (
-              <div
-                className="mt-3 pt-3 text-[11px] leading-relaxed"
-                style={{ borderTop: "1px solid var(--border)", color: txt2 }}
-              >
-                <Glyph e="📝" /> {selTask.placement_notes}
-              </div>
-            )}
-          </div>
+        {selTask && (selTask.service_tiers?.size_desc || selTask.placement_notes) && (
+          <p className="mb-4 rounded-lg bg-[var(--elevated)] px-4 py-3 text-sm leading-relaxed text-[var(--txt)]">
+            {[selTask.service_tiers?.size_desc, selTask.placement_notes].filter(Boolean).join(". ")}
+          </p>
         )}
 
         {/* ── Main drop zone ── */}
@@ -687,7 +486,7 @@ export function DesignerUploadUI({
               ? `${entries.length} file(s) added`
               : "Click or drag & drop files here"}
           </p>
-          <p className="text-[11px]" style={{ color: txt3 }}>
+          <p className="text-[12px]" style={{ color: txt3 }}>
             All image & digitizing formats · drop multiple files at once
           </p>
         </div>
@@ -706,7 +505,7 @@ export function DesignerUploadUI({
                   style={{ background: "var(--elevated)", border: "1px solid var(--border)" }}
                 >
                   <span
-                    className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white"
+                    className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-[12px] font-bold text-white"
                     style={{ background: "#2563EB" }}
                   >
                     {idx + 1}
@@ -728,13 +527,13 @@ export function DesignerUploadUI({
                   >
                     {entry.file.name}
                   </span>
-                  <span className="flex-shrink-0 text-[10px]" style={{ color: txt3 }}>
+                  <span className="flex-shrink-0 text-[12px]" style={{ color: txt3 }}>
                     {formatSize(entry.file.size)}
                   </span>
                   <select
                     value={entry.format}
                     onChange={(e) => updateEntry(entry.id, { format: e.target.value })}
-                    className="flex-shrink-0 rounded-lg px-2 py-1 text-[11px] font-semibold"
+                    className="flex-shrink-0 rounded-lg px-2 py-1 text-[12px] font-semibold"
                     style={{
                       ...inpBase,
                       width: "auto",
@@ -767,7 +566,7 @@ export function DesignerUploadUI({
               setEntries([]);
               setUploadError(null);
             }}
-            className="mb-4 inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-medium transition-all"
+            className="mb-4 inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-medium transition-all"
             style={{
               background: "rgba(239,68,68,0.06)",
               color: "#B91C1C",
@@ -780,12 +579,9 @@ export function DesignerUploadUI({
 
         {/* Notes */}
         <div className="mb-5">
-          <label
-            className="mb-2 block text-[10px] font-semibold uppercase tracking-wider"
-            style={{ color: txt3 }}
-          >
+          <label className="mb-2 block text-[12px] font-semibold" style={{ color: txt3 }}>
             QA notes{" "}
-            <span className="text-[10px] font-normal normal-case" style={{ color: txt3 }}>
+            <span className="text-[12px] font-normal normal-case" style={{ color: txt3 }}>
               (optional)
             </span>
           </label>
@@ -813,7 +609,7 @@ export function DesignerUploadUI({
               </span>
               <button
                 onClick={() => abortRef.current?.abort()}
-                className="cursor-pointer rounded border-none bg-transparent px-2 py-1 text-[11px] font-semibold"
+                className="cursor-pointer rounded border-none bg-transparent px-2 py-1 text-[12px] font-semibold"
                 style={{ color: "#B91C1C" }}
               >
                 Cancel
@@ -845,7 +641,7 @@ export function DesignerUploadUI({
             </span>
             <button
               onClick={submit}
-              className="cursor-pointer rounded-lg border-none px-3 py-1.5 text-[11px] font-semibold text-white"
+              className="cursor-pointer rounded-lg border-none px-3 py-1.5 text-[12px] font-semibold text-white"
               style={{ background: "#2563EB" }}
             >
               Retry
@@ -859,10 +655,7 @@ export function DesignerUploadUI({
           disabled={uploading || entries.length === 0}
           className="w-full cursor-pointer rounded-xl border-none py-3 text-[13px] font-semibold transition-all active:scale-[0.98]"
           style={{
-            background:
-              uploading || entries.length === 0
-                ? "var(--elevated)"
-                : "#2563EB",
+            background: uploading || entries.length === 0 ? "var(--elevated)" : "#2563EB",
             color: entries.length === 0 ? txt3 : "#fff",
             cursor: entries.length === 0 ? "not-allowed" : "pointer",
           }}

@@ -2,209 +2,145 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ChevronRight, CircleCheck } from "lucide-react";
 import type { AttentionAlert, AttentionReport } from "@/lib/supabase/attention";
 
 /**
- * "What needs attention right now", at the top of the admin dashboard.
+ * "To do now", at the top of the admin dashboard.
  *
- * The point is that every line is actionable and clickable. A dashboard of
- * totals tells you the month is fine; it does not tell you that a lead has been
- * waiting 40 minutes. The counts are the ones that change what somebody does in
- * the next hour.
- *
- * Counts of zero are not shown as greyed-out tiles — a wall of zeros is noise
- * that trains people to stop reading. When nothing needs attention, the panel
- * says so in one line and gets out of the way.
+ * One list, most urgent first, each line naming the action it needs. The same
+ * leads and orders used to appear twice, once as a coloured count tile and once
+ * as a line below it; the counts are now a single sentence and the list does
+ * the work. Zero counts are left out: a wall of zeros trains people to stop
+ * reading.
  */
 
 const LEVEL = {
-  critical: {
-    text: "#B91C1C",
-    soft: "rgba(220,38,38,0.08)",
-    border: "rgba(220,38,38,0.28)",
-    dot: "#DC2626",
-  },
-  warning: {
-    text: "#B45309",
-    soft: "rgba(217,119,6,0.08)",
-    border: "rgba(217,119,6,0.28)",
-    dot: "#D97706",
-  },
-  opportunity: {
-    text: "#1D4ED8",
-    soft: "rgba(37,99,235,0.08)",
-    border: "rgba(37,99,235,0.25)",
-    dot: "#2563EB",
-  },
+  critical: { text: "#B91C1C", soft: "#FEF2F2", dot: "#DC2626" },
+  warning: { text: "#B45309", soft: "#FFFBEB", dot: "#D97706" },
+  opportunity: { text: "#1D4ED8", soft: "#EFF3FF", dot: "#2563EB" },
 } as const;
 
-function CountTile({
-  value,
-  label,
-  href,
-  tone,
-}: {
-  value: number;
-  label: string;
-  href: string;
-  tone: "critical" | "warning";
-}) {
-  const c = LEVEL[tone];
-  return (
-    <Link
-      href={href}
-      className="flex items-center gap-3 rounded-xl border px-3.5 py-3 no-underline transition-colors"
-      style={{ background: c.soft, borderColor: c.border }}
-    >
-      <span className="font-syne text-[22px] font-bold leading-none" style={{ color: c.text }}>
-        {value}
-      </span>
-      <span className="text-[12px] font-semibold leading-tight" style={{ color: c.text }}>
-        {label}
-      </span>
-    </Link>
-  );
+/** What to do about each kind of alert, in the words you would say out loud. */
+const ACTION: Record<string, string> = {
+  "High priority": "Reply",
+  "Follow-up": "Follow up",
+  "Order risk": "Open order",
+  "Needs a person": "Follow up",
+  Opportunity: "Say hello",
+};
+
+const FIRST = 4;
+
+function plural(n: number, one: string, many = `${one}s`) {
+  return n > 0 ? `${n} ${n === 1 ? one : many}` : null;
 }
 
 export function AttentionPanel({ report }: { report: AttentionReport }) {
   const { counts, alerts, degraded } = report;
-  // A long list of "has not ordered in N days" pushed the totals off the first
-  // screen. Show the first few (they arrive most urgent first); the rest on ask.
   const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? alerts : alerts.slice(0, 5);
+  const visible = showAll ? alerts : alerts.slice(0, FIRST);
 
-  const tiles = [
-    counts.unansweredLeads > 0 && {
-      value: counts.unansweredLeads,
-      label: `unanswered lead${counts.unansweredLeads === 1 ? "" : "s"}`,
-      href: "/crm/leads",
-      tone: "critical" as const,
-    },
-    counts.ordersAtRisk > 0 && {
-      value: counts.ordersAtRisk,
-      label: `order${counts.ordersAtRisk === 1 ? "" : "s"} at risk`,
-      href: "/admin/orders",
-      tone: "critical" as const,
-    },
-    counts.quotesAwaitingReply > 0 && {
-      value: counts.quotesAwaitingReply,
-      label: `quote${counts.quotesAwaitingReply === 1 ? "" : "s"} waiting`,
-      href: "/crm/leads",
-      tone: "warning" as const,
-    },
-    counts.followUpsDue > 0 && {
-      value: counts.followUpsDue,
-      label: `follow-up${counts.followUpsDue === 1 ? "" : "s"} due`,
-      href: "/crm/leads",
-      tone: "warning" as const,
-    },
-  ].filter(Boolean) as {
-    value: number;
-    label: string;
-    href: string;
-    tone: "critical" | "warning";
-  }[];
-
-  const nothingNeedsAttention = tiles.length === 0 && alerts.length === 0;
+  const summary = [
+    plural(counts.unansweredLeads, "lead to answer", "leads to answer"),
+    plural(counts.ordersAtRisk, "order near its deadline", "orders near their deadline"),
+    plural(counts.quotesAwaitingReply, "quote to chase", "quotes to chase"),
+    plural(counts.followUpsDue, "follow-up due", "follow-ups due"),
+  ].filter(Boolean);
+  const nothing = summary.length === 0 && alerts.length === 0;
 
   return (
-    <section className="mb-5 sm:mb-6" aria-labelledby="attention-heading">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h3
+    <section
+      className="mb-5 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]"
+      aria-labelledby="attention-heading"
+    >
+      <div className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:px-5">
+        <h2
           id="attention-heading"
-          className="font-syne text-[15px] font-bold sm:text-base"
-          style={{ color: "var(--txt)" }}
+          className="font-syne text-[15px] font-bold leading-snug text-[var(--txt)]"
         >
-          Needs attention
-        </h3>
-        <span className="text-[11px]" style={{ color: "var(--txt3)" }}>
-          {counts.newLeadsToday} new lead{counts.newLeadsToday === 1 ? "" : "s"} today ·{" "}
-          {counts.deliveredToday} delivered today
-        </span>
+          To do now
+        </h2>
+        <p className="text-[12.5px] text-[var(--txt3)]">
+          Today: {counts.newLeadsToday} new lead{counts.newLeadsToday === 1 ? "" : "s"},{" "}
+          {counts.deliveredToday} delivered
+        </p>
       </div>
 
       {degraded && (
-        <div
-          className="mb-3 rounded-xl border px-3.5 py-2.5 text-[12px]"
-          style={{
-            background: LEVEL.warning.soft,
-            borderColor: LEVEL.warning.border,
-            color: LEVEL.warning.text,
-          }}
+        <p
+          role="status"
+          className="border-t border-[var(--border)] px-4 py-3 text-[13px] sm:px-5"
+          style={{ background: LEVEL.warning.soft, color: LEVEL.warning.text }}
         >
-          Some figures could not be loaded — this panel is incomplete, not clear. ({degraded})
-        </div>
+          Some of this list could not be loaded, so it may be missing items. Refresh to try again. (
+          {degraded})
+        </p>
       )}
 
-      {nothingNeedsAttention && !degraded && (
-        <div
-          className="rounded-xl border px-4 py-3 text-[13px]"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--txt2)",
-          }}
-        >
-          Nothing is waiting. No unanswered leads, no quotes outstanding, no orders inside their
-          deadline window.
-        </div>
+      {nothing && !degraded && (
+        <p className="flex items-center gap-2.5 border-t border-[var(--border)] px-4 py-4 text-[13.5px] text-[var(--txt2)] sm:px-5">
+          <CircleCheck size={18} className="flex-shrink-0 text-[#16A34A]" aria-hidden="true" />
+          All clear. No one is waiting for a reply and no order is close to its deadline.
+        </p>
       )}
 
-      {tiles.length > 0 && (
-        <div className="mb-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          {tiles.map((t) => (
-            <CountTile key={t.label} {...t} />
-          ))}
-        </div>
+      {summary.length > 0 && (
+        <p className="border-t border-[var(--border)] px-4 py-2.5 text-[13px] text-[var(--txt2)] sm:px-5">
+          {summary.join(", ")}
+          {alerts.length === 0 && (
+            <Link href="/admin/leads" className="ml-2 font-semibold text-[#2563EB]">
+              Open leads
+            </Link>
+          )}
+        </p>
       )}
 
-      {alerts.length > 0 && (
-        <div
-          className="overflow-hidden rounded-xl border"
-          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-        >
-          {visible.map((a: AttentionAlert, i: number) => {
+      {visible.length > 0 && (
+        <ul>
+          {visible.map((a: AttentionAlert) => {
             const c = LEVEL[a.level];
             return (
-              <Link
-                key={a.id}
-                href={a.href}
-                className="flex items-start gap-3 px-3.5 py-3 no-underline transition-colors hover:bg-black/[0.02]"
-                style={{ borderTop: i === 0 ? "none" : "1px solid var(--border)" }}
-              >
-                <span
-                  className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full"
-                  style={{ background: c.dot }}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold" style={{ color: "var(--txt)" }}>
-                    {a.title}
-                  </span>
-                  <span className="block text-[11.5px]" style={{ color: "var(--txt3)" }}>
-                    {a.detail}
-                  </span>
-                </span>
-                <span
-                  className="flex-shrink-0 whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                  style={{ background: c.soft, color: c.text, borderColor: c.border }}
+              <li key={a.id} className="border-t border-[var(--border)]">
+                <Link
+                  href={a.href}
+                  className="flex items-center gap-3 px-4 py-3 no-underline transition-colors hover:bg-[var(--elevated)] sm:px-5"
                 >
-                  {a.kind}
-                </span>
-              </Link>
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 flex-shrink-0 rounded-full"
+                    style={{ background: c.dot }}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13.5px] font-semibold leading-snug text-[var(--txt)]">
+                      {a.title}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[12px] text-[var(--txt3)]">
+                      {a.detail}
+                    </span>
+                  </span>
+                  <span
+                    className="inline-flex flex-shrink-0 items-center gap-0.5 whitespace-nowrap rounded-lg py-1.5 pl-3 pr-2 text-[12.5px] font-semibold"
+                    style={{ background: c.soft, color: c.text }}
+                  >
+                    {ACTION[a.kind] ?? "Open"} <ChevronRight size={14} aria-hidden="true" />
+                  </span>
+                </Link>
+              </li>
             );
           })}
-          {alerts.length > 5 && (
-            <button
-              type="button"
-              onClick={() => setShowAll((v) => !v)}
-              aria-expanded={showAll}
-              className="block w-full px-3.5 py-2.5 text-left text-[12px] font-medium text-[#2563EB] transition-colors hover:bg-black/[0.02]"
-              style={{ borderTop: "1px solid var(--border)" }}
-            >
-              {showAll ? "Show fewer" : `Show all ${alerts.length}`}
-            </button>
-          )}
-        </div>
+        </ul>
+      )}
+
+      {alerts.length > FIRST && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          aria-expanded={showAll}
+          className="block w-full border-t border-[var(--border)] px-4 py-3 text-left text-[13px] font-semibold text-[#2563EB] transition-colors hover:bg-[var(--elevated)] sm:px-5"
+        >
+          {showAll ? "Show fewer" : `Show all ${alerts.length}`}
+        </button>
       )}
     </section>
   );

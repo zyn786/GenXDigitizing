@@ -5,58 +5,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { formatRelative, getInitials } from "@/lib/utils";
-import { Star, MessageSquare, Trophy, TrendingUp } from "lucide-react";
-
-const CARD_COLORS = [
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#10B981",
-    bgSoft: "rgba(16,185,129,0.08)",
-    border: "rgba(16,185,129,0.25)",
-    icon: "#059669",
-    text: "#047857",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#C2410C",
-  },
-  {
-    bg: "#06B6D4",
-    bgSoft: "rgba(6,182,212,0.08)",
-    border: "rgba(6,182,212,0.25)",
-    icon: "#0891B2",
-    text: "#0E7490",
-  },
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#BE185D",
-  },
-];
-
-const txt = "var(--txt)",
-  txt2 = "var(--txt2)",
-  txt3 = "var(--txt3)";
-const clr = CARD_COLORS;
+import { formatRelative } from "@/lib/utils";
+import { BTN, EmptyNote, FilterTabs, Tag } from "@/components/portals/ListTools";
 
 interface Props {
   reviews: any[];
@@ -64,9 +14,11 @@ interface Props {
   total: number;
   fiveStarPct: number;
   fourPlusPct: number;
+  /** Only admins publish or hide a review; sales staff can read them. */
+  canModerate: boolean;
 }
 
-export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlusPct }: Props) {
+export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, canModerate }: Props) {
   const router = useRouter();
   const supabase = createClient();
   const [, startTx] = useTransition();
@@ -87,184 +39,84 @@ export function AdminReviewsUI({ reviews, avgRating, total, fiveStarPct, fourPlu
     startTx(() => router.refresh());
   }
 
-  function Stars({ n, size = 14 }: { n: number; size?: number }) {
-    return (
-      <span>
-        {[1, 2, 3, 4, 5].map((i) => (
-          <span key={i} style={{ color: i <= n ? "#F59E0B" : "#D1D5DB", fontSize: size }}>
-            ★
-          </span>
-        ))}
-      </span>
-    );
-  }
-
-  const sums = [
-    { label: "Avg Rating", val: total ? `${avgRating} ⭐` : "—", icon: <Star size={16} />, ci: 2 },
-    { label: "Total Reviews", val: total, icon: <MessageSquare size={16} />, ci: 4 },
-    { label: "5-Star Rate", val: `${fiveStarPct}%`, icon: <Trophy size={16} />, ci: 1 },
-    { label: "4+ Star Rate", val: `${fourPlusPct}%`, icon: <TrendingUp size={16} />, ci: 3 },
-  ];
-
-  const starTabs = [0, 5, 4, 3, 2, 1].map((n) => ({
-    n,
-    label: n === 0 ? "All" : "★".repeat(n),
-    count: n === 0 ? reviews.length : reviews.filter((r) => r.stars === n).length,
-    ci: n === 0 ? 0 : 2,
-  }));
-
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-
-      {/* Stat cards — 2-col mobile, 4-col desktop */}
-      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-        {sums.map((s) => {
-          const c = clr[s.ci];
-          return (
-            <div
-              key={s.label}
-              className="rounded-xl p-3 sm:p-3.5"
-              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-            >
-              <div className="mb-2 flex items-center gap-2">
-                <div
-                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
-                  style={{ background: c.bgSoft, color: c.icon }}
-                >
-                  {s.icon}
-                </div>
-                <div
-                  className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
-                  style={{ color: txt2 }}
-                >
-                  {s.label}
-                </div>
-              </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
-                {s.val}
-              </div>
-            </div>
-          );
-        })}
+      <div className="mb-4 space-y-3">
+        {total > 0 && (
+          <p className="text-sm text-[var(--txt2)]">
+            <strong className="num text-[var(--txt)]">{avgRating}</strong> average from{" "}
+            <strong className="num text-[var(--txt)]">{total}</strong> review
+            {total === 1 ? "" : "s"}, {fiveStarPct}% gave 5 stars
+          </p>
+        )}
+        <FilterTabs
+          label="Filter reviews by stars"
+          value={String(filter)}
+          onChange={(k) => setFilter(Number(k))}
+          tabs={[0, 5, 4, 3, 2, 1].map((n) => ({
+            key: String(n),
+            label: n === 0 ? "All" : `${n} star${n === 1 ? "" : "s"}`,
+            count: n === 0 ? reviews.length : reviews.filter((r) => r.stars === n).length,
+          }))}
+        />
       </div>
 
-      {/* Star filter tabs */}
-      <div className="scrollbar-none mb-4 flex gap-1.5 overflow-x-auto pb-1">
-        {starTabs.map((tab) => {
-          const c = clr[tab.ci];
-          const isActive = filter === tab.n;
-          return (
-            <button
-              key={tab.n}
-              onClick={() => setFilter(tab.n)}
-              className="inline-flex flex-shrink-0 items-center gap-1 rounded-xl border px-3.5 py-2 text-[11px] font-semibold transition-all active:scale-95"
-              style={{
-                background: isActive ? c.bgSoft : "var(--elevated)",
-                color: isActive ? c.text : txt2,
-                borderColor: isActive ? c.border : "var(--border2)",
-              }}
-            >
-              {tab.label}
-              <span className="text-[10px] opacity-70">({tab.count})</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Reviews list */}
       {filtered.length === 0 ? (
-        <div className="py-16 text-center">
-          <p className="mb-2 text-3xl">⭐</p>
-          <p className="mb-1 font-syne text-base font-bold" style={{ color: txt }}>
-            No reviews found
-          </p>
-          <p className="text-sm" style={{ color: txt2 }}>
-            {filter !== 0
-              ? "No reviews match the selected star filter."
-              : "Reviews appear automatically after order delivery"}
-          </p>
-        </div>
+        <EmptyNote
+          title={reviews.length === 0 ? "No reviews yet" : "No reviews match"}
+          body={
+            reviews.length === 0
+              ? "Customers can leave one after their order is delivered."
+              : "Try another star rating."
+          }
+        />
       ) : (
-        <div className="flex flex-col gap-2.5">
+        <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           {filtered.map((r) => {
-            const client = r.clients as any;
             const order = r.orders as any;
-            const initials = getInitials(client?.company_name ?? "?");
-            const isPublished = r.is_published;
             return (
-              <div
-                key={r.id}
-                className="rounded-xl border p-4 sm:p-5"
-                style={{
-                  background: "var(--surface)",
-                  borderColor: isPublished ? "var(--border)" : clr[5].border,
-                }}
-              >
-                {/* Top row */}
-                <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="flex items-center gap-2.5 sm:gap-3">
-                    <div
-                      className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full font-syne text-[12px] font-bold text-white sm:h-[38px] sm:w-[38px] sm:text-[13px]"
-                      style={{ background: `${clr[4].bg}` }}
+              <li key={r.id} className="flex items-start gap-4 px-4 py-4 sm:px-5">
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <span
+                      role="img"
+                      aria-label={`${r.stars} of 5 stars`}
+                      className="text-[15px] tracking-wide text-[#D97706]"
                     >
-                      {initials}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-semibold sm:text-sm" style={{ color: txt }}>
-                        {client?.company_name ?? "—"}
-                      </div>
-                      <div
-                        className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px]"
-                        style={{ color: txt2 }}
-                      >
-                        <span className="font-mono font-bold" style={{ color: clr[4].text }}>
-                          {order?.order_number}
-                        </span>
-                        <span className="h-1 w-1 rounded-full" style={{ background: txt3 }} />
-                        <span>{(order?.service_tiers as any)?.label}</span>
-                        <span
-                          className="hidden h-1 w-1 rounded-full sm:inline"
-                          style={{ background: txt3 }}
-                        />
-                        <span className="hidden sm:inline">{formatRelative(r.created_at)}</span>
-                      </div>
-                      <div className="mt-0.5 text-[10px] sm:hidden" style={{ color: txt3 }}>
-                        {formatRelative(r.created_at)}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 self-start sm:gap-3 sm:self-auto">
-                    <Stars n={r.stars} size={15} />
-                    <button
-                      onClick={() => togglePublished(r.id, isPublished)}
-                      className="cursor-pointer rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition-all active:scale-95"
-                      style={{
-                        background: isPublished ? clr[1].bgSoft : clr[5].bgSoft,
-                        color: isPublished ? clr[1].text : clr[5].text,
-                        borderColor: isPublished ? clr[1].border : clr[5].border,
-                      }}
-                    >
-                      {isPublished ? "Published" : "Hidden"}
-                    </button>
-                  </div>
-                </div>
-                {/* Review text */}
-                {r.text && (
-                  <p
-                    className="rounded-xl p-2.5 text-[13px] italic leading-relaxed sm:p-3"
-                    style={{
-                      background: "var(--elevated)",
-                      color: txt2,
-                      borderLeft: `3px solid ${clr[4].icon}`,
-                    }}
-                  >
-                    "{r.text}"
+                      {"★".repeat(r.stars)}
+                      <span className="text-[var(--border3)]">{"★".repeat(5 - r.stars)}</span>
+                    </span>
+                    {!r.is_published && <Tag>Hidden</Tag>}
                   </p>
+                  {r.text && (
+                    <p className="mt-1.5 break-words text-[15px] leading-relaxed text-[var(--txt)]">
+                      {r.text}
+                    </p>
+                  )}
+                  <p className="mt-1.5 text-[13px] text-[var(--txt2)]">
+                    {[
+                      (r.clients as any)?.company_name,
+                      order?.order_number,
+                      order?.service_tiers?.label,
+                      formatRelative(r.created_at),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+                {canModerate && (
+                  <button
+                    type="button"
+                    onClick={() => togglePublished(r.id, r.is_published)}
+                    className={BTN}
+                  >
+                    {r.is_published ? "Hide" : "Publish"}
+                  </button>
                 )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

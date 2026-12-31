@@ -2,6 +2,7 @@
 export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
+import { alertOwner } from "@/lib/whatsapp/alerts";
 import { createAdminClient } from "@/lib/supabase/server";
 import { uploadToStorage } from "@/lib/storage";
 import { notifyUsers } from "@/lib/notify-server";
@@ -203,6 +204,17 @@ export async function POST(req: NextRequest) {
         }
       );
     }
+
+    await alertOwner({
+      title: `New enquiry ${reference}`,
+      lines: [
+        `${name} · ${company}`,
+        email,
+        `${service}${hasArtwork ? " · artwork attached" : ""}`,
+        message.length > 200 ? `${message.slice(0, 200)}…` : message,
+      ],
+      path: "/admin/leads",
+    });
 
     return NextResponse.json({ success: true, reference });
   } catch (err: any) {

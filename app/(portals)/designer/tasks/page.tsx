@@ -44,7 +44,7 @@ export default async function DesignerTasksPage() {
     <>
       <Topbar
         title="My Tasks"
-        subtitle={`${tasks.length} active · ${stats.urgent} urgent`}
+        subtitle={`${tasks.length} active${stats.urgent ? ` · ${stats.urgent} urgent` : ""}`}
         user={user}
       />
       <DesignerTasksClient

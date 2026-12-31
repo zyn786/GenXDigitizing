@@ -1,74 +1,14 @@
 // @ts-nocheck
 "use client";
 
-import { Glyph } from "@/components/ui/Glyph";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-  PieChart,
-  Pie,
-  Legend,
-} from "recharts";
-import { formatCurrency, getInitials, clientName } from "@/lib/utils";
-import { formatDuration, formatRate, type FunnelReport } from "@/lib/analytics";
-import { TrendingUp, DollarSign, Users, ShoppingCart } from "lucide-react";
-
-const CARD_COLORS = [
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#10B981",
-    bgSoft: "rgba(16,185,129,0.08)",
-    border: "rgba(16,185,129,0.25)",
-    icon: "#059669",
-    text: "#047857",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#C2410C",
-  },
-  {
-    bg: "#06B6D4",
-    bgSoft: "rgba(6,182,212,0.08)",
-    border: "rgba(6,182,212,0.25)",
-    icon: "#0891B2",
-    text: "#0E7490",
-  },
-  {
-    bg: "#3B82F6",
-    bgSoft: "rgba(59,130,246,0.08)",
-    border: "rgba(59,130,246,0.25)",
-    icon: "#2563EB",
-    text: "#1D4ED8",
-  },
-  {
-    bg: "#F97316",
-    bgSoft: "rgba(249,115,22,0.08)",
-    border: "rgba(249,115,22,0.25)",
-    icon: "#EA580C",
-    text: "#BE185D",
-  },
-];
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { Panel, StatRow } from "@/components/portals/Dash";
+import { formatCurrency, clientName } from "@/lib/utils";
+import { formatDuration, type FunnelReport } from "@/lib/analytics";
 
 const txt = "var(--txt)",
   txt2 = "var(--txt2)",
   txt3 = "var(--txt3)";
-const clr = CARD_COLORS;
-
-const PIE_COLORS = ["#3B82F6", "#22D3EE", "#34D399", "#FCD34D", "#FB7185", "#F97316"];
 
 interface Props {
   monthly: { month: string; revenue: number; orders: number }[];
@@ -124,105 +64,18 @@ export function AdminReportsUI({
 
   return (
     <div className="portal-content" style={{ background: "var(--bg)" }}>
-
-      {/* Sales funnel — the lead-flow question, above the revenue charts
-          because a lead that goes cold never becomes revenue. */}
-      <div
-        className="mb-5 rounded-xl border p-4 sm:p-5"
-        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-      >
-        <h3 className="mb-1 font-syne text-[15px] font-bold" style={{ color: txt }}>
-          Sales funnel
-        </h3>
-        {funnel ? (
-          <>
-            <p className="mb-4 text-[11px]" style={{ color: txt3 }}>
-              From the lead timeline. Medians, not averages — one lead answered after three weeks
-              would drag a mean far off what a typical lead experiences.
-            </p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {[
-                ["First reply", formatDuration(funnel.timeToFirstContact)],
-                ["Quote → won", formatDuration(funnel.quoteToWon)],
-                ["Leads won", formatRate(funnel.leadToWon)],
-              ].map(([label, value]) => (
-                <div
-                  key={label}
-                  className="rounded-xl p-3"
-                  style={{ background: "var(--elevated)" }}
-                >
-                  <div
-                    className="mb-1 text-[10px] font-semibold uppercase tracking-wider"
-                    style={{ color: txt3 }}
-                  >
-                    {label}
-                  </div>
-                  <div className="text-[15px] font-bold" style={{ color: txt }}>
-                    {value}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 text-[11px]" style={{ color: txt3 }}>
-              {funnel.totals.leads} lead{funnel.totals.leads === 1 ? "" : "s"} ·{" "}
-              {funnel.totals.contacted} answered · {funnel.totals.quotesSent} quoted ·{" "}
-              {funnel.totals.won} won · {funnel.totals.lost} lost
-            </p>
-          </>
-        ) : (
-          <p className="text-[12px]" style={{ color: txt3 }}>
-            No funnel data yet. This panel reads the lead timeline, which fills in as leads are
-            created and moved.
-          </p>
-        )}
-      </div>
-
-      {/* KPI row — 2-col mobile, 4-col desktop */}
-      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-        {[
+      <StatRow
+        className="mb-5"
+        stats={[
+          { label: "Revenue this year", value: formatCurrency(totalRevenue, "USD", true) },
+          { label: "Orders", value: String(totalOrders) },
+          { label: "Average order", value: formatCurrency(avgValue) },
           {
-            label: "Annual Revenue",
-            val: formatCurrency(totalRevenue, "USD", true),
-            icon: <DollarSign size={16} />,
-            ci: 4,
+            label: "Leads won",
+            value: funnel && funnel.leadToWon.pct !== null ? `${funnel.leadToWon.pct}%` : "—",
           },
-          { label: "Total Orders", val: totalOrders, icon: <ShoppingCart size={16} />, ci: 2 },
-          {
-            label: "Avg Order Value",
-            val: formatCurrency(avgValue),
-            icon: <TrendingUp size={16} />,
-            ci: 1,
-          },
-          { label: "Active Designers", val: designers.length, icon: <Users size={16} />, ci: 3 },
-        ].map((s) => {
-          const c = clr[s.ci];
-          return (
-            <div
-              key={s.label}
-              className="rounded-xl p-3 sm:p-3.5"
-              style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-            >
-              <div className="mb-2 flex items-center gap-2">
-                <div
-                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl"
-                  style={{ background: c.bgSoft, color: c.icon }}
-                >
-                  <Glyph e={s.icon} />
-                </div>
-                <div
-                  className="text-[9px] font-semibold uppercase tracking-wider sm:text-[10px]"
-                  style={{ color: txt2 }}
-                >
-                  {s.label}
-                </div>
-              </div>
-              <div className="font-syne text-lg font-bold sm:text-xl" style={{ color: "var(--txt)" }}>
-                {s.val}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+        ]}
+      />
 
       {/* Monthly revenue bar chart */}
       <div
@@ -230,7 +83,7 @@ export function AdminReportsUI({
         style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
       >
         <h3 className="mb-4 font-syne text-sm font-bold" style={{ color: txt }}>
-          Monthly Revenue — {new Date().getFullYear()}
+          Revenue by month, {new Date().getFullYear()}
         </h3>
         {totalRevenue === 0 ? (
           <div className="py-8 text-center opacity-40">
@@ -243,12 +96,12 @@ export function AdminReportsUI({
             <BarChart data={monthly} barSize={24}>
               <XAxis
                 dataKey="month"
-                tick={{ fill: txt3, fontSize: 11 }}
+                tick={{ fill: txt3, fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fill: txt3, fontSize: 11 }}
+                tick={{ fill: txt3, fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v) => (v === 0 ? "$0" : formatCurrency(v, "USD", true))}
@@ -271,235 +124,144 @@ export function AdminReportsUI({
         )}
       </div>
 
-      {/* Service breakdown + Pie */}
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
-        {/* Bar breakdown */}
-        <div
-          className="rounded-xl p-4 sm:p-5"
-          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-        >
-          <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: txt }}>
-            Revenue by Service
-          </h3>
-          {breakdown.length === 0 ? (
-            <p className="py-5 text-center text-sm" style={{ color: txt3 }}>
-              No orders yet
-            </p>
-          ) : (
-            breakdown.slice(0, 6).map((s, i) => (
-              <div key={s.label} className="mb-3 last:mb-0">
-                <div className="mb-1 flex justify-between">
-                  <span className="text-xs" style={{ color: txt2 }}>
-                    {s.label}
-                  </span>
-                  <div className="flex gap-2.5">
-                    <span className="text-xs" style={{ color: txt3 }}>
-                      {s.count} orders
-                    </span>
-                    <span
-                      className="font-syne text-xs font-bold"
-                      style={{ color: PIE_COLORS[i % PIE_COLORS.length] }}
-                    >
-                      {formatCurrency(s.revenue)}
-                    </span>
-                  </div>
-                </div>
-                <div
-                  className="h-1.5 overflow-hidden rounded-full"
-                  style={{ background: "#E5E7EB" }}
-                >
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{ width: `${s.pct}%`, background: PIE_COLORS[i % PIE_COLORS.length] }}
-                  />
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <Panel title="Revenue by service">
+          <Bars
+            empty="No orders yet"
+            rows={breakdown.slice(0, 6).map((s) => ({
+              key: s.label,
+              label: s.label,
+              note: `${s.count} order${s.count === 1 ? "" : "s"}`,
+              value: s.revenue,
+            }))}
+          />
+        </Panel>
+        <Panel title="Top clients" link={{ label: "All clients", href: "/admin/clients" }}>
+          <Bars
+            empty="No clients yet"
+            rows={topClients.map((c: any) => ({
+              key: c.id,
+              label: clientName(c),
+              note: c.tier === "vip" ? "VIP" : "",
+              value: Number(c.ltv),
+            }))}
+          />
+        </Panel>
 
-        {/* Pie chart */}
-        <div
-          className="rounded-xl p-4 sm:p-5"
-          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-        >
-          <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: txt }}>
-            Order Mix
-          </h3>
-          {breakdown.length === 0 ? (
-            <p className="py-10 text-center text-sm" style={{ color: txt3 }}>
-              No data yet
-            </p>
+        <Panel title="From lead to sale" link={{ label: "Leads", href: "/admin/leads" }}>
+          {funnel ? (
+            <Rows
+              rows={[
+                ["Leads", funnel.totals.leads],
+                ["Answered", funnel.totals.contacted],
+                ["Sent a quote", funnel.totals.quotesSent],
+                ["Won", funnel.totals.won],
+                ["Lost", funnel.totals.lost],
+                ["Typical time to first reply", formatDuration(funnel.timeToFirstContact)],
+                ["Typical time from quote to sale", formatDuration(funnel.quoteToWon)],
+              ]}
+            />
           ) : (
-            <ResponsiveContainer width="100%" height={220}>
-              <PieChart>
-                <Pie
-                  data={breakdown.slice(0, 6)}
-                  dataKey="count"
-                  nameKey="label"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={55}
-                  outerRadius={80}
-                  paddingAngle={3}
-                >
-                  {breakdown.slice(0, 6).map((_, i) => (
-                    <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--elevated)",
-                    border: "1px solid var(--border2)",
-                    borderRadius: 10,
-                    fontSize: 12,
-                    color: txt,
-                  }}
-                  formatter={(val: any, name: any) => [`${val} orders`, name]}
-                />
-                <Legend
-                  iconType="circle"
-                  iconSize={8}
-                  wrapperStyle={{ fontSize: 11, color: txt2 }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+            <Empty>Nothing yet. This fills in as leads are added and moved.</Empty>
           )}
-        </div>
-      </div>
+        </Panel>
 
-      {/* Designer performance + Top clients */}
-      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
-        {/* Designers */}
-        <div
-          className="overflow-x-auto rounded-xl p-4 sm:p-5"
-          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-        >
-          <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: txt }}>
-            Designer Performance
-          </h3>
+        <Panel title="Designers" link={{ label: "All designers", href: "/admin/designers" }}>
           {designers.length === 0 ? (
-            <p className="py-5 text-center text-sm" style={{ color: txt3 }}>
-              No designers yet
-            </p>
+            <Empty>No designers yet</Empty>
           ) : (
-            <table className="w-full border-collapse">
-              <thead>
-                <tr>
-                  {["Designer", "Done", "Avg Turn", "Rev %", "Rating"].map((h) => (
-                    <th
-                      key={h}
-                      className="px-2 py-1.5 text-left text-[10px] font-semibold uppercase tracking-[0.4px]"
-                      style={{ color: txt3, borderBottom: "1px solid var(--border)" }}
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {designers.map((d: any) => (
-                  <tr key={d.id} style={{ borderBottom: "1px solid var(--border)" }}>
-                    <td className="flex items-center gap-2 p-2">
-                      <div
-                        className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[9px] font-bold text-white"
-                        style={{ background: `#F59E0B` }}
+            <div className="overflow-x-auto border-t border-[var(--border)]">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr>
+                    {["Name", "Done", "Hours", "Sent back", "Rating"].map((h, i) => (
+                      <th
+                        key={h}
+                        className={`whitespace-nowrap border-b border-[var(--border)] px-3 py-2.5 text-[12.5px] font-medium text-[var(--txt2)] first:pl-4 last:pr-4 sm:first:pl-5 sm:last:pr-5 ${i ? "text-right" : "text-left"}`}
                       >
-                        {getInitials((d.users as any)?.full_name ?? "")}
-                      </div>
-                      <span className="text-xs font-medium" style={{ color: txt }}>
-                        {(d.users as any)?.full_name ?? "—"}
-                      </span>
-                    </td>
-                    <td className="p-2 text-xs font-bold" style={{ color: "#34D399" }}>
-                      {d.completed_orders}
-                    </td>
-                    <td className="p-2 text-xs" style={{ color: "#22D3EE" }}>
-                      {Number(d.avg_turnaround_h).toFixed(1)}h
-                    </td>
-                    <td
-                      className="p-2 text-xs"
-                      style={{ color: Number(d.revision_rate) > 5 ? "#FB7185" : "#34D399" }}
-                    >
-                      {Number(d.revision_rate).toFixed(0)}%
-                    </td>
-                    <td className="p-2 text-xs" style={{ color: "#FCD34D" }}>
-                      {"★".repeat(Math.round(d.avg_rating))}
-                      <span style={{ color: txt3, marginLeft: 3 }}>
-                        {Number(d.avg_rating).toFixed(1)}
-                      </span>
-                    </td>
+                        {h}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)]">
+                  {designers.map((d: any) => (
+                    <tr key={d.id} className="num text-[var(--txt)]">
+                      <td className="px-3 py-2.5 pl-4 font-medium sm:pl-5">
+                        {d.users?.full_name ?? "—"}
+                      </td>
+                      <td className="px-3 py-2.5 text-right">{d.completed_orders ?? 0}</td>
+                      <td className="px-3 py-2.5 text-right">
+                        {Number(d.avg_turnaround_h ?? 0).toFixed(1)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right">
+                        {Number(d.revision_rate ?? 0).toFixed(0)}%
+                      </td>
+                      <td className="px-3 py-2.5 pr-4 text-right sm:pr-5">
+                        {Number(d.avg_rating) > 0 ? Number(d.avg_rating).toFixed(1) : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
-        </div>
-
-        {/* Top clients */}
-        <div
-          className="rounded-xl p-4 sm:p-5"
-          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-        >
-          <h3 className="mb-3 font-syne text-sm font-bold" style={{ color: txt }}>
-            Top Clients by LTV
-          </h3>
-          {topClients.length === 0 ? (
-            <p className="py-5 text-center text-sm" style={{ color: txt3 }}>
-              No clients yet
-            </p>
-          ) : (
-            topClients.map((c: any, i: number) => {
-              const maxLtv = Number(topClients[0]?.ltv ?? 1);
-              const pct = Math.round((Number(c.ltv) / maxLtv) * 100);
-              return (
-                <div key={c.id} className="mb-2.5 last:mb-0">
-                  <div className="mb-1 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px]" style={{ color: txt3, width: 16 }}>
-                        #{i + 1}
-                      </span>
-                      <div
-                        className="flex h-5 w-5 items-center justify-center rounded-full text-[8px] font-bold text-white"
-                        style={{
-                          background:
-                            i === 0
-                              ? "#F59E0B"
-                              : "#2563EB",
-                        }}
-                      >
-                        {getInitials(clientName(c))}
-                      </div>
-                      <span className="text-xs font-medium" style={{ color: txt }}>
-                        {clientName(c)}
-                      </span>
-                      {c.tier === "vip" && <span className="text-[10px]"><Glyph e="👑" /></span>}
-                    </div>
-                    <span className="font-syne text-[13px] font-bold" style={{ color: "#34D399" }}>
-                      {formatCurrency(c.ltv)}
-                    </span>
-                  </div>
-                  <div
-                    className="h-1 overflow-hidden rounded-full"
-                    style={{ background: "#E5E7EB" }}
-                  >
-                    <div
-                      className="h-full rounded-full transition-all"
-                      style={{
-                        width: `${pct}%`,
-                        background:
-                          i === 0
-                            ? "#F59E0B"
-                            : "#2563EB",
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
+        </Panel>
       </div>
     </div>
+  );
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="border-t border-[var(--border)] px-4 py-8 text-center text-sm text-[var(--txt2)]">
+      {children}
+    </p>
+  );
+}
+
+function Rows({ rows }: { rows: [string, string | number][] }) {
+  return (
+    <dl className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex justify-between gap-4 px-4 py-2.5 text-sm sm:px-5">
+          <dt className="text-[var(--txt2)]">{label}</dt>
+          <dd className="num font-semibold text-[var(--txt)]">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Named amounts, each with a bar measured against the largest. */
+function Bars({
+  rows,
+  empty,
+}: {
+  rows: { key: string; label: string; note: string; value: number }[];
+  empty: string;
+}) {
+  if (rows.length === 0) return <Empty>{empty}</Empty>;
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  return (
+    <ul className="space-y-3.5 px-4 pb-5 pt-1 sm:px-5">
+      {rows.map((r) => (
+        <li key={r.key}>
+          <div className="flex justify-between gap-3 text-sm">
+            <span className="min-w-0 truncate font-medium text-[var(--txt)]">
+              {r.label}
+              {r.note && <span className="ml-2 font-normal text-[var(--txt2)]">{r.note}</span>}
+            </span>
+            <span className="num font-semibold text-[var(--txt)]">{formatCurrency(r.value)}</span>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
+            <div
+              className="h-full rounded-full bg-[#2563EB]"
+              style={{ width: `${Math.round((r.value / max) * 100)}%` }}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

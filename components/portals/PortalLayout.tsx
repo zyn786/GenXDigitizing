@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { PORTAL_HOME, PORTAL_PATH_HEADER, salesCanOpen } from "@/lib/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/portals/Sidebar";
 import { PortalProviders } from "@/components/portals/PortalClientWrapper";
@@ -30,13 +32,6 @@ function PortalContentSkeleton() {
 
 type Role = "admin" | "crm" | "client" | "designer";
 
-const PORTAL_HOME: Record<Role, string> = {
-  admin: "/admin",
-  crm: "/crm",
-  client: "/client",
-  designer: "/designer",
-};
-
 interface PortalLayoutProps {
   children: React.ReactNode;
   requiredRole: Role;
@@ -62,7 +57,12 @@ export async function PortalLayout({ children, requiredRole }: PortalLayoutProps
   if (!profile.is_active) redirect("/login?error=account_disabled");
 
   // 3. Role check
-  if (profile.role !== requiredRole && profile.role !== "admin") {
+  // Sales staff may open their own pages inside the admin panel, nothing else.
+  const salesPage =
+    profile.role === "crm" &&
+    requiredRole === "admin" &&
+    salesCanOpen((await headers()).get(PORTAL_PATH_HEADER));
+  if (profile.role !== requiredRole && profile.role !== "admin" && !salesPage) {
     redirect(PORTAL_HOME[profile.role as Role] ?? "/client");
   }
 

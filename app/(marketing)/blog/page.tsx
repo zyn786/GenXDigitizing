@@ -48,9 +48,7 @@ export default async function BlogPage() {
           </span>
           <h1 className="mb-3 font-syne text-[clamp(32px,7vw,56px)] font-bold leading-[1.08]">
             Embroidery
-            <span className="block text-[#2563EB]">
-              Guides & Tutorials
-            </span>
+            <span className="block text-[#2563EB]">Guides & Tutorials</span>
           </h1>
           <p className="mx-auto max-w-lg text-sm text-[var(--txt2)] sm:text-base">
             Expert guides on digitizing, vector art, file formats, and industry best practices —

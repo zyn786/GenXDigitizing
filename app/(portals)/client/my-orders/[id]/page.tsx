@@ -2,7 +2,7 @@
 export const dynamic = "force-dynamic";
 
 import { getAdminUser } from "@/lib/supabase/get-user";
-import { getClientOrderById } from "@/lib/supabase/client-queries";
+import { getClientOrderById, getServiceTiers } from "@/lib/supabase/client-queries";
 import { createAdminClient } from "@/lib/supabase/server";
 import { Topbar } from "@/components/portals/Topbar";
 import { OrderDetail } from "./OrderDetail";
@@ -20,6 +20,9 @@ export default async function OrderDetailPage(props: { params: Promise<{ id: str
   if (!order) {
     notFound();
   }
+
+  // Offered once the work is delivered, never while the customer is waiting.
+  const tiers = order.status === "delivered" ? await getServiceTiers() : [];
 
   // Fetch messages for this order involving this user
   const admin = createAdminClient();
@@ -45,6 +48,7 @@ export default async function OrderDetailPage(props: { params: Promise<{ id: str
       />
       <OrderDetail
         order={order}
+        tiers={tiers ?? []}
         userId={user.id}
         clientId={user.client_id}
         orderMessages={orderMessages ?? []}
