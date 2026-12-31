@@ -30,6 +30,10 @@ const EMPTY: Record<Box, [string, string]> = {
   inbox: ["No emails yet", "New emails from customers appear here."],
   unread: ["Nothing unread", "You have read every email."],
   replies: ["No replies yet", "When a customer answers an email you sent, it appears here."],
+  automatic: [
+    "No automatic emails",
+    "Reports and newsletters appear here, away from your customers.",
+  ],
   sent: ["No sent emails", "Emails you or the website send appear here."],
 };
 
@@ -92,7 +96,9 @@ export function EmailClient({
   const isUnread = (c: Conversation) => (read[c.id] === undefined ? c.unread > 0 : !read[c.id]);
   const unread =
     mailbox.unread +
-    conversations.reduce((n, c) => n + Number(isUnread(c)) - Number(c.unread > 0), 0);
+    (box === "automatic"
+      ? 0
+      : conversations.reduce((n, c) => n + Number(isUnread(c)) - Number(c.unread > 0), 0));
 
   function go(next: { box?: Box; q?: string; page?: number }) {
     const params = new URLSearchParams();
@@ -280,11 +286,12 @@ export function EmailClient({
                 { key: "unread", label: "Unread", count: unread },
                 { key: "replies", label: "Replies" },
                 { key: "sent", label: "Sent" },
+                ...(mailbox.sorted ? [{ key: "automatic", label: "Automatic" }] : []),
               ]}
             />
           </div>
           <div className="ml-auto flex gap-2">
-            {box !== "sent" && unread > 0 && (
+            {box !== "sent" && box !== "automatic" && unread > 0 && (
               <button type="button" onClick={markAllRead} className={BTN}>
                 Mark all read
               </button>

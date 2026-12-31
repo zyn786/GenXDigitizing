@@ -8,7 +8,7 @@ import { looksLikeHtml, stripTags } from "@/lib/email-text";
  * checked that the user is an admin.
  */
 
-export const BOXES = ["inbox", "unread", "replies", "sent"] as const;
+export const BOXES = ["inbox", "unread", "replies", "automatic", "sent"] as const;
 export type Box = (typeof BOXES)[number];
 
 const PAGE_SIZE = 30;
@@ -67,7 +67,10 @@ export interface Mailbox {
   page: number;
   pageSize: number;
   total: number;
+  /** Unread conversations, without the automatic ones. */
   unread: number;
+  /** The database can tell automatic emails apart (migration 073). */
+  sorted: boolean;
   conversations: Conversation[];
   sent: SentMail[];
   error: string | null;
@@ -160,14 +163,22 @@ export async function loadMailbox(
   db: any,
   opts: { box: Box; q?: string; page?: number }
 ): Promise<Mailbox> {
-  const [box, unread] = await Promise.all([
-    loadBox(db, opts),
+  const [box, unread] = await Promise.all([loadBox(db, opts), countUnread(db)]);
+  return { ...box, ...unread };
+}
+
+async function countUnread(db: any): Promise<Pick<Mailbox, "unread" | "sorted">> {
+  // Not a head request: those return no error text, and a missing column has
+  // to be told apart from other errors.
+  const count = () =>
     db
       .from("email_thread_summary")
-      .select("thread_id", { count: "exact", head: true })
-      .gt("unread_count", 0),
-  ]);
-  return { ...box, unread: unread.count ?? 0 };
+      .select("thread_id", { count: "exact" })
+      .gt("unread_count", 0)
+      .limit(1);
+  const people = await count().eq("is_automatic", false);
+  if (!isMissingColumn(people.error)) return { unread: people.count ?? 0, sorted: true };
+  return { unread: (await count()).count ?? 0, sorted: false };
 }
 
 async function loadBox(db: any, opts: { box: Box; q?: string; page?: number }): Promise<Mailbox> {
@@ -182,6 +193,7 @@ async function loadBox(db: any, opts: { box: Box; q?: string; page?: number }): 
     pageSize: PAGE_SIZE,
     total: 0,
     unread: 0,
+    sorted: false,
     conversations: [],
     sent: [],
     error: null,
@@ -248,19 +260,26 @@ async function loadBox(db: any, opts: { box: Box; q?: string; page?: number }): 
     if (found.length === 0) return result;
   }
 
-  const threadQuery = (flags: boolean) => {
+  const threadQuery = (flags: boolean, sorted: boolean) => {
     let query = db
       .from("email_thread_summary")
       .select("thread_id, last_at, unread_count", { count: "exact" });
     if (flags) query = query.eq("has_inbound", true);
+    if (opts.box === "automatic") query = query.eq("is_automatic", true);
+    // A search in Inbox looks through all mail, so nothing seems lost.
+    else if (sorted && !(q && opts.box === "inbox")) query = query.eq("is_automatic", false);
     if (opts.box === "unread") query = query.gt("unread_count", 0);
     if (opts.box === "replies") query = query.eq("has_outbound", true);
     if (found) query = query.in("thread_id", found);
     return query.order("last_at", { ascending: false }).range(from, to);
   };
-  let threads = await threadQuery(true);
-  // has_inbound and has_outbound arrive with migration 039.
-  if (isMissingColumn(threads.error) && opts.box !== "replies") threads = await threadQuery(false);
+  let threads = await threadQuery(true, true);
+  // is_automatic arrives with migration 073, has_inbound and has_outbound with 039.
+  if (isMissingColumn(threads.error) && opts.box !== "automatic") {
+    threads = await threadQuery(true, false);
+    if (isMissingColumn(threads.error) && opts.box !== "replies")
+      threads = await threadQuery(false, false);
+  }
   if (threads.error) return fail(threads.error);
   result.total = threads.count ?? 0;
 
